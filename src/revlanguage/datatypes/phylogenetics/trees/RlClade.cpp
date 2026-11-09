@@ -120,7 +120,7 @@ void Clade::constructInternalObject( void )
 
         for (size_t i=0; i<tmp.size(); ++i)
         {
-            RevBayesCore::Taxon t = RevBayesCore::Taxon( tmp.getElement(i)->getValue() );
+            RevBayesCore::Taxon t = RevBayesCore::Taxon( tmp[i] );
             n_set.insert( t );
         }
     }
