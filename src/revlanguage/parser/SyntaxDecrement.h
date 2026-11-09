@@ -2,7 +2,10 @@
 #define SyntaxDecrement_H
 
 #include "SyntaxElement.h"
+
 #include "SyntaxVariable.h"
+
+#include <memory>
 
 #include <iostream>
 #include <list>
@@ -33,7 +36,7 @@ namespace RevLanguage {
     class SyntaxDecrement : public SyntaxElement {
         
     public:
-        SyntaxDecrement(SyntaxElement* v, bool post);                                                       //!< Basic constructor
+        SyntaxDecrement(std::unique_ptr<SyntaxElement> v, bool post);                                                       //!< Basic constructor
         SyntaxDecrement(const SyntaxDecrement& x);                                                          //!< Copy constructor
 
 	    virtual                            ~SyntaxDecrement();                                              //!< Destructor
@@ -52,7 +55,7 @@ namespace RevLanguage {
     protected:
         
         bool                                postDecrement;                                                  //!< Are we using post decrement?
-        SyntaxElement*                      variable;                                                       //!< The variable expression
+        std::unique_ptr<SyntaxElement> variable;                                                       //!< The variable expression
  
     };
     

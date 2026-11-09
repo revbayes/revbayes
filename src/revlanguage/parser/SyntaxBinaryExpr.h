@@ -3,6 +3,8 @@
 
 #include "SyntaxElement.h"
 
+#include <memory>
+
 #include <iostream>
 #include <vector>
 
@@ -40,7 +42,7 @@ namespace RevLanguage {
         static std::string          opCode[];                                                                   //!< Operator codes for printing
 
         // Constructors and destructor
-        SyntaxBinaryExpr(SyntaxBinaryExpr::operatorT op, SyntaxElement* lhs, SyntaxElement* rhs);               //!< Standard constructor
+        SyntaxBinaryExpr(SyntaxBinaryExpr::operatorT op, std::unique_ptr<SyntaxElement> lhs, std::unique_ptr<SyntaxElement> rhs);               //!< Standard constructor
         SyntaxBinaryExpr(const SyntaxBinaryExpr& x);                                                            //!< Copy constructor
 
         virtual                    ~SyntaxBinaryExpr();                                                         //!< Destroy operands
@@ -58,8 +60,8 @@ namespace RevLanguage {
                                                    std::set<std::string>&   localVars) const;                   //!< Is this element safe in a function?
 
     protected:
-        SyntaxElement*              left_operand;                                                               //!< The left operand
-        SyntaxElement*              right_operand;                                                              //!< The right operand
+        std::unique_ptr<SyntaxElement> left_operand;                                                               //!< The left operand
+        std::unique_ptr<SyntaxElement> right_operand;                                                              //!< The right operand
         enum operatorT              operation;                                                                  //!< The type of operation
     
     };

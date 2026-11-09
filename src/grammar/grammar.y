@@ -57,6 +57,8 @@
 #include "SyntaxWorkspaceVariableAssignment.h"
 #include "Workspace.h"
 
+#include <memory>
+#include <utility>
 #include <iostream>
 #include <list>
 #include <sstream>
@@ -366,36 +368,155 @@ expression  :   constant                    { $$ = $1; }
 
             |   '(' expression ')'          { $$ = $2; }
 
-            |   '-' expression %prec UMINUS { $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UMinus, $2); }
-            |   '+' expression %prec UPLUS  { $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UPlus, $2); }
-            |   '!' expression %prec UNOT   { $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UNot, $2); }
-            |   AND expression %prec UAND   { $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UAnd, $2); }
+            /* Transfer children out of parser slots before allocating their parent.
+             * Local owners release them if construction throws. */
+            |   '-' expression %prec UMINUS
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
+                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UMinus, std::move(child));
+                }
+            |   '+' expression %prec UPLUS
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
+                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UPlus, std::move(child));
+                }
+            |   '!' expression %prec UNOT
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
+                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UNot, std::move(child));
+                }
+            |   AND expression %prec UAND
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
+                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UAnd, std::move(child));
+                }
 
-            |   DECREMENT variable          { $$ = new SyntaxDecrement( $2, false ); }
-            |   variable DECREMENT          { $$ = new SyntaxDecrement( $1, true ); }
-            |   INCREMENT variable          { $$ = new SyntaxIncrement( $2, false ); }
-            |   variable INCREMENT          { $$ = new SyntaxIncrement( $1, true ); }
+            |   DECREMENT variable
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
+                    $$ = new SyntaxDecrement(std::move(child), false);
+                }
+            |   variable DECREMENT
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($1, nullptr));
+                    $$ = new SyntaxDecrement(std::move(child), true);
+                }
+            |   INCREMENT variable
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
+                    $$ = new SyntaxIncrement(std::move(child), false);
+                }
+            |   variable INCREMENT
+                {
+                    std::unique_ptr<SyntaxElement> child(std::exchange($1, nullptr));
+                    $$ = new SyntaxIncrement(std::move(child), true);
+                }
 
-            |   expression ':' expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Range, $1, $3); }
+            |   expression ':' expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Range, std::move(lhs), std::move(rhs));
+                }
 
-            |   expression '+' expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Add, $1, $3); }
-            |   expression '-' expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Sub, $1, $3); }
-            |   expression '*' expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Mul, $1, $3); }
-            |   expression '/' expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Div, $1, $3); }
-            |   expression '^' expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Exp, $1, $3); }
-            |   expression '%' expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Mod, $1, $3); }
+            |   expression '+' expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Add, std::move(lhs), std::move(rhs));
+                }
+            |   expression '-' expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Sub, std::move(lhs), std::move(rhs));
+                }
+            |   expression '*' expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Mul, std::move(lhs), std::move(rhs));
+                }
+            |   expression '/' expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Div, std::move(lhs), std::move(rhs));
+                }
+            |   expression '^' expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Exp, std::move(lhs), std::move(rhs));
+                }
+            |   expression '%' expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Mod, std::move(lhs), std::move(rhs));
+                }
 
-            |   expression LT expression    { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Lt, $1, $3); }
-            |   expression LE expression    { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Le, $1, $3); }
-            |   expression EQ expression    { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Eq, $1, $3); }
-            |   expression NE expression    { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Ne, $1, $3); }
-            |   expression GE expression    { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Ge, $1, $3); }
-            |   expression GT expression    { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Gt, $1, $3); }
+            |   expression LT expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Lt, std::move(lhs), std::move(rhs));
+                }
+            |   expression LE expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Le, std::move(lhs), std::move(rhs));
+                }
+            |   expression EQ expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Eq, std::move(lhs), std::move(rhs));
+                }
+            |   expression NE expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Ne, std::move(lhs), std::move(rhs));
+                }
+            |   expression GE expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Ge, std::move(lhs), std::move(rhs));
+                }
+            |   expression GT expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Gt, std::move(lhs), std::move(rhs));
+                }
 
-            |   expression AND expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::And, $1, $3); }
-            |   expression OR expression    { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Or, $1, $3); }
-            |   expression AND2 expression  { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::And2, $1, $3); }
-            |   expression OR2 expression   { $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Or2, $1, $3); }
+            |   expression AND expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::And, std::move(lhs), std::move(rhs));
+                }
+            |   expression OR expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Or, std::move(lhs), std::move(rhs));
+                }
+            |   expression AND2 expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::And2, std::move(lhs), std::move(rhs));
+                }
+            |   expression OR2 expression
+                {
+                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Or2, std::move(lhs), std::move(rhs));
+                }
 
             |   expression PIPE expression  { $$ = xxpipe($1, $3); }
 

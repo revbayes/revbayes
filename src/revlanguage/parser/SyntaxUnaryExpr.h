@@ -18,6 +18,8 @@
 
 #include "SyntaxElement.h"
 
+#include <memory>
+
 #include <iostream>
 #include <vector>
 
@@ -63,7 +65,7 @@ namespace RevLanguage {
         static std::string          opCode[];                                                       //!< Operator codes for printing
 
         // Constructors and destructor
-        SyntaxUnaryExpr(SyntaxUnaryExpr::operatorT op, SyntaxElement* oper);                        //!< Standard constructor
+        SyntaxUnaryExpr(SyntaxUnaryExpr::operatorT op, std::unique_ptr<SyntaxElement> oper);                        //!< Standard constructor
         SyntaxUnaryExpr(const SyntaxUnaryExpr& x);                                                  //!< Copy constructor
 	    virtual                    ~SyntaxUnaryExpr();                                              //!< Destroy operands
 
@@ -81,7 +83,7 @@ namespace RevLanguage {
 
     protected:
         
-        SyntaxElement*              operand;                                                        //!< The operand
+        std::unique_ptr<SyntaxElement> operand;                                                        //!< The operand
         enum operatorT              operation;                                                      //!< The type of operation
     
     };
