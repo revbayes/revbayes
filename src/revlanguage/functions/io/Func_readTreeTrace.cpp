@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Func_readTreeTrace.h"
@@ -169,16 +170,16 @@ RevPtr<RevVariable> Func_readTreeTrace::execute( void )
         }
     }
     
-    WorkspaceVector<TraceTree> *rv = NULL;
+    std::unique_ptr<WorkspaceVector<TraceTree>> rv;
     if ( treetype == "clock" )
     {
-        if(nexus) rv = readTreesNexus(vectorOfFileNames, treetype, unroot_nonclock, thin, offset);
-        else rv = readTrees(vectorOfFileNames, sep, treetype, unroot_nonclock, thin, offset);
+        if(nexus) rv.reset(readTreesNexus(vectorOfFileNames, treetype, unroot_nonclock, thin, offset));
+        else rv.reset(readTrees(vectorOfFileNames, sep, treetype, unroot_nonclock, thin, offset));
     }
     else if ( treetype == "non-clock" )
     {
-        if(nexus) rv = readTreesNexus(vectorOfFileNames, treetype, unroot_nonclock, thin, offset);
-        else rv = readTrees(vectorOfFileNames, sep, treetype, unroot_nonclock, thin, offset);
+        if(nexus) rv.reset(readTreesNexus(vectorOfFileNames, treetype, unroot_nonclock, thin, offset));
+        else rv.reset(readTrees(vectorOfFileNames, sep, treetype, unroot_nonclock, thin, offset));
         
         RevBayesCore::Clade og;
         if ( args[arg_index_outgroup].getVariable() != NULL && args[arg_index_outgroup].getVariable()->getRevObject() != RevNullObject::getInstance())
@@ -228,11 +229,13 @@ RevPtr<RevVariable> Func_readTreeTrace::execute( void )
 
     if ( rv->size() == 1 )
     {
-        return new RevVariable( &(*rv)[0] );
+        // Copy the element before destroying its owning container.
+        auto element = rv->copyElement(0);
+        return new RevVariable( element.release() );
     }
     else
     {
-        return new RevVariable( rv );
+        return new RevVariable( rv.release() );
     }
 }
 

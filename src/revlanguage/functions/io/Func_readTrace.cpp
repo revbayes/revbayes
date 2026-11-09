@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Func_readTrace.h"
@@ -254,15 +255,17 @@ RevPtr<RevVariable> Func_readTrace::execute( void )
     }
     
     // return a vector of traces (one trace file) or vector of vectors of traces (multiple trace files)
-    WorkspaceVector<WorkspaceVector<Trace> > *rv = new WorkspaceVector<WorkspaceVector<Trace> >(all_traces);
+    auto rv = std::make_unique<WorkspaceVector<WorkspaceVector<Trace>>>(all_traces);
     
     if ( rv->size() == 1 )
     {
-        return new RevVariable( &(*rv)[0] );
+        // Copy the element before destroying its owning container.
+        auto element = rv->copyElement(0);
+        return new RevVariable( element.release() );
     }
     else
     {
-        return new RevVariable( rv );
+        return new RevVariable( rv.release() );
     }
 }
 
