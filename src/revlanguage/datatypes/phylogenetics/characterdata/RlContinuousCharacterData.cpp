@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlContinuousCharacterData.h"
 
@@ -147,7 +148,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         
             const RevBayesCore::ContinuousTaxonData& element = this->dag_node->getValue().getTaxonData(size_t(index.getValue()) - 1);
         
-            return new RevVariable( new ContinuousTaxonData( new RevBayesCore::ContinuousTaxonData( element ) ) );
+            return new RevVariable( std::make_unique<ContinuousTaxonData>(new RevBayesCore::ContinuousTaxonData( element )) );
         }
         else
         {
@@ -155,7 +156,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
             const std::string &index = valueForRevType<RlString>(args[0].getVariable());
             
             const RevBayesCore::ContinuousTaxonData& element = this->dag_node->getValue().getTaxonData(index);            
-            return new RevVariable( new ContinuousTaxonData( new RevBayesCore::ContinuousTaxonData( element ) ) );
+            return new RevVariable( std::make_unique<ContinuousTaxonData>(new RevBayesCore::ContinuousTaxonData( element )) );
         }
     }
     else if ( name == "maxDifference" )
@@ -166,7 +167,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double max = this->dag_node->getValue().getMaxDifference( index );
         
-        return new RevVariable( new Real(max) );
+        return new RevVariable( std::make_unique<Real>(max) );
     }
     else if ( name == "maxSpeciesDifference" )
     {
@@ -176,7 +177,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double max = this->dag_node->getValue().getMaxSpeciesDifference( index );
         
-        return new RevVariable( new Real(max) );
+        return new RevVariable( std::make_unique<Real>(max) );
     }
     else if ( name == "meanDifference" )
     {
@@ -186,7 +187,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double mean = this->dag_node->getValue().getMeanDifference( index );
         
-        return new RevVariable( new Real(mean) );
+        return new RevVariable( std::make_unique<Real>(mean) );
     }
     else if ( name == "meanSpeciesDifference" )
     {
@@ -196,7 +197,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double mean = this->dag_node->getValue().getMeanSpeciesDifference( index );
         
-        return new RevVariable( new Real(mean) );
+        return new RevVariable( std::make_unique<Real>(mean) );
     }
     else if ( name == "meanValue" )
     {
@@ -206,7 +207,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double mean = this->dag_node->getValue().getMeanValue( index );
         
-        return new RevVariable( new Real(mean) );
+        return new RevVariable( std::make_unique<Real>(mean) );
     }
     else if ( name == "minDifference" )
     {
@@ -216,7 +217,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double min = this->dag_node->getValue().getMinSpeciesDifference( index );
         
-        return new RevVariable( new Real(min) );
+        return new RevVariable( std::make_unique<Real>(min) );
     }
     else if ( name == "minSpeciesDifference" )
     {
@@ -226,7 +227,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double min = this->dag_node->getValue().getMinDifference( index );
         
-        return new RevVariable( new Real(min) );
+        return new RevVariable( std::make_unique<Real>(min) );
     }
     else if ( name == "getPairwiseSpeciesDifference" )
     {
@@ -236,7 +237,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         RevBayesCore::DistanceMatrix pd = this->dag_node->getValue().getPairwiseSpeciesDifference( index );
         
-        return new RevVariable( new DistanceMatrix(pd) );
+        return new RevVariable( std::make_unique<DistanceMatrix>(pd) );
     }
     else if ( name == "varDifference" )
     {
@@ -246,7 +247,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double var = this->dag_node->getValue().getVarSpeciesDifference( index );
         
-        return new RevVariable( new Real(var) );
+        return new RevVariable( std::make_unique<Real>(var) );
     }
     else if ( name == "varSpeciesDifference" )
     {
@@ -256,7 +257,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double var = this->dag_node->getValue().getVarDifference( index );
         
-        return new RevVariable( new Real(var) );
+        return new RevVariable( std::make_unique<Real>(var) );
     }
     else if ( name == "var" )
     {
@@ -266,7 +267,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         double var = this->dag_node->getValue().getVarValue( index );
         
-        return new RevVariable( new RealPos(var) );
+        return new RevVariable( std::make_unique<RealPos>(var) );
     }
     else if ( name == "withinSpeciesVar" )
     {
@@ -277,7 +278,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         std::int64_t index_site     = valueForRevType<Natural>(args[1].getVariable()) - 1;
         double var = this->dag_node->getValue().getWithinSpeciesVariance( index_species, index_site );
         
-        return new RevVariable( new RealPos(var) );
+        return new RevVariable( std::make_unique<RealPos>(var) );
     }
     else if ( name == "discretizeCharacter" )
     {
@@ -291,7 +292,7 @@ RevPtr<RevVariable> ContinuousCharacterData::executeMethod(std::string const &na
         // make the discretized data
         RevBayesCore::DiscretizedContinuousCharacterData *disc_data = this->dag_node->getValue().discretizeCharacter(error, num_bins, cushion);
 
-    	return new RevVariable( new DiscretizedContinuousCharacterData(disc_data) );
+    	return new RevVariable( std::make_unique<DiscretizedContinuousCharacterData>(disc_data) );
     }
     
     

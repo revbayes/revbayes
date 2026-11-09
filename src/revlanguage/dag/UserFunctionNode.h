@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #ifndef UserFunctionNode_H
 #define UserFunctionNode_H
 
@@ -245,9 +247,9 @@ RevBayesCore::DagNode* UserFunctionNode<rlType>::cloneDAG( RevBayesCore::DagNode
             const AbstractModelObject &modelObj = cast_to_derived< const AbstractModelObject &>( rObject );
             RevBayesCore::DagNode* the_node = modelObj.getDagNode();
             std::map<std::string, const RevBayesCore::DagNode*> names;
-            AbstractModelObject *rObjClone = modelObj.clone();
+            std::unique_ptr<AbstractModelObject> rObjClone(modelObj.clone());
             rObjClone->setDagNode( the_node->cloneDAG( newNodes, names ) );
-            RevPtr<RevVariable> theArgumentVariableClone = new RevVariable( rObjClone, args[i].getVariable()->getName() );
+            RevPtr<RevVariable> theArgumentVariableClone = new RevVariable( std::move(rObjClone) , args[i].getVariable()->getName() );
             copyArgs[i] = Argument( theArgumentVariableClone, args[i].getLabel(), args[i].isConstant() );
         
             // Manage the DAG node connections

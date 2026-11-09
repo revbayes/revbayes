@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -74,7 +75,7 @@ RevPtr<RevVariable> Func_listFiles::execute( void )
     for(auto& p : ps)
         file_names.push_back( p.string() );
     
-    return new RevVariable( new ModelVector<RlString>( file_names ) );
+    return new RevVariable( std::make_unique<ModelVector<RlString>>(file_names) );
 }
 
 

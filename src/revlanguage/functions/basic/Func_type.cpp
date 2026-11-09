@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <fstream>
 #include <vector>
@@ -47,13 +49,11 @@ RevPtr<RevVariable> Func_type::execute( void )
     {
 	std::ostringstream o;
 	o << args[0].getVariable()->getRevObject().getTypeSpec();
-	RlString* type = new RlString( o.str() );
-	return new RevVariable( type );
+	return new RevVariable( std::make_unique<RlString>(o.str()) );
     }
     else
     {
-	RlString* type = new RlString( args[0].getVariable()->getRevObject().getType() );
-	return new RevVariable( type );
+	return new RevVariable( std::make_unique<RlString>(args[0].getVariable()->getRevObject().getType()) );
     }
 }
 

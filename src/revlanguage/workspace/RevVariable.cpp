@@ -3,6 +3,7 @@
 #include <sstream>
 #include <vector>
 #include <memory>
+#include <utility>
 
 #include "Argument.h"
 #include "RbException.h"
@@ -28,11 +29,11 @@ RevVariable::RevVariable( const TypeSpec& ts, const std::string& n ) :
 }
 
 /** Constructor of filled RevVariable (no type restrictions). */
-RevVariable::RevVariable(RevObject *v, const std::string &n) :
+RevVariable::RevVariable(std::unique_ptr<RevObject> v, const std::string &n) :
     name( n ),
     required_type_spec( RevObject::getClassTypeSpec() )
 {
-    replaceRevObject( v );
+    replaceRevObject( std::move(v) );
 }
 
 
@@ -62,7 +63,7 @@ RevVariable::RevVariable(const RevVariable &v) :
     
     if ( v.rev_object )
     {
-        replaceRevObject( v.rev_object->clone() );
+        replaceRevObject( std::unique_ptr<RevObject>(v.rev_object->clone()) );
     }
     else
     {
@@ -72,51 +73,33 @@ RevVariable::RevVariable(const RevVariable &v) :
 }
 
 
+// Destroy the wrapper while the variable's other members are still alive.
 RevVariable::~RevVariable( void )
 {
-    
-    if ( not isReferenceVariable() and rev_object != NULL )
-    {
-        delete rev_object;
-    }
-    
+    rev_object.reset();
 }
 
 
+// Prepare the copy before releasing old state. Assignment copies a variable; unlike
+// replaceRevObject(), it does not rewire the old object's DAG dependents.
 RevVariable& RevVariable::operator=(const RevVariable &v)
 {
     if ( this != &v )
     {
-        
-        name                = v.name;
-        required_type_spec  = v.required_type_spec;
-        is_element_var      = v.is_element_var;
-        is_hidden_var       = v.is_hidden_var;
-        vector_var_elements = v.vector_var_elements;
-        is_workspace_var    = v.is_workspace_var;
-        needs_building      = v.needs_building;
-        referenced_variable = v.referenced_variable;
-        
-        if ( isReferenceVariable() )
-        {
-            rev_object = NULL;
-        }
-        else
-        {
-            if ( rev_object != NULL )
-            {
-                delete rev_object;
-                rev_object = NULL;
-            }
-            
-            if ( v.rev_object != NULL )
-            {
-                replaceRevObject( v.rev_object->clone() );
-            }
-            
-        }
+        RevVariable replacement(v);
+        rev_object.reset();
+        name                = std::move(replacement.name);
+        required_type_spec  = std::move(replacement.required_type_spec);
+        is_element_var      = replacement.is_element_var;
+        is_hidden_var       = replacement.is_hidden_var;
+        vector_var_elements = std::move(replacement.vector_var_elements);
+        is_workspace_var    = replacement.is_workspace_var;
+        needs_building      = replacement.needs_building;
+        referenced_variable = replacement.referenced_variable;
+        rev_object          = std::move(replacement.rev_object);
+        // ref_count belongs to this variable's existing owners, not to the copied value.
     }
-    
+
     return *this;
 }
 
@@ -220,7 +203,7 @@ RevObject& RevVariable::getRevObject(void) const
         // Evaluate the function (call the static evaluation function)
         RevPtr<RevVariable> func_return_value = func->execute();
         
-        const_cast<RevVariable*>(this)->replaceRevObject( func_return_value->getRevObject().clone() );
+        const_cast<RevVariable*>(this)->replaceRevObject( std::unique_ptr<RevObject>(func_return_value->getRevObject().clone()) );
     }
     
     if ( rev_object == NULL )
@@ -326,12 +309,7 @@ void RevVariable::makeReference(const RevPtr<RevVariable>& refVar)
 {
     if ( not isReferenceVariable ())
     {
-        if ( rev_object != NULL )
-        {
-            delete rev_object;
-        }
-        
-        rev_object = NULL;
+        rev_object.reset();
         is_workspace_var = false;
     }
     
@@ -356,11 +334,8 @@ void RevVariable::printValue(std::ostream& o, bool toScreen) const
 
 
 /** Replace the RevVariable and update the DAG structure. */
-void RevVariable::replaceRevObject( RevObject *newValue )
+void RevVariable::replaceRevObject( std::unique_ptr<RevObject> newValue )
 {
-    // Take ownership immediately so a rejected replacement also deletes the incoming object.
-    std::unique_ptr<RevObject> replacement(newValue);
-
     if ( isReferenceVariable() )
     {
         referenced_variable = NULL;
@@ -379,8 +354,7 @@ void RevVariable::replaceRevObject( RevObject *newValue )
         
     }
     
-    delete rev_object;
-    rev_object = replacement.release();
+    rev_object = std::move(newValue);
     
     if ( rev_object != NULL )
     {

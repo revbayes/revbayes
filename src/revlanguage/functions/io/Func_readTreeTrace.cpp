@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -230,12 +231,11 @@ RevPtr<RevVariable> Func_readTreeTrace::execute( void )
     if ( rv->size() == 1 )
     {
         // Copy the element before destroying its owning container.
-        auto element = rv->copyElement(0);
-        return new RevVariable( element.release() );
+        return new RevVariable( rv->copyElement(0) );
     }
     else
     {
-        return new RevVariable( rv.release() );
+        return new RevVariable( std::move(rv) );
     }
 }
 

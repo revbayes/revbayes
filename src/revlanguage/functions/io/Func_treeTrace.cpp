@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_TreeTrace.cpp
 //  RevBayes_development_branch
@@ -80,7 +81,7 @@ RevPtr<RevVariable> Func_treeTrace::execute( void )
 
     t.setBurnin(burnin);
 
-    return new RevVariable( new TraceTree( t ) );
+    return new RevVariable( std::make_unique<TraceTree>(t) );
 }
 
 

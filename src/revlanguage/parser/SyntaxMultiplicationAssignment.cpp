@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <cstddef>
 
 #include "RbException.h"
@@ -82,10 +84,10 @@ void SyntaxMultiplicationAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<Rev
     const RevObject& rhs_value = rhs->getRevObject();
     
     // Generate result of the multiplication
-    RevObject *newValue = lhs_value.multiply( rhs_value );
+    std::unique_ptr<RevObject> newValue(lhs_value.multiply( rhs_value ));
     
     // Fill the slot with the new RevVariable
-    lhs->replaceRevObject( newValue );
+    lhs->replaceRevObject( std::move(newValue) );
     
     // Reset it as workspace (control) variable, if it was a workspace (control) variable before the assignment.
     // When we fill the slot, the workspace (control) variable property is reset to false by default.

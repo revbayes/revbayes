@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <iostream>
 #include <set>
@@ -101,7 +102,7 @@ RevPtr<RevVariable> SyntaxDecrement::evaluateContent( const std::shared_ptr<Envi
     
     if ( postDecrement )
     {
-        retVar = new RevVariable( lhs_value.clone() );
+        retVar = new RevVariable( std::unique_ptr<RevObject>(lhs_value.clone()) );
     }
 
     // Decrement the lhs value. This will not change the control variable status.
@@ -109,7 +110,7 @@ RevPtr<RevVariable> SyntaxDecrement::evaluateContent( const std::shared_ptr<Envi
     
     if ( !postDecrement )
     {
-        retVar = new RevVariable( lhs_value.clone() );
+        retVar = new RevVariable( std::unique_ptr<RevObject>(lhs_value.clone()) );
     }
     
     // Return the variable for further assignment

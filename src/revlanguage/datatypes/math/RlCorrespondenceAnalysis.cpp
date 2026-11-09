@@ -1,3 +1,4 @@
+#include <memory>
 
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -93,7 +94,7 @@ RevPtr<RevVariable> CorrespondenceAnalysis::executeMethod(std::string const &nam
         
         const std::vector<double> &w = value->getColumnWeights();
         
-        return new RevVariable( new ModelVector<RealPos>( w ) );
+        return new RevVariable( std::make_unique<ModelVector<RealPos>>(w) );
     }
     else if ( name == "principalAxes" )
     {
@@ -101,7 +102,7 @@ RevPtr<RevVariable> CorrespondenceAnalysis::executeMethod(std::string const &nam
         
         const RevBayesCore::MatrixReal &m = value->getPrincipalAxes();
         
-        return new RevVariable( new MatrixReal( m ) );
+        return new RevVariable( std::make_unique<MatrixReal>(m) );
     }
     else if ( name == "rowCoordinates" )
     {
@@ -109,7 +110,7 @@ RevPtr<RevVariable> CorrespondenceAnalysis::executeMethod(std::string const &nam
         
         const RevBayesCore::MatrixReal &m = value->getRowCoordinates();
         
-        return new RevVariable( new MatrixReal( m ) );
+        return new RevVariable( std::make_unique<MatrixReal>(m) );
     }
     else if ( name == "columnCoordinates" )
     {
@@ -117,7 +118,7 @@ RevPtr<RevVariable> CorrespondenceAnalysis::executeMethod(std::string const &nam
         
         const RevBayesCore::MatrixReal &m = value->getColCoordinates();
         
-        return new RevVariable( new MatrixReal( m ) );
+        return new RevVariable( std::make_unique<MatrixReal>(m) );
     }
     else if ( name == "rank" )
     {
@@ -125,7 +126,7 @@ RevPtr<RevVariable> CorrespondenceAnalysis::executeMethod(std::string const &nam
         
         size_t n = value->getNbOfKeptAxes();
         
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     
     return RevObject::executeMethod( name, args, found );

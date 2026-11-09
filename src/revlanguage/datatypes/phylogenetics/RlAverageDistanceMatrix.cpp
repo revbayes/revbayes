@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -132,13 +134,13 @@ RevPtr<RevVariable> AverageDistanceMatrix::executeMethod(std::string const &name
     {
         found = true;
 
-        return new RevVariable(new DistanceMatrix((RevBayesCore::DistanceMatrix) (this->dag_node->getValue().getDistanceMatrix() ) ) ) ;
+        return new RevVariable( std::make_unique<DistanceMatrix>((RevBayesCore::DistanceMatrix) (this->dag_node->getValue().getDistanceMatrix() )) ) ;
     }
     else if (name == "mask")
     {
         found = true;
 
-        return new RevVariable(new MatrixBoolean((RevBayesCore::MatrixBoolean) (this->dag_node->getValue().getMask() ) ) ) ;
+        return new RevVariable( std::make_unique<MatrixBoolean>((RevBayesCore::MatrixBoolean) (this->dag_node->getValue().getMask() )) ) ;
 
     }
     else if (name == "names")
@@ -146,26 +148,26 @@ RevPtr<RevVariable> AverageDistanceMatrix::executeMethod(std::string const &name
         found = true;
         
         std::vector<RevBayesCore::Taxon> names = this->dag_node->getValue().getTaxa();
-        ModelVector<RlString> *n = new ModelVector<RlString>();
+        auto n = std::make_unique<ModelVector<RlString>>();
         for (size_t i = 0; i < names.size(); ++i)
         {
             n->push_back( names[i].getName() );
         }
-        return new RevVariable( n );
+        return new RevVariable( std::move(n) );
     }
     else if (name == "size")
     {
         found = true;
         
         size_t s = this->dag_node->getValue().getSize();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "completeness")
     {
         found = true;
         
         double cmpl = this->dag_node->getValue().getCompleteness();
-        return new RevVariable( new Real( cmpl ) );
+        return new RevVariable( std::make_unique<Real>(cmpl) );
     }
     else if ( name == "ultrametricImputation" )
     {
@@ -195,7 +197,7 @@ RevPtr<RevVariable> AverageDistanceMatrix::executeMethod(std::string const &name
 
             std::pair<double, bool> element = this->dag_node->getValue().getElement(size_t(i.getValue()) - 1, size_t(j.getValue()) - 1);
             
-            ModelVector<RlString> *n = new ModelVector<RlString>();
+            auto n = std::make_unique<ModelVector<RlString>>();
             
             std::stringstream s;
             s << element.first << ", ";
@@ -209,7 +211,7 @@ RevPtr<RevVariable> AverageDistanceMatrix::executeMethod(std::string const &name
             }
             n->push_back( s.str() );
 
-            return new RevVariable( n );
+            return new RevVariable( std::move(n) );
 
         }
 

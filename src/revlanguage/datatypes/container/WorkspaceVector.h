@@ -1,3 +1,4 @@
+#include <utility>
 #ifndef WorkspaceVector_H
 #define WorkspaceVector_H
 
@@ -217,15 +218,14 @@ RevPtr<RevVariable> WorkspaceVector<rlType>::executeMethod( std::string const &n
         found = true;
         
         // return a new RevVariable with the size of this container
-        return RevPtr<RevVariable>( new RevVariable( new Natural( size() ), "" ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(size()) , "" ) );
     }
     else if ( name == "[]" )
     {
         found = true;
         
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
-        auto element = copyElement(index);
-        return RevPtr<RevVariable>( new RevVariable( element.release() ) );
+        return RevPtr<RevVariable>( new RevVariable( copyElement(index) ) );
     }
     else if ( name == "append" )
     {

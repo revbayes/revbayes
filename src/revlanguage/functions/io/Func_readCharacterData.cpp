@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -100,10 +102,10 @@ RevPtr<RevVariable> Func_readCharacterData::execute( void ) {
     RevBayesCore::NclReader reader = RevBayesCore::NclReader();
     
     // the vector of matrices;
-    WorkspaceVector<RevObject>* m = new WorkspaceVector<RevObject>();
+    auto m = std::make_unique<WorkspaceVector<RevObject>>();
     
     // the return value
-    RevObject* retVal = NULL;
+    std::unique_ptr<RevObject> retVal;
     
     // Set up a map with the file name to be read as the key and the file type as the value. Note that we may not
     // read all of the files in the string called "vectorOfFileNames" because some of them may not be in a format
@@ -299,7 +301,7 @@ RevPtr<RevVariable> Func_readCharacterData::execute( void ) {
             }
         
         // set the return value
-        retVal = m;
+        retVal = std::move(m);
         }
     else
         {
@@ -310,12 +312,12 @@ RevPtr<RevVariable> Func_readCharacterData::execute( void ) {
             // set the return value
             if ( returnAsVector == false )
                 {
-                retVal = (*m)[0].clone();
-                delete m;
+                retVal.reset((*m)[0].clone());
+                m.reset();
                 }
             else
                 {
-                retVal = m;
+                retVal = std::move(m);
                 }
             }
         else if (m->size() > 1)
@@ -325,7 +327,7 @@ RevPtr<RevVariable> Func_readCharacterData::execute( void ) {
             RBOUT(o3.str());
             
             // set the return value
-            retVal = m;
+            retVal = std::move(m);
             }
         else
             {
@@ -342,7 +344,7 @@ RevPtr<RevVariable> Func_readCharacterData::execute( void ) {
                 }
             }
         }
-    return new RevVariable( retVal );
+    return new RevVariable( std::move(retVal) );
 }
 
 

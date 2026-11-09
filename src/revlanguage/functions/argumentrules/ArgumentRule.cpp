@@ -1,3 +1,4 @@
+#include <utility>
 #include <cstddef>
 #include <memory>
 #include <sstream>
@@ -27,7 +28,7 @@ using namespace RevLanguage;
  */
 ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
     argTypeSpecs( 1, argTypeSp ),
-    defaultVar( new RevVariable( defVal ) ),
+    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( std::vector<std::string>(1, argName) ),
@@ -45,7 +46,7 @@ ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp
  */
 ArgumentRule::ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
     argTypeSpecs( argTypeSp ),
-    defaultVar( new RevVariable( defVal ) ),
+    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( std::vector<std::string>(1, argName) ),
@@ -135,7 +136,7 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::
  */
 ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
     argTypeSpecs( 1, argTypeSp ),
-    defaultVar( new RevVariable( defVal ) ),
+    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( argNames ),
@@ -153,7 +154,7 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeS
  */
 ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
     argTypeSpecs( argTypeSp ),
-    defaultVar( new RevVariable( defVal ) ),
+    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( argNames ),
@@ -206,7 +207,7 @@ Argument ArgumentRule::fitArgument( Argument& arg ) const
         {
             if (by_value)
             {
-                RevPtr<RevVariable> valueVar = RevPtr<RevVariable>( new RevVariable(the_var->getRevObject().clone(),the_var->getName() ) );
+                RevPtr<RevVariable> valueVar = RevPtr<RevVariable>( new RevVariable( std::unique_ptr<RevObject>(the_var->getRevObject().clone()) ,the_var->getName() ) );
                 return Argument( valueVar, arg.getLabel(), true );
             }
             else
@@ -242,18 +243,18 @@ Argument ArgumentRule::fitArgument( Argument& arg ) const
                 {
                     cast_to_derived<AbstractModelObject&>(*convertedObject).makeConversionValue(
                         cast_to_derived<const AbstractModelObject&>(source));
-                    the_new_var = new RevVariable(convertedObject.release(), the_var->getName());
+                    the_new_var = new RevVariable( std::move(convertedObject) , the_var->getName());
                     the_new_var->setHiddenVariableState(true);
                 }
                 else
                 {
                     the_new_var = the_var;
-                    the_new_var->replaceRevObject(convertedObject.release());
+                    the_new_var->replaceRevObject( std::move(convertedObject) );
                 }
                 the_new_var->setRequiredTypeSpec( argTypeSpec );
             }
             else
-                the_new_var = RevPtr<RevVariable>( new RevVariable(convertedObject.release(), the_var->getName() ) );
+                the_new_var = RevPtr<RevVariable>( new RevVariable( std::move(convertedObject) , the_var->getName() ) );
                 
             return Argument( the_new_var, arg.getLabel(), false );
         }

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlBurninEstimationConvergenceAssessment.h"
 
@@ -318,7 +319,7 @@ RevPtr<RevVariable> BurninEstimationConvergenceAssessment::executeMethod(std::st
         
         RBOUT("\n");
         
-        retVar = new RevVariable( new RlBoolean( passed ) );
+        retVar = new RevVariable( std::make_unique<RlBoolean>(passed) );
         
     }
     else if (name == "setBurninMethod")

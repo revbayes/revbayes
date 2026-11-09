@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <vector>
@@ -41,7 +42,7 @@ RevPtr<RevVariable> Func_readAtlas::execute( void )
     RevBayesCore::TimeAtlasDataReader* tadr = new RevBayesCore::TimeAtlasDataReader( fn.getValue() );
     RevBayesCore::TimeAtlas* atlas = new RevBayesCore::TimeAtlas(tadr);
 
-    return new RevVariable( new RlAtlas(atlas) );
+    return new RevVariable( std::make_unique<RlAtlas>(atlas) );
 }
 
 

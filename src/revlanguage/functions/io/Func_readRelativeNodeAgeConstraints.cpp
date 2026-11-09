@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_readRelativeNodeAgeConstraints.h"
 
@@ -39,7 +40,7 @@ RevPtr<RevVariable> Func_readRelativeNodeAgeConstraints::execute( void )
     RevBayesCore::RelativeNodeAgeConstraintsReader* dmr = new RevBayesCore::RelativeNodeAgeConstraintsReader( fn.getValue(), del );
     RevBayesCore::RelativeNodeAgeConstraints* dm = new RevBayesCore::RelativeNodeAgeConstraints(dmr);
     
-    return new RevVariable( new RlRelativeNodeAgeConstraints(dm) );
+    return new RevVariable( std::make_unique<RlRelativeNodeAgeConstraints>(dm) );
 }
 
 

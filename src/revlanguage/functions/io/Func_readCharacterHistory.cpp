@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <math.h>
 #include <stddef.h>
@@ -70,7 +71,7 @@ RevPtr<RevVariable> Func_readCharacterHistory::execute( void )
     }
     
     // return the tree with annotations
-    return new RevVariable( new ModelVector<CharacterHistory>( histories ) );
+    return new RevVariable( std::make_unique<ModelVector<CharacterHistory>>(histories) );
 }
 
 

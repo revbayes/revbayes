@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #ifndef Func_seq_H
 #define Func_seq_H
 
@@ -92,7 +94,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> RevLanguage::Func_seq<valType>::ex
 //    typename valType::valueType eps = valType::EPSILON;
     typename valType::valueType eps = std::numeric_limits<typename valType::valueType>::epsilon();
     
-    ModelVector<valType> *seq = new ModelVector<valType>();
+    auto seq = std::make_unique<ModelVector<valType>>();
 //    while ( (val >= from && val <= to) || (val <= from && val >= to) )
     while ( ((val - from) >= -eps && (val - to) <= eps) || ((val - from) <= eps && (val - to) >= -eps) )
     {
@@ -100,7 +102,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> RevLanguage::Func_seq<valType>::ex
         val += by;
     }
     
-    return new RevVariable( seq );
+    return new RevVariable( std::move(seq) );
 }
 
 

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <iosfwd>
 #include <vector>
@@ -46,7 +47,7 @@ RevPtr<RevVariable> Func_combineCharacter::execute( void )
 //    RevBayesCore::AbstractHomologousDiscreteCharacterData *trans_data = a.getValue().expandCharacters( n );
     RevBayesCore::AbstractHomologousDiscreteCharacterData *trans_data = a.getValue().combineCharacters( b.getValue() );
     
-    return new RevVariable( new AbstractHomologousDiscreteCharacterData(trans_data) );
+    return new RevVariable( std::make_unique<AbstractHomologousDiscreteCharacterData>(trans_data) );
 }
 
 

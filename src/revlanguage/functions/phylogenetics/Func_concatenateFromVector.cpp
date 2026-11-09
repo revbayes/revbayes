@@ -1,3 +1,4 @@
+#include <utility>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -59,7 +60,7 @@ RevPtr<RevVariable> Func_concatenateFromVector::execute( void )
         
     }
     
-    return new RevVariable( a.release() );
+    return new RevVariable( std::move(a) );
 }
 
 

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlConditionalPosteriorOrdinate.h"
 
@@ -80,7 +81,7 @@ RevPtr<RevVariable> ConditionalPosteriorOrdinate::executeMethod(std::string cons
 
         double p = value->predictiveProbability( counts, as_log, use_folded );
         
-        return new RevVariable( new Real( p ) );
+        return new RevVariable( std::make_unique<Real>(p) );
     }
     
     return RevObject::executeMethod( name, args, found );

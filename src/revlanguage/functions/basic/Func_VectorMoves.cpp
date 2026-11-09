@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <iosfwd>
 
 #include "Func_VectorMoves.h"
@@ -38,11 +40,7 @@ Func_VectorMoves* Func_VectorMoves::clone( void ) const
 /** Execute function: Construct an empty VectorMoves. */
 RevPtr<RevVariable> Func_VectorMoves::execute( void )
 {
-    
-    WorkspaceVector<Move> *vec = new WorkspaceVector<Move>;
-    RevVariable *var = new RevVariable(vec);
-    
-    return RevPtr<RevVariable>( var );
+    return new RevVariable( std::make_unique<WorkspaceVector<Move>>() );
 }
 
 

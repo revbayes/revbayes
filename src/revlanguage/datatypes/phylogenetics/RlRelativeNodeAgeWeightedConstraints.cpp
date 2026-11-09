@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <cstddef>
 #include <vector>
 #include <iosfwd>
@@ -82,8 +84,7 @@ RevPtr<RevVariable> RlRelativeNodeAgeWeightedConstraints::executeMethod(std::str
         found = true;
         
         std::string name = this->dag_node->getValue().getFilename().string();
-        RlString *n = new RlString(name);
-        return new RevVariable( n );
+        return new RevVariable( std::make_unique<RlString>(name) );
     }    
     
     return ModelObject<RevBayesCore::RelativeNodeAgeWeightedConstraints>::executeMethod( name, args, found );

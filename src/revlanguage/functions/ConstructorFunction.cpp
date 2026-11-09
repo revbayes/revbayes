@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <cstddef>
 #include <sstream>
 #include <vector>
@@ -87,7 +89,7 @@ ConstructorFunction* ConstructorFunction::clone(void) const
 RevPtr<RevVariable> ConstructorFunction::execute( void )
 {
     
-    RevObject* copyObject = templateObject->clone();
+    std::unique_ptr<RevObject> copyObject(templateObject->clone());
     
     for ( size_t i = 0; i < args.size(); i++ )
     {
@@ -105,7 +107,7 @@ RevPtr<RevVariable> ConstructorFunction::execute( void )
     // now call the constructor for the internal object
     copyObject->constructInternalObject();
     
-    return new RevVariable( copyObject );
+    return new RevVariable( std::move(copyObject) );
 }
 
 

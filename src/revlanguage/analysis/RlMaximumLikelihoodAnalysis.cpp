@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
@@ -94,10 +96,10 @@ RevPtr<RevVariable> MaximumLikelihoodAnalysis::executeMethod(std::string const &
             if ( the_node->getName() == n )
             {
                 RevPtr<RevVariable>& tmp = Workspace::userWorkspace().getVariable( n );
-                RevObject *c = tmp->getRevObject().clone();
-                dynamic_cast<AbstractModelObject*>( c )->setDagNode( the_node );
+                std::unique_ptr<RevObject> c(tmp->getRevObject().clone());
+                dynamic_cast<AbstractModelObject*>( c.get() )->setDagNode( the_node );
                 c->makeConstantValue();
-                return new RevVariable( c );
+                return new RevVariable( std::move(c) );
             }
             
         }

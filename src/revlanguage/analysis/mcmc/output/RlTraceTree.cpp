@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -151,7 +153,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         double p = this->value->cladeProbability( c, verbose );
         
-        return new RevVariable( new Probability( p ) );
+        return new RevVariable( std::make_unique<Probability>(p) );
         
     }
     else if ( name == "jointCladeProbability" )
@@ -163,7 +165,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         double p = this->value->jointCladeProbability( c, verbose );
         
-        return new RevVariable( new Probability( p ) );
+        return new RevVariable( std::make_unique<Probability>(p) );
         
     }
     else if ( name == "computeEntropy" )
@@ -188,7 +190,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
             RBOUT( warn.str() );
         }
         
-        return new RevVariable( new RealPos(entropy) );
+        return new RevVariable( std::make_unique<RealPos>(entropy) );
     }
     else if ( name == "computePairwiseRFDistances" )
     {
@@ -200,7 +202,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         std::vector<double> distances = this->value->computePairwiseRFDistance(tree_CI, stochastic, verbose);
         
-        ModelVector<RealPos> *rl_dist = new ModelVector<RealPos>;
+        auto rl_dist = std::make_unique<ModelVector<RealPos>>();
         for (size_t i = 0; i < distances.size(); ++i)
         {
             rl_dist->push_back( distances[i] );
@@ -212,7 +214,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         }
         else
         {
-            return new RevVariable( rl_dist );
+            return new RevVariable( std::move(rl_dist) );
         }
     }
     else if ( name == "computeTreeLengths" )
@@ -221,13 +223,13 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         std::vector<double> tree_lengths = this->value->computeTreeLengths();
         
-        ModelVector<RealPos> *rl_tree_lengths = new ModelVector<RealPos>;
+        auto rl_tree_lengths = std::make_unique<ModelVector<RealPos>>();
         for (size_t i=0; i<tree_lengths.size(); ++i)
         {
             rl_tree_lengths->push_back( tree_lengths[i] );
         }
         
-        return new RevVariable( rl_tree_lengths );
+        return new RevVariable( std::move(rl_tree_lengths) );
     }
     else if ( name == "size" || name == "getNumberSamples" )
     {
@@ -237,7 +239,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         int n = (int)this->value->size(post);
         
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if ( name == "getBurnin" )
     {
@@ -245,7 +247,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         size_t n = this->value->getBurnin();
         
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if ( name == "getTree" )
     {
@@ -259,16 +261,16 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
 
         const RevBayesCore::Tree &current_tree = this->value->objectAt( i );
         
-        Tree *rl_tree = NULL;
+        std::unique_ptr<Tree> rl_tree;
         if ( this->value->isClock() == true )
         {
-            rl_tree = new TimeTree( current_tree );
+            rl_tree = std::make_unique<TimeTree>(current_tree);
         }
         else
         {
-            rl_tree = new BranchLengthTree( current_tree );
+            rl_tree = std::make_unique<BranchLengthTree>(current_tree);
         }
-        return new RevVariable( rl_tree );
+        return new RevVariable( std::move(rl_tree) );
     }
     else if ( name == "getTopologyFrequency" )
     {
@@ -279,7 +281,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         bool verbose = valueForRevType<RlBoolean>(args[1].getVariable());
         double f = this->value->getTopologyFrequency( current_tree, verbose );
         
-        return new RevVariable( new RealPos( f ) );
+        return new RevVariable( std::make_unique<RealPos>(f) );
     }
     else if ( name == "getUniqueClades" )
     {
@@ -291,12 +293,12 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         std::vector<RevBayesCore::Clade> clades = this->value->getUniqueClades(min_clade_prob, non_trivial_only, verbose);
         
-        ModelVector<Clade> *rl_clades = new ModelVector<Clade>;
+        auto rl_clades = std::make_unique<ModelVector<Clade>>();
         for (size_t i=0; i<clades.size(); ++i)
         {
             rl_clades->push_back( clades[i] );
         }
-        return new RevVariable( rl_clades );
+        return new RevVariable( std::move(rl_clades) );
         
     }
     else if ( name == "getUniqueTrees" )
@@ -316,21 +318,21 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         if ( this->value->isClock() == true )
         {
-            ModelVector<TimeTree> *rl_trees = new ModelVector<TimeTree>;
+            auto rl_trees = std::make_unique<ModelVector<TimeTree>>();
             for (size_t i=0; i<trees.size(); ++i)
             {
                 rl_trees->push_back( trees[i] );
             }
-            return new RevVariable( rl_trees );
+            return new RevVariable( std::move(rl_trees) );
         }
         else
         {
-            ModelVector<BranchLengthTree> *rl_trees = new ModelVector<BranchLengthTree>;
+            auto rl_trees = std::make_unique<ModelVector<BranchLengthTree>>();
             for (size_t i=0; i<trees.size(); ++i)
             {
                 rl_trees->push_back( trees[i] );
             }
-            return new RevVariable( rl_trees );
+            return new RevVariable( std::move(rl_trees) );
         }
         
     }
@@ -354,7 +356,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         bool covered = coverage_code == 0 ? true : false;
         
         // no special handling needed here when the credible set is empty
-        return new RevVariable( new RlBoolean( covered ) );
+        return new RevVariable( std::make_unique<RlBoolean>(covered) );
     }
     else if ( name == "getTMRCA" )
     {
@@ -396,7 +398,7 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
             }
         }
         
-        return new RevVariable( new ModelVector<Real>( ages ) );
+        return new RevVariable( std::make_unique<ModelVector<Real>>(ages) );
     }
     else if ( name == "getTrees" )
     {
@@ -407,21 +409,21 @@ RevPtr<RevVariable> TraceTree::executeMethod(std::string const &name, const std:
         
         if ( this->value->isClock() == true )
         {
-            ModelVector<TimeTree> *rl_trees = new ModelVector<TimeTree>;
+            auto rl_trees = std::make_unique<ModelVector<TimeTree>>();
             for (size_t i=start_index; i<trees.size(); ++i)
             {
                 rl_trees->push_back( trees[i] );
             }
-            return new RevVariable( rl_trees );
+            return new RevVariable( std::move(rl_trees) );
         }
         else
         {
-            ModelVector<BranchLengthTree> *rl_trees = new ModelVector<BranchLengthTree>;
+            auto rl_trees = std::make_unique<ModelVector<BranchLengthTree>>();
             for (size_t i=start_index; i<trees.size(); ++i)
             {
                 rl_trees->push_back( trees[i] );
             }
-            return new RevVariable( rl_trees );
+            return new RevVariable( std::move(rl_trees) );
         }
         
     }

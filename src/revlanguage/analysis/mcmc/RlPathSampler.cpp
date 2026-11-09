@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlPathSampler.h"
 
@@ -82,7 +83,7 @@ RevPtr<RevVariable> PathSampler::executeMethod(std::string const &name, const st
         
         double ml = value->marginalLikelihood();
         
-        return new RevVariable( new Real( ml ) );
+        return new RevVariable( std::make_unique<Real>(ml) );
     }
     else if (name == "stdError")
     {
@@ -104,7 +105,7 @@ RevPtr<RevVariable> PathSampler::executeMethod(std::string const &name, const st
             se = value->standardError();
         }
         
-        return new RevVariable( new RealPos( se ) );
+        return new RevVariable( std::make_unique<RealPos>(se) );
     }
     
     return WorkspaceToCoreWrapperObject<RevBayesCore::PathSampler>::executeMethod( name, args, found );

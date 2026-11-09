@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -90,14 +91,14 @@ RevPtr<RevVariable> MatrixReal::executeMethod(std::string const &name, const std
         found = true;
         
         double m = this->dag_node->getValue().getMin();
-        return new RevVariable( new Real( m ) );
+        return new RevVariable( std::make_unique<Real>(m) );
     }
     else if (name == "max")
     {
         found = true;
         
         double m = this->dag_node->getValue().getMax();
-        return new RevVariable( new Real( m ) );
+        return new RevVariable( std::make_unique<Real>(m) );
     }
     else if (name == "column")
     {
@@ -106,28 +107,28 @@ RevPtr<RevVariable> MatrixReal::executeMethod(std::string const &name, const std
         int i = valueForRevType<Natural>(args[0].getVariable()) - 1;
         
         RevBayesCore::RbVector<double> m = this->dag_node->getValue().getColumn( i );
-        return new RevVariable( new ModelVector<Real>( m ) );
+        return new RevVariable( std::make_unique<ModelVector<Real>>(m) );
     }
     else if (name == "nrows")
     {
         found = true;
         
         size_t s = this->dag_node->getValue().getNumberOfRows();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "ncolumns")
     {
         found = true;
         
         size_t s = this->dag_node->getValue().getNumberOfColumns();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "size")
     {
         found = true;
         
         size_t s = this->dag_node->getValue().size();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     
     return ModelObject<RevBayesCore::MatrixReal>::executeMethod( name, args, found );

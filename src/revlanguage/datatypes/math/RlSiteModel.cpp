@@ -1,3 +1,4 @@
+#include <memory>
 #include <iosfwd>
 #include <string>
 #include <vector>
@@ -73,7 +74,7 @@ RevPtr<RevVariable> SiteModel::executeMethod(std::string const &name, const std:
         found = true;
 
         int s = dag_node->getValue().getNumberOfStates();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "rate")
     {
@@ -83,14 +84,14 @@ RevPtr<RevVariable> SiteModel::executeMethod(std::string const &name, const std:
         if (not rate)
             throw RbException()<<"Cannot call .rate() on this SiteModel: the rate is not defined.";
 
-        return new RevVariable( new RealPos( *rate ) );
+        return new RevVariable( std::make_unique<RealPos>(*rate) );
     }
     else if (name == "rootFrequencies")
     {
         found = true;
 
         auto weights = dag_node->getValue().getRootFrequencies();
-        return new RevVariable( new Simplex( weights ) );
+        return new RevVariable( std::make_unique<Simplex>(weights) );
     }
 
     ; // do nothing for now

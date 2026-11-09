@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "RlAbstractCharacterData.h"
@@ -164,7 +166,7 @@ RevPtr<RevVariable> AbstractCharacterData::executeCharacterDataMethod(std::strin
     {
         found = true;
         
-        return new RevVariable( new RlString( charDataObject->getDataType() ) );
+        return new RevVariable( std::make_unique<RlString>(charDataObject->getDataType()) );
     }
     else if ( name == "removeTaxa" )
     {
@@ -251,7 +253,7 @@ RevPtr<RevVariable> AbstractCharacterData::executeCharacterDataMethod(std::strin
         
         const std::string n = charDataObject->getFilename().string();
         
-        return new RevVariable( new RlString(n) );
+        return new RevVariable( std::make_unique<RlString>(n) );
     }
     else if (name == "isSequenceMissing")
     {
@@ -261,19 +263,19 @@ RevPtr<RevVariable> AbstractCharacterData::executeCharacterDataMethod(std::strin
         
         bool tf = charDataObject->isSequenceMissing( n );
 
-        return new RevVariable( new RlBoolean(tf) );
+        return new RevVariable( std::make_unique<RlBoolean>(tf) );
     }
     else if (name == "names" || name == "taxa")
     {
         found = true;
         
-        ModelVector<Taxon> *n = new ModelVector<Taxon>();
+        auto n = std::make_unique<ModelVector<Taxon>>();
         for (size_t i = 0; i < charDataObject->getNumberOfTaxa(); ++i)
         {
             n->push_back( charDataObject->getTaxon( i ) );
         }
         
-        return new RevVariable( n );
+        return new RevVariable( std::move(n) );
     }
     else if (name == "ntaxa") 
     {
@@ -281,7 +283,7 @@ RevPtr<RevVariable> AbstractCharacterData::executeCharacterDataMethod(std::strin
         
         int n = (int)charDataObject->getNumberOfTaxa();
         
-        return new RevVariable( new Natural(n) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "percentageMissing")
     {
@@ -291,7 +293,7 @@ RevPtr<RevVariable> AbstractCharacterData::executeCharacterDataMethod(std::strin
         
         double p = charDataObject->getPercentageMissing( n );
         
-        return new RevVariable( new Probability(p) );
+        return new RevVariable( std::make_unique<Probability>(p) );
     }
     else if (name == "size") 
     {
@@ -299,7 +301,7 @@ RevPtr<RevVariable> AbstractCharacterData::executeCharacterDataMethod(std::strin
         
         int n = (int)charDataObject->getNumberOfTaxa();
         
-        return new RevVariable( new Natural(n) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "setHomeologPhase")
     {
@@ -369,7 +371,7 @@ RevPtr<RevVariable> AbstractCharacterData::executeCharacterDataMethod(std::strin
         const std::string &n = valueForRevType<RlString>(args[0].getVariable());
         int index = (int)charDataObject->getIndexOfTaxon( n ) + 1;
         
-        return new RevVariable( new Natural(index) );
+        return new RevVariable( std::make_unique<Natural>(index) );
     }
     
     

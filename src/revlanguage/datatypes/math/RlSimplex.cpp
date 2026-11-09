@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlSimplex.h"
 
@@ -183,7 +184,7 @@ RevPtr<RevVariable> Simplex::executeMethod( std::string const &name, const std::
         found = true;
         
         // return a new RevVariable with the size of this container
-        return RevPtr<RevVariable>( new RevVariable( new Natural( size() ), "" ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(size()) , "" ) );
     }
     
     return ModelObject<RevBayesCore::Simplex>::executeMethod( name, args, found );

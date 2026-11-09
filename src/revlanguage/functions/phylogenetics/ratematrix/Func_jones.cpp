@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <iosfwd>
 
 #include "Func_jones.h"
@@ -38,9 +40,9 @@ RevPtr<RevVariable> Func_jones::execute()
     
 
     RevBayesCore::RateMatrix_Jones *rmj = new RevBayesCore::RateMatrix_Jones();
-    RateMatrix* value = new RateMatrix( rmj );
+    auto value = std::make_unique<RateMatrix>(rmj);
     
-    return new RevVariable( value );
+    return new RevVariable( std::move(value) );
 }
 
 

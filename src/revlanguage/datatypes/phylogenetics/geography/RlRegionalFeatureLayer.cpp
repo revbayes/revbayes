@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  RlRegionalFeatureLayer.cpp
 //  revbayes-tensorphylo-proj
@@ -96,7 +97,7 @@ RevPtr<RevVariable> RlRegionalFeatureLayer::executeMethod(std::string const &nam
             for (size_t i = 0; i < val[0].size(); i++) {
                 z[0].push_back((std::int64_t)val[0][i]);
             }
-            return new RevVariable( new ModelVector<ModelVector<Integer> >( z ) );
+            return new RevVariable( std::make_unique<ModelVector<ModelVector<Integer> >>(z) );
             
         } else if (relationship == "within" && type == "quantitative") {
             std::vector<std::vector<double> > val = layer.getFeatureValues();
@@ -104,7 +105,7 @@ RevPtr<RevVariable> RlRegionalFeatureLayer::executeMethod(std::string const &nam
             for (size_t i = 0; i < val[0].size(); i++) {
                 z[0].push_back((double)val[0][i]);
             }
-            return new RevVariable( new ModelVector<ModelVector<Real> >( z ) );
+            return new RevVariable( std::make_unique<ModelVector<ModelVector<Real> >>(z) );
         } else if (relationship == "between" && type == "categorical") {
             std::vector<std::vector<double> > val = layer.getFeatureValues();
             RevBayesCore::RbVector<RevBayesCore::RbVector<std::int64_t> > z;
@@ -114,14 +115,14 @@ RevPtr<RevVariable> RlRegionalFeatureLayer::executeMethod(std::string const &nam
                     z[i].push_back((std::int64_t)val[i][j]);
                 }
             }
-            return new RevVariable( new ModelVector<ModelVector<Integer> >( z ) );
+            return new RevVariable( std::make_unique<ModelVector<ModelVector<Integer> >>(z) );
         } else if (relationship == "between" && type == "quantitative") {
             std::vector<std::vector<double> > val = layer.getFeatureValues();
             RevBayesCore::RbVector<RevBayesCore::RbVector<double> > z;
             for (size_t i = 0; i < val.size(); i++) {
                 z.push_back(val[i]);
             }
-            return new RevVariable( new ModelVector<ModelVector<Real> >( z ) );
+            return new RevVariable( std::make_unique<ModelVector<ModelVector<Real> >>(z) );
         }
     }
     

@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RlHomologousCharacterData.h"
 
@@ -137,7 +139,7 @@ RevPtr<RevVariable> HomologousCharacterData::executeCharacterDataMethod(std::str
             }
         }
         
-        return new RevVariable( new ModelVector<Natural>( indices ) );
+        return new RevVariable( std::make_unique<ModelVector<Natural>>(indices) );
         
     }
     else if (name == "includeCharacter")
@@ -192,15 +194,13 @@ RevPtr<RevVariable> HomologousCharacterData::executeCharacterDataMethod(std::str
         // remember that we internally store the character indices from 0 to n-1
         // but externally represent it as 1 to n
         bool tf = charDataObject->isCharacterResolved( tIdx-1, cIdx-1 );
-        return new RevVariable( new RlBoolean(tf) );
+        return new RevVariable( std::make_unique<RlBoolean>(tf) );
     }
     else if (name == "nchar")
     {
         found = true;
         
-        Natural *numChar = new Natural( charDataObject->getNumberOfIncludedCharacters() );
-        
-        return new RevVariable( numChar );
+        return new RevVariable( std::make_unique<Natural>(charDataObject->getNumberOfIncludedCharacters()) );
     }
     
     //    else if (name == "nexcludedtaxa")

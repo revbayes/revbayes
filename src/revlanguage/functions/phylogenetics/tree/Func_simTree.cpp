@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -76,7 +77,7 @@ RevPtr<RevVariable> Func_simTree::execute( void )
     // set the ages recursively
     setAges(psi, *root);
     
-    return new RevVariable( new TimeTree( psi ) );
+    return new RevVariable( std::make_unique<TimeTree>(psi) );
 }
 
 

@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef RlNonHomologousDiscreteCharacterData_H
 #define RlNonHomologousDiscreteCharacterData_H
 
@@ -120,7 +121,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> RevLanguage::NonHomologousDiscrete
         
         const RevBayesCore::DiscreteTaxonData<typename rlType::valueType>& element = cast_to_derived< RevBayesCore::NonHomologousDiscreteCharacterData<typename rlType::valueType>& >( this->dag_node->getValue() ).getTaxonData(size_t(index.getValue()) - 1);
         
-        return new RevVariable( new DiscreteTaxonData<rlType>( new RevBayesCore::DiscreteTaxonData<typename rlType::valueType>( element ) ) );
+        return new RevVariable( std::make_unique<DiscreteTaxonData<rlType>>(new RevBayesCore::DiscreteTaxonData<typename rlType::valueType>( element )) );
     }
     
     return AbstractNonHomologousDiscreteCharacterData::executeMethod( name, args, found );

@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -168,7 +170,7 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateLHSContent( const std::shared_
                     {
                         // create a new variable for environment slot `elementIdentifier`
                         auto element = c->copyElement(i-1);
-                        RevPtr<RevVariable> theElementVar = new RevVariable( element.release() );
+                        RevPtr<RevVariable> theElementVar = new RevVariable( std::move(element) );
                         env->addVariable( elementIdentifier, theElementVar );
                         theElementVar->setName( elementIdentifier );
                     }
@@ -203,7 +205,7 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateLHSContent( const std::shared_
     if ( not env->existsVariable( identifier ) )
     {
         // create a new variable called `identifier` if the environment doesn't have one.
-        RevPtr<RevVariable> the_var = RevPtr<RevVariable>( new RevVariable( NULL ) );
+        RevPtr<RevVariable> the_var = RevPtr<RevVariable>( new RevVariable( std::unique_ptr<RevObject>{} ) );
         env->addVariable( identifier, the_var );
         the_var->setName( identifier );
     }
@@ -372,7 +374,7 @@ void SyntaxIndexOperation::updateVariable( Environment& env, const std::string &
             // free the memory of our copy
             delete func;
             
-            parentVariable->replaceRevObject( funcReturnValue->getRevObject().clone() );
+            parentVariable->replaceRevObject( std::unique_ptr<RevObject>(funcReturnValue->getRevObject().clone()) );
             
             SyntaxIndexOperation *parentExpression = dynamic_cast< SyntaxIndexOperation *>( base_variable );
             if ( parentExpression != NULL )

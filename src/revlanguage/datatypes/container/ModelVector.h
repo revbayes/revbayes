@@ -1,3 +1,4 @@
+#include <utility>
 #ifndef ModelVector_H
 #define ModelVector_H
 
@@ -305,12 +306,12 @@ RevPtr<RevVariable> ModelVector<rlType>::executeMethod( std::string const &name,
         {
             if ( v[i] == x )
             {
-                return RevPtr<RevVariable>( new RevVariable( new RlBoolean( true ), "" ) );
+                return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlBoolean>(true) , "" ) );
             }
         }
         
         // return a new RevVariable with the size of this container
-        return RevPtr<RevVariable>( new RevVariable( new RlBoolean( false ), "" ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlBoolean>(false) , "" ) );
     }
     else if ( name == "erase" )
     {
@@ -358,19 +359,19 @@ RevPtr<RevVariable> ModelVector<rlType>::executeMethod( std::string const &name,
         {
             if ( v[i] == x )
             {
-                return RevPtr<RevVariable>( new RevVariable( new Natural( i+1 ), "" ) );
+                return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(i+1) , "" ) );
             }
         }
         
         // return a new RevVariable with the size of this container
-        return RevPtr<RevVariable>( new RevVariable( new Natural( -1 ), "" ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(-1) , "" ) );
     }
     else if ( name == "size" )
     {
         found = true;
         
         // return a new RevVariable with the size of this container
-        return RevPtr<RevVariable>( new RevVariable( new Natural( size() ), "" ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(size()) , "" ) );
     }
     else if ( name == "sort" )
     {
@@ -403,8 +404,7 @@ RevPtr<RevVariable> ModelVector<rlType>::executeMethod( std::string const &name,
         found = true;
         
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
-        auto element = copyElement(index);
-        return RevPtr<RevVariable>( new RevVariable( element.release() ) );
+        return RevPtr<RevVariable>( new RevVariable( copyElement(index) ) );
     }
     
     return ModelObject<RevBayesCore::RbVector<typename rlType::valueType> >::executeMethod( name, args, found );

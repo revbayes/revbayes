@@ -1,3 +1,4 @@
+#include <memory>
 #include <iostream>
 #include <string>
 
@@ -43,7 +44,7 @@ void SyntaxDeterministicAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevV
     // of the variable returned by the rhs expression.
     if ( rhs->getName() != "" )
     {
-        lhs->replaceRevObject( rhs->getRevObject().makeIndirectReference() );
+        lhs->replaceRevObject( std::unique_ptr<RevObject>(rhs->getRevObject().makeIndirectReference()) );
     }
     else
     {
@@ -58,7 +59,7 @@ void SyntaxDeterministicAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevV
             }
         }
 
-        lhs->replaceRevObject( rhs->getRevObject().clone() );
+        lhs->replaceRevObject( std::unique_ptr<RevObject>(rhs->getRevObject().clone()) );
 
         // Ensure the DAG node is named after the variable (e.g. "a" in "a := exp(b)") so cycle errors can identify it.
         RevBayesCore::DagNode* the_node = lhs->getRevObject().getDagNode();

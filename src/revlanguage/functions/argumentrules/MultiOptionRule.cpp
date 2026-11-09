@@ -1,6 +1,7 @@
 #include "MultiOptionRule.h"
 
 #include <algorithm>
+#include <memory>
 
 #include "Argument.h"
 #include "ModelVector.h"
@@ -21,7 +22,7 @@ MultiOptionRule::MultiOptionRule(const std::string& argName, RlString* defVal, c
     std::vector<std::string> tokens;
     selected( *defVal, tokens );
     RevBayesCore::RbVector<std::string> v( tokens );
-    defaultVar = new RevVariable( new ModelVector<RlString>( v ) );
+    defaultVar = new RevVariable( std::make_unique<ModelVector<RlString>>( v ) );
 }
 
 
@@ -36,7 +37,7 @@ Argument MultiOptionRule::fitArgument( Argument& arg ) const
     std::vector<std::string> tokens;
     selected( arg.getVariable()->getRevObject(), tokens );
     RevBayesCore::RbVector<std::string> v( tokens );
-    RevPtr<RevVariable> var = new RevVariable( new ModelVector<RlString>( v ), arg.getVariable()->getName() );
+    RevPtr<RevVariable> var = new RevVariable( std::make_unique<ModelVector<RlString>>( v ), arg.getVariable()->getName() );
 
     return Argument( var, arg.getLabel(), true );
 }

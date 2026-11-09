@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <string>
@@ -89,14 +90,14 @@ RevPtr<RevVariable> MatrixRealPos::executeMethod(std::string const &name, const 
         found = true;
         
         double m = this->dag_node->getValue().getMin();
-        return new RevVariable( new RealPos( m ) );
+        return new RevVariable( std::make_unique<RealPos>(m) );
     }
     else if (name == "max")
     {
         found = true;
         
         double m = this->dag_node->getValue().getMax();
-        return new RevVariable( new RealPos( m ) );
+        return new RevVariable( std::make_unique<RealPos>(m) );
     }
     else if (name == "column")
     {
@@ -106,7 +107,7 @@ RevPtr<RevVariable> MatrixRealPos::executeMethod(std::string const &name, const 
         
         RevBayesCore::RbVector<double> m = this->dag_node->getValue().getColumn( i );
 
-        return new RevVariable( new ModelVector<RealPos>( m ) );
+        return new RevVariable( std::make_unique<ModelVector<RealPos>>(m) );
     }
     
     return MatrixReal::executeMethod( name, args, found );

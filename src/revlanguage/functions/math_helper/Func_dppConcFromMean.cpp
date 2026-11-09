@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_dppConcFromMean.h"
 
@@ -42,9 +44,7 @@ RevPtr<RevVariable> Func_dppConcFromMean::execute()
     double ne = valueForRevType<Natural>(args[1].getVariable());
 	
 	double meanCP = RevBayesCore::RbStatistics::Helper::dppConcParamFromNumTables(nc, ne);
-	RealPos* value = new RealPos( meanCP );
-
-	return new RevVariable( value );
+	return new RevVariable( std::make_unique<RealPos>(meanCP) );
 }
 
 

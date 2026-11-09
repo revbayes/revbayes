@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -200,28 +201,28 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Clade::executeMethod(std::string c
     {
         found = true;
         
-        return new RevVariable( new Natural( this->dag_node->getValue().size() ) );
+        return new RevVariable( std::make_unique<Natural>(this->dag_node->getValue().size()) );
     }
     else if (name == "getAge" )
     {
         found = true;
         
         double a = this->dag_node->getValue().getAge();
-        return new RevVariable( new RealPos( a ) );
+        return new RevVariable( std::make_unique<RealPos>(a) );
     }
     else if (name == "getCladeName" || name == "getName" )
     {
         found = true;
         
         const std::string& n = this->dag_node->getValue().getCladeName();
-        return new RevVariable( new RlString( n ) );
+        return new RevVariable( std::make_unique<RlString>(n) );
     }
     else if (name == "getNumberOfTaxaMissing" )
     {
         found = true;
         
         int n = this->dag_node->getValue().getNumberMissingTaxa();
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "getTaxonName" )
     {
@@ -229,7 +230,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Clade::executeMethod(std::string c
         int index = (int)valueForRevType<Natural>(args[0].getVariable()) - 1;
         
         std::string t = this->dag_node->getValue().getTaxonName( index );
-        return new RevVariable( new RlString( t ) );
+        return new RevVariable( std::make_unique<RlString>(t) );
     }
     else if (name == "getTaxon" )
     {
@@ -237,7 +238,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Clade::executeMethod(std::string c
         int index = (int)valueForRevType<Natural>(args[0].getVariable()) - 1;
         
         RevBayesCore::Taxon t = this->dag_node->getValue().getTaxon( index );
-        return new RevVariable( new Taxon( t ) );
+        return new RevVariable( std::make_unique<Taxon>(t) );
     }
     else if (name == "setAge" )
     {
@@ -404,7 +405,7 @@ void Clade::setConstParameter(const std::string& name, const RevPtr<const RevVar
     else if ( name == "taxonName" || (name == "" && var->getRevObject().getTypeSpec() == Taxon::getClassTypeSpec() ) )
     {
         std::string name = dagNodeForRevType<Taxon>(var)->getValue().getName();
-        const RevPtr<const RevVariable> rlName = new const RevVariable(new RlString( name )) ;
+        const RevPtr<const RevVariable> rlName = new const RevVariable(std::make_unique<RlString>(name));
         names.push_back( rlName );
     }
     else if ( name == "" && var->getRevObject().getTypeSpec() == ModelVector<Taxon>::getClassTypeSpec() )
@@ -413,11 +414,11 @@ void Clade::setConstParameter(const std::string& name, const RevPtr<const RevVar
         for (size_t i = 0; i<objectForRevType<ModelVector<Taxon>>(var).size(); ++i)
         {
             std::string name = objectForRevType<ModelVector<Taxon>>(var)[i].getSpeciesName();
-            //const RevPtr<const RevVariable> rlName = new const RevVariable(new RlString( name )) ;
+            //const RevPtr<const RevVariable> rlName = new const RevVariable(std::make_unique<RlString>(name));
             const RlString rlName  = RlString (name);
             rlvector.push_back(rlName);
         }
-        const RevPtr<const RevVariable>  rvptr = new const RevVariable(new ModelVector<RlString> (rlvector) );
+        const RevPtr<const RevVariable>  rvptr = new const RevVariable(std::make_unique<ModelVector<RlString>>(rlvector));
         names_vector.push_back( rvptr );
     }
     else if ( name == "age")

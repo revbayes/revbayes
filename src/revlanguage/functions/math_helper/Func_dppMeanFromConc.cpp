@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 //
 //  Func_exp.cpp
 //  RevBayesCore
@@ -52,8 +54,7 @@ RevPtr<RevVariable> Func_dppMeanFromConc::execute()
 	
 	double numCat = RevBayesCore::RbStatistics::Helper::dppExpectNumTableFromConcParam(cp, ne);
 	
-	RealPos* value = new RealPos( numCat );
-	return new RevVariable( value );
+	return new RevVariable( std::make_unique<RealPos>(numCat) );
 }
 
 
