@@ -7,8 +7,10 @@
 #include "SimpleProposal.h"
 #include "TypedDagNode.h"
 
+#include <memory>
 #include <ostream>
 #include <string>
+#include <utility>
 
 namespace RevLanguage {
     
@@ -26,7 +28,7 @@ namespace RevLanguage {
         
     public:
         
-        Move_DPPTableValueUpdate(RevBayesCore::SimpleProposal<typename valType::valueType>* tmp);                                                                                                         //!< Default constructor
+        Move_DPPTableValueUpdate(std::shared_ptr<const RevBayesCore::SimpleProposal<typename valType::valueType>> tmp);
         
         // Basic utility functions
         virtual Move_DPPTableValueUpdate*           clone(void) const;                                                                              //!< Clone the object
@@ -43,7 +45,8 @@ namespace RevLanguage {
         void                                        setConstParameter(const std::string& name, const RevPtr<const RevVariable> &var);               //!< Set member variable
         
         RevPtr<const RevVariable>                   x;                                                                                              //!< The variable holding the real valued vector.
-        RevBayesCore::SimpleProposal<typename valType::valueType>*  template_proposal;
+        // Wrapper copies share this read-only prototype; each working move clones its own proposal.
+        std::shared_ptr<const RevBayesCore::SimpleProposal<typename valType::valueType>> template_proposal;
     };
     
 }
@@ -65,8 +68,9 @@ namespace RevLanguage {
 using namespace RevLanguage;
 
 template <class valType>
-Move_DPPTableValueUpdate<valType>::Move_DPPTableValueUpdate( RevBayesCore::SimpleProposal<typename valType::valueType>* tmp) : Move(),
-    template_proposal( tmp )
+Move_DPPTableValueUpdate<valType>::Move_DPPTableValueUpdate(
+    std::shared_ptr<const RevBayesCore::SimpleProposal<typename valType::valueType>> tmp) : Move(),
+    template_proposal( std::move(tmp) )
 {
     
 }
