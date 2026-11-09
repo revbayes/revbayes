@@ -7,6 +7,7 @@
 
 #include <iostream>
 #include <list>
+#include <memory>
 #include <utility>
 
 
@@ -67,8 +68,8 @@ namespace RevLanguage {
     class SyntaxFunctionCall : public SyntaxElement {
 
     public:
-        SyntaxFunctionCall(const std::string &n, std::list<SyntaxLabeledExpr*>* args);                                  //!< Standard function
-        SyntaxFunctionCall(SyntaxVariable*  var, const std::string &n, std::list<SyntaxLabeledExpr*>* args);            //!< Member function
+        SyntaxFunctionCall(const std::string &n, std::list<std::unique_ptr<SyntaxLabeledExpr>> args);                                  //!< Standard function
+        SyntaxFunctionCall(std::unique_ptr<SyntaxVariable> var, const std::string &n, std::list<std::unique_ptr<SyntaxLabeledExpr>> args);            //!< Member function
         SyntaxFunctionCall(const SyntaxFunctionCall& x);                                                                //!< Copy constructor
 	    
         virtual                            ~SyntaxFunctionCall();                                                       //!< Destructor
@@ -82,9 +83,8 @@ namespace RevLanguage {
         // Regular functions
         const std::string&                  getFunctionName(void) const { return function_name; }                       //!< Get function name
         RevPtr<RevVariable>                 evaluateContent(const std::shared_ptr<Environment>& env, bool dynamic=false);   //!< Get semantic value
-        void                                setBaseVariable(SyntaxElement* var) { base_variable = var; }                //!< Set base variable
-        std::pair<int,int>                  pipeAddArgPlaceholder(SyntaxElement* piped_arg);                            //!< Add first argument from pipe
-        void                                pipeAddArg(SyntaxElement* piped_arg);                                       //!< Add first argument from pipe
+        void                                setBaseVariable(std::unique_ptr<SyntaxElement> var) { base_variable = std::move(var); }                //!< Set base variable
+        void                                pipeAddArg(std::unique_ptr<SyntaxElement> piped_arg);                                       //!< Add first argument from pipe
         bool                                isConstExpression(void) const;                                              //!< Is this a constant expression?
         bool                                isFunctionSafe(const Environment&       env,
                                                            std::set<std::string>&   localVars) const;                   //!< Is this element safe in a function?
@@ -92,9 +92,9 @@ namespace RevLanguage {
 
     protected:
         
-        std::list<SyntaxLabeledExpr*>*      arguments;                                                                  //!< The arguments passed to the function
+        std::list<std::unique_ptr<SyntaxLabeledExpr>>      arguments;                                                                  //!< The arguments passed to the function
         std::string                         function_name;                                                               //!< The name of the function
-        SyntaxElement*                      base_variable;                                                               //!< Variable holding member function
+        std::unique_ptr<SyntaxElement>       base_variable;                                                               //!< Variable holding member function
 
     };
     

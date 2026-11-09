@@ -195,7 +195,7 @@ union YYSTYPE
     RevLanguage::SyntaxLabeledExpr*                 syntaxLabeledExpr;
     RevLanguage::SyntaxFormal*                      syntaxFormal;
     std::list<std::unique_ptr<RevLanguage::SyntaxElement>>*         syntaxElementList;
-    std::list<RevLanguage::SyntaxLabeledExpr*>*     argumentList;
+    std::list<std::unique_ptr<RevLanguage::SyntaxLabeledExpr>>*     argumentList;
     std::list<std::unique_ptr<RevLanguage::SyntaxFormal>>*          formalList;
 
 #line 202 "./grammar.tab.h"

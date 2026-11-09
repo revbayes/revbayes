@@ -72,7 +72,7 @@ extern char *yytext;
 
 /* The function yyerror handles errors. It is defined below. */
 int yyerror(const char *);
-RevLanguage::SyntaxElement* xxpipe(RevLanguage::SyntaxElement* arg, RevLanguage::SyntaxElement* fxnCallE);
+std::unique_ptr<RevLanguage::SyntaxElement> xxpipe(std::unique_ptr<RevLanguage::SyntaxElement> arg, std::unique_ptr<RevLanguage::SyntaxElement> fxnCallE);
 
 /* We use the global parser to execute the syntax tree */
 Parser& parser = Parser::getParser();
@@ -99,7 +99,7 @@ Parser& parser = Parser::getParser();
     RevLanguage::SyntaxLabeledExpr*                 syntaxLabeledExpr;
     RevLanguage::SyntaxFormal*                      syntaxFormal;
     std::list<std::unique_ptr<RevLanguage::SyntaxElement>>*         syntaxElementList;
-    std::list<RevLanguage::SyntaxLabeledExpr*>*     argumentList;
+    std::list<std::unique_ptr<RevLanguage::SyntaxLabeledExpr>>*     argumentList;
     std::list<std::unique_ptr<RevLanguage::SyntaxFormal>>*          formalList;
 };
 
@@ -146,7 +146,7 @@ Parser& parser = Parser::getParser();
 
 /* Destructors */
 %destructor { delete $$; } elementList optElements stmts stmtList memberDefs
-%destructor { for (std::list<SyntaxLabeledExpr*>::iterator it=$$->begin(); it != $$->end(); it++) { SyntaxLabeledExpr* theElement = *it; delete theElement; }; delete ($$); } argumentList optArguments vectorList vector
+%destructor { delete $$; } argumentList optArguments vectorList vector
 %destructor { delete $$; } formalList optFormals
 %destructor { delete ($$); } identifier typeSpec optDims dimList 
 %destructor { delete ($$); } variable functionCall fxnCall argument formal constant
@@ -369,7 +369,10 @@ prog    :       END_OF_INPUT
 expression  :   constant                    { $$ = $1; }
             |   PIPE_PLACEHOLDER            { $$ = new SyntaxPipePlaceholder(); }
 
-            |   vector                      { $$ = new SyntaxFunctionCall("v", $1); }
+            |   vector                      {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($1, nullptr));
+                    $$ = new SyntaxFunctionCall("v", std::move(*args));
+                }
 
             |   '(' expression ')'          { $$ = $2; }
 
@@ -523,7 +526,11 @@ expression  :   constant                    { $$ = $1; }
                     $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Or2, std::move(lhs), std::move(rhs));
                 }
 
-            |   expression PIPE expression  { $$ = xxpipe($1, $3); }
+            |   expression PIPE expression  {
+                    std::unique_ptr<SyntaxElement> arg(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> call(std::exchange($3, nullptr));
+                    $$ = xxpipe(std::move(arg), std::move(call)).release();
+                }
 
             |   arrowAssign                 { $$ = $1; }
             |   equationAssign              { $$ = $1; }
@@ -683,8 +690,7 @@ variable    :   identifier optElements
                     std::unique_ptr<SyntaxElement> receiver(std::exchange($1, nullptr));
                     std::unique_ptr<SyntaxFunctionCall> call(std::exchange($3, nullptr));
                     std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($4, nullptr));
-                    // Temporary raw transfer until function-call receiver ownership is migrated.
-                    call->setBaseVariable(receiver.release());
+                    call->setBaseVariable(std::move(receiver));
                     std::unique_ptr<SyntaxElement> variable = std::move(call);
                     for (auto& index : *indices)
                         variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
@@ -722,8 +728,9 @@ elementList :   '[' expression ']'              {
 
 fxnCall     :   identifier '(' optArguments ')'
                 {
-                    $$ = new SyntaxFunctionCall(*$1, $3);
-                    delete $1;
+                    std::unique_ptr<std::string> name(std::exchange($1, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($3, nullptr));
+                    $$ = new SyntaxFunctionCall(*name, std::move(*args));
                 }
             ;
 
@@ -739,26 +746,40 @@ functionCall    :   fxnCall
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting member call in syntax tree\n");
 #endif
-                        $3->setBaseVariable($1);
-                        $$ = $3;
+                        std::unique_ptr<SyntaxElement> receiver(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxFunctionCall> call(std::exchange($3, nullptr));
+                        call->setBaseVariable(std::move(receiver));
+                        $$ = call.release();
                     }
                 |   functionCall '.' fxnCall
                     {
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting member call in syntax tree\n");
 #endif
-                        $3->setBaseVariable($1);
-                        $$ = $3;
+                        std::unique_ptr<SyntaxElement> receiver(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxFunctionCall> call(std::exchange($3, nullptr));
+                        call->setBaseVariable(std::move(receiver));
+                        $$ = call.release();
                     }
                 ;
 
 
-optArguments    :   /* empty */             { $$ = new std::list<SyntaxLabeledExpr*>(); }
+optArguments    :   /* empty */             { $$ = new std::list<std::unique_ptr<SyntaxLabeledExpr>>(); }
                 |   argumentList            { $$ = $1; }
                 ;
 
-argumentList    :   argument                    { $$ = new std::list<SyntaxLabeledExpr*>(1,$1); }
-                |   argumentList ',' argument   { $1->push_back($3); $$ = $1; }
+argumentList    :   argument                    {
+                    std::unique_ptr<SyntaxLabeledExpr> argument(std::exchange($1, nullptr));
+                    auto args = std::make_unique<std::list<std::unique_ptr<SyntaxLabeledExpr>>>();
+                    args->push_back(std::move(argument));
+                    $$ = args.release();
+                }
+                |   argumentList ',' argument   {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxLabeledExpr> argument(std::exchange($3, nullptr));
+                    args->push_back(std::move(argument));
+                    $$ = args.release();
+                }
                 ;
 
 argument   :    expression
@@ -766,15 +787,17 @@ argument   :    expression
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting unlabeled argument in syntax tree\n");
 #endif
-                    $$ = new SyntaxLabeledExpr( "", $1);
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($1, nullptr));
+                    $$ = new SyntaxLabeledExpr("", std::move(expression));
                 }
             |   identifier EQUAL expression
                 { 
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting labeled argument in syntax tree\n");
 #endif
-                    $$ = new SyntaxLabeledExpr(*$1, $3);
-                    delete $1;
+                    std::unique_ptr<std::string> label(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($3, nullptr));
+                    $$ = new SyntaxLabeledExpr(*label, std::move(expression));
                 }
             ;
 
@@ -1054,10 +1077,18 @@ identifier  :   NAME    { $$ = new std::string($1); }
 vector      :   '[' vectorList ']'      { $$ = $2; }
             ;
 
-vectorList  :   vectorList ',' expression   { $1->push_back(new SyntaxLabeledExpr( "", $3) ); $$ = $1; }
+vectorList  :   vectorList ',' expression   {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($3, nullptr));
+                    args->push_back(std::make_unique<SyntaxLabeledExpr>("", std::move(expression)));
+                    $$ = args.release();
+                }
             |   expression
                 {
-                $$ = new std::list<SyntaxLabeledExpr*>(1, new SyntaxLabeledExpr("", $1) );
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($1, nullptr));
+                    auto args = std::make_unique<std::list<std::unique_ptr<SyntaxLabeledExpr>>>();
+                    args->push_back(std::make_unique<SyntaxLabeledExpr>("", std::move(expression)));
+                    $$ = args.release();
                 }
             ;
 
@@ -1175,17 +1206,16 @@ int yyerror(const char *msg)
     return 1;
 }
 
-RevLanguage::SyntaxElement* xxpipe(RevLanguage::SyntaxElement* arg,
-                                   RevLanguage::SyntaxElement* fxnCallE)
+// Own both sides while validating and rewriting a pipe, including rejected expressions.
+std::unique_ptr<RevLanguage::SyntaxElement> xxpipe(std::unique_ptr<RevLanguage::SyntaxElement> arg,
+                                                std::unique_ptr<RevLanguage::SyntaxElement> fxnCallE)
 {
-    if (auto fxnCall = dynamic_cast<RevLanguage::SyntaxFunctionCall*>(fxnCallE))
+    if (auto fxnCall = dynamic_cast<RevLanguage::SyntaxFunctionCall*>(fxnCallE.get()))
     {
-        fxnCall->pipeAddArg(arg);
+        fxnCall->pipeAddArg(std::move(arg));
     }
     else
     {
-        delete arg;
-        delete fxnCallE;
         throw RbException("The pipe operator requires a function call as RHS.");
     }
 
