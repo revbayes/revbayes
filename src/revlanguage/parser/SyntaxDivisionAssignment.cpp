@@ -21,7 +21,7 @@ using namespace RevLanguage;
  * \param[in]   lhsExpr     The left-hand side expression.
  * \param[in]   rhsExpr     The right-hand side expression.
  */
-SyntaxDivisionAssignment::SyntaxDivisionAssignment( SyntaxElement* lhsExpr, SyntaxElement* rhsExpr ) : SyntaxAssignment(lhsExpr,rhsExpr)
+SyntaxDivisionAssignment::SyntaxDivisionAssignment( std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr ) : SyntaxAssignment(std::move(lhsExpr), std::move(rhsExpr))
 {
     
 }

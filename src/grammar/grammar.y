@@ -542,7 +542,9 @@ arrowAssign     :   expression ARROW_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting arrow assignment (ARROW_ASSIGN) in syntax tree\n");
 #endif
-                        $$ = new SyntaxConstantAssignment($1, $3);
+                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                        $$ = new SyntaxConstantAssignment(std::move(lhs), std::move(rhs));
                     }
                 ;
 
@@ -551,7 +553,9 @@ tildeAssign     :   expression TILDE_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting tilde assignment (TILDE_ASSIGN) in syntax tree\n");
 #endif
-                        $$ = new SyntaxStochasticAssignment($1, $3);
+                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                        $$ = new SyntaxStochasticAssignment(std::move(lhs), std::move(rhs));
                     }
                 ;
 
@@ -560,7 +564,9 @@ equationAssign  :   expression EQUATION_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting equation assignment (EQUATION_ASSIGN) in syntax tree\n");
 #endif
-                        $$ = new SyntaxDeterministicAssignment($1, $3); 
+                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                        $$ = new SyntaxDeterministicAssignment(std::move(lhs), std::move(rhs)); 
                     }
                 ;
 
@@ -569,7 +575,9 @@ workspaceAssign :   expression EQUAL expression
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting workspace assignment (WORKSPACE_ASSIGN) in syntax tree\n");
 #endif
-                        $$ = new SyntaxWorkspaceVariableAssignment($1, $3);
+                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                        $$ = new SyntaxWorkspaceVariableAssignment(std::move(lhs), std::move(rhs));
                     }
                 ;
 
@@ -578,7 +586,9 @@ referenceAssign :   expression REFERENCE_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting reference assignment (REFERENCE_ASSIGN) in syntax tree\n");
 #endif
-                        $$ = new SyntaxReferenceAssignment($1, $3);
+                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                        $$ = new SyntaxReferenceAssignment(std::move(lhs), std::move(rhs));
                     }
                 ;
 
@@ -587,7 +597,9 @@ additionAssign  :   expression ADDITION_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting addition assignment (ADDITION_ASSIGN) in syntax tree\n");
 #endif
-                        $$ = new SyntaxAdditionAssignment($1, $3); 
+                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                        $$ = new SyntaxAdditionAssignment(std::move(lhs), std::move(rhs)); 
                     }
                 ;
 
@@ -596,7 +608,9 @@ subtractionAssign   :   expression SUBTRACTION_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                             printf("Parser inserting subtraction assignment (SUBTRACTION_ASSIGN) in syntax tree\n");
 #endif
-                            $$ = new SyntaxSubtractionAssignment($1, $3); 
+                            std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                            std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                            $$ = new SyntaxSubtractionAssignment(std::move(lhs), std::move(rhs)); 
                         }
                     ;
 
@@ -605,7 +619,9 @@ multiplicationAssign    :   expression MULTIPLICATION_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                                 printf("Parser inserting multiplication assignment (MULTIPLICATION_ASSIGN) in syntax tree\n");
 #endif
-                                $$ = new SyntaxMultiplicationAssignment($1, $3); 
+                                std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                                std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                                $$ = new SyntaxMultiplicationAssignment(std::move(lhs), std::move(rhs)); 
                             }
                         ;
 
@@ -614,7 +630,9 @@ divisionAssign  :   expression DIVISION_ASSIGN expression
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting division assignment (DIVISION_ASSIGN) in syntax tree\n");
 #endif
-                        $$ = new SyntaxDivisionAssignment($1, $3); 
+                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
+                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
+                        $$ = new SyntaxDivisionAssignment(std::move(lhs), std::move(rhs)); 
                     }
                 ;
 

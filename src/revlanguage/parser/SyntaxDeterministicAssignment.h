@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxDeterministicAssignment_H
 #define SyntaxDeterministicAssignment_H
 
@@ -44,7 +45,7 @@ namespace RevLanguage {
     class SyntaxDeterministicAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxDeterministicAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                                      //!< Basic constructor
+        SyntaxDeterministicAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                                      //!< Basic constructor
 
 	    virtual                             ~SyntaxDeterministicAssignment();                                               //!< Destructor
         

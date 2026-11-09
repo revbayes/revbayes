@@ -17,7 +17,7 @@ using namespace RevLanguage;
  * Basic constructor from lhs expression and
  * rhs expression.
  */
-SyntaxStochasticAssignment::SyntaxStochasticAssignment( SyntaxElement* lhsExpr, SyntaxElement* rhsExpr ) : SyntaxAssignment(lhsExpr,rhsExpr)
+SyntaxStochasticAssignment::SyntaxStochasticAssignment( std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr ) : SyntaxAssignment(std::move(lhsExpr), std::move(rhsExpr))
 {
     
 }

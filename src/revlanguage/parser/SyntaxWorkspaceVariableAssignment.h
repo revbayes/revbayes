@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxWorkspaceVariableAssignment_H
 #define SyntaxWorkspaceVariableAssignment_H
 
@@ -37,7 +38,7 @@ namespace RevLanguage {
     class SyntaxWorkspaceVariableAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxWorkspaceVariableAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                          //!< Basic constructor
+        SyntaxWorkspaceVariableAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                          //!< Basic constructor
         
         virtual                                 ~SyntaxWorkspaceVariableAssignment();                               //!< Destructor
         

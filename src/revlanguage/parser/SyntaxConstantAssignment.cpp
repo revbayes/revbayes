@@ -16,7 +16,7 @@ namespace RevLanguage { class SyntaxElement; }
 using namespace RevLanguage;
 
 /** Basic constructor from lef-hand side and right-hand side expressions */
-SyntaxConstantAssignment::SyntaxConstantAssignment( SyntaxElement* lhsExpr, SyntaxElement* rhsExpr ) : SyntaxAssignment(lhsExpr, rhsExpr)
+SyntaxConstantAssignment::SyntaxConstantAssignment( std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr ) : SyntaxAssignment(std::move(lhsExpr), std::move(rhsExpr))
 {
     
 }

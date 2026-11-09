@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxSubtractionAssignment_H
 #define SyntaxSubtractionAssignment_H
 
@@ -35,7 +36,7 @@ namespace RevLanguage {
     class SyntaxSubtractionAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxSubtractionAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                        //!< Standard constructor
+        SyntaxSubtractionAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                        //!< Standard constructor
 	    virtual                            ~SyntaxSubtractionAssignment();                                  //!< Destructor
         
         // Basic utility functions
