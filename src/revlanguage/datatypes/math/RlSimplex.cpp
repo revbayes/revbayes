@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include "RlSimplex.h"
@@ -280,8 +281,8 @@ std::unique_ptr<RevObject> Simplex::copyElement(size_t idx) const
  */
 void Simplex::initMethods( void )
 {
-	ArgumentRules* sizeArgRules = new ArgumentRules();
-	this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
+	ArgumentRules sizeArgRules;
+	this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(sizeArgRules)) );
 
 }
 

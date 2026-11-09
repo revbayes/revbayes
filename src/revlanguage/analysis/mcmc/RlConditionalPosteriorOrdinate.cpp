@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include "RlConditionalPosteriorOrdinate.h"
@@ -30,11 +31,11 @@ using namespace RevLanguage;
 ConditionalPosteriorOrdinate::ConditionalPosteriorOrdinate() : WorkspaceToCoreWrapperObject<RevBayesCore::ConditionalPosteriorOrdinate>()
 {
 
-    ArgumentRules* cpo_arg_rules = new ArgumentRules();
-    cpo_arg_rules->push_back( std::make_shared<const ArgumentRule>("counts", ModelVector<RealPos>::getClassTypeSpec(), "The number of observation for each site (if a site pattern was observed multiple times and we compressed the data).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<RealPos>>() ) );
-    cpo_arg_rules->push_back( std::make_shared<const ArgumentRule>("log", RlBoolean::getClassTypeSpec(), "Whether the probabilities were stored as log values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-    cpo_arg_rules->push_back( std::make_shared<const ArgumentRule>("folded", RlBoolean::getClassTypeSpec(), "Whether the actual observed data are folded.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("predictiveProbability", Real::getClassTypeSpec(), cpo_arg_rules) );
+    ArgumentRules cpo_arg_rules;
+    cpo_arg_rules.push_back( std::make_shared<const ArgumentRule>("counts", ModelVector<RealPos>::getClassTypeSpec(), "The number of observation for each site (if a site pattern was observed multiple times and we compressed the data).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<RealPos>>() ) );
+    cpo_arg_rules.push_back( std::make_shared<const ArgumentRule>("log", RlBoolean::getClassTypeSpec(), "Whether the probabilities were stored as log values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+    cpo_arg_rules.push_back( std::make_shared<const ArgumentRule>("folded", RlBoolean::getClassTypeSpec(), "Whether the actual observed data are folded.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("predictiveProbability", Real::getClassTypeSpec(), std::move(cpo_arg_rules)) );
 
 }
 

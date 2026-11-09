@@ -1,3 +1,5 @@
+#include <utility>
+#include "ArgumentRules.h"
 #ifndef MemberProcedure_H
 #define MemberProcedure_H
 
@@ -29,11 +31,11 @@ namespace RevLanguage {
     class MemberProcedure : public Procedure, public MemberMethod {
         
     public:
-        MemberProcedure(const std::string &name, const TypeSpec retType, ArgumentRules* argRules);                                               //!< Constructor
-        MemberProcedure(const MemberProcedure &mp);
-        virtual                                            ~MemberProcedure();
+        MemberProcedure(const std::string &name, const TypeSpec retType, ArgumentRules argRules);                                               //!< Constructor
+        MemberProcedure(const MemberProcedure &mp) = default;
+        virtual                                            ~MemberProcedure() = default;
         
-        MemberProcedure&                                    operator=(const MemberProcedure &mp);
+        MemberProcedure&                                    operator=(const MemberProcedure &mp) = default;
         
         // Basic utility functions
         MemberProcedure*                                    clone(void) const;                                                          //!< Clone the object
@@ -53,7 +55,7 @@ namespace RevLanguage {
     protected:
 
         
-        ArgumentRules*                                      argument_rules;                                                              //!< Argument rules (different for different member functions)
+        ArgumentRules                                      argument_rules;                                                              //!< Argument rules (different for different member functions)
         std::string                                         proc_name;
         RevPtr<RevVariable>                                 object;                                                                     //!< The member object to which this function belongs (we do not own the member object because of cyclic ownership)
         TypeSpec                                            return_type;                                                                 //!< Return type (different for different member functions)

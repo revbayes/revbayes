@@ -43,34 +43,34 @@ MethodTable HomologousCharacterData::getCharacterDataMethods( void ) const
     
     MethodTable methods = AbstractCharacterData::getCharacterDataMethods();
     
-    ArgumentRules* ncharArgRules                = new ArgumentRules();
-    ArgumentRules* excludeallArgRules           = new ArgumentRules();
-    ArgumentRules* includeallArgRules           = new ArgumentRules();
-    ArgumentRules* excludecharArgRules          = new ArgumentRules();
-    ArgumentRules* excludecharArgRules2         = new ArgumentRules();
-    ArgumentRules* includecharArgRules          = new ArgumentRules();
-    ArgumentRules* includecharArgRules2         = new ArgumentRules();
-    ArgumentRules* isResolvedArgRules           = new ArgumentRules();
-    ArgumentRules* getIncludedCharacterIndicesArgRules = new ArgumentRules();
+    ArgumentRules ncharArgRules;
+    ArgumentRules excludeallArgRules;
+    ArgumentRules includeallArgRules;
+    ArgumentRules excludecharArgRules;
+    ArgumentRules excludecharArgRules2;
+    ArgumentRules includecharArgRules;
+    ArgumentRules includecharArgRules2;
+    ArgumentRules isResolvedArgRules;
+    ArgumentRules getIncludedCharacterIndicesArgRules;
 
     
-    excludecharArgRules->push_back(         std::make_shared<const ArgumentRule>("pos"        , Natural::getClassTypeSpec()              , "The position of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    excludecharArgRules2->push_back(        std::make_shared<const ArgumentRule>(""           , ModelVector<Natural>::getClassTypeSpec() , "A vector of character positions.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    includecharArgRules->push_back(         std::make_shared<const ArgumentRule>(""           , Natural::getClassTypeSpec()              , "The position of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    includecharArgRules2->push_back(        std::make_shared<const ArgumentRule>(""           , ModelVector<Natural>::getClassTypeSpec() , "A vector of character positions.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    isResolvedArgRules->push_back(          std::make_shared<const ArgumentRule>("taxonIndex" , Natural::getClassTypeSpec()              , "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    isResolvedArgRules->push_back(          std::make_shared<const ArgumentRule>("charIndex"  , Natural::getClassTypeSpec()              , "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    excludecharArgRules.push_back(         std::make_shared<const ArgumentRule>("pos"        , Natural::getClassTypeSpec()              , "The position of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    excludecharArgRules2.push_back(        std::make_shared<const ArgumentRule>(""           , ModelVector<Natural>::getClassTypeSpec() , "A vector of character positions.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    includecharArgRules.push_back(         std::make_shared<const ArgumentRule>(""           , Natural::getClassTypeSpec()              , "The position of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    includecharArgRules2.push_back(        std::make_shared<const ArgumentRule>(""           , ModelVector<Natural>::getClassTypeSpec() , "A vector of character positions.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    isResolvedArgRules.push_back(          std::make_shared<const ArgumentRule>("taxonIndex" , Natural::getClassTypeSpec()              , "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    isResolvedArgRules.push_back(          std::make_shared<const ArgumentRule>("charIndex"  , Natural::getClassTypeSpec()              , "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     
-    methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(),         ncharArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("excludeCharacter", RlUtils::Void,            excludecharArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("excludeCharacter", RlUtils::Void,            excludecharArgRules2) );
-    methods.addFunction( std::make_unique<MemberProcedure>("excludeAll", RlUtils::Void,                  excludeallArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("getIncludedCharacterIndices", ModelVector<Natural>::getClassTypeSpec(), getIncludedCharacterIndicesArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("includeCharacter", RlUtils::Void,            includecharArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("includeCharacter", RlUtils::Void,            includecharArgRules2) );
-    methods.addFunction( std::make_unique<MemberProcedure>("includeAll", RlUtils::Void,                  includeallArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("isResolved", RlBoolean::getClassTypeSpec(),  isResolvedArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(), std::move(ncharArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeCharacter", RlUtils::Void, std::move(excludecharArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeCharacter", RlUtils::Void, std::move(excludecharArgRules2)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeAll", RlUtils::Void, std::move(excludeallArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getIncludedCharacterIndices", ModelVector<Natural>::getClassTypeSpec(), std::move(getIncludedCharacterIndicesArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeCharacter", RlUtils::Void, std::move(includecharArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeCharacter", RlUtils::Void, std::move(includecharArgRules2)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeAll", RlUtils::Void, std::move(includeallArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("isResolved", RlBoolean::getClassTypeSpec(), std::move(isResolvedArgRules)) );
     
     
     return methods;

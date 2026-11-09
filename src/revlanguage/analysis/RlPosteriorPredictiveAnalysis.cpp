@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -30,9 +31,9 @@ using namespace RevLanguage;
 PosteriorPredictiveAnalysis::PosteriorPredictiveAnalysis() : WorkspaceToCoreWrapperObject<RevBayesCore::PosteriorPredictiveAnalysis>()
 {
     
-    ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( std::make_shared<const ArgumentRule>("generations", Natural::getClassTypeSpec(), "The number of generation to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
+    ArgumentRules runArgRules;
+    runArgRules.push_back( std::make_shared<const ArgumentRule>("generations", Natural::getClassTypeSpec(), "The number of generation to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(runArgRules)) );
     
 //    ArgumentRules* burninArgRules = new ArgumentRules();
 //    burninArgRules->push_back( new ArgumentRule("generations"   , Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );

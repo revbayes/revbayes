@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include "RlPosteriorPredictiveSimulation.h"
@@ -31,9 +32,9 @@ using namespace RevLanguage;
 PosteriorPredictiveSimulation::PosteriorPredictiveSimulation() : WorkspaceToCoreWrapperObject<RevBayesCore::PosteriorPredictiveSimulation>()
 {
     
-    ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( std::make_shared<const ArgumentRule>("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
+    ArgumentRules runArgRules;
+    runArgRules.push_back( std::make_shared<const ArgumentRule>("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(runArgRules)) );
     
 }
 
@@ -41,9 +42,9 @@ PosteriorPredictiveSimulation::PosteriorPredictiveSimulation() : WorkspaceToCore
 PosteriorPredictiveSimulation::PosteriorPredictiveSimulation(const RevBayesCore::PosteriorPredictiveSimulation &m) : WorkspaceToCoreWrapperObject<RevBayesCore::PosteriorPredictiveSimulation>( new RevBayesCore::PosteriorPredictiveSimulation( m ) )
 {
     
-    ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( std::make_shared<const ArgumentRule>("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
+    ArgumentRules runArgRules;
+    runArgRules.push_back( std::make_shared<const ArgumentRule>("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(runArgRules)) );
     
     
 }

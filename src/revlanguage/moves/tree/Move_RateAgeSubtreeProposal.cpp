@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -34,14 +35,14 @@ Move_RateAgeSubtreeProposal::Move_RateAgeSubtreeProposal() : Move()
 {
     
     // first, the argument rules
-    ArgumentRules* addModelVectorArgRules           = new ArgumentRules();
+    ArgumentRules addModelVectorArgRules;
 //    ArgumentRules* removeModelVectorArgRules        = new ArgumentRules();
     
-    addModelVectorArgRules->push_back(              std::make_shared<const ArgumentRule>( "var"        , ModelVector<RealPos>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+    addModelVectorArgRules.push_back(              std::make_shared<const ArgumentRule>( "var"        , ModelVector<RealPos>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
 //    removeModelVectorArgRules->push_back(           new ArgumentRule( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
     
     // finally, create the methods
-    methods.addFunction( std::make_unique<MemberProcedure>("addRates",    RlUtils::Void, addModelVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addRates",    RlUtils::Void, std::move(addModelVectorArgRules)) );
 //    methods.addFunction( new MemberProcedure( "removeRates", RlUtils::Void, removeModelVectorArgRules) );
     
 }

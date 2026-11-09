@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 
 #include "RevTypeUtilities.h"
@@ -42,25 +43,25 @@ using std::string;
 Model::Model() : WorkspaceToCoreWrapperObject<RevBayesCore::Model>()
 {
  
-    auto* dotArgRules = new ArgumentRules();
-    dotArgRules->push_back( std::make_shared<const ArgumentRule>("file", RlString::getClassTypeSpec(), "The name of the file where to save the model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    dotArgRules->push_back( std::make_shared<const ArgumentRule>("verbose", RlBoolean::getClassTypeSpec(), "Verbose output?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-    dotArgRules->push_back( std::make_shared<const ArgumentRule>("bg", RlString::getClassTypeSpec(), "The background color.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("lavenderblush2") ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("graph", RlUtils::Void, dotArgRules) );
+    ArgumentRules dotArgRules;
+    dotArgRules.push_back( std::make_shared<const ArgumentRule>("file", RlString::getClassTypeSpec(), "The name of the file where to save the model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    dotArgRules.push_back( std::make_shared<const ArgumentRule>("verbose", RlBoolean::getClassTypeSpec(), "Verbose output?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    dotArgRules.push_back( std::make_shared<const ArgumentRule>("bg", RlString::getClassTypeSpec(), "The background color.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("lavenderblush2") ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("graph", RlUtils::Void, std::move(dotArgRules)) );
 
-    auto* ignoreDataRules = new ArgumentRules();
-    ignoreDataRules->push_back( std::make_shared<const Ellipsis>( "Clamped variables to ignore.", RevObject::getClassTypeSpec() ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("ignoreData", RlUtils::Void, ignoreDataRules) );
+    ArgumentRules ignoreDataRules;
+    ignoreDataRules.push_back( std::make_shared<const Ellipsis>( "Clamped variables to ignore.", RevObject::getClassTypeSpec() ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("ignoreData", RlUtils::Void, std::move(ignoreDataRules)) );
 
-    auto ignoreAllDataRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("ignoreAllData", RlUtils::Void, ignoreAllDataRules) );
+    ArgumentRules ignoreAllDataRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("ignoreAllData", RlUtils::Void, std::move(ignoreAllDataRules)) );
 
     // model() clones the DAG, so here we actually return the log-probability of the clone of the requested variable
-    auto* lnProbRules = new ArgumentRules();
-    lnProbRules->push_back( std::make_shared<const ArgumentRule>("x", RevObject::getClassTypeSpec(),
+    ArgumentRules lnProbRules;
+    lnProbRules.push_back( std::make_shared<const ArgumentRule>("x", RevObject::getClassTypeSpec(),
         "A variable in the model whose log-probability is to be returned.", ArgumentRule::BY_CONSTANT_REFERENCE,
         ArgumentRule::ANY) );
-    methods.addFunction( std::make_unique<MemberProcedure>("lnProbability", Real::getClassTypeSpec(), lnProbRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("lnProbability", Real::getClassTypeSpec(), std::move(lnProbRules)) );
 }
 
 

@@ -171,13 +171,13 @@ const TypeSpec& MaximumLikelihoodAnalysis::getTypeSpec( void ) const
 void MaximumLikelihoodAnalysis::initializeMethods()
 {
     
-    ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( std::make_shared<const ArgumentRule>( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.001) ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
+    ArgumentRules runArgRules;
+    runArgRules.push_back( std::make_shared<const ArgumentRule>( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.001) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(runArgRules)) );
 
-    ArgumentRules* varArgRules = new ArgumentRules();
-    varArgRules->push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "The name of the variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("variable", AbstractModelObject::getClassTypeSpec(), varArgRules) );
+    ArgumentRules varArgRules;
+    varArgRules.push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "The name of the variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("variable", AbstractModelObject::getClassTypeSpec(), std::move(varArgRules)) );
 
     
 }

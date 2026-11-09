@@ -53,9 +53,9 @@ RevLanguage::DiscreteTaxonData<rlType>::DiscreteTaxonData(void) : ModelObject<Re
 {
 
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", rlType::getClassTypeSpec(), squareBracketArgRules) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", rlType::getClassTypeSpec(), std::move(squareBracketArgRules)) );
     
 }
 
@@ -64,9 +64,9 @@ template <class rlType>
 RevLanguage::DiscreteTaxonData<rlType>::DiscreteTaxonData( RevBayesCore::DiscreteTaxonData<typename rlType::valueType> *v) : ModelObject<RevBayesCore::DiscreteTaxonData<typename rlType::valueType> >( v )
 {
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", rlType::getClassTypeSpec(), squareBracketArgRules) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", rlType::getClassTypeSpec(), std::move(squareBracketArgRules)) );
     
 }
 

@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include "RlContinuousCharacterData.h"
@@ -347,75 +348,75 @@ void ContinuousCharacterData::initMethods( void )
     methods.insertInheritedMethods( charDataMethods );
     
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", ContinuousTaxonData::getClassTypeSpec(), squareBracketArgRules) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", ContinuousTaxonData::getClassTypeSpec(), std::move(squareBracketArgRules)) );
     
-    ArgumentRules* squareBracketArgRules2 = new ArgumentRules();
-    squareBracketArgRules2->push_back( std::make_shared<const ArgumentRule>( "name" , RlString::getClassTypeSpec(), "The name of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("getTaxon", ContinuousTaxonData::getClassTypeSpec(), squareBracketArgRules2) );
+    ArgumentRules squareBracketArgRules2;
+    squareBracketArgRules2.push_back( std::make_shared<const ArgumentRule>( "name" , RlString::getClassTypeSpec(), "The name of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getTaxon", ContinuousTaxonData::getClassTypeSpec(), std::move(squareBracketArgRules2)) );
     
-    ArgumentRules* pairwise_difference_arg_rules = new ArgumentRules();
-    pairwise_difference_arg_rules->push_back( std::make_shared<const ArgumentRule>( "charIndex" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("getPairwiseSpeciesDifference", DistanceMatrix::getClassTypeSpec(), pairwise_difference_arg_rules) );
+    ArgumentRules pairwise_difference_arg_rules;
+    pairwise_difference_arg_rules.push_back( std::make_shared<const ArgumentRule>( "charIndex" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getPairwiseSpeciesDifference", DistanceMatrix::getClassTypeSpec(), std::move(pairwise_difference_arg_rules)) );
 
-    ArgumentRules* max_diff_arg_rules = new ArgumentRules();
-    max_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("maxDifference", Real::getClassTypeSpec(), max_diff_arg_rules) );
+    ArgumentRules max_diff_arg_rules;
+    max_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("maxDifference", Real::getClassTypeSpec(), std::move(max_diff_arg_rules)) );
 
-    ArgumentRules* max_species_diff_arg_rules = new ArgumentRules();
-    max_species_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("maxSpeciesDifference", Real::getClassTypeSpec(), max_species_diff_arg_rules) );
+    ArgumentRules max_species_diff_arg_rules;
+    max_species_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("maxSpeciesDifference", Real::getClassTypeSpec(), std::move(max_species_diff_arg_rules)) );
 
-    ArgumentRules* mean_value_arg_rules = new ArgumentRules();
-    mean_value_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("meanValue", Real::getClassTypeSpec(), mean_value_arg_rules) );
+    ArgumentRules mean_value_arg_rules;
+    mean_value_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("meanValue", Real::getClassTypeSpec(), std::move(mean_value_arg_rules)) );
 
-    ArgumentRules* mean_diff_arg_rules = new ArgumentRules();
-    mean_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("meanDifference", Real::getClassTypeSpec(), mean_diff_arg_rules) );
+    ArgumentRules mean_diff_arg_rules;
+    mean_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("meanDifference", Real::getClassTypeSpec(), std::move(mean_diff_arg_rules)) );
     
-    ArgumentRules* mean_species_diff_arg_rules = new ArgumentRules();
-    mean_species_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("meanSpeciesDifference", Real::getClassTypeSpec(), mean_species_diff_arg_rules) );
+    ArgumentRules mean_species_diff_arg_rules;
+    mean_species_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("meanSpeciesDifference", Real::getClassTypeSpec(), std::move(mean_species_diff_arg_rules)) );
 
-    ArgumentRules* min_diff_arg_rules = new ArgumentRules();
-    min_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("minDifference", Real::getClassTypeSpec(), min_diff_arg_rules) );
+    ArgumentRules min_diff_arg_rules;
+    min_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("minDifference", Real::getClassTypeSpec(), std::move(min_diff_arg_rules)) );
 
-    ArgumentRules* min_species_diff_arg_rules = new ArgumentRules();
-    min_species_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("minSpeciesDifference", Real::getClassTypeSpec(), min_species_diff_arg_rules) );
+    ArgumentRules min_species_diff_arg_rules;
+    min_species_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("minSpeciesDifference", Real::getClassTypeSpec(), std::move(min_species_diff_arg_rules)) );
 
-    ArgumentRules* var_diff_arg_rules = new ArgumentRules();
-    var_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("varDifference", Real::getClassTypeSpec(), var_diff_arg_rules) );
+    ArgumentRules var_diff_arg_rules;
+    var_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("varDifference", Real::getClassTypeSpec(), std::move(var_diff_arg_rules)) );
 
-    ArgumentRules* var_species_diff_arg_rules = new ArgumentRules();
-    var_species_diff_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("varSpeciesDifference", Real::getClassTypeSpec(), var_species_diff_arg_rules) );
+    ArgumentRules var_species_diff_arg_rules;
+    var_species_diff_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("varSpeciesDifference", Real::getClassTypeSpec(), std::move(var_species_diff_arg_rules)) );
     
-    ArgumentRules* var_arg_rules = new ArgumentRules();
-    var_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("var", RealPos::getClassTypeSpec(), var_arg_rules) );
+    ArgumentRules var_arg_rules;
+    var_arg_rules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("var", RealPos::getClassTypeSpec(), std::move(var_arg_rules)) );
     
-    ArgumentRules* within_species_var_arg_rules = new ArgumentRules();
-    within_species_var_arg_rules->push_back( std::make_shared<const ArgumentRule>( "species" , Natural::getClassTypeSpec(), "The index of the species.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    within_species_var_arg_rules->push_back( std::make_shared<const ArgumentRule>( "site" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( std::make_unique<MemberProcedure>("withinSpeciesVar", RealPos::getClassTypeSpec(), within_species_var_arg_rules) );
+    ArgumentRules within_species_var_arg_rules;
+    within_species_var_arg_rules.push_back( std::make_shared<const ArgumentRule>( "species" , Natural::getClassTypeSpec(), "The index of the species.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    within_species_var_arg_rules.push_back( std::make_shared<const ArgumentRule>( "site" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("withinSpeciesVar", RealPos::getClassTypeSpec(), std::move(within_species_var_arg_rules)) );
 
-    ArgumentRules* discretize_arg_rules = new ArgumentRules();
-    discretize_arg_rules->push_back(std::make_shared<const ArgumentRule>( "error", RealPos::getClassTypeSpec(), "The amount of error in the measured tip states (currently a global value). NULL means all the probability will be placed in the bin closes to the observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-    discretize_arg_rules->push_back(std::make_shared<const ArgumentRule>( "nBins", Natural::getClassTypeSpec(), "The number of discrete bins.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    discretize_arg_rules->push_back(std::make_shared<const ArgumentRule>( "cushionWidth", RealPos::getClassTypeSpec(), "The amount of padding around the range of observed values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(5.0) ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("discretizeCharacter", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), discretize_arg_rules) );
+    ArgumentRules discretize_arg_rules;
+    discretize_arg_rules.push_back(std::make_shared<const ArgumentRule>( "error", RealPos::getClassTypeSpec(), "The amount of error in the measured tip states (currently a global value). NULL means all the probability will be placed in the bin closes to the observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+    discretize_arg_rules.push_back(std::make_shared<const ArgumentRule>( "nBins", Natural::getClassTypeSpec(), "The number of discrete bins.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    discretize_arg_rules.push_back(std::make_shared<const ArgumentRule>( "cushionWidth", RealPos::getClassTypeSpec(), "The amount of padding around the range of observed values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(5.0) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("discretizeCharacter", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), std::move(discretize_arg_rules)) );
 
     
     // member functions
-    ArgumentRules* get_element_arg_rules = new ArgumentRules();
-    get_element_arg_rules->push_back( std::make_shared<const ArgumentRule>( "i", Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    get_element_arg_rules->push_back( std::make_shared<const ArgumentRule>( "j", Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<ContinuousCharacterData, Real>>("get", this, get_element_arg_rules) );
+    ArgumentRules get_element_arg_rules;
+    get_element_arg_rules.push_back( std::make_shared<const ArgumentRule>( "i", Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    get_element_arg_rules.push_back( std::make_shared<const ArgumentRule>( "j", Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<ContinuousCharacterData, Real>>("get", this, std::move(get_element_arg_rules)) );
 
 }
 

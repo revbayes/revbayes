@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -70,25 +71,25 @@ void RlRegionalFeatures::initMethods(void) {
     typeOptions.push_back( "categorical" );
     typeOptions.push_back( "quantitative" );
     
-    ArgumentRules* numTimeArgRules   = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("numTimeslices", Natural::getClassTypeSpec(), numTimeArgRules) );
+    ArgumentRules numTimeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("numTimeslices", Natural::getClassTypeSpec(), std::move(numTimeArgRules)) );
     
-    ArgumentRules* numLayersArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("numLayers", ModelVector<Natural>::getClassTypeSpec(), numLayersArgRules) );
+    ArgumentRules numLayersArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("numLayers", ModelVector<Natural>::getClassTypeSpec(), std::move(numLayersArgRules)) );
     
-    ArgumentRules* normalizeArgRules = new ArgumentRules();
-    normalizeArgRules->push_back( std::make_shared<const OptionRule>( "relationship", std::make_unique<RlString>("within") , relationshipOptions, "" ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("normalize", RlUtils::Void, normalizeArgRules) );
+    ArgumentRules normalizeArgRules;
+    normalizeArgRules.push_back( std::make_shared<const OptionRule>( "relationship", std::make_unique<RlString>("within") , relationshipOptions, "" ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("normalize", RlUtils::Void, std::move(normalizeArgRules)) );
     
-    ArgumentRules* standardizeArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("standardize", RlUtils::Void, standardizeArgRules) );
+    ArgumentRules standardizeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("standardize", RlUtils::Void, std::move(standardizeArgRules)) );
     
-    ArgumentRules* getArgRules = new ArgumentRules();
-    getArgRules->push_back( std::make_shared<const OptionRule>( "relationship", std::make_unique<RlString>("within") , relationshipOptions, "" ) );
-    getArgRules->push_back( std::make_shared<const OptionRule>( "type", std::make_unique<RlString>("categorical") , typeOptions, "" ) );
-    getArgRules->push_back( std::make_shared<const ArgumentRule>( "timeIndex", Natural::getClassTypeSpec(), "Index of time slice.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    ArgumentRules getArgRules;
+    getArgRules.push_back( std::make_shared<const OptionRule>( "relationship", std::make_unique<RlString>("within") , relationshipOptions, "" ) );
+    getArgRules.push_back( std::make_shared<const OptionRule>( "type", std::make_unique<RlString>("categorical") , typeOptions, "" ) );
+    getArgRules.push_back( std::make_shared<const ArgumentRule>( "timeIndex", Natural::getClassTypeSpec(), "Index of time slice.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    methods.addFunction( std::make_unique<MemberProcedure>("get", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), getArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("get", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), std::move(getArgRules)) );
 
     return;
 }

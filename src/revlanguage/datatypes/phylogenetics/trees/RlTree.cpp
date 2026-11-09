@@ -468,190 +468,190 @@ const TypeSpec& Tree::getTypeSpec( void ) const
  */
 void Tree::initMethods( void )
 {
-    ArgumentRules* add_fossil_arg_rules = new ArgumentRules();
-    add_fossil_arg_rules->push_back( std::make_shared<const ArgumentRule>( "fossil", Taxon::getClassTypeSpec(), "The fossil taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    ArgumentRules add_fossil_arg_rules;
+    add_fossil_arg_rules.push_back( std::make_shared<const ArgumentRule>( "fossil", Taxon::getClassTypeSpec(), "The fossil taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     std::vector<TypeSpec> add_fossil_clade_types;
     add_fossil_clade_types.push_back( ModelVector<Taxon>::getClassTypeSpec() );
     add_fossil_clade_types.push_back( Clade::getClassTypeSpec() );
-    add_fossil_arg_rules->push_back( std::make_shared<const ArgumentRule>( "clade", add_fossil_clade_types, "Vector of some/all of the taxa included in the clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addFossil", RlUtils::Void, add_fossil_arg_rules) );
+    add_fossil_arg_rules.push_back( std::make_shared<const ArgumentRule>( "clade", add_fossil_clade_types, "Vector of some/all of the taxa included in the clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addFossil", RlUtils::Void, std::move(add_fossil_arg_rules)) );
     
-    ArgumentRules* isBinaryArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("isBinary", RlBoolean::getClassTypeSpec(), isBinaryArgRules) );
+    ArgumentRules isBinaryArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("isBinary", RlBoolean::getClassTypeSpec(), std::move(isBinaryArgRules)) );
 
-    ArgumentRules* isInternalArgRules = new ArgumentRules();
-    isInternalArgRules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("isInternal", RlBoolean::getClassTypeSpec(), isInternalArgRules) );
+    ArgumentRules isInternalArgRules;
+    isInternalArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("isInternal", RlBoolean::getClassTypeSpec(), std::move(isInternalArgRules)) );
     
-    ArgumentRules* isRootedArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("isRooted", RlBoolean::getClassTypeSpec(), isRootedArgRules) );
+    ArgumentRules isRootedArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("isRooted", RlBoolean::getClassTypeSpec(), std::move(isRootedArgRules)) );
 
-    ArgumentRules* same_topology_arg_rules = new ArgumentRules();
-    same_topology_arg_rules->push_back(        std::make_shared<const ArgumentRule>("tree"    , Tree::getClassTypeSpec(), "The reference tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, RlBoolean>>("hasSameTopology", this, same_topology_arg_rules) );
+    ArgumentRules same_topology_arg_rules;
+    same_topology_arg_rules.push_back(        std::make_shared<const ArgumentRule>("tree"    , Tree::getClassTypeSpec(), "The reference tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, RlBoolean>>("hasSameTopology", this, std::move(same_topology_arg_rules)) );
 
-    ArgumentRules* nnodesArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("nnodes", this, nnodesArgRules) );
+    ArgumentRules nnodesArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("nnodes", this, std::move(nnodesArgRules)) );
     
-    ArgumentRules* nbranchesArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("nbranches", this, nbranchesArgRules) );
+    ArgumentRules nbranchesArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("nbranches", this, std::move(nbranchesArgRules)) );
 
-    ArgumentRules* ntipsArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("ntips", this, ntipsArgRules) );
+    ArgumentRules ntipsArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("ntips", this, std::move(ntipsArgRules)) );
 
-    ArgumentRules* fitchArgRules = new ArgumentRules();
-    fitchArgRules->push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the Fitch Score.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("fitchScore", this, fitchArgRules) );
+    ArgumentRules fitchArgRules;
+    fitchArgRules.push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the Fitch Score.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("fitchScore", this, std::move(fitchArgRules)) );
 
-    ArgumentRules* psArgRules = new ArgumentRules();
-    psArgRules->push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment to use when computing the Parsimoniously Same State Paths (PSSP).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    psArgRules->push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The state index.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("getPSSP", ModelVector<RealPos>::getClassTypeSpec(), psArgRules) );
+    ArgumentRules psArgRules;
+    psArgRules.push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment to use when computing the Parsimoniously Same State Paths (PSSP).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    psArgRules.push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The state index.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getPSSP", ModelVector<RealPos>::getClassTypeSpec(), std::move(psArgRules)) );
 
-    ArgumentRules* edrArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("calculateEDR", ModelVector<RealPos>::getClassTypeSpec(), edrArgRules) );
+    ArgumentRules edrArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("calculateEDR", ModelVector<RealPos>::getClassTypeSpec(), std::move(edrArgRules)) );
 
-    ArgumentRules* esArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("getInverseES", ModelVector<RealPos>::getClassTypeSpec(), esArgRules) );
+    ArgumentRules esArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getInverseES", ModelVector<RealPos>::getClassTypeSpec(), std::move(esArgRules)) );
 
-    ArgumentRules* indicesArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("getIndices", ModelVector<Natural>::getClassTypeSpec(), indicesArgRules) );
+    ArgumentRules indicesArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getIndices", ModelVector<Natural>::getClassTypeSpec(), std::move(indicesArgRules)) );
 
-    ArgumentRules* meanInverseESArgRules = new ArgumentRules();
-    meanInverseESArgRules->push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the mean inverse ES metric.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    meanInverseESArgRules->push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The state index.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, RealPos>>("meanInverseES", this, meanInverseESArgRules) );
+    ArgumentRules meanInverseESArgRules;
+    meanInverseESArgRules.push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the mean inverse ES metric.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    meanInverseESArgRules.push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The state index.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, RealPos>>("meanInverseES", this, std::move(meanInverseESArgRules)) );
 
-    ArgumentRules* nriArgRules = new ArgumentRules();
-    nriArgRules->push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the Mean Phylogenetic Distance.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    nriArgRules->push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The index of the character state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    nriArgRules->push_back( std::make_shared<const ArgumentRule>( "site", Natural::getClassTypeSpec(), "The index of the site in the alignment.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-    nriArgRules->push_back( std::make_shared<const ArgumentRule>( "zScore", RlBoolean::getClassTypeSpec(), "Calculate the MPD z-score or the observed MPD?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-    nriArgRules->push_back( std::make_shared<const ArgumentRule>( "useBranchLengths", RlBoolean::getClassTypeSpec(), "Should MPD use branch length or nodal distances?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-    nriArgRules->push_back( std::make_shared<const ArgumentRule>( "randomizations", Natural::getClassTypeSpec(),  "How many randomizations should be performed when calculating z-score?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1000) ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Real>>("calculateMPD", this, nriArgRules) );
+    ArgumentRules nriArgRules;
+    nriArgRules.push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the Mean Phylogenetic Distance.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    nriArgRules.push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The index of the character state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    nriArgRules.push_back( std::make_shared<const ArgumentRule>( "site", Natural::getClassTypeSpec(), "The index of the site in the alignment.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+    nriArgRules.push_back( std::make_shared<const ArgumentRule>( "zScore", RlBoolean::getClassTypeSpec(), "Calculate the MPD z-score or the observed MPD?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+    nriArgRules.push_back( std::make_shared<const ArgumentRule>( "useBranchLengths", RlBoolean::getClassTypeSpec(), "Should MPD use branch length or nodal distances?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+    nriArgRules.push_back( std::make_shared<const ArgumentRule>( "randomizations", Natural::getClassTypeSpec(),  "How many randomizations should be performed when calculating z-score?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1000) ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Real>>("calculateMPD", this, std::move(nriArgRules)) );
 
-    ArgumentRules* ntiArgRules = new ArgumentRules();
-    ntiArgRules->push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the Mean Nearest Taxon Distance.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    ntiArgRules->push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The index of the character state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    ntiArgRules->push_back( std::make_shared<const ArgumentRule>( "site", Natural::getClassTypeSpec(), "The index of the site in the alignment.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-    ntiArgRules->push_back( std::make_shared<const ArgumentRule>( "zScore", RlBoolean::getClassTypeSpec(), "Calculate the MNTD z-score or the observed MNTD?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-    ntiArgRules->push_back( std::make_shared<const ArgumentRule>( "useBranchLengths", RlBoolean::getClassTypeSpec(), "Should MNTD use branch length or nodal distances?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-    ntiArgRules->push_back( std::make_shared<const ArgumentRule>( "randomizations", Natural::getClassTypeSpec(),  "How many randomizations should be performed when calculating z-score?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1000) ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Real>>("calculateMNTD", this, ntiArgRules) );
+    ArgumentRules ntiArgRules;
+    ntiArgRules.push_back( std::make_shared<const ArgumentRule>( "characters", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character alignment from which to compute the Mean Nearest Taxon Distance.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    ntiArgRules.push_back( std::make_shared<const ArgumentRule>( "stateIndex", Natural::getClassTypeSpec(), "The index of the character state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    ntiArgRules.push_back( std::make_shared<const ArgumentRule>( "site", Natural::getClassTypeSpec(), "The index of the site in the alignment.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+    ntiArgRules.push_back( std::make_shared<const ArgumentRule>( "zScore", RlBoolean::getClassTypeSpec(), "Calculate the MNTD z-score or the observed MNTD?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+    ntiArgRules.push_back( std::make_shared<const ArgumentRule>( "useBranchLengths", RlBoolean::getClassTypeSpec(), "Should MNTD use branch length or nodal distances?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+    ntiArgRules.push_back( std::make_shared<const ArgumentRule>( "randomizations", Natural::getClassTypeSpec(),  "How many randomizations should be performed when calculating z-score?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1000) ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Real>>("calculateMNTD", this, std::move(ntiArgRules)) );
 
-    ArgumentRules* namesArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
+    ArgumentRules namesArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), std::move(namesArgRules)) );
 
-    ArgumentRules* taxaArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("taxa", ModelVector<Taxon>::getClassTypeSpec(), taxaArgRules) );
+    ArgumentRules taxaArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("taxa", ModelVector<Taxon>::getClassTypeSpec(), std::move(taxaArgRules)) );
 
-    ArgumentRules* setBranchLengthArgRules         = new ArgumentRules();
-    setBranchLengthArgRules->push_back(        std::make_shared<const ArgumentRule>("index"    , Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setBranchLengthArgRules->push_back(        std::make_shared<const ArgumentRule>("value"        , RealPos::getClassTypeSpec(), "The new branch length value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("setBranchLength", RlUtils::Void, setBranchLengthArgRules) );
+    ArgumentRules setBranchLengthArgRules;
+    setBranchLengthArgRules.push_back(        std::make_shared<const ArgumentRule>("index"    , Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setBranchLengthArgRules.push_back(        std::make_shared<const ArgumentRule>("value"        , RealPos::getClassTypeSpec(), "The new branch length value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setBranchLength", RlUtils::Void, std::move(setBranchLengthArgRules)) );
 
-    ArgumentRules* setTaxonNameArgRules         = new ArgumentRules();
-    setTaxonNameArgRules->push_back(        std::make_shared<const ArgumentRule>("current"    , RlString::getClassTypeSpec(), "The old name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setTaxonNameArgRules->push_back(        std::make_shared<const ArgumentRule>("new"        , RlString::getClassTypeSpec(), "The new name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("setTaxonName", RlUtils::Void, setTaxonNameArgRules) );
+    ArgumentRules setTaxonNameArgRules;
+    setTaxonNameArgRules.push_back(        std::make_shared<const ArgumentRule>("current"    , RlString::getClassTypeSpec(), "The old name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setTaxonNameArgRules.push_back(        std::make_shared<const ArgumentRule>("new"        , RlString::getClassTypeSpec(), "The new name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setTaxonName", RlUtils::Void, std::move(setTaxonNameArgRules)) );
 
-    ArgumentRules* nodeNameArgRules = new ArgumentRules();
-    nodeNameArgRules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("nodeName", RlString::getClassTypeSpec(),  nodeNameArgRules) );
+    ArgumentRules nodeNameArgRules;
+    nodeNameArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nodeName", RlString::getClassTypeSpec(), std::move(nodeNameArgRules)) );
 
-    ArgumentRules* get_node_index_arg_rules = new ArgumentRules();
-    get_node_index_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node", Clade::getClassTypeSpec(), "The clade representing this node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("getNodeIndex", Natural::getClassTypeSpec(),  get_node_index_arg_rules) );
+    ArgumentRules get_node_index_arg_rules;
+    get_node_index_arg_rules.push_back( std::make_shared<const ArgumentRule>( "node", Clade::getClassTypeSpec(), "The clade representing this node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getNodeIndex", Natural::getClassTypeSpec(), std::move(get_node_index_arg_rules)) );
 
-    ArgumentRules* tip_index_arg_rules = new ArgumentRules();
+    ArgumentRules tip_index_arg_rules;
     std::vector<TypeSpec> tip_index_arg_types;
     tip_index_arg_types.push_back( RlString::getClassTypeSpec() );
     tip_index_arg_types.push_back( Taxon::getClassTypeSpec() );
-    tip_index_arg_rules->push_back( std::make_shared<const ArgumentRule>( "name", tip_index_arg_types, "The name of the tip/taxon.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("tipIndex", Natural::getClassTypeSpec(),  tip_index_arg_rules) );
+    tip_index_arg_rules.push_back( std::make_shared<const ArgumentRule>( "name", tip_index_arg_types, "The name of the tip/taxon.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("tipIndex", Natural::getClassTypeSpec(), std::move(tip_index_arg_rules)) );
 
-    ArgumentRules* drop_tip_arg_rules = new ArgumentRules();
+    ArgumentRules drop_tip_arg_rules;
     std::vector<TypeSpec> tip_types;
     tip_types.push_back( RlString::getClassTypeSpec() );
     tip_types.push_back( Taxon::getClassTypeSpec() );
-    drop_tip_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node", tip_types, "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("dropTip", RlUtils::Void,  drop_tip_arg_rules) );
+    drop_tip_arg_rules.push_back( std::make_shared<const ArgumentRule>( "node", tip_types, "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("dropTip", RlUtils::Void, std::move(drop_tip_arg_rules)) );
 
-    ArgumentRules* rescaleArgRules = new ArgumentRules();
-    rescaleArgRules->push_back( std::make_shared<const ArgumentRule>( "factor", RealPos::getClassTypeSpec(), "The scaling factor.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("rescale", RlUtils::Void, rescaleArgRules) );
+    ArgumentRules rescaleArgRules;
+    rescaleArgRules.push_back( std::make_shared<const ArgumentRule>( "factor", RealPos::getClassTypeSpec(), "The scaling factor.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rescale", RlUtils::Void, std::move(rescaleArgRules)) );
 
-    ArgumentRules* remove_duplicate_taxa_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("removeDuplicateTaxa", RlUtils::Void, remove_duplicate_taxa_arg_rules) );
+    ArgumentRules remove_duplicate_taxa_arg_rules;
+    methods.addFunction( std::make_unique<MemberProcedure>("removeDuplicateTaxa", RlUtils::Void, std::move(remove_duplicate_taxa_arg_rules)) );
 
-    ArgumentRules* offsetArgRules = new ArgumentRules();
-    offsetArgRules->push_back( std::make_shared<const ArgumentRule>( "factor", RealPos::getClassTypeSpec(), "The offset factor.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("offset", RlUtils::Void, offsetArgRules) );
+    ArgumentRules offsetArgRules;
+    offsetArgRules.push_back( std::make_shared<const ArgumentRule>( "factor", RealPos::getClassTypeSpec(), "The offset factor.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("offset", RlUtils::Void, std::move(offsetArgRules)) );
 
-    ArgumentRules* setNegativeConstraint = new ArgumentRules();
-    setNegativeConstraint->push_back( std::make_shared<const ArgumentRule>( "flag", RlBoolean::getClassTypeSpec(), "Is the tree a negative constraint?.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("setNegativeConstraint", RlUtils::Void, setNegativeConstraint) );
+    ArgumentRules setNegativeConstraint;
+    setNegativeConstraint.push_back( std::make_shared<const ArgumentRule>( "flag", RlBoolean::getClassTypeSpec(), "Is the tree a negative constraint?.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setNegativeConstraint", RlUtils::Void, std::move(setNegativeConstraint)) );
 
-    ArgumentRules* get_clade_arg_rules = new ArgumentRules();
+    ArgumentRules get_clade_arg_rules;
     std::vector<TypeSpec> clade_types;
     clade_types.push_back( ModelVector<Taxon>::getClassTypeSpec() );
     clade_types.push_back( Clade::getClassTypeSpec() );
-    get_clade_arg_rules->push_back( std::make_shared<const ArgumentRule>( "clade", clade_types, "Vector of some of the taxa included in the clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("getClade", Clade::getClassTypeSpec(), get_clade_arg_rules) );
+    get_clade_arg_rules.push_back( std::make_shared<const ArgumentRule>( "clade", clade_types, "Vector of some of the taxa included in the clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getClade", Clade::getClassTypeSpec(), std::move(get_clade_arg_rules)) );
 
-    ArgumentRules* renumberNodesArgRules = new ArgumentRules();
-    renumberNodesArgRules->push_back( std::make_shared<const ArgumentRule>( "referenceTree", Tree::getClassTypeSpec(), "Tree with identical topology but different node ids.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("renumberNodes", RlUtils::Void, renumberNodesArgRules) );
+    ArgumentRules renumberNodesArgRules;
+    renumberNodesArgRules.push_back( std::make_shared<const ArgumentRule>( "referenceTree", Tree::getClassTypeSpec(), "Tree with identical topology but different node ids.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("renumberNodes", RlUtils::Void, std::move(renumberNodesArgRules)) );
 
-    ArgumentRules* getRootIndexArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("getRootIndex", Natural::getClassTypeSpec(),  getRootIndexArgRules) );
+    ArgumentRules getRootIndexArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getRootIndex", Natural::getClassTypeSpec(), std::move(getRootIndexArgRules)) );
 
-    ArgumentRules* rerootArgRules = new ArgumentRules();
+    ArgumentRules rerootArgRules;
     std::vector<TypeSpec> outgroup_types;
     outgroup_types.push_back( RlString::getClassTypeSpec() );
     outgroup_types.push_back( Clade::getClassTypeSpec() );
-    rerootArgRules->push_back( std::make_shared<const ArgumentRule>( "outgroup", outgroup_types, "The leaf or clade to use as outgroup.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    rerootArgRules->push_back( std::make_shared<const ArgumentRule>( "makeBifurcating", RlBoolean::getClassTypeSpec(), "Do we want a bifurcation at the root?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("reroot", RlUtils::Void, rerootArgRules) );
+    rerootArgRules.push_back( std::make_shared<const ArgumentRule>( "outgroup", outgroup_types, "The leaf or clade to use as outgroup.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    rerootArgRules.push_back( std::make_shared<const ArgumentRule>( "makeBifurcating", RlBoolean::getClassTypeSpec(), "Do we want a bifurcation at the root?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("reroot", RlUtils::Void, std::move(rerootArgRules)) );
     
-    ArgumentRules* resolveMultiArgRules = new ArgumentRules();
-    resolveMultiArgRules->push_back( std::make_shared<const ArgumentRule>( "resolveRoot", RlBoolean::getClassTypeSpec(), "Do we want a bifurcation at the root as well?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("resolveMultifurcations", RlUtils::Void, resolveMultiArgRules) );
+    ArgumentRules resolveMultiArgRules;
+    resolveMultiArgRules.push_back( std::make_shared<const ArgumentRule>( "resolveRoot", RlBoolean::getClassTypeSpec(), "Do we want a bifurcation at the root as well?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("resolveMultifurcations", RlUtils::Void, std::move(resolveMultiArgRules)) );
 
-    ArgumentRules* getDescendantTaxaArgRules = new ArgumentRules();
-    getDescendantTaxaArgRules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "the index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("getDescendantTaxa", ModelVector<Taxon>::getClassTypeSpec(), getDescendantTaxaArgRules) );
+    ArgumentRules getDescendantTaxaArgRules;
+    getDescendantTaxaArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "the index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getDescendantTaxa", ModelVector<Taxon>::getClassTypeSpec(), std::move(getDescendantTaxaArgRules)) );
 
-    ArgumentRules* suppressOutdegreeOneNodeArgRules = new ArgumentRules();
-    suppressOutdegreeOneNodeArgRules->push_back( std::make_shared<const ArgumentRule>( "replace", RlBoolean::getClassTypeSpec(), "Should we replace outdegree-1 nodes with bifurcations plus zero-length branches, or should we remove them altogether?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("suppressOutdegreeOneNodes", RlUtils::Void, suppressOutdegreeOneNodeArgRules) );
+    ArgumentRules suppressOutdegreeOneNodeArgRules;
+    suppressOutdegreeOneNodeArgRules.push_back( std::make_shared<const ArgumentRule>( "replace", RlBoolean::getClassTypeSpec(), "Should we replace outdegree-1 nodes with bifurcations plus zero-length branches, or should we remove them altogether?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("suppressOutdegreeOneNodes", RlUtils::Void, std::move(suppressOutdegreeOneNodeArgRules)) );
 
     // member functions
-    ArgumentRules* parentArgRules = new ArgumentRules();
-    parentArgRules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("parent", this, parentArgRules) );
+    ArgumentRules parentArgRules;
+    parentArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("parent", this, std::move(parentArgRules)) );
 
-    ArgumentRules* childArgRules = new ArgumentRules();
-    childArgRules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    childArgRules->push_back( std::make_shared<const ArgumentRule>( "index", Natural::getClassTypeSpec(), "The index of the child of this node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("child", this, childArgRules) );
+    ArgumentRules childArgRules;
+    childArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    childArgRules.push_back( std::make_shared<const ArgumentRule>( "index", Natural::getClassTypeSpec(), "The index of the child of this node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, Natural>>("child", this, std::move(childArgRules)) );
 
-    ArgumentRules* branchLengthArgRules = new ArgumentRules();
-    branchLengthArgRules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, RealPos>>("branchLength", this, branchLengthArgRules) );
+    ArgumentRules branchLengthArgRules;
+    branchLengthArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, RealPos>>("branchLength", this, std::move(branchLengthArgRules)) );
 
-    ArgumentRules* contained_in_clade_arg_rules = new ArgumentRules();
-    contained_in_clade_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node" , Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    contained_in_clade_arg_rules->push_back( std::make_shared<const ArgumentRule>( "clade", Clade::getClassTypeSpec()  , "The embracing clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, RlBoolean>>("isContainedInClade", this, contained_in_clade_arg_rules) );
+    ArgumentRules contained_in_clade_arg_rules;
+    contained_in_clade_arg_rules.push_back( std::make_shared<const ArgumentRule>( "node" , Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    contained_in_clade_arg_rules.push_back( std::make_shared<const ArgumentRule>( "clade", Clade::getClassTypeSpec()  , "The embracing clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, RlBoolean>>("isContainedInClade", this, std::move(contained_in_clade_arg_rules)) );
 
-    ArgumentRules* contains_clade_arg_rules = new ArgumentRules();
-    contains_clade_arg_rules->push_back( std::make_shared<const ArgumentRule>( "clade", Clade::getClassTypeSpec()  , "The embracing clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<Tree, RlBoolean>>("containsClade", this, contains_clade_arg_rules) );
+    ArgumentRules contains_clade_arg_rules;
+    contains_clade_arg_rules.push_back( std::make_shared<const ArgumentRule>( "clade", Clade::getClassTypeSpec()  , "The embracing clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<Tree, RlBoolean>>("containsClade", this, std::move(contains_clade_arg_rules)) );
 
-    ArgumentRules* treeLengthArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<Tree, RealPos>>("treeLength", this, treeLengthArgRules) );
+    ArgumentRules treeLengthArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<Tree, RealPos>>("treeLength", this, std::move(treeLengthArgRules)) );
 
 
 }

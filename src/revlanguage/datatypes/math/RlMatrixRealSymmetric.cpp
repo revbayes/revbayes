@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -159,14 +160,14 @@ const TypeSpec& MatrixRealSymmetric::getTypeSpec( void ) const
 void MatrixRealSymmetric::initializeMethods( void )
 {
 
-    ArgumentRules* precisionArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, MatrixRealSymmetric>>("precision", this, precisionArgRules) );
+    ArgumentRules precisionArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, MatrixRealSymmetric>>("precision", this, std::move(precisionArgRules)) );
     
-    ArgumentRules* diagonalArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >>("diagonal", this, diagonalArgRules) );
+    ArgumentRules diagonalArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >>("diagonal", this, std::move(diagonalArgRules)) );
     
-    ArgumentRules* upperTriangleArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >>("upperTriangle", this, upperTriangleArgRules) );
+    ArgumentRules upperTriangleArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >>("upperTriangle", this, std::move(upperTriangleArgRules)) );
     
 
 }

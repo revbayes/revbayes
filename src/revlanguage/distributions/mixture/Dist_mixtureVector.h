@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #ifndef Dist_mixtureVector_H
 #define Dist_mixtureVector_H
@@ -161,8 +162,8 @@ RevLanguage::MethodTable RevLanguage::Dist_mixtureVector<valType>::getDistributi
     MethodTable methods = TypedDistribution< ModelVector<valType> >::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_mixture_prob_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_mixtureVector, Simplex >>("getMixtureProbabilities", this->variable, get_mixture_prob_arg_rules, true) );
+    ArgumentRules get_mixture_prob_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_mixtureVector, Simplex >>("getMixtureProbabilities", this->variable, std::move(get_mixture_prob_arg_rules), true) );
     
     return methods;
 }

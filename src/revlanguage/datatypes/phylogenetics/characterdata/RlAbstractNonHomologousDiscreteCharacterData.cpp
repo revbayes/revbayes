@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RlAbstractNonHomologousDiscreteCharacterData.h"
 
@@ -135,12 +136,12 @@ void AbstractNonHomologousDiscreteCharacterData::initMethods( void )
     const MethodTable &dagMethods = dynamic_cast<RevMemberObject*>( dag_node )->getMethods();
     methods.insertInheritedMethods( dagMethods );
     
-    ArgumentRules* chartypeArgRules            = new ArgumentRules();
-    ArgumentRules* ishomologousArgRules        = new ArgumentRules();
+    ArgumentRules chartypeArgRules;
+    ArgumentRules ishomologousArgRules;
     
     
-    methods.addFunction( std::make_unique<MemberProcedure>("chartype", RlString::getClassTypeSpec(),      chartypeArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("isHomologous", RlBoolean::getClassTypeSpec(),     ishomologousArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("chartype", RlString::getClassTypeSpec(), std::move(chartypeArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("isHomologous", RlBoolean::getClassTypeSpec(), std::move(ishomologousArgRules)) );
 
 }
 

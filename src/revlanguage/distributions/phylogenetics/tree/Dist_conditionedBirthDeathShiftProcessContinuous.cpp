@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -163,27 +164,27 @@ MethodTable Dist_conditionedBirthDeathShiftProcessContinuous::getDistributionMet
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* numEventsArgRules = new ArgumentRules();
+    ArgumentRules numEventsArgRules;
     //    parentArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<Natural> >>("numberEvents", variable, numEventsArgRules) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<Natural> >>("numberEvents", variable, std::move(numEventsArgRules)) );
     
-    ArgumentRules* avgSpeciationArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("averageSpeciationRate", variable, avgSpeciationArgRules) );
+    ArgumentRules avgSpeciationArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("averageSpeciationRate", variable, std::move(avgSpeciationArgRules)) );
     
-    ArgumentRules* avgExtinctionArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("averageExtinctionRate", variable, avgExtinctionArgRules) );
+    ArgumentRules avgExtinctionArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("averageExtinctionRate", variable, std::move(avgExtinctionArgRules)) );
 
-    ArgumentRules* prob_speciation_inc_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilitySpeciationRateIncrease", variable, prob_speciation_inc_arg_rules) );
+    ArgumentRules prob_speciation_inc_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilitySpeciationRateIncrease", variable, std::move(prob_speciation_inc_arg_rules)) );
 
-    ArgumentRules* prob_speciation_dec_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilitySpeciationRateDecrease", variable, prob_speciation_dec_arg_rules) );
+    ArgumentRules prob_speciation_dec_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilitySpeciationRateDecrease", variable, std::move(prob_speciation_dec_arg_rules)) );
 
-    ArgumentRules* prob_extinction_inc_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilityExtinctionRateIncrease", variable, prob_extinction_inc_arg_rules) );
+    ArgumentRules prob_extinction_inc_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilityExtinctionRateIncrease", variable, std::move(prob_extinction_inc_arg_rules)) );
 
-    ArgumentRules* prob_extinction_dec_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilityExtinctionRateDecrease", variable, prob_extinction_dec_arg_rules) );
+    ArgumentRules prob_extinction_dec_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilityExtinctionRateDecrease", variable, std::move(prob_extinction_dec_arg_rules)) );
 
     return methods;
 }

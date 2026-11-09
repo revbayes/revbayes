@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -42,9 +43,9 @@ Move_SpeciesNarrowExchange::Move_SpeciesNarrowExchange() : Move()
 {
 
     // add method for call "addGeneTreeVariable" as a function
-    ArgumentRules* addGeneTreeArgRules = new ArgumentRules();
-    addGeneTreeArgRules->push_back( std::make_shared<const ArgumentRule>( "geneTree" , TimeTree::getClassTypeSpec(), "A gene tree.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addGeneTreeVariable", RlUtils::Void, addGeneTreeArgRules) );
+    ArgumentRules addGeneTreeArgRules;
+    addGeneTreeArgRules.push_back( std::make_shared<const ArgumentRule>( "geneTree" , TimeTree::getClassTypeSpec(), "A gene tree.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addGeneTreeVariable", RlUtils::Void, std::move(addGeneTreeArgRules)) );
 
 }
 

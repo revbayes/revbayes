@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -53,36 +54,36 @@ Move_AVMVN::Move_AVMVN() : Move()
     // add member methods
 
     // first, the argument rules
-    ArgumentRules* addRealArgRules                  = new ArgumentRules();
-    ArgumentRules* addRealPosArgRules               = new ArgumentRules();
-    ArgumentRules* addSimplexArgRules               = new ArgumentRules();
-    ArgumentRules* addModelVectorArgRules           = new ArgumentRules();
-    ArgumentRules* removeRealArgRules               = new ArgumentRules();
-    ArgumentRules* removeRealPosArgRules            = new ArgumentRules();
-    ArgumentRules* removeSimplexArgRules            = new ArgumentRules();
-    ArgumentRules* removeModelVectorArgRules        = new ArgumentRules();
+    ArgumentRules addRealArgRules;
+    ArgumentRules addRealPosArgRules;
+    ArgumentRules addSimplexArgRules;
+    ArgumentRules addModelVectorArgRules;
+    ArgumentRules removeRealArgRules;
+    ArgumentRules removeRealPosArgRules;
+    ArgumentRules removeSimplexArgRules;
+    ArgumentRules removeModelVectorArgRules;
 
 
     // next, set the specific arguments
-    addRealArgRules->push_back(                     std::make_shared<const ArgumentRule>( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addRealPosArgRules->push_back(                  std::make_shared<const ArgumentRule>( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addSimplexArgRules->push_back(                  std::make_shared<const ArgumentRule>( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addModelVectorArgRules->push_back(              std::make_shared<const ArgumentRule>( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeRealArgRules->push_back(                  std::make_shared<const ArgumentRule>( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeRealPosArgRules->push_back(               std::make_shared<const ArgumentRule>( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeSimplexArgRules->push_back(               std::make_shared<const ArgumentRule>( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeModelVectorArgRules->push_back(           std::make_shared<const ArgumentRule>( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addRealArgRules.push_back(                     std::make_shared<const ArgumentRule>( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addRealPosArgRules.push_back(                  std::make_shared<const ArgumentRule>( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addSimplexArgRules.push_back(                  std::make_shared<const ArgumentRule>( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addModelVectorArgRules.push_back(              std::make_shared<const ArgumentRule>( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeRealArgRules.push_back(                  std::make_shared<const ArgumentRule>( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeRealPosArgRules.push_back(               std::make_shared<const ArgumentRule>( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeSimplexArgRules.push_back(               std::make_shared<const ArgumentRule>( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeModelVectorArgRules.push_back(           std::make_shared<const ArgumentRule>( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
 
 
     // finally, create the methods
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addRealArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addRealPosArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addSimplexArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addModelVectorArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeRealArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeRealPosArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeSimplexArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeModelVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, std::move(addRealArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, std::move(addRealPosArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, std::move(addSimplexArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, std::move(addModelVectorArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeRealArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeRealPosArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeSimplexArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeModelVectorArgRules)) );
 
 }
 

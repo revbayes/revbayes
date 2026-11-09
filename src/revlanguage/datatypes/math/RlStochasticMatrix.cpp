@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
@@ -228,14 +229,14 @@ void StochasticMatrix::initializeMethods( void )
     methods.eraseFunction( "column" );
     
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberFunction<StochasticMatrix, ModelVector<RealPos> >>("[]", this, squareBracketArgRules) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<StochasticMatrix, ModelVector<RealPos> >>("[]", this, std::move(squareBracketArgRules)) );
     
     // add method for call "column" as a function
-    ArgumentRules* columnArgRules = new ArgumentRules();
-    columnArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("column", ModelVector<RealPos>::getClassTypeSpec(), columnArgRules) );
+    ArgumentRules columnArgRules;
+    columnArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("column", ModelVector<RealPos>::getClassTypeSpec(), std::move(columnArgRules)) );
     
 }
 

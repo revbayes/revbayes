@@ -512,25 +512,25 @@ MethodTable Dist_CTMC::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<AbstractDiscreteTaxonData>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* siteLikelihoodsArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, ModelVector<Real> >>("siteLikelihoods", variable, siteLikelihoodsArgRules, true) );
+    ArgumentRules siteLikelihoodsArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, ModelVector<Real> >>("siteLikelihoods", variable, std::move(siteLikelihoodsArgRules), true) );
     
     // f(Xh,rk|theta); returning a matrixreal where each row corresponds a site and each column corresponds an array (length = (num_site_rates + pInv != 0)) of rate categories [site_rate_index + pInv != 0] with the first element under inv if pInv > 0
-    ArgumentRules* siteRateLikelihoodsArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, MatrixReal >>("siteRateLikelihoods", variable, siteRateLikelihoodsArgRules, true) );
+    ArgumentRules siteRateLikelihoodsArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, MatrixReal >>("siteRateLikelihoods", variable, std::move(siteRateLikelihoodsArgRules), true) );
     
     // f(Xh,mk|theta); returning a matrixreal where each row corresponds a site and each column corresponds an array (length = ((num_site_rates + pInv != 0) * num_site_matrices)) of mixture categories [(site_rate_index + pInv != 0) * num_site_matrices + site_matrix_index] with the first num_site_matrices elements under inv if pInv > 0
-    ArgumentRules* siteMixtureLikelihoodsArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, MatrixReal >>("siteMixtureLikelihoods", variable, siteMixtureLikelihoodsArgRules, true) );
+    ArgumentRules siteMixtureLikelihoodsArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, MatrixReal >>("siteMixtureLikelihoods", variable, std::move(siteMixtureLikelihoodsArgRules), true) );
     
-    ArgumentRules* siteRatesArgRules = new ArgumentRules();
+    ArgumentRules siteRatesArgRules;
     
     std::vector<std::string> optionsMethod;
     optionsMethod.push_back( "sampling" );
     optionsMethod.push_back( "weightedAverage" );
-    siteRatesArgRules->push_back( std::make_shared<const OptionRule>( "estimateMethod", std::make_unique<RlString>("sampling") , optionsMethod, "The method used to estimate the site specific rate." ) );
+    siteRatesArgRules.push_back( std::make_shared<const OptionRule>( "estimateMethod", std::make_unique<RlString>("sampling") , optionsMethod, "The method used to estimate the site specific rate." ) );
     
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, ModelVector<RealPos> >>("siteRates", variable, siteRatesArgRules, true) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, ModelVector<RealPos> >>("siteRates", variable, std::move(siteRatesArgRules), true) );
     
     return methods;
 }

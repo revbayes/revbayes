@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RlNonHomologousCharacterData.h"
 
@@ -23,9 +24,9 @@ MethodTable NonHomologousCharacterData::getCharacterDataMethods( void ) const
     
     MethodTable methods = AbstractCharacterData::getCharacterDataMethods();
     
-    ArgumentRules* ncharArgRules                = new ArgumentRules();
+    ArgumentRules ncharArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(),   ncharArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(), std::move(ncharArgRules)) );
     
     
     return methods;

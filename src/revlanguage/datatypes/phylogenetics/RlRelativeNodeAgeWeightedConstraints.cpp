@@ -33,9 +33,9 @@ using namespace RevLanguage;
 RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints(void) : ModelObject<RevBayesCore::RelativeNodeAgeWeightedConstraints>( )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 
@@ -43,9 +43,9 @@ RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints(void)
 RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( RevBayesCore::RelativeNodeAgeWeightedConstraints *v) : ModelObject<RevBayesCore::RelativeNodeAgeWeightedConstraints>( v )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 
@@ -53,9 +53,9 @@ RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( RevB
 RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( const RevBayesCore::RelativeNodeAgeWeightedConstraints &v) : ModelObject<RevBayesCore::RelativeNodeAgeWeightedConstraints>( v.clone() )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 
@@ -63,9 +63,9 @@ RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( cons
 RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( RevBayesCore::TypedDagNode<RevBayesCore::RelativeNodeAgeWeightedConstraints> *m) : ModelObject<RevBayesCore::RelativeNodeAgeWeightedConstraints>( m )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 

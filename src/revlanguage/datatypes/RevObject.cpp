@@ -41,10 +41,10 @@ RevObject::RevObject( bool includeMemberMethods ) : RevMemberObject()
     
     if ( includeMemberMethods == true )
     {
-        ArgumentRules* getMethodsArgRules = new ArgumentRules();
+        ArgumentRules getMethodsArgRules;
     
         // Add the 'methods()' method
-        methods.addFunction( std::make_unique<MemberProcedure>("methods", RlUtils::Void, getMethodsArgRules) );
+        methods.addFunction( std::make_unique<MemberProcedure>("methods", RlUtils::Void, std::move(getMethodsArgRules)) );
     }
     
 }

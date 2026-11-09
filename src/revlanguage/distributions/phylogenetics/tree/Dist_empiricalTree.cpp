@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -136,8 +137,8 @@ MethodTable Dist_empiricalTree::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<Tree>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_tree_index_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_empiricalTree, Natural >>("getTreeIndex", variable, get_tree_index_arg_rules) );
+    ArgumentRules get_tree_index_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_empiricalTree, Natural >>("getTreeIndex", variable, std::move(get_tree_index_arg_rules)) );
     
     
     return methods;

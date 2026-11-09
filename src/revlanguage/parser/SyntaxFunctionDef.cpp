@@ -119,16 +119,16 @@ SyntaxFunctionDef* SyntaxFunctionDef::clone( void ) const
 RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<Environment>& env, bool dynamic )
 {
     // Get argument rules from the formals
-    ArgumentRules* argRules = new ArgumentRules();
+    ArgumentRules argRules;
     for ( std::list<SyntaxFormal*>::iterator it = formal_args->begin(); it !=formal_args->end(); ++it )
-        argRules->push_back( (*it)->getArgumentRule() );
+        argRules.push_back( (*it)->getArgumentRule() );
 
     // Check whether statements are function-safe if we are a function
     if ( !is_procedure_def )
     {
         // Load labeled formals as local variables
         std::set<std::string> localVars;
-        for ( ArgumentRules::iterator it = argRules->begin(); it != argRules->end(); ++it )
+        for ( ArgumentRules::iterator it = argRules.begin(); it != argRules.end(); ++it )
         {
             if ( (*it)->getArgumentLabel() != "" )
                 localVars.insert( (*it)->getArgumentLabel() );
@@ -161,7 +161,7 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
     }
     
     // Create the function definition
-    UserFunctionDef* functionDef = new UserFunctionDef( argRules, return_type, stmts, function_name );
+    UserFunctionDef* functionDef = new UserFunctionDef( std::move(argRules), return_type, stmts, function_name );
     
     // Create the function or the procedure
     std::unique_ptr<Function> the_function;
@@ -171,7 +171,7 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
         the_function = std::make_unique<UserFunction>(functionDef);
     
     // Insert the function/procedure in the (user) workspace
-    if ( env->getFunctionTable().existsFunctionInFrame( function_name, *argRules ) )
+    if ( env->getFunctionTable().existsFunctionInFrame( function_name, the_function->getArgumentRules() ) )
     {
         bool ok;
         if ( is_procedure_def )

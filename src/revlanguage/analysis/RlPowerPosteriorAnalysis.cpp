@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -45,38 +46,39 @@ using namespace RevLanguage;
 PowerPosteriorAnalysis::PowerPosteriorAnalysis() : WorkspaceToCoreWrapperObject<RevBayesCore::PowerPosteriorAnalysis>()
 {
 
-    ArgumentRules* run_arg_rules = new ArgumentRules();
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("burninFraction", Probability::getClassTypeSpec(), "The fraction of samples to discard.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("preburninGenerations", Natural::getClassTypeSpec(), "The number of generations to run as pre-burnin when parameter tuning is done.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("tuningInterval", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    ArgumentRules run_arg_rules;
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>("generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>("burninFraction", Probability::getClassTypeSpec(), "The fraction of samples to discard.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>("preburninGenerations", Natural::getClassTypeSpec(), "The number of generations to run as pre-burnin when parameter tuning is done.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>("tuningInterval", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    // Retain the local sequence so runOneStone can inherit these same immutable rules.
     methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, run_arg_rules) );
     
-    ArgumentRules* run_one_stone_arg_rules = new ArgumentRules();
-    run_one_stone_arg_rules->push_back( std::make_shared<const ArgumentRule>("index", Natural::getClassTypeSpec(), "Index of the stone/power to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    run_one_stone_arg_rules->insert( run_one_stone_arg_rules->end(), run_arg_rules->begin(), run_arg_rules->end() );
-    methods.addFunction( std::make_unique<MemberProcedure>("runOneStone", RlUtils::Void, run_one_stone_arg_rules) );
+    ArgumentRules run_one_stone_arg_rules;
+    run_one_stone_arg_rules.push_back( std::make_shared<const ArgumentRule>("index", Natural::getClassTypeSpec(), "Index of the stone/power to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    run_one_stone_arg_rules.insert( run_one_stone_arg_rules.end(), run_arg_rules.begin(), run_arg_rules.end() );
+    methods.addFunction( std::make_unique<MemberProcedure>("runOneStone", RlUtils::Void, std::move(run_one_stone_arg_rules)) );
     
-    ArgumentRules* summarize_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, summarize_arg_rules) );
+    ArgumentRules summarize_arg_rules;
+    methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, std::move(summarize_arg_rules)) );
 
-    ArgumentRules* burnin_arg_rules = new ArgumentRules();
-    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("generations"   , Natural::getClassTypeSpec(), "The number of generations to run. Can be omitted when resuming from a checkpoint to complete the originally planned length.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("tuningInterval", Natural::getClassTypeSpec(), "The frequency at which the moves are tuned (usually between 50 and 1000).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
-    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burnin_arg_rules) );
+    ArgumentRules burnin_arg_rules;
+    burnin_arg_rules.push_back( std::make_shared<const ArgumentRule>("generations"   , Natural::getClassTypeSpec(), "The number of generations to run. Can be omitted when resuming from a checkpoint to complete the originally planned length.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    burnin_arg_rules.push_back( std::make_shared<const ArgumentRule>("tuningInterval", Natural::getClassTypeSpec(), "The frequency at which the moves are tuned (usually between 50 and 1000).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    burnin_arg_rules.push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+    burnin_arg_rules.push_back( std::make_shared<const ArgumentRule>("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, std::move(burnin_arg_rules)) );
 
-    ArgumentRules* init_from_ckp_rules = new ArgumentRules();
+    ArgumentRules init_from_ckp_rules;
     std::vector<TypeSpec> index_types;
     index_types.push_back( Natural::getClassTypeSpec() );
     index_types.push_back( ModelVector<Natural>::getClassTypeSpec() );
     index_types.push_back( ModelVector< ModelVector<Natural> >::getClassTypeSpec() );
-    init_from_ckp_rules->push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint file base name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    init_from_ckp_rules->push_back( std::make_shared<const ArgumentRule>("stones", index_types, "1-based index, vector, or nested vector; for nested layouts only the first index in each inner vector requires a checkpoint file. Not required when resuming the pre-burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("initializeFromCheckpoint", RlUtils::Void, init_from_ckp_rules) );
+    init_from_ckp_rules.push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint file base name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    init_from_ckp_rules.push_back( std::make_shared<const ArgumentRule>("stones", index_types, "1-based index, vector, or nested vector; for nested layouts only the first index in each inner vector requires a checkpoint file. Not required when resuming the pre-burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("initializeFromCheckpoint", RlUtils::Void, std::move(init_from_ckp_rules)) );
 
 }
 

@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 //
 //  RlCladogeneticSpeciationRateMatrix.cpp
@@ -148,18 +149,18 @@ void CladogeneticSpeciationRateMatrix::printValue(std::ostream& o, bool user) co
 
 void CladogeneticSpeciationRateMatrix::initMethods(void) {
     
-    ArgumentRules* speciationRateSumPerStateArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<RealPos> >>("getSpeciationRateSumPerState", this, speciationRateSumPerStateArgRules) );
+    ArgumentRules speciationRateSumPerStateArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<RealPos> >>("getSpeciationRateSumPerState", this, std::move(speciationRateSumPerStateArgRules)) );
 
-    ArgumentRules* cladogeneticProbabilityMatrixArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, CladogeneticProbabilityMatrix>>("getCladogeneticProbabilityMatrix", this, cladogeneticProbabilityMatrixArgRules) );
+    ArgumentRules cladogeneticProbabilityMatrixArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, CladogeneticProbabilityMatrix>>("getCladogeneticProbabilityMatrix", this, std::move(cladogeneticProbabilityMatrixArgRules)) );
 
-    ArgumentRules* getEventsArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<ModelVector<Natural> > >>("getEvents", this, getEventsArgRules) );
+    ArgumentRules getEventsArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<ModelVector<Natural> > >>("getEvents", this, std::move(getEventsArgRules)) );
     
-    ArgumentRules* getRateArgRules = new ArgumentRules();
-    getRateArgRules->push_back(std::make_shared<const ArgumentRule>( "ancestorState", Natural::getClassTypeSpec(), "The state of the ancestral lineage before cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    getRateArgRules->push_back(std::make_shared<const ArgumentRule>( "childState1", Natural::getClassTypeSpec(), "The state of the first child lineage after cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    getRateArgRules->push_back(std::make_shared<const ArgumentRule>( "childState2", Natural::getClassTypeSpec(), "The state of the second child lineage after cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, RealPos>>("getRate", this, getRateArgRules) );
+    ArgumentRules getRateArgRules;
+    getRateArgRules.push_back(std::make_shared<const ArgumentRule>( "ancestorState", Natural::getClassTypeSpec(), "The state of the ancestral lineage before cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
+    getRateArgRules.push_back(std::make_shared<const ArgumentRule>( "childState1", Natural::getClassTypeSpec(), "The state of the first child lineage after cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
+    getRateArgRules.push_back(std::make_shared<const ArgumentRule>( "childState2", Natural::getClassTypeSpec(), "The state of the second child lineage after cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, RealPos>>("getRate", this, std::move(getRateArgRules)) );
 }

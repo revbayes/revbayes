@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #ifndef Dist_mixture_H
 #define Dist_mixture_H
@@ -150,8 +151,8 @@ RevLanguage::MethodTable RevLanguage::Dist_mixture<valType>::getDistributionMeth
     MethodTable methods = TypedDistribution<valType>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_allocation_index_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_mixture, Natural >>("getAllocationIndex", this->variable, get_allocation_index_arg_rules, true) );
+    ArgumentRules get_allocation_index_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_mixture, Natural >>("getAllocationIndex", this->variable, std::move(get_allocation_index_arg_rules), true) );
 
     return methods;
 }

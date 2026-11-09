@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -51,60 +52,60 @@ Move_UpDownTreeScale::Move_UpDownTreeScale() : Move()
     // add member methods
     
     // first, the argument rules
-    ArgumentRules* addTreeArgRules                  = new ArgumentRules();
-    ArgumentRules* addScalarArgRules                = new ArgumentRules();
-    ArgumentRules* addModelVectorArgRules           = new ArgumentRules();
-    ArgumentRules* addModelVectorPosArgRules        = new ArgumentRules();
-    ArgumentRules* addCompositeVectorArgRules       = new ArgumentRules();
-    ArgumentRules* addCompositeVectorPosArgRules    = new ArgumentRules();
-    ArgumentRules* removeTreeArgRules               = new ArgumentRules();
-    ArgumentRules* removeScalarArgRules             = new ArgumentRules();
-    ArgumentRules* removeModelVectorArgRules        = new ArgumentRules();
-    ArgumentRules* removeModelVectorPosArgRules     = new ArgumentRules();
-    ArgumentRules* removeCompositeVectorArgRules    = new ArgumentRules();
-    ArgumentRules* removeCompositeVectorPosArgRules = new ArgumentRules();
+    ArgumentRules addTreeArgRules;
+    ArgumentRules addScalarArgRules;
+    ArgumentRules addModelVectorArgRules;
+    ArgumentRules addModelVectorPosArgRules;
+    ArgumentRules addCompositeVectorArgRules;
+    ArgumentRules addCompositeVectorPosArgRules;
+    ArgumentRules removeTreeArgRules;
+    ArgumentRules removeScalarArgRules;
+    ArgumentRules removeModelVectorArgRules;
+    ArgumentRules removeModelVectorPosArgRules;
+    ArgumentRules removeCompositeVectorArgRules;
+    ArgumentRules removeCompositeVectorPosArgRules;
     
     
     // next, set the specific arguments
-    addTreeArgRules->push_back(                     std::make_shared<const ArgumentRule>( "tree", TimeTree::getClassTypeSpec(),             "The tree variable to scale.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC) );
-    addTreeArgRules->push_back(                     std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    addScalarArgRules->push_back(                   std::make_shared<const ArgumentRule>( "var" , Real::getClassTypeSpec(),                 "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addScalarArgRules->push_back(                   std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    addModelVectorArgRules->push_back(              std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addModelVectorArgRules->push_back(              std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    addModelVectorPosArgRules->push_back(           std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addModelVectorPosArgRules->push_back(           std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    addCompositeVectorArgRules->push_back(          std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-    addCompositeVectorArgRules->push_back(          std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    addCompositeVectorPosArgRules->push_back(       std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-    addCompositeVectorPosArgRules->push_back(       std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    removeTreeArgRules->push_back(                  std::make_shared<const ArgumentRule>( "tree", TimeTree::getClassTypeSpec(),             "The tree variable to scale.",ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeTreeArgRules->push_back(                  std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    removeScalarArgRules->push_back(                std::make_shared<const ArgumentRule>( "var" , Real::getClassTypeSpec(),                 "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeScalarArgRules->push_back(                std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    removeModelVectorArgRules->push_back(           std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeModelVectorArgRules->push_back(           std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    removeModelVectorPosArgRules->push_back(        std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeModelVectorPosArgRules->push_back(        std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    removeCompositeVectorArgRules->push_back(       std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-    removeCompositeVectorArgRules->push_back(       std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    removeCompositeVectorPosArgRules->push_back(    std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-    removeCompositeVectorPosArgRules->push_back(    std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    addTreeArgRules.push_back(                     std::make_shared<const ArgumentRule>( "tree", TimeTree::getClassTypeSpec(),             "The tree variable to scale.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC) );
+    addTreeArgRules.push_back(                     std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    addScalarArgRules.push_back(                   std::make_shared<const ArgumentRule>( "var" , Real::getClassTypeSpec(),                 "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addScalarArgRules.push_back(                   std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    addModelVectorArgRules.push_back(              std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addModelVectorArgRules.push_back(              std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    addModelVectorPosArgRules.push_back(           std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addModelVectorPosArgRules.push_back(           std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    addCompositeVectorArgRules.push_back(          std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+    addCompositeVectorArgRules.push_back(          std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    addCompositeVectorPosArgRules.push_back(       std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "The variable to scale", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+    addCompositeVectorPosArgRules.push_back(       std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "Scaling up or down?", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    removeTreeArgRules.push_back(                  std::make_shared<const ArgumentRule>( "tree", TimeTree::getClassTypeSpec(),             "The tree variable to scale.",ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeTreeArgRules.push_back(                  std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    removeScalarArgRules.push_back(                std::make_shared<const ArgumentRule>( "var" , Real::getClassTypeSpec(),                 "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeScalarArgRules.push_back(                std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    removeModelVectorArgRules.push_back(           std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeModelVectorArgRules.push_back(           std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    removeModelVectorPosArgRules.push_back(        std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeModelVectorPosArgRules.push_back(        std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    removeCompositeVectorArgRules.push_back(       std::make_shared<const ArgumentRule>( "var" , ModelVector<Real>::getClassTypeSpec(),    "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+    removeCompositeVectorArgRules.push_back(       std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    removeCompositeVectorPosArgRules.push_back(    std::make_shared<const ArgumentRule>( "var" , ModelVector<RealPos>::getClassTypeSpec(), "Scaling up or down?", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+    removeCompositeVectorPosArgRules.push_back(    std::make_shared<const ArgumentRule>( "up"  , RlBoolean::getClassTypeSpec(),            "The variable to scale", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     
     // finally, create the methods
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addTreeArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addScalarArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addModelVectorArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addModelVectorPosArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addCompositeVectorArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addCompositeVectorPosArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeTreeArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeScalarArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeModelVectorArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeModelVectorPosArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeCompositeVectorArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeCompositeVectorPosArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addTreeArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addScalarArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addModelVectorArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addModelVectorPosArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addCompositeVectorArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addCompositeVectorPosArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeTreeArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeScalarArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeModelVectorArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeModelVectorPosArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeCompositeVectorArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, std::move(removeCompositeVectorPosArgRules)) );
     
 }
 

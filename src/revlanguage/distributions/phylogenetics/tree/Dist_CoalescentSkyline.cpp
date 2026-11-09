@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -215,8 +216,8 @@ MethodTable Dist_CoalescentSkyline::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_interval_ages_arg_rules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CoalescentSkyline, ModelVector<RealPos> >>("getIntervalAges", variable, get_interval_ages_arg_rules, true) );
+    ArgumentRules get_interval_ages_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CoalescentSkyline, ModelVector<RealPos> >>("getIntervalAges", variable, std::move(get_interval_ages_arg_rules), true) );
     
     
     return methods;

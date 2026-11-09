@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 
 #include "RevTypeUtilities.h"
@@ -42,17 +43,17 @@ CorrespondenceAnalysis::CorrespondenceAnalysis() : WorkspaceToCoreWrapperObject<
 {
     
     // Add methods
-    ArgumentRules* columnWeightsArgRules    = new ArgumentRules();
-    ArgumentRules* principalAxesArgRules    = new ArgumentRules();
-    ArgumentRules* rowCoordArgRules         = new ArgumentRules();
-    ArgumentRules* colCoordArgRules         = new ArgumentRules();
-    ArgumentRules* rankArgRules             = new ArgumentRules();
+    ArgumentRules columnWeightsArgRules;
+    ArgumentRules principalAxesArgRules;
+    ArgumentRules rowCoordArgRules;
+    ArgumentRules colCoordArgRules;
+    ArgumentRules rankArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("columnWeights", ModelVector<RealPos>::getClassTypeSpec(), columnWeightsArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("principalAxes", MatrixReal::getClassTypeSpec(), principalAxesArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("rowCoordinates", MatrixReal::getClassTypeSpec(), rowCoordArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("columnCoordinates", MatrixReal::getClassTypeSpec(), colCoordArgRules) );
-    methods.addFunction( std::make_unique<MemberProcedure>("rank", Natural::getClassTypeSpec(), rankArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("columnWeights", ModelVector<RealPos>::getClassTypeSpec(), std::move(columnWeightsArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("principalAxes", MatrixReal::getClassTypeSpec(), std::move(principalAxesArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rowCoordinates", MatrixReal::getClassTypeSpec(), std::move(rowCoordArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("columnCoordinates", MatrixReal::getClassTypeSpec(), std::move(colCoordArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rank", Natural::getClassTypeSpec(), std::move(rankArgRules)) );
 
 }
 

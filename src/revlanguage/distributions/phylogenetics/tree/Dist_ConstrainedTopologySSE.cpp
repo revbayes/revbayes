@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -187,15 +188,15 @@ MethodTable Dist_ConstrainedTopologySSE::getDistributionMethods( void ) const
 {
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
 
-    ArgumentRules* clampCharDataArgRules = new ArgumentRules();
+    ArgumentRules clampCharDataArgRules;
     std::vector<TypeSpec> data_types;
     data_types.push_back( AbstractHomologousDiscreteCharacterData::getClassTypeSpec() );
     data_types.push_back( DiscretizedContinuousCharacterData::getClassTypeSpec() );
-    clampCharDataArgRules->push_back( std::make_shared<const ArgumentRule>( "value", data_types, "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, clampCharDataArgRules) );
+    clampCharDataArgRules.push_back( std::make_shared<const ArgumentRule>( "value", data_types, "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, std::move(clampCharDataArgRules)) );
 
-    ArgumentRules* getCharDataArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules) );
+    ArgumentRules getCharDataArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), std::move(getCharDataArgRules)) );
 
     return methods;
 }

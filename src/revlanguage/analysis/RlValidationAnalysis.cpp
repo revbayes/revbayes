@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -175,18 +176,18 @@ const TypeSpec& ValidationAnalysis::getTypeSpec( void ) const
 void ValidationAnalysis::initializeMethods()
 {
     
-    ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( std::make_shared<const ArgumentRule>( "generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
+    ArgumentRules runArgRules;
+    runArgRules.push_back( std::make_shared<const ArgumentRule>( "generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(runArgRules)) );
     
-    ArgumentRules* burninArgRules = new ArgumentRules();
-    burninArgRules->push_back( std::make_shared<const ArgumentRule>( "generations"   , Natural::getClassTypeSpec(), "The number of generation to run this burnin simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    burninArgRules->push_back( std::make_shared<const ArgumentRule>( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burninArgRules) );
+    ArgumentRules burninArgRules;
+    burninArgRules.push_back( std::make_shared<const ArgumentRule>( "generations"   , Natural::getClassTypeSpec(), "The number of generation to run this burnin simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
+    burninArgRules.push_back( std::make_shared<const ArgumentRule>( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, std::move(burninArgRules)) );
 
-    ArgumentRules* summarizeArgRules = new ArgumentRules();
-    summarizeArgRules->push_back( std::make_shared<const ArgumentRule>( "coverageProbability", Probability::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.9) ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, summarizeArgRules) );
+    ArgumentRules summarizeArgRules;
+    summarizeArgRules.push_back( std::make_shared<const ArgumentRule>( "coverageProbability", Probability::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.9) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, std::move(summarizeArgRules)) );
     
 }
 

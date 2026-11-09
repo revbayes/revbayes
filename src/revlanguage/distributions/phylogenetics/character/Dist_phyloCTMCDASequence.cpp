@@ -547,18 +547,18 @@ MethodTable Dist_phyloCTMCDASequence::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<AbstractHomologousDiscreteCharacterData>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* node_state_frequencies_arg_rules = new ArgumentRules();
-    node_state_frequencies_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_phyloCTMCDASequence, Simplex >>("stateFrequencies", variable, node_state_frequencies_arg_rules) );
+    ArgumentRules node_state_frequencies_arg_rules;
+    node_state_frequencies_arg_rules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_phyloCTMCDASequence, Simplex >>("stateFrequencies", variable, std::move(node_state_frequencies_arg_rules)) );
     
-    ArgumentRules* node_character_changes_arg_rules = new ArgumentRules();
-    node_character_changes_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_phyloCTMCDASequence, ModelVector<Natural> >>("numCharacterChanges", variable, node_character_changes_arg_rules) );
+    ArgumentRules node_character_changes_arg_rules;
+    node_character_changes_arg_rules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_phyloCTMCDASequence, ModelVector<Natural> >>("numCharacterChanges", variable, std::move(node_character_changes_arg_rules)) );
     
-    ArgumentRules* relative_time_arg_rules = new ArgumentRules();
-    relative_time_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    relative_time_arg_rules->push_back( std::make_shared<const ArgumentRule>( "site", Natural::getClassTypeSpec(), "The index of the site.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_phyloCTMCDASequence, Simplex >>("relativeTimeInStates", variable, relative_time_arg_rules) );
+    ArgumentRules relative_time_arg_rules;
+    relative_time_arg_rules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    relative_time_arg_rules.push_back( std::make_shared<const ArgumentRule>( "site", Natural::getClassTypeSpec(), "The index of the site.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_phyloCTMCDASequence, Simplex >>("relativeTimeInStates", variable, std::move(relative_time_arg_rules)) );
     
     //    ArgumentRules* avgExtinctionArgRules = new ArgumentRules();
     //    methods.addFunction( new DistributionMemberFunction<Dist_heterogeneousRateBirthDeath, ModelVector<RealPos> >( "averageExtinctionRate", variable, avgExtinctionArgRules   ) );

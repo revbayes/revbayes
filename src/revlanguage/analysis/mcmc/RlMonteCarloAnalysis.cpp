@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 
 #include "TypeUtilities.h"
@@ -281,30 +282,30 @@ const TypeSpec& MonteCarloAnalysis::getTypeSpec( void ) const
 void MonteCarloAnalysis::initializeMethods()
 {
     
-    ArgumentRules* run_arg_rules = new ArgumentRules();
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>( "generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>( "rules", WorkspaceVector<StoppingRule>::getClassTypeSpec(), "The rules when to automatically stop the run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>( "checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>( "checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>( "verbose" , Natural::getClassTypeSpec(), "How much information to print to the screen (0: none, 1: basic information only, 2: more information at extra CPU time cost).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-    run_arg_rules->push_back( std::make_shared<const ArgumentRule>( "underPrior" , RlBoolean::getClassTypeSpec(), "DEPRECATED", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, run_arg_rules) );
+    ArgumentRules run_arg_rules;
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>( "generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>( "rules", WorkspaceVector<StoppingRule>::getClassTypeSpec(), "The rules when to automatically stop the run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>( "checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>( "checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>( "verbose" , Natural::getClassTypeSpec(), "How much information to print to the screen (0: none, 1: basic information only, 2: more information at extra CPU time cost).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+    run_arg_rules.push_back( std::make_shared<const ArgumentRule>( "underPrior" , RlBoolean::getClassTypeSpec(), "DEPRECATED", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(run_arg_rules)) );
 
-    ArgumentRules* burninArgRules = new ArgumentRules();
-    burninArgRules->push_back( std::make_shared<const ArgumentRule>( "generations"   , Natural::getClassTypeSpec(), "The number of generation to run this burnin simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    burninArgRules->push_back( std::make_shared<const ArgumentRule>( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    burninArgRules->push_back( std::make_shared<const ArgumentRule>( "verbose", Natural::getClassTypeSpec(), "How much information to print to the screen (0: none, 1: basic information only, 2: more information at extra CPU time cost).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-    burninArgRules->push_back( std::make_shared<const ArgumentRule>( "underPrior" , RlBoolean::getClassTypeSpec(), "DEPRECATED", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burninArgRules) );
+    ArgumentRules burninArgRules;
+    burninArgRules.push_back( std::make_shared<const ArgumentRule>( "generations"   , Natural::getClassTypeSpec(), "The number of generation to run this burnin simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
+    burninArgRules.push_back( std::make_shared<const ArgumentRule>( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
+    burninArgRules.push_back( std::make_shared<const ArgumentRule>( "verbose", Natural::getClassTypeSpec(), "How much information to print to the screen (0: none, 1: basic information only, 2: more information at extra CPU time cost).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+    burninArgRules.push_back( std::make_shared<const ArgumentRule>( "underPrior" , RlBoolean::getClassTypeSpec(), "DEPRECATED", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, std::move(burninArgRules)) );
 
-    ArgumentRules* operatorSummaryArgRules = new ArgumentRules();
-    operatorSummaryArgRules->push_back( std::make_shared<const ArgumentRule>( "currentPeriod" , RlBoolean::getClassTypeSpec(), "Should the operator summary (number of tries and acceptance, and the acceptance ratio) of only the current period (i.e., after the last tuning) be printed?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("operatorSummary", RlUtils::Void, operatorSummaryArgRules) );
+    ArgumentRules operatorSummaryArgRules;
+    operatorSummaryArgRules.push_back( std::make_shared<const ArgumentRule>( "currentPeriod" , RlBoolean::getClassTypeSpec(), "Should the operator summary (number of tries and acceptance, and the acceptance ratio) of only the current period (i.e., after the last tuning) be printed?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("operatorSummary", RlUtils::Void, std::move(operatorSummaryArgRules)) );
     
-    ArgumentRules* initialize_checkpoint_arg_rules = new ArgumentRules();
-    initialize_checkpoint_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint filename.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("initializeFromCheckpoint", RlUtils::Void, initialize_checkpoint_arg_rules) );
+    ArgumentRules initialize_checkpoint_arg_rules;
+    initialize_checkpoint_arg_rules.push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint filename.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("initializeFromCheckpoint", RlUtils::Void, std::move(initialize_checkpoint_arg_rules)) );
     
 }
 

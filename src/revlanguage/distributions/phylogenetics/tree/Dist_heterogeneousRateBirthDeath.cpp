@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -135,15 +136,15 @@ MethodTable Dist_heterogeneousRateBirthDeath::getDistributionMethods( void ) con
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* numEventsArgRules = new ArgumentRules();
+    ArgumentRules numEventsArgRules;
     //    parentArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_heterogeneousRateBirthDeath, ModelVector<Natural> >>("numberEvents", variable, numEventsArgRules) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_heterogeneousRateBirthDeath, ModelVector<Natural> >>("numberEvents", variable, std::move(numEventsArgRules)) );
 
-    ArgumentRules* avgSpeciationArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_heterogeneousRateBirthDeath, ModelVector<RealPos> >>("averageSpeciationRate", variable, avgSpeciationArgRules) );
+    ArgumentRules avgSpeciationArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_heterogeneousRateBirthDeath, ModelVector<RealPos> >>("averageSpeciationRate", variable, std::move(avgSpeciationArgRules)) );
 
-    ArgumentRules* avgExtinctionArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_heterogeneousRateBirthDeath, ModelVector<RealPos> >>("averageExtinctionRate", variable, avgExtinctionArgRules) );
+    ArgumentRules avgExtinctionArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_heterogeneousRateBirthDeath, ModelVector<RealPos> >>("averageExtinctionRate", variable, std::move(avgExtinctionArgRules)) );
 
     return methods;
 }

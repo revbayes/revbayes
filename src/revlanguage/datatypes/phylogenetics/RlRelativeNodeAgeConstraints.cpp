@@ -33,9 +33,9 @@ using namespace RevLanguage;
 RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints(void) : ModelObject<RevBayesCore::RelativeNodeAgeConstraints>( )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 
@@ -43,9 +43,9 @@ RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints(void) : ModelObject<R
 RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( RevBayesCore::RelativeNodeAgeConstraints *v) : ModelObject<RevBayesCore::RelativeNodeAgeConstraints>( v )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 
@@ -53,9 +53,9 @@ RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( RevBayesCore::Relati
 RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( const RevBayesCore::RelativeNodeAgeConstraints &v) : ModelObject<RevBayesCore::RelativeNodeAgeConstraints>( v.clone() )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 
@@ -63,9 +63,9 @@ RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( const RevBayesCore::
 RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( RevBayesCore::TypedDagNode<RevBayesCore::RelativeNodeAgeConstraints> *m) : ModelObject<RevBayesCore::RelativeNodeAgeConstraints>( m )
 {
     
-    ArgumentRules* nameArgRules               = new ArgumentRules();
+    ArgumentRules nameArgRules;
     
-    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), std::move(nameArgRules)) );
     
 }
 

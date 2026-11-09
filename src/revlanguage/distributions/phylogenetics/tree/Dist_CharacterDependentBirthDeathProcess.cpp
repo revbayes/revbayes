@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -291,28 +292,28 @@ MethodTable Dist_CharacterDependentBirthDeathProcess::getDistributionMethods( vo
 {
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
-    ArgumentRules* clampCharDataArgRules = new ArgumentRules();
-    clampCharDataArgRules->push_back( std::make_shared<const ArgumentRule>( "value", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, clampCharDataArgRules) );
+    ArgumentRules clampCharDataArgRules;
+    clampCharDataArgRules.push_back( std::make_shared<const ArgumentRule>( "value", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, std::move(clampCharDataArgRules)) );
    
-    ArgumentRules* getCharDataArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules) ); 
+    ArgumentRules getCharDataArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), std::move(getCharDataArgRules)) ); 
     
-    ArgumentRules* getCharHistoryArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("getCharHistory", RlString::getClassTypeSpec(), getCharHistoryArgRules) );
+    ArgumentRules getCharHistoryArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharHistory", RlString::getClassTypeSpec(), std::move(getCharHistoryArgRules)) );
     
-    ArgumentRules* avgSpeciationArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<RealPos> >>("averageSpeciationRate", variable, avgSpeciationArgRules) );
+    ArgumentRules avgSpeciationArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<RealPos> >>("averageSpeciationRate", variable, std::move(avgSpeciationArgRules)) );
 
-    ArgumentRules* avgExtinctionArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<RealPos> >>("averageExtinctionRate", variable, avgExtinctionArgRules) );
+    ArgumentRules avgExtinctionArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<RealPos> >>("averageExtinctionRate", variable, std::move(avgExtinctionArgRules)) );
     
-    ArgumentRules* num_events_arg_rules = new ArgumentRules();
+    ArgumentRules num_events_arg_rules;
     //    parentArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<Natural> >>("numberEvents", variable, num_events_arg_rules) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<Natural> >>("numberEvents", variable, std::move(num_events_arg_rules)) );
     
-    ArgumentRules* timeInStateArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<RealPos> >>("getTimeInState", variable, timeInStateArgRules) );
+    ArgumentRules timeInStateArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CharacterDependentBirthDeathProcess, ModelVector<RealPos> >>("getTimeInState", variable, std::move(timeInStateArgRules)) );
     
     return methods;
 }

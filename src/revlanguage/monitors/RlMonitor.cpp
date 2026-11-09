@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include <cstddef>
 #include <ostream>
@@ -27,9 +28,9 @@ Monitor::Monitor(void) : WorkspaceToCoreWrapperObject<RevBayesCore::Monitor>()
 {
     
     // add method for call "addVariable" as a function
-    ArgumentRules* addArgRules = new ArgumentRules();
-    addArgRules->push_back( std::make_shared<const ArgumentRule>( "x" , RevObject::getClassTypeSpec(), "A variable you want to monitor.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addArgRules) );
+    ArgumentRules addArgRules;
+    addArgRules.push_back( std::make_shared<const ArgumentRule>( "x" , RevObject::getClassTypeSpec(), "A variable you want to monitor.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addArgRules)) );
     
 }
 
@@ -38,9 +39,9 @@ Monitor::Monitor(RevBayesCore::Monitor *m) : WorkspaceToCoreWrapperObject<RevBay
 {
     
     // add method for call "addVariable" as a function
-    ArgumentRules* addArgRules = new ArgumentRules();
-    addArgRules->push_back( std::make_shared<const ArgumentRule>( "x" , RevObject::getClassTypeSpec(), "A variable you want to monitor.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addArgRules) );
+    ArgumentRules addArgRules;
+    addArgRules.push_back( std::make_shared<const ArgumentRule>( "x" , RevObject::getClassTypeSpec(), "A variable you want to monitor.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, std::move(addArgRules)) );
     
 }
 

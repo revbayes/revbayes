@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -382,19 +383,19 @@ MethodTable Dist_GLHBDSP::getDistributionMethods( void ) const
 {
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
 
-    ArgumentRules* clampCharDataArgRules = new ArgumentRules();
+    ArgumentRules clampCharDataArgRules;
     std::vector<TypeSpec> data_types;
     data_types.push_back( AbstractHomologousDiscreteCharacterData::getClassTypeSpec() );
     data_types.push_back( DiscretizedContinuousCharacterData::getClassTypeSpec() );
-    clampCharDataArgRules->push_back( std::make_shared<const ArgumentRule>( "value", data_types, "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, clampCharDataArgRules) );
+    clampCharDataArgRules.push_back( std::make_shared<const ArgumentRule>( "value", data_types, "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, std::move(clampCharDataArgRules)) );
 
-    ArgumentRules* getCharDataArgRules = new ArgumentRules();
-    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules) );
+    ArgumentRules getCharDataArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), std::move(getCharDataArgRules)) );
 
-    ArgumentRules* dumpModelArgRules = new ArgumentRules();
-    dumpModelArgRules->push_back( std::make_shared<const ArgumentRule>( "filename", RlString::getClassTypeSpec(), "The file to write the model in.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("dumpModel", RlUtils::Void, dumpModelArgRules) );
+    ArgumentRules dumpModelArgRules;
+    dumpModelArgRules.push_back( std::make_shared<const ArgumentRule>( "filename", RlString::getClassTypeSpec(), "The file to write the model in.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("dumpModel", RlUtils::Void, std::move(dumpModelArgRules)) );
 
     return methods;
 }

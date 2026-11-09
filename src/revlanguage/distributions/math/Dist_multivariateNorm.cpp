@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -61,10 +62,10 @@ Dist_multivariateNorm::Dist_multivariateNorm(void) : TypedDistribution<ModelVect
 
     
     // member functions
-    ArgumentRules* clampAtArgRules = new ArgumentRules();
-    clampAtArgRules->push_back( std::make_shared<const ArgumentRule>( "index", Natural::getClassTypeSpec(), "The index of the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    clampAtArgRules->push_back( std::make_shared<const ArgumentRule>( "value", Real::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( std::make_unique<MemberProcedure>("clampAt", RlUtils::Void, clampAtArgRules) );
+    ArgumentRules clampAtArgRules;
+    clampAtArgRules.push_back( std::make_shared<const ArgumentRule>( "index", Natural::getClassTypeSpec(), "The index of the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    clampAtArgRules.push_back( std::make_shared<const ArgumentRule>( "value", Real::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("clampAt", RlUtils::Void, std::move(clampAtArgRules)) );
 
 }
 
