@@ -277,7 +277,7 @@ Argument ArgumentRule::fitArgument( Argument& arg ) const
             
             if (auto orig_func = env->findFunction(function_name, args))
             {
-                Function* func = orig_func->clone();
+                std::unique_ptr<Function> func(orig_func->clone());
 
                 // Allow the function to process the arguments
                 func->processArguments( args );
@@ -289,7 +289,7 @@ Argument ArgumentRule::fitArgument( Argument& arg ) const
                 RevPtr<RevVariable> conversionVar = func->execute();
                 
                 // free the memory
-                delete func;
+                func.reset();
                 
                 conversionVar->setHiddenVariableState( true );
                 conversionVar->setRequiredTypeSpec( argTypeSpec );
