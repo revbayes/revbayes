@@ -19,7 +19,9 @@
 
 #include "TypeUtilities.h"
 #include "DagNodeTypeUtilities.h"
+#include <memory>
 #include <ostream>
+#include <utility>
 
 #include "DirichletProcessPriorDistribution.h"
 #include "AbstractGibbsMove.h"
@@ -32,7 +34,10 @@ namespace RevBayesCore {
     class DPPTableValueUpdate : public AbstractGibbsMove {
         
     public:
-        DPPTableValueUpdate(StochasticNode< RbVector<valueType> >* v, SimpleProposal<valueType> *p, double w );                                                                      //!< Internal constructor
+        DPPTableValueUpdate(StochasticNode<RbVector<valueType>>* v,
+                            std::unique_ptr<SimpleProposal<valueType>> p, double w); //!< Internal constructor
+        DPPTableValueUpdate(const DPPTableValueUpdate& other);
+        DPPTableValueUpdate& operator=(const DPPTableValueUpdate& other);
         
         // Basic utility functions
         DPPTableValueUpdate<valueType>*                         clone(void) const;                                                                  //!< Clone object
@@ -50,7 +55,7 @@ namespace RevBayesCore {
         double                                                  safeExponentiation(double x);
         
         StochasticNode< RbVector<valueType> >*                  variable;
-        SimpleProposal<valueType>*                              proposal;
+        std::unique_ptr<SimpleProposal<valueType>>              proposal;
 
     };
 }
@@ -64,12 +69,41 @@ namespace RevBayesCore {
 #include <cmath>
 
 template <class valueType>
-RevBayesCore::DPPTableValueUpdate<valueType>::DPPTableValueUpdate(StochasticNode< RbVector<valueType> > *v, SimpleProposal<valueType>* p, double w) : AbstractGibbsMove( w ),
+RevBayesCore::DPPTableValueUpdate<valueType>::DPPTableValueUpdate(
+    StochasticNode<RbVector<valueType>>* v, std::unique_ptr<SimpleProposal<valueType>> p, double w) :
+    AbstractGibbsMove( w ),
     variable( v ),
-    proposal( p )
+    proposal( std::move(p) )
 {
     addNode( variable );
     
+}
+
+
+// Copy the move's DAG references, but give it an independent copy of the mutable proposal.
+template <class valueType>
+RevBayesCore::DPPTableValueUpdate<valueType>::DPPTableValueUpdate(const DPPTableValueUpdate& other) :
+    AbstractGibbsMove( other ),
+    variable( other.variable ),
+    proposal( other.proposal ? other.proposal->clone() : nullptr )
+{
+}
+
+
+// Clone before changing this move so a failed proposal copy leaves its existing ownership intact.
+template <class valueType>
+RevBayesCore::DPPTableValueUpdate<valueType>&
+RevBayesCore::DPPTableValueUpdate<valueType>::operator=(const DPPTableValueUpdate& other)
+{
+    if ( this != &other )
+    {
+        std::unique_ptr<SimpleProposal<valueType>> replacement(
+            other.proposal ? other.proposal->clone() : nullptr);
+        AbstractGibbsMove::operator=( other );
+        variable = other.variable;
+        proposal = std::move(replacement);
+    }
+    return *this;
 }
 
 
