@@ -31,9 +31,9 @@ ConditionalPosteriorOrdinate::ConditionalPosteriorOrdinate() : WorkspaceToCoreWr
 {
 
     ArgumentRules* cpo_arg_rules = new ArgumentRules();
-    cpo_arg_rules->push_back( new ArgumentRule("counts", ModelVector<RealPos>::getClassTypeSpec(), "The number of observation for each site (if a site pattern was observed multiple times and we compressed the data).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<RealPos>>() ) );
-    cpo_arg_rules->push_back( new ArgumentRule("log", RlBoolean::getClassTypeSpec(), "Whether the probabilities were stored as log values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-    cpo_arg_rules->push_back( new ArgumentRule("folded", RlBoolean::getClassTypeSpec(), "Whether the actual observed data are folded.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    cpo_arg_rules->push_back( std::make_shared<const ArgumentRule>("counts", ModelVector<RealPos>::getClassTypeSpec(), "The number of observation for each site (if a site pattern was observed multiple times and we compressed the data).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<RealPos>>() ) );
+    cpo_arg_rules->push_back( std::make_shared<const ArgumentRule>("log", RlBoolean::getClassTypeSpec(), "Whether the probabilities were stored as log values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+    cpo_arg_rules->push_back( std::make_shared<const ArgumentRule>("folded", RlBoolean::getClassTypeSpec(), "Whether the actual observed data are folded.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("predictiveProbability", Real::getClassTypeSpec(), cpo_arg_rules) );
 
 }
@@ -130,15 +130,15 @@ const MemberRules& ConditionalPosteriorOrdinate::getParameterRules(void) const
     
     if ( rules_set == false )
     {
-        cpo_member_rules.push_back( new ArgumentRule("filename"            , RlString::getClassTypeSpec(), "The name of the file where the likelhood samples are stored.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        cpo_member_rules.push_back( std::make_shared<const ArgumentRule>("filename"            , RlString::getClassTypeSpec(), "The name of the file where the likelhood samples are stored.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         RevBayesCore::RbVector<std::string> default_columns_names_to_skip;
         default_columns_names_to_skip.push_back( "Iteration" );
         default_columns_names_to_skip.push_back( "Posterior" );
         default_columns_names_to_skip.push_back( "Likelihood" );
         default_columns_names_to_skip.push_back( "Prior" );
         default_columns_names_to_skip.push_back( "Replicate_ID" );
-        cpo_member_rules.push_back( new ArgumentRule("columnNamesToSkip"   , ModelVector<RlString>::getClassTypeSpec(), "The names of the columns that we are going to skip.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<RlString>>(default_columns_names_to_skip) ) );
-        cpo_member_rules.push_back( new Delimiter() );
+        cpo_member_rules.push_back( std::make_shared<const ArgumentRule>("columnNamesToSkip"   , ModelVector<RlString>::getClassTypeSpec(), "The names of the columns that we are going to skip.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<RlString>>(default_columns_names_to_skip) ) );
+        cpo_member_rules.push_back( std::make_shared<const Delimiter>() );
 
         rules_set = true;
     }

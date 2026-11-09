@@ -202,15 +202,15 @@ const MemberRules& Dist_ConstrainedUnrootedTopology::getParameterRules(void) con
 
     if ( rules_set == false )
     {
-        member_rules.push_back( new ArgumentRule( "treeDistribution", TypedDistribution<BranchLengthTree>::getClassTypeSpec(), "The base distribution for the tree.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "constraints",      ModelVector<Clade>::getClassTypeSpec(),          "The topological constraints.",          ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<Clade>>() ) );
-        member_rules.push_back( new ArgumentRule( "initialTree" ,     BranchLengthTree::getClassTypeSpec() , "Instead of drawing a tree from the distribution, initialize distribution with this tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "treeDistribution", TypedDistribution<BranchLengthTree>::getClassTypeSpec(), "The base distribution for the tree.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "constraints",      ModelVector<Clade>::getClassTypeSpec(),          "The topological constraints.",          ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<Clade>>() ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "initialTree" ,     BranchLengthTree::getClassTypeSpec() , "Instead of drawing a tree from the distribution, initialize distribution with this tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
 
         std::vector<TypeSpec> backboneTypes;
         backboneTypes.push_back( BranchLengthTree::getClassTypeSpec() );
         backboneTypes.push_back( ModelVector<BranchLengthTree>::getClassTypeSpec() );
-        member_rules.push_back( new ArgumentRule( "backbone", backboneTypes, "The backbone topological constraints.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
-        member_rules.push_back( new ArgumentRule( "inverse",          RlBoolean::getClassTypeSpec(),                   "Should the constraint be inverted?",    ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "backbone", backboneTypes, "The backbone topological constraints.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "inverse",          RlBoolean::getClassTypeSpec(),                   "Should the constraint be inverted?",    ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         rules_set = true;
     }
     return member_rules;

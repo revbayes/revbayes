@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_seed.cpp
 //  RevBayesCore
@@ -62,7 +63,7 @@ const ArgumentRules& Func_seed::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "x", Natural::getClassTypeSpec(), "The number used to seed the random number generator.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", Natural::getClassTypeSpec(), "The number used to seed the random number generator.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     

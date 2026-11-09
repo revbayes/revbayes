@@ -46,16 +46,16 @@ PowerPosteriorAnalysis::PowerPosteriorAnalysis() : WorkspaceToCoreWrapperObject<
 {
 
     ArgumentRules* run_arg_rules = new ArgumentRules();
-    run_arg_rules->push_back( new ArgumentRule("generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    run_arg_rules->push_back( new ArgumentRule("burninFraction", Probability::getClassTypeSpec(), "The fraction of samples to discard.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
-    run_arg_rules->push_back( new ArgumentRule("preburninGenerations", Natural::getClassTypeSpec(), "The number of generations to run as pre-burnin when parameter tuning is done.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    run_arg_rules->push_back( new ArgumentRule("tuningInterval", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
-    run_arg_rules->push_back( new ArgumentRule("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
-    run_arg_rules->push_back( new ArgumentRule("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("burninFraction", Probability::getClassTypeSpec(), "The fraction of samples to discard.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("preburninGenerations", Natural::getClassTypeSpec(), "The number of generations to run as pre-burnin when parameter tuning is done.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("tuningInterval", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
+    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+    run_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, run_arg_rules) );
     
     ArgumentRules* run_one_stone_arg_rules = new ArgumentRules();
-    run_one_stone_arg_rules->push_back( new ArgumentRule("index", Natural::getClassTypeSpec(), "Index of the stone/power to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    run_one_stone_arg_rules->push_back( std::make_shared<const ArgumentRule>("index", Natural::getClassTypeSpec(), "Index of the stone/power to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     run_one_stone_arg_rules->insert( run_one_stone_arg_rules->end(), run_arg_rules->begin(), run_arg_rules->end() );
     methods.addFunction( std::make_unique<MemberProcedure>("runOneStone", RlUtils::Void, run_one_stone_arg_rules) );
     
@@ -63,10 +63,10 @@ PowerPosteriorAnalysis::PowerPosteriorAnalysis() : WorkspaceToCoreWrapperObject<
     methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, summarize_arg_rules) );
 
     ArgumentRules* burnin_arg_rules = new ArgumentRules();
-    burnin_arg_rules->push_back( new ArgumentRule("generations"   , Natural::getClassTypeSpec(), "The number of generations to run. Can be omitted when resuming from a checkpoint to complete the originally planned length.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    burnin_arg_rules->push_back( new ArgumentRule("tuningInterval", Natural::getClassTypeSpec(), "The frequency at which the moves are tuned (usually between 50 and 1000).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    burnin_arg_rules->push_back( new ArgumentRule("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
-    burnin_arg_rules->push_back( new ArgumentRule("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("generations"   , Natural::getClassTypeSpec(), "The number of generations to run. Can be omitted when resuming from a checkpoint to complete the originally planned length.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("tuningInterval", Natural::getClassTypeSpec(), "The frequency at which the moves are tuned (usually between 50 and 1000).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+    burnin_arg_rules->push_back( std::make_shared<const ArgumentRule>("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burnin_arg_rules) );
 
     ArgumentRules* init_from_ckp_rules = new ArgumentRules();
@@ -74,8 +74,8 @@ PowerPosteriorAnalysis::PowerPosteriorAnalysis() : WorkspaceToCoreWrapperObject<
     index_types.push_back( Natural::getClassTypeSpec() );
     index_types.push_back( ModelVector<Natural>::getClassTypeSpec() );
     index_types.push_back( ModelVector< ModelVector<Natural> >::getClassTypeSpec() );
-    init_from_ckp_rules->push_back( new ArgumentRule("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint file base name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    init_from_ckp_rules->push_back( new ArgumentRule("stones", index_types, "1-based index, vector, or nested vector; for nested layouts only the first index in each inner vector requires a checkpoint file. Not required when resuming the pre-burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+    init_from_ckp_rules->push_back( std::make_shared<const ArgumentRule>("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint file base name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    init_from_ckp_rules->push_back( std::make_shared<const ArgumentRule>("stones", index_types, "1-based index, vector, or nested vector; for nested layouts only the first index in each inner vector requires a checkpoint file. Not required when resuming the pre-burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
     methods.addFunction( std::make_unique<MemberProcedure>("initializeFromCheckpoint", RlUtils::Void, init_from_ckp_rules) );
 
 }
@@ -333,15 +333,15 @@ const MemberRules& PowerPosteriorAnalysis::getParameterRules(void) const
     if ( rules_set == false )
     {
 
-        member_rules.push_back( new ArgumentRule("model"      , Model::getClassTypeSpec()                   , "The model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule("moves"      , WorkspaceVector<Move>::getClassTypeSpec()   , "The vector moves to use.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule("monitors"   , WorkspaceVector<Monitor>::getClassTypeSpec(), "The monitors to call. Do not provide a screen monitor.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule("filename"   , RlString::getClassTypeSpec()                , "The name of the file for the likelihood samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule("powers"     , ModelVector<RealPos>::getClassTypeSpec()    , "A vector of powers.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-        member_rules.push_back( new ArgumentRule("cats"       , Natural::getClassTypeSpec()                 , "Number of power posteriors (categories) to run if no powers are specified.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
-        member_rules.push_back( new ArgumentRule("alpha"      , RealPos::getClassTypeSpec()                 , "The alpha parameter of the beta distribution if no powers are specified.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.2) ) );
-        member_rules.push_back( new ArgumentRule("sampleFreq" , Natural::getClassTypeSpec()                 , "The sampling frequency of the likelihood values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
-        member_rules.push_back( new ArgumentRule("procPerLikelihood" , Natural::getClassTypeSpec()          , "Number of processors used to compute the likelihood.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("model"      , Model::getClassTypeSpec()                   , "The model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("moves"      , WorkspaceVector<Move>::getClassTypeSpec()   , "The vector moves to use.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("monitors"   , WorkspaceVector<Monitor>::getClassTypeSpec(), "The monitors to call. Do not provide a screen monitor.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("filename"   , RlString::getClassTypeSpec()                , "The name of the file for the likelihood samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("powers"     , ModelVector<RealPos>::getClassTypeSpec()    , "A vector of powers.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("cats"       , Natural::getClassTypeSpec()                 , "Number of power posteriors (categories) to run if no powers are specified.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("alpha"      , RealPos::getClassTypeSpec()                 , "The alpha parameter of the beta distribution if no powers are specified.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.2) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("sampleFreq" , Natural::getClassTypeSpec()                 , "The sampling frequency of the likelihood values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("procPerLikelihood" , Natural::getClassTypeSpec()          , "Number of processors used to compute the likelihood.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
 
         rules_set = true;
     }

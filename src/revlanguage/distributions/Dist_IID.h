@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Dist_IID_H
 #define Dist_IID_H
 
@@ -142,8 +143,8 @@ const RevLanguage::MemberRules& RevLanguage::Dist_IID<valType>::getParameterRule
     if ( rules_set == false )
     {
         
-        dist_member_rules.push_back( new ArgumentRule( "numValues", Natural::getClassTypeSpec(), "The number of IID samples.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "valueDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "numValues", Natural::getClassTypeSpec(), "The number of IID samples.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "valueDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

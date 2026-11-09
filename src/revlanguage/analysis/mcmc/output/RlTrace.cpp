@@ -220,7 +220,7 @@ void Trace::initMethods( void )
     std::vector<TypeSpec> burninTypes;
     burninTypes.push_back( Probability::getClassTypeSpec() );
     burninTypes.push_back( Integer::getClassTypeSpec() );
-    burninArgRules->push_back( new ArgumentRule("burnin",      burninTypes, "The fraction/number of samples to disregard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    burninArgRules->push_back( std::make_shared<const ArgumentRule>("burnin",      burninTypes, "The fraction/number of samples to disregard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("setBurnin", RlUtils::Void, burninArgRules) );
 
     ArgumentRules* getBurninArgRules = new ArgumentRules();
@@ -233,11 +233,11 @@ void Trace::initMethods( void )
     this->methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, get_values_arg_rules) );
 
     ArgumentRules* getNumberSamplesArgRules = new ArgumentRules();
-    getNumberSamplesArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    getNumberSamplesArgRules->push_back( std::make_shared<const ArgumentRule>("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("getNumberSamples", Natural::getClassTypeSpec(), getNumberSamplesArgRules) );
 
     ArgumentRules* getSizeArgRules = new ArgumentRules();
-    getSizeArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    getSizeArgRules->push_back( std::make_shared<const ArgumentRule>("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), getSizeArgRules) );
 }
 

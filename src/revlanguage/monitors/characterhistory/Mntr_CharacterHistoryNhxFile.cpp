@@ -144,21 +144,21 @@ const MemberRules& Mntr_CharacterHistoryNhxFile::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule("ctmc"      , AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("tree"      , TimeTree::getClassTypeSpec()             , "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("atlas"     , RlAtlas::getClassTypeSpec()              , "", ArgumentRule::BY_CONSTANT_REFERENCE , ArgumentRule::ANY) );
-        memberRules.push_back( new ArgumentRule("maxgen"    , IntegerPos::getClassTypeSpec()              , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("ctmc"      , AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("tree"      , TimeTree::getClassTypeSpec()             , "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("atlas"     , RlAtlas::getClassTypeSpec()              , "", ArgumentRule::BY_CONSTANT_REFERENCE , ArgumentRule::ANY) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("maxgen"    , IntegerPos::getClassTypeSpec()              , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
         std::vector<TypeSpec> burninTypes;
         burninTypes.push_back( Probability::getClassTypeSpec() );
         burninTypes.push_back( Integer::getClassTypeSpec() );
-        memberRules.push_back( new ArgumentRule("burnin"    , burninTypes                              , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
-        memberRules.push_back( new ArgumentRule("posterior" , RlBoolean::getClassTypeSpec()            , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-        memberRules.push_back( new ArgumentRule("likelihood", RlBoolean::getClassTypeSpec()            , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-        memberRules.push_back( new ArgumentRule("prior"     , RlBoolean::getClassTypeSpec()            , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("burnin"    , burninTypes                              , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("posterior" , RlBoolean::getClassTypeSpec()            , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("likelihood", RlBoolean::getClassTypeSpec()            , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("prior"     , RlBoolean::getClassTypeSpec()            , "", ArgumentRule::BY_VALUE             , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         std::vector<std::string> options;
         options.push_back( "biogeo" );
-        memberRules.push_back( new OptionRule( "type", std::make_unique<RlString>("biogeo") , options, "" ) );
+        memberRules.push_back( std::make_shared<const OptionRule>( "type", std::make_unique<RlString>("biogeo") , options, "" ) );
 
         // add the rules from the base class
         const MemberRules &parentRules = FileMonitor::getParameterRules();

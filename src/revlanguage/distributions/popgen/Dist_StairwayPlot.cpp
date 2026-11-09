@@ -157,21 +157,21 @@ const MemberRules& Dist_StairwayPlot::getParameterRules(void) const
     
     if ( rules_set == false )
     {
-        dist_member_rules.push_back( new ArgumentRule( "theta", ModelObject<RealPos>::getClassTypeSpec(), "The theta values with theta=4*Ne*mu. We expect n-1 theta values where n is the number of individuals.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "numSites", Natural::getClassTypeSpec(), "The number of sites in the SFS.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "numIndividuals", Natural::getClassTypeSpec(), "The number of individuals in (unfolded) the SFS.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "folded", RlBoolean::getClassTypeSpec(), "Is the site frequency folded.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "theta", ModelObject<RealPos>::getClassTypeSpec(), "The theta values with theta=4*Ne*mu. We expect n-1 theta values where n is the number of individuals.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "numSites", Natural::getClassTypeSpec(), "The number of sites in the SFS.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "numIndividuals", Natural::getClassTypeSpec(), "The number of individuals in (unfolded) the SFS.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "folded", RlBoolean::getClassTypeSpec(), "Is the site frequency folded.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
 
         std::vector<std::string> coding_options;
         coding_options.push_back( "all" );
         coding_options.push_back( "no-monomorphic" );
         coding_options.push_back( "no-singletons" );
-        dist_member_rules.push_back( new OptionRule( "coding", std::make_unique<RlString>("all") , coding_options, "The assumption which allele frequencies are included." ) );
+        dist_member_rules.push_back( std::make_shared<const OptionRule>( "coding", std::make_unique<RlString>("all") , coding_options, "The assumption which allele frequencies are included." ) );
 
         std::vector<std::string> monormorphic_probability_options;
         monormorphic_probability_options.push_back( "rest" );
         monormorphic_probability_options.push_back( "treelength" );
-        dist_member_rules.push_back( new OptionRule( "monomorphicProbability", std::make_unique<RlString>("rest") , monormorphic_probability_options, "How should we compute the probability of monomorphic sites." ) );
+        dist_member_rules.push_back( std::make_shared<const OptionRule>( "monomorphicProbability", std::make_unique<RlString>("rest") , monormorphic_probability_options, "How should we compute the probability of monomorphic sites." ) );
 
         
         rules_set = true;

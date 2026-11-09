@@ -162,12 +162,12 @@ void MatrixBoolean::initializeMethods( void )
 {
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    squareBracketArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberFunction<MatrixBoolean, ModelVector< RlBoolean > >>("[]", this, squareBracketArgRules) );
     
     // add method for call "column" as a function
     ArgumentRules* columnArgRules = new ArgumentRules();
-    columnArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    columnArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("column", ModelVector< RlBoolean >::getClassTypeSpec(), columnArgRules) );
     
     // add method for call "size" as a function

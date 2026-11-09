@@ -162,8 +162,8 @@ const RevLanguage::MemberRules& RevLanguage::Move_VectorElementSwap<rlValueType>
     
     if ( rules_set == false )
     {
-        move_member_rules.push_back( new ArgumentRule( "x", ModelVector<rlValueType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "neighborsOnly", RlBoolean::getClassTypeSpec(), "Should we switch only neighbors or two random elements?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<rlValueType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "neighborsOnly", RlBoolean::getClassTypeSpec(), "Should we switch only neighbors or two random elements?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

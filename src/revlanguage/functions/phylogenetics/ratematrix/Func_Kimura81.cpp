@@ -63,9 +63,9 @@ const ArgumentRules& Func_Kimura81::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "kappa1" , RealPos::getClassTypeSpec(), "The transversion rate from purine to pyrimidine.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "kappa2" , RealPos::getClassTypeSpec(), "The transversion rate from pyrimidine to purine.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "baseFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Simplex>(RevBayesCore::RbVector<double>(4,0.25)) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "kappa1" , RealPos::getClassTypeSpec(), "The transversion rate from purine to pyrimidine.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "kappa2" , RealPos::getClassTypeSpec(), "The transversion rate from pyrimidine to purine.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "baseFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Simplex>(RevBayesCore::RbVector<double>(4,0.25)) ) );
         
         rules_set = true;
     }

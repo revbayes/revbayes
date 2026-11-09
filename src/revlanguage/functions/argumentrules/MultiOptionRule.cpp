@@ -30,12 +30,6 @@ MultiOptionRule::MultiOptionRule(const std::string& argName, std::unique_ptr<RlS
 }
 
 
-MultiOptionRule* MultiOptionRule::clone( void ) const
-{
-    return new MultiOptionRule( *this );
-}
-
-
 Argument MultiOptionRule::fitArgument( Argument& arg ) const
 {
     std::vector<std::string> tokens;

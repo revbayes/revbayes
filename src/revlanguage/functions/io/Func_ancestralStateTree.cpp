@@ -175,28 +175,28 @@ const ArgumentRules& Func_ancestralStateTree::getArgumentRules( void ) const
     if (!rules_set)
     {
         
-        argumentRules.push_back( new ArgumentRule( "tree", Tree::getClassTypeSpec(), "The input tree to summarize ancestral states over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "ancestral_state_trace_vector", WorkspaceVector<AncestralStateTrace>::getClassTypeSpec(), "A vector of ancestral state traces.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "tree_trace", TraceTree::getClassTypeSpec(), "A trace of tree samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-        argumentRules.push_back( new ArgumentRule( "include_start_states", RlBoolean::getClassTypeSpec(), "Annotate start states as well as end states for each branch. Only applicable for cladogenetic processes.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-        argumentRules.push_back( new ArgumentRule( "file"     , RlString::getClassTypeSpec() , "The name of the file to store the annotated tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree", Tree::getClassTypeSpec(), "The input tree to summarize ancestral states over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "ancestral_state_trace_vector", WorkspaceVector<AncestralStateTrace>::getClassTypeSpec(), "A vector of ancestral state traces.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree_trace", TraceTree::getClassTypeSpec(), "A trace of tree samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "include_start_states", RlBoolean::getClassTypeSpec(), "Annotate start states as well as end states for each branch. Only applicable for cladogenetic processes.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "file"     , RlString::getClassTypeSpec() , "The name of the file to store the annotated tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         std::vector<TypeSpec> burninTypes;
         burninTypes.push_back( Probability::getClassTypeSpec() );
         burninTypes.push_back( Integer::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "burnin"   , burninTypes  , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "burnin"   , burninTypes  , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
         std::vector<std::string> summary_stats;
         summary_stats.push_back( "MAP" );
         summary_stats.push_back( "mean" );
-        argumentRules.push_back( new OptionRule( "summary_statistic", std::make_unique<RlString>("MAP") , summary_stats, "The statistic used to summarize ancestral states. 'MAP' displays the 3 states with highest posterior probabilities. 'mean' displays the mean value and 95% CI." ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "summary_statistic", std::make_unique<RlString>("MAP") , summary_stats, "The statistic used to summarize ancestral states. 'MAP' displays the 3 states with highest posterior probabilities. 'mean' displays the mean value and 95% CI." ) );
 
         std::vector<std::string> reconstruction;
         reconstruction.push_back( "conditional" );
         reconstruction.push_back( "joint" );
         reconstruction.push_back( "marginal" );
-        argumentRules.push_back( new OptionRule( "reconstruction", std::make_unique<RlString>("marginal") , reconstruction, "'joint' and 'conditional' should only be used to summarize ancestral states sampled from the joint distribution. 'marginal' can be used for states sampled from the joint or marginal distribution." ) );
-        argumentRules.push_back( new ArgumentRule( "site"     , Integer::getClassTypeSpec()  , "The character site to be summarized.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Integer>(1) ) );
-        argumentRules.push_back( new ArgumentRule( "verbose"   , RlBoolean::getClassTypeSpec()  , "Printing verbose output", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-        argumentRules.push_back( new ArgumentRule( "nStates"   , Natural::getClassTypeSpec()  , "The number of states for which we compute the posterior probability. By default it will be the best three.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(3) ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "reconstruction", std::make_unique<RlString>("marginal") , reconstruction, "'joint' and 'conditional' should only be used to summarize ancestral states sampled from the joint distribution. 'marginal' can be used for states sampled from the joint or marginal distribution." ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "site"     , Integer::getClassTypeSpec()  , "The character site to be summarized.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Integer>(1) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "verbose"   , RlBoolean::getClassTypeSpec()  , "Printing verbose output", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "nStates"   , Natural::getClassTypeSpec()  , "The number of states for which we compute the posterior probability. By default it will be the best three.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(3) ) );
 
         rules_set = true;
     }

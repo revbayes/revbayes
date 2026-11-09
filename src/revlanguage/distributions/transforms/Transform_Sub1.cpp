@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Transform_Sub1.h"
@@ -88,8 +89,8 @@ const MemberRules& Transform_Sub1::getParameterRules(void) const
     {
 	std::vector<TypeSpec> distTypes = { TypedDistribution<Real>::getClassTypeSpec(), TypedDistribution<RealPos>::getClassTypeSpec(), TypedDistribution<Probability>::getClassTypeSpec()};
 
-        dist_member_rules.push_back( new ArgumentRule( "firstDistribution", distTypes, "The distribution to be transformed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "second", Real::getClassTypeSpec()   , "The amount sub1ed to base random variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "firstDistribution", distTypes, "The distribution to be transformed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "second", Real::getClassTypeSpec()   , "The amount sub1ed to base random variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

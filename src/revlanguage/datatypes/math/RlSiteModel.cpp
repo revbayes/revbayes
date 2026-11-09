@@ -139,9 +139,9 @@ void SiteModel::initMethods(void)
 
     // add method for call "getTransitionProbabilities" as a function
     ArgumentRules* getTransitionProbArgRules = new ArgumentRules();
-    getTransitionProbArgRules->push_back( new ArgumentRule( "tree", Tree::getClassTypeSpec(), "The mixture component index.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    getTransitionProbArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The mixture component index.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    getTransitionProbArgRules->push_back( new ArgumentRule( "rate", RealPos::getClassTypeSpec(), "The rate of the process (or duration of the process assuming rate=1).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    getTransitionProbArgRules->push_back( std::make_shared<const ArgumentRule>( "tree", Tree::getClassTypeSpec(), "The mixture component index.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    getTransitionProbArgRules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The mixture component index.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    getTransitionProbArgRules->push_back( std::make_shared<const ArgumentRule>( "rate", RealPos::getClassTypeSpec(), "The rate of the process (or duration of the process assuming rate=1).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberFunction<SiteModel, ModelVector<ModelVector<ModelVector<RealPos> > > >>("getTransitionProbabilities", this, getTransitionProbArgRules) );
 }
 

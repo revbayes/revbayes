@@ -78,11 +78,6 @@ bool OptionRule::areOptionsUnique( const std::vector<std::string>& optVals ) con
 
 
 
-OptionRule* OptionRule::clone( void ) const
-{
-    
-    return new OptionRule( *this );
-}
 
 
 

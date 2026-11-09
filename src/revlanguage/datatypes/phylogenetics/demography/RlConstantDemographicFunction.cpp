@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <ostream>
 #include <string>
@@ -93,7 +94,7 @@ const MemberRules& ConstantDemographicFunction::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        member_rules.push_back( new ArgumentRule("theta"  , RealPos::getClassTypeSpec(), "The population size.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("theta"  , RealPos::getClassTypeSpec(), "The population size.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

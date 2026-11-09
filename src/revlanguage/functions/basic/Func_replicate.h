@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_replicate_H
 #define Func_replicate_H
 
@@ -94,8 +95,8 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_replicate<valType>::getArgum
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "x", valType::getClassTypeSpec(), "The value that we replicate.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "n", Natural::getClassTypeSpec(), "How often we replicate the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "x", valType::getClassTypeSpec(), "The value that we replicate.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "n", Natural::getClassTypeSpec(), "How often we replicate the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

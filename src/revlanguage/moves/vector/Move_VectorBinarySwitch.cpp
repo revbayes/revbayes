@@ -141,10 +141,10 @@ const MemberRules& Move_VectorBinarySwitch::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        move_member_rules.push_back( new ArgumentRule( "x"        , ModelVector<Natural>::getClassTypeSpec()   , "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "p"        , Probability::getClassTypeSpec()         , "The probability of applying the move to each element.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::make_unique<Probability>(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "elements" , ModelVector<Natural>::getClassTypeSpec(), "The indices of elements. All are used if this is empty.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::make_unique<ModelVector<Natural>>() ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"     , RlBoolean::getClassTypeSpec()           , "Should we tune the window size during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"        , ModelVector<Natural>::getClassTypeSpec()   , "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "p"        , Probability::getClassTypeSpec()         , "The probability of applying the move to each element.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::make_unique<Probability>(1.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "elements" , ModelVector<Natural>::getClassTypeSpec(), "The indices of elements. All are used if this is empty.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::make_unique<ModelVector<Natural>>() ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"     , RlBoolean::getClassTypeSpec()           , "Should we tune the window size during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

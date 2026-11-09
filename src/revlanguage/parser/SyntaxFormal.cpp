@@ -39,12 +39,12 @@ SyntaxFormal::SyntaxFormal( const std::string& label, SyntaxElement* defaultVal 
     // Make argument rule from the formal specification
     if ( defaultVal == NULL )
     {
-        argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY );
+        argRule = std::make_shared<const ArgumentRule>( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY );
     }
     else
     {
         std::unique_ptr<RevObject> defaultObj(defaultVal->evaluateContent( Workspace::userWorkspacePtr() )->getRevObject().clone());
-        argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
+        argRule = std::make_shared<const ArgumentRule>( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
     }
 }
 
@@ -96,11 +96,11 @@ SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, S
         // Make const argument rule from element
         if ( defaultVal == NULL )
         {
-            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY );
+            argRule = std::make_shared<const ArgumentRule>( label, typeSpec, "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY );
         }
         else
         {
-            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
+            argRule = std::make_shared<const ArgumentRule>( label, typeSpec, "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
         }
         
     }
@@ -109,11 +109,11 @@ SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, S
         // Make dynamic argument rule from element
         if ( defaultVal == NULL )
         {
-            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY );
+            argRule = std::make_shared<const ArgumentRule>( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY );
         }
         else
         {
-            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
+            argRule = std::make_shared<const ArgumentRule>( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
         }
         
     }
@@ -121,37 +121,12 @@ SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, S
 }
 
 
-/** Deep copy constructor */
-SyntaxFormal::SyntaxFormal( const SyntaxFormal& x ) :
-    SyntaxElement(x) ,
-    argRule( x.argRule->clone() )
-{
-}
+// Copies share the immutable rule, including its existing shared default variable.
+SyntaxFormal::SyntaxFormal(const SyntaxFormal& x) = default;
 
+SyntaxFormal::~SyntaxFormal() = default;
 
-/** Destructor deletes the argument rule, which we own */
-SyntaxFormal::~SyntaxFormal()
-{
-    delete argRule;
-}
-
-
-/** Assignment operator */
-SyntaxFormal& SyntaxFormal::operator=(const SyntaxFormal& x) {
-
-    if (&x != this)
-    {
-        SyntaxElement::operator=(x);
-
-        delete argRule;
-        if ( x.argRule != NULL )
-            argRule = x.argRule->clone();
-        else
-            argRule = NULL;
-    }
-
-    return (*this);
-}
+SyntaxFormal& SyntaxFormal::operator=(const SyntaxFormal& x) = default;
 
 
 /** Type-safe clone of syntax element */
@@ -161,15 +136,8 @@ SyntaxFormal* SyntaxFormal::clone () const
 }
 
 
-/** Get the processed argument rule (non-const version) */
-ArgumentRule* SyntaxFormal::getArgumentRule(void )
-{
-    return argRule;
-}
-
-
-/** Get the processed argument rule (const version) */
-const ArgumentRule* SyntaxFormal::getArgumentRule(void ) const
+/** Share the processed immutable rule with a function definition. */
+std::shared_ptr<const ArgumentRule> SyntaxFormal::getArgumentRule() const
 {
     return argRule;
 }

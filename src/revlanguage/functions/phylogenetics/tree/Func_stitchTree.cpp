@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_stitchTree.h"
 
@@ -64,9 +65,9 @@ const ArgumentRules& Func_stitchTree::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "backboneTree",              Tree::getClassTypeSpec(), "The backbone tree variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
-        argumentRules.push_back( new ArgumentRule( "patchClades" , ModelVector<TimeTree>::getClassTypeSpec(), "The patch clade variables.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
-        argumentRules.push_back( new ArgumentRule( "patchTaxa"  , ModelVector<ModelVector<Taxon> >::getClassTypeSpec(), "The taxa per patch clade to be stitched on to the backbone tree. Shares order with patchClades.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "backboneTree",              Tree::getClassTypeSpec(), "The backbone tree variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "patchClades" , ModelVector<TimeTree>::getClassTypeSpec(), "The patch clade variables.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "patchTaxa"  , ModelVector<ModelVector<Taxon> >::getClassTypeSpec(), "The taxa per patch clade to be stitched on to the backbone tree. Shares order with patchClades.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
         rules_set = true;
     }
     

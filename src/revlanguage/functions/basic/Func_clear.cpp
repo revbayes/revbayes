@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <fstream>
 #include <vector>
@@ -68,7 +69,7 @@ const ArgumentRules& Func_clear::getArgumentRules( void ) const
     
     if ( !rules_set ) {
         
-        argumentRules.push_back( new Ellipsis( "Variables to remove.", RevObject::getClassTypeSpec() ) );
+        argumentRules.push_back( std::make_shared<const Ellipsis>( "Variables to remove.", RevObject::getClassTypeSpec() ) );
         rules_set = true;
     }
     

@@ -170,11 +170,11 @@ const MemberRules& Move_MatrixSingleElementSlide::getParameterRules(void) const
         matTypes.push_back( ModelVector<ModelVector<Real> >::getClassTypeSpec() );
         matTypes.push_back( MatrixRealSymmetric::getClassTypeSpec() );
         matTypes.push_back( MatrixReal::getClassTypeSpec() );
-        move_member_rules.push_back( new ArgumentRule( "x"     , matTypes, "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "delta", RealPos::getClassTypeSpec()   , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec() , "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-        move_member_rules.push_back( new ArgumentRule( "row", Natural::getClassTypeSpec(), "Confine the move to this row; omit to use every element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-        move_member_rules.push_back( new ArgumentRule( "col", Natural::getClassTypeSpec(), "Confine the move to this column; omit to use every element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"     , matTypes, "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "delta", RealPos::getClassTypeSpec()   , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"  , RlBoolean::getClassTypeSpec() , "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "row", Natural::getClassTypeSpec(), "Confine the move to this row; omit to use every element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "col", Natural::getClassTypeSpec(), "Confine the move to this column; omit to use every element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

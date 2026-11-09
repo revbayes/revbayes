@@ -130,12 +130,12 @@ const MemberRules& Move_DirichletSimplex::getParameterRules(void) const
     
     if ( !rules_set )
     {
-        move_member_rules.push_back( new ArgumentRule( "x"      , Simplex::getClassTypeSpec()  , "The simplex on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "alpha"  , RealPos::getClassTypeSpec()  , "The concentration parameter on the previous value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "numCats", Natural::getClassTypeSpec()  , "The number of categories changed per move.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-        move_member_rules.push_back( new ArgumentRule( "offset" , RealPos::getClassTypeSpec()  , "The offset of the current value to center new proposals (x+offset).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "kappa"  , RealPos::getClassTypeSpec()  , "The offset of tuning parameter (x * alpha + kappa).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"   , RlBoolean::getClassTypeSpec(), "Should we tune this move during burnin?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"      , Simplex::getClassTypeSpec()  , "The simplex on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "alpha"  , RealPos::getClassTypeSpec()  , "The concentration parameter on the previous value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "numCats", Natural::getClassTypeSpec()  , "The number of categories changed per move.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "offset" , RealPos::getClassTypeSpec()  , "The offset of the current value to center new proposals (x+offset).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "kappa"  , RealPos::getClassTypeSpec()  , "The offset of tuning parameter (x * alpha + kappa).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"   , RlBoolean::getClassTypeSpec(), "Should we tune this move during burnin?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

@@ -154,9 +154,9 @@ const ArgumentRules& Func_module::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "file"     , RlString::getClassTypeSpec(), "Relative or absolute name of module file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "namespace", RlString::getClassTypeSpec(), "Namespace used to rescue variables from overwriting.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-        argumentRules.push_back( new Ellipsis( "Additinal variables passed into the module.", RevObject::getClassTypeSpec() ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "file"     , RlString::getClassTypeSpec(), "Relative or absolute name of module file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "namespace", RlString::getClassTypeSpec(), "Namespace used to rescue variables from overwriting.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const Ellipsis>( "Additinal variables passed into the module.", RevObject::getClassTypeSpec() ) );
         
         rules_set = true;
         

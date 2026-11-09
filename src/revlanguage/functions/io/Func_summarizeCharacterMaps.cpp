@@ -127,17 +127,17 @@ const ArgumentRules& Func_summarizeCharacterMaps::getArgumentRules( void ) const
     if (!rules_set)
     {
         
-        argumentRules.push_back( new ArgumentRule( "tree", Tree::getClassTypeSpec(), "The input tree to summarize ancestral states over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-        argumentRules.push_back( new ArgumentRule( "character_map_trace_vector", WorkspaceVector<AncestralStateTrace>::getClassTypeSpec(), "A vector of stochastic character map traces.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "tree_trace", TraceTree::getClassTypeSpec(), "A trace of tree samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-        argumentRules.push_back( new ArgumentRule( "file"     , RlString::getClassTypeSpec() , "The name of the file to store the summarized character histories.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree", Tree::getClassTypeSpec(), "The input tree to summarize ancestral states over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "character_map_trace_vector", WorkspaceVector<AncestralStateTrace>::getClassTypeSpec(), "A vector of stochastic character map traces.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree_trace", TraceTree::getClassTypeSpec(), "A trace of tree samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "file"     , RlString::getClassTypeSpec() , "The name of the file to store the summarized character histories.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         std::vector<TypeSpec> burninTypes;
         burninTypes.push_back( Probability::getClassTypeSpec() );
         burninTypes.push_back( Integer::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "burnin"   , burninTypes  , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
-        argumentRules.push_back( new WriteDelimiter("\t") );
-        argumentRules.push_back( new ArgumentRule( "verbose"   , RlBoolean::getClassTypeSpec()  , "Printing verbose output", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-        argumentRules.push_back( new ArgumentRule( "use_simmap_default"   , RlBoolean::getClassTypeSpec()  , "Was the default SIMMAP/phytools event ordering (i.e., young/left -> old/right) used with mnStochasticCharacterMap()? True by default.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "burnin"   , burninTypes  , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+        argumentRules.push_back( std::make_shared<const WriteDelimiter>("\t") );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "verbose"   , RlBoolean::getClassTypeSpec()  , "Printing verbose output", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "use_simmap_default"   , RlBoolean::getClassTypeSpec()  , "Was the default SIMMAP/phytools event ordering (i.e., young/left -> old/right) used with mnStochasticCharacterMap()? True by default.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         rules_set = true;
     }

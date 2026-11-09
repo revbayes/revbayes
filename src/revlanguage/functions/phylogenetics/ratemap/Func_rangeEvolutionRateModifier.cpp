@@ -99,10 +99,10 @@ const ArgumentRules& Func_rangeEvolutionRateModifier::getArgumentRules( void ) c
     if ( !rulesSet )
     {
         
-        argumentRules.push_back( new ArgumentRule( "gainFactor", Real::getClassTypeSpec(), "Multiplicative factor (r' = r * e^{ n_1 * f }) for characters in context set", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "lossFactor", Real::getClassTypeSpec(), "Multiplicative factor (r' = r * e^{ n_0 * f }) for characters in context set", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "matrix",  ModelVector<ModelVector<Real> >::getClassTypeSpec(), "Weighted character adjacency matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
-        argumentRules.push_back( new ArgumentRule( "numChars", Natural::getClassTypeSpec(), "Number of characters", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "gainFactor", Real::getClassTypeSpec(), "Multiplicative factor (r' = r * e^{ n_1 * f }) for characters in context set", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "lossFactor", Real::getClassTypeSpec(), "Multiplicative factor (r' = r * e^{ n_0 * f }) for characters in context set", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "matrix",  ModelVector<ModelVector<Real> >::getClassTypeSpec(), "Weighted character adjacency matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "numChars", Natural::getClassTypeSpec(), "Number of characters", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
         
         rulesSet = true;
     }

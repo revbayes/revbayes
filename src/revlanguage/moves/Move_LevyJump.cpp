@@ -152,9 +152,9 @@ const MemberRules& Move_LevyJump::getParameterRules(void) const
     
     if ( !rules_set )
     {
-        move_member_rules.push_back( new ArgumentRule( "x"     , Real::getClassTypeSpec()  , "The variable this move operates on.",  ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "delta", RealPos::getClassTypeSpec()  , "The window size of the proposals.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RealPos>(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"     , Real::getClassTypeSpec()  , "The variable this move operates on.",  ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "delta", RealPos::getClassTypeSpec()  , "The window size of the proposals.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RealPos>(1.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(true) ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

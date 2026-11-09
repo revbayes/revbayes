@@ -52,12 +52,12 @@ DistanceMatrix::DistanceMatrix(void) : ModelObject<RevBayesCore::DistanceMatrix>
     ArgumentRules* setElementArgRules          = new ArgumentRules();
     ArgumentRules* sizeArgRules                = new ArgumentRules();
     
-    elementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    elementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    setElementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
     methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );
@@ -80,12 +80,12 @@ DistanceMatrix::DistanceMatrix( RevBayesCore::DistanceMatrix *v) : ModelObject<R
     ArgumentRules* setElementArgRules          = new ArgumentRules();
     ArgumentRules* sizeArgRules                = new ArgumentRules();
     
-    elementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    elementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    setElementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
     methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );
@@ -108,12 +108,12 @@ DistanceMatrix::DistanceMatrix( const RevBayesCore::DistanceMatrix &v) : ModelOb
     ArgumentRules* setElementArgRules          = new ArgumentRules();
     ArgumentRules* sizeArgRules                = new ArgumentRules();
     
-    elementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    elementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    setElementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
     methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );
@@ -135,12 +135,12 @@ DistanceMatrix::DistanceMatrix( RevBayesCore::TypedDagNode<RevBayesCore::Distanc
 	ArgumentRules* setElementArgRules          = new ArgumentRules();
     ArgumentRules* sizeArgRules                = new ArgumentRules();
 
-    elementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    elementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    elementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    setElementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setElementArgRules->push_back( std::make_shared<const ArgumentRule>( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
     methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );

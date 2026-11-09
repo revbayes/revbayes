@@ -31,7 +31,7 @@ PosteriorPredictiveAnalysis::PosteriorPredictiveAnalysis() : WorkspaceToCoreWrap
 {
     
     ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( new ArgumentRule("generations", Natural::getClassTypeSpec(), "The number of generation to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    runArgRules->push_back( std::make_shared<const ArgumentRule>("generations", Natural::getClassTypeSpec(), "The number of generation to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
     
 //    ArgumentRules* burninArgRules = new ArgumentRules();
@@ -144,8 +144,8 @@ const MemberRules& PosteriorPredictiveAnalysis::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule("sampler"    , MonteCarloAnalysis::getClassTypeSpec(), "The template Monte Carlo sampler instance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("directory"  , RlString::getClassTypeSpec()          , "The name of the directory where the simulated data are.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("sampler"    , MonteCarloAnalysis::getClassTypeSpec(), "The template Monte Carlo sampler instance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("directory"  , RlString::getClassTypeSpec()          , "The name of the directory where the simulated data are.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

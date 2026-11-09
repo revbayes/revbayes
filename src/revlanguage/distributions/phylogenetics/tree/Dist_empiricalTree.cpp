@@ -153,8 +153,8 @@ const MemberRules& Dist_empiricalTree::getParameterRules(void) const
     
     if ( rules_set == false )
     {
-        member_rules.push_back( new ArgumentRule( "trace", TraceTree::getClassTypeSpec(), "The trace of tree samples.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "density", Trace::getClassTypeSpec(), "Optional trace of probability density values for each tree.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "trace", TraceTree::getClassTypeSpec(), "The trace of tree samples.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "density", Trace::getClassTypeSpec(), "Optional trace of probability density values for each tree.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, nullptr ) );
 
         rules_set = true;
     }

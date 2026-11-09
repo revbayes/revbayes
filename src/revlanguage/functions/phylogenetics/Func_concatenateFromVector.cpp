@@ -74,12 +74,12 @@ const ArgumentRules& Func_concatenateFromVector::getArgumentRules( void ) const
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "x", ModelVector<AbstractHomologousDiscreteCharacterData>::getClassTypeSpec(), "First character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<AbstractHomologousDiscreteCharacterData>::getClassTypeSpec(), "First character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "union" );
         optionsCondition.push_back( "intersection" );
-        argument_rules.push_back( new OptionRule( "merge", std::make_unique<RlString>("Taxa must match") , optionsCondition, "How to merge differing taxa" ) );
+        argument_rules.push_back( std::make_shared<const OptionRule>( "merge", std::make_unique<RlString>("Taxa must match") , optionsCondition, "How to merge differing taxa" ) );
         
         rules_set = true;
     }

@@ -151,8 +151,8 @@ const MemberRules& Move_DPPAllocateAuxGibbsMove<valType>::getParameterRules(void
     if ( !rules_set )
     {
         
-        dppMove.push_back( new ArgumentRule( "x"     , ModelVector<valType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        dppMove.push_back( new ArgumentRule( "numAux", Integer::getClassTypeSpec()             , "The number of auxillary categories.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Integer>(4) ) );
+        dppMove.push_back( std::make_shared<const ArgumentRule>( "x"     , ModelVector<valType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        dppMove.push_back( std::make_shared<const ArgumentRule>( "numAux", Integer::getClassTypeSpec()             , "The number of auxillary categories.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Integer>(4) ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

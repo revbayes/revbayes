@@ -91,13 +91,13 @@ const ArgumentRules& Func_simTree::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "num_taxa", Natural::getClassTypeSpec(), "How many taxa this tree has.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "num_taxa", Natural::getClassTypeSpec(), "How many taxa this tree has.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "balanced" );
         optionsCondition.push_back( "caterpillar" );
 //        optionsCondition.push_back( "random" );
-        argumentRules.push_back( new OptionRule( "type"    , std::make_unique<RlString>("balanced") , optionsCondition, "The type of the shape of the topology." ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "type"    , std::make_unique<RlString>("balanced") , optionsCondition, "The type of the shape of the topology." ) );
 
         rules_set = true;
     }

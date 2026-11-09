@@ -254,28 +254,28 @@ const ArgumentRules& Func_readTreeTrace::getArgumentRules( void ) const
         std::vector<TypeSpec> fileTypes;
         fileTypes.push_back( RlString::getClassTypeSpec() );
         fileTypes.push_back( ModelVector<RlString>::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "file"     , fileTypes, "The name of the tree trace file(s), or directories containing them.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "file"     , fileTypes, "The name of the tree trace file(s), or directories containing them.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         std::vector<std::string> tree_options;
         tree_options.push_back( "clock" );
         tree_options.push_back( "non-clock" );
-        argumentRules.push_back( new OptionRule( "treetype", std::make_unique<RlString>("clock") , tree_options, "The type of trees." ) );
-        argumentRules.push_back( new ArgumentRule( "unroot_nonclock", RlBoolean::getClassTypeSpec(), "Remove a degree-2 root node and set the tree unrooted, if treetype is non-clock.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-        argumentRules.push_back( new ArgumentRule( "outgroup"   , Clade::getClassTypeSpec(), "The clade (consisting of one or more taxa) used as an outgroup.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "treetype", std::make_unique<RlString>("clock") , tree_options, "The type of trees." ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "unroot_nonclock", RlBoolean::getClassTypeSpec(), "Remove a degree-2 root node and set the tree unrooted, if treetype is non-clock.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "outgroup"   , Clade::getClassTypeSpec(), "The clade (consisting of one or more taxa) used as an outgroup.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
 
-        argumentRules.push_back( new Delimiter() );
+        argumentRules.push_back( std::make_shared<const Delimiter>() );
 
         std::vector<TypeSpec> burninTypes;
         burninTypes.push_back( Integer::getClassTypeSpec() );
         burninTypes.push_back( Probability::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
 
-        argumentRules.push_back( new ArgumentRule( "thinning", Natural::getClassTypeSpec(), "The frequency of samples to read, i.e., we will only used every n-th sample where n is defined by this argument.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
-        argumentRules.push_back( new ArgumentRule( "offset",   Natural::getClassTypeSpec(), "The offset of the first sample to read, i.e., how many samples should we skip before we take the first sample.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "thinning", Natural::getClassTypeSpec(), "The frequency of samples to read, i.e., we will only used every n-th sample where n is defined by this argument.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "offset",   Natural::getClassTypeSpec(), "The offset of the first sample to read, i.e., how many samples should we skip before we take the first sample.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
 
-        argumentRules.push_back( new ArgumentRule( "nexus", RlBoolean::getClassTypeSpec(), "Whether the file to read is in NEXUS format.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "nexus", RlBoolean::getClassTypeSpec(), "Whether the file to read is in NEXUS format.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
 
-        argumentRules.push_back( new ArgumentRule( "nruns", Natural::getClassTypeSpec(), "The number of trace files with the same basename (i.e. the number of filenames with pattern <file>_run_<n>.trees)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "nruns", Natural::getClassTypeSpec(), "The number of trace files with the same basename (i.e. the number of filenames with pattern <file>_run_<n>.trees)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
 
         rules_set = true;
     }

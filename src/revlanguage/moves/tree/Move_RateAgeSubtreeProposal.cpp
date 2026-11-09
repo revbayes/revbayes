@@ -37,7 +37,7 @@ Move_RateAgeSubtreeProposal::Move_RateAgeSubtreeProposal() : Move()
     ArgumentRules* addModelVectorArgRules           = new ArgumentRules();
 //    ArgumentRules* removeModelVectorArgRules        = new ArgumentRules();
     
-    addModelVectorArgRules->push_back(              new ArgumentRule( "var"        , ModelVector<RealPos>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+    addModelVectorArgRules->push_back(              std::make_shared<const ArgumentRule>( "var"        , ModelVector<RealPos>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
 //    removeModelVectorArgRules->push_back(           new ArgumentRule( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
     
     // finally, create the methods
@@ -219,9 +219,9 @@ const MemberRules& Move_RateAgeSubtreeProposal::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule( "tree",   Tree::getClassTypeSpec(),      "The tree to which the branch-rates belong.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "alpha",  RealPos::getClassTypeSpec(),   "The scaling factor (strength) of this move.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-        memberRules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tree",   Tree::getClassTypeSpec(),      "The tree to which the branch-rates belong.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "alpha",  RealPos::getClassTypeSpec(),   "The scaling factor (strength) of this move.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

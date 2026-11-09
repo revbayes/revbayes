@@ -48,12 +48,12 @@ const MemberRules& FileMonitor::getParameterRules(void) const
 
     if ( !rules_set )
     {
-        memberRules.push_back( new ArgumentRule("append"    , RlBoolean::getClassTypeSpec() , "Should we append or overwrite if the file exists?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-        memberRules.push_back( new ArgumentRule("filename"  , RlString::getClassTypeSpec()  , "The name of the file for storing the samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("printgen"  , IntegerPos::getClassTypeSpec(), "The number of generations between stored samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<IntegerPos>(1) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("append"    , RlBoolean::getClassTypeSpec() , "Should we append or overwrite if the file exists?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("filename"  , RlString::getClassTypeSpec()  , "The name of the file for storing the samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("printgen"  , IntegerPos::getClassTypeSpec(), "The number of generations between stored samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<IntegerPos>(1) ) );
         std::vector<std::string> sep = {"separator", "delimiter"};
-        memberRules.push_back( new ArgumentRule(sep , RlString::getClassTypeSpec()          , "The separator/delimiter between columns in the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("\t") ) );
-        memberRules.push_back( new ArgumentRule("version"   , RlBoolean::getClassTypeSpec() , "Should we record the software version?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>(sep , RlString::getClassTypeSpec()          , "The separator/delimiter between columns in the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("\t") ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("version"   , RlBoolean::getClassTypeSpec() , "Should we record the software version?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
 
         rules_set = true;
     }

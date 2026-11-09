@@ -123,18 +123,18 @@ const ArgumentRules& Func_readAncestralStateTreeTrace::getArgumentRules( void ) 
     if (!rules_set)
     {
 		
-        argumentRules.push_back( new ArgumentRule( "file"     , RlString::getClassTypeSpec(), "The name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "file"     , RlString::getClassTypeSpec(), "The name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         std::vector<std::string> options;
         options.push_back( "clock" );
         options.push_back( "non-clock" );
-        argumentRules.push_back( new OptionRule( "treetype", std::make_unique<RlString>("clock") , options, "The type of tree." ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "treetype", std::make_unique<RlString>("clock") , options, "The type of tree." ) );
 
-        argumentRules.push_back( new Delimiter() );
+        argumentRules.push_back( std::make_shared<const Delimiter>() );
 
         std::vector<TypeSpec> burninTypes;
         burninTypes.push_back( Probability::getClassTypeSpec() );
         burninTypes.push_back( Integer::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
 
 
         rules_set = true;

@@ -43,7 +43,7 @@ Move_SpeciesNodeTimeSlideUniform::Move_SpeciesNodeTimeSlideUniform() : Move()
 
     // add method for call "addGeneTreeVariable" as a function
     ArgumentRules* addGeneTreeArgRules = new ArgumentRules();
-    addGeneTreeArgRules->push_back( new ArgumentRule( "geneTree" , TimeTree::getClassTypeSpec(), "A gene tree.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addGeneTreeArgRules->push_back( std::make_shared<const ArgumentRule>( "geneTree" , TimeTree::getClassTypeSpec(), "A gene tree.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
     methods.addFunction( std::make_unique<MemberProcedure>("addGeneTreeVariable", RlUtils::Void, addGeneTreeArgRules) );
 
 }
@@ -146,15 +146,15 @@ const MemberRules& Move_SpeciesNodeTimeSlideUniform::getParameterRules(void) con
 
     if ( !rules_set )
     {
-        memberRules.push_back( new ArgumentRule( "speciesTree", TimeTree::getClassTypeSpec() , "The ultrametric species tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "speciesTree", TimeTree::getClassTypeSpec() , "The ultrametric species tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                memberRules.push_back( inheritedRules[i].clone() );
+                memberRules.push_back( rule );
             }
         }
 

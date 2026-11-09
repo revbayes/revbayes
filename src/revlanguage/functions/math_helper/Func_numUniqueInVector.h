@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration of the RevLanguage gtr function, which
@@ -98,7 +99,7 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_numUniqueInVector<valType>::
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "vector", ModelVector<valType>::getClassTypeSpec(), "The vector of values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "vector", ModelVector<valType>::getClassTypeSpec(), "The vector of values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

@@ -178,16 +178,16 @@ const MemberRules& Dist_SoftBoundUniformNormal::getParameterRules(void) const
     
     if ( rules_set == false )
     {
-        dist_member_rules.push_back( new ArgumentRule( "min", Real::getClassTypeSpec()       , "The min value of the uniform distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY  ) );
-        dist_member_rules.push_back( new ArgumentRule( "max", Real::getClassTypeSpec()       , "The max value of the uniform distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY  ) );
-        dist_member_rules.push_back( new ArgumentRule( "sd" , RealPos::getClassTypeSpec()    , "The standard deviation of the normal tail(s). Can be specified directly, or computed from 'p'.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
-        dist_member_rules.push_back( new ArgumentRule( "p"  , Probability::getClassTypeSpec(), "The probability of being within the uniform boundaries. Can be specified directly, or computed from 'sd'.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "min", Real::getClassTypeSpec()       , "The min value of the uniform distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY  ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "max", Real::getClassTypeSpec()       , "The max value of the uniform distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY  ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "sd" , RealPos::getClassTypeSpec()    , "The standard deviation of the normal tail(s). Can be specified directly, or computed from 'p'.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "p"  , Probability::getClassTypeSpec(), "The probability of being within the uniform boundaries. Can be specified directly, or computed from 'sd'.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
         
         std::vector<std::string> boundary_types;
         boundary_types.push_back( "both" );
         boundary_types.push_back( "upper" );
         boundary_types.push_back( "lower" );
-        dist_member_rules.push_back( new OptionRule( "boundary", std::make_unique<RlString>("both") , boundary_types, "Which boundary should be soft?" ) );
+        dist_member_rules.push_back( std::make_shared<const OptionRule>( "boundary", std::make_unique<RlString>("both") , boundary_types, "Which boundary should be soft?" ) );
 
         rules_set = true;
     }

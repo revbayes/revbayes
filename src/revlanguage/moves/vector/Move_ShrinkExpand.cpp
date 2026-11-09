@@ -155,23 +155,23 @@ const MemberRules& Move_ShrinkExpand::getParameterRules(void) const
         param_types.push_back( ModelVector<RealPos>::getClassTypeSpec() );
         param_types.push_back( ModelVector<Real>::getClassTypeSpec() );
         
-        move_member_rules.push_back( new ArgumentRule( "x"     , param_types                    , "The variable on which the move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "sd"    , RealPos::getClassTypeSpec()    , "The standard deviation parameter if available.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, nullptr ) );
-        move_member_rules.push_back( new ArgumentRule( "lambda", RealPos::getClassTypeSpec()    , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec()  , "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"     , param_types                    , "The variable on which the move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "sd"    , RealPos::getClassTypeSpec()    , "The standard deviation parameter if available.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, nullptr ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "lambda", RealPos::getClassTypeSpec()    , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"  , RlBoolean::getClassTypeSpec()  , "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inherited_rules = Move::getParameterRules();
-        for (size_t i = 0; i < inherited_rules.size(); ++i)
+        for (const auto& rule : inherited_rules)
         {
-            if ( inherited_rules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inherited_rules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
         
         /* Provide our own default value for tuneTarget */
-        move_member_rules.push_back( new ArgumentRule( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.23) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.23) ) );
         
         rules_set = true;
     }

@@ -113,7 +113,7 @@ void RateMatrix::initMethods(void) {
 
     // member functions
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    squareBracketArgRules->push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberFunction<RateMatrix, ModelVector<Real> >>("[]", this, squareBracketArgRules) );
     
     // member functions

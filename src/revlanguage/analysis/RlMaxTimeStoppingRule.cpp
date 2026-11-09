@@ -106,13 +106,13 @@ const MemberRules& MaxTimeStoppingRule::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule("maxTime" , RealPos::getClassTypeSpec(), "The maximum time to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("maxTime" , RealPos::getClassTypeSpec(), "The maximum time to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         std::vector<std::string> optionsUnits;
         optionsUnits.push_back( "seconds" );
         optionsUnits.push_back( "minutes" );
         optionsUnits.push_back( "hours" );
-        memberRules.push_back( new OptionRule( "unit", std::make_unique<RlString>("seconds") , optionsUnits, "The unit in which we measure the maximum time." ) );
+        memberRules.push_back( std::make_shared<const OptionRule>( "unit", std::make_unique<RlString>("seconds") , optionsUnits, "The unit in which we measure the maximum time." ) );
 
         rules_set = true;
     }

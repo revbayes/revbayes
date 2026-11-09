@@ -144,8 +144,8 @@ RevLanguage::MethodTable RevLanguage::Dist_EmpiricalSample<valType>::getDistribu
     
     // member functions
     ArgumentRules* sample_prob_arg_rules = new ArgumentRules();
-    sample_prob_arg_rules->push_back( new ArgumentRule( "log",       RlBoolean::getClassTypeSpec(), "If we should return the log-transformed probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-    sample_prob_arg_rules->push_back( new ArgumentRule( "normalize", RlBoolean::getClassTypeSpec(), "If we should normalize the probabilities.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    sample_prob_arg_rules->push_back( std::make_shared<const ArgumentRule>( "log",       RlBoolean::getClassTypeSpec(), "If we should return the log-transformed probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    sample_prob_arg_rules->push_back( std::make_shared<const ArgumentRule>( "normalize", RlBoolean::getClassTypeSpec(), "If we should normalize the probabilities.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
     methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_EmpiricalSample<valType>, ModelVector<Real> >>("getSampleProbabilities", this->variable, sample_prob_arg_rules, true) );
     
     return methods;
@@ -162,7 +162,7 @@ const RevLanguage::MemberRules& RevLanguage::Dist_EmpiricalSample<valType>::getP
     if ( rules_set == false )
     {
         
-        dist_empirical_sample_member_rules.push_back( new ArgumentRule( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the sampled values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_empirical_sample_member_rules.push_back( std::make_shared<const ArgumentRule>( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the sampled values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

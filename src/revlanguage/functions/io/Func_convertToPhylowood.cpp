@@ -63,21 +63,21 @@ const ArgumentRules& Func_convertToPhylowood::getArgumentRules( void ) const
     
     if (!rules_set)
     {
-        argumentRules.push_back( new ArgumentRule( "statefile", RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "treefile",  RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "geofile",   RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "outfile",   RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "burnin",    Probability::getClassTypeSpec()        , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "statefile", RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "treefile",  RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "geofile",   RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "outfile",   RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "burnin",    Probability::getClassTypeSpec()        , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
         
         std::vector<std::string> options;
         options.push_back( "NaturalNumbers" );
         options.push_back( "Standard" );
-        argumentRules.push_back( new OptionRule( "chartype", std::make_unique<RlString>("NaturalNumbers") , options, "" ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "chartype", std::make_unique<RlString>("NaturalNumbers") , options, "" ) );
         
         std::vector<std::string> options2;
         options2.push_back( "Range" );
         options2.push_back( "Area" );
-        argumentRules.push_back( new OptionRule( "bgtype", std::make_unique<RlString>("Area") , options2, "" ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "bgtype", std::make_unique<RlString>("Area") , options2, "" ) );
         
         rules_set = true;
     }

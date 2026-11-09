@@ -24,7 +24,6 @@ class MultiOptionRule : public OptionRule {
         MultiOptionRule(const std::string& argName, std::unique_ptr<RlString> defVal,
                       const std::vector<std::string>& optVals, const std::string& sep, const std::string& argDesc );
 
-        MultiOptionRule*                    clone(void) const;
         Argument                            fitArgument(Argument& arg) const;
         double                              isArgumentValid(Argument &arg) const;
 

@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_stateCountRateModifier.cpp
 //  revbayes-branch-proj
@@ -72,8 +73,8 @@ const ArgumentRules& Func_stateCountRateModifier::getArgumentRules( void ) const
     if ( !rulesSet )
     {
         
-        argumentRules.push_back( new ArgumentRule( "stateFactors", ModelVector<Real>::getClassTypeSpec(), "Power penalty (bonus) for n-1 states", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "numChars", Natural::getClassTypeSpec(), "Number of characters", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "stateFactors", ModelVector<Real>::getClassTypeSpec(), "Power penalty (bonus) for n-1 states", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "numChars", Natural::getClassTypeSpec(), "Number of characters", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
         
         rulesSet = true;
     }

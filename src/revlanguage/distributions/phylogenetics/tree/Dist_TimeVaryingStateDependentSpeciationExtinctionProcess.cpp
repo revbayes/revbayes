@@ -225,7 +225,7 @@ MethodTable Dist_TimeVaryingStateDependentSpeciationExtinctionProcess::getDistri
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
     ArgumentRules* clampCharDataArgRules = new ArgumentRules();
-    clampCharDataArgRules->push_back( new ArgumentRule( "value", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    clampCharDataArgRules->push_back( std::make_shared<const ArgumentRule>( "value", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, clampCharDataArgRules) );
     
     ArgumentRules* getCharDataArgRules = new ArgumentRules();
@@ -260,7 +260,7 @@ const MemberRules& Dist_TimeVaryingStateDependentSpeciationExtinctionProcess::ge
         std::vector<std::string> aliases;
         aliases.push_back("rootAge");
         aliases.push_back("originAge");
-        memberRules.push_back( new ArgumentRule( aliases, RealPos::getClassTypeSpec()    , "The start time of the process.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( aliases, RealPos::getClassTypeSpec()    , "The start time of the process.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         std::vector<std::string> slabels;
         slabels.push_back("speciationRates");
         slabels.push_back("lambda");
@@ -268,29 +268,29 @@ const MemberRules& Dist_TimeVaryingStateDependentSpeciationExtinctionProcess::ge
         std::vector<TypeSpec> speciationTypes;
         speciationTypes.push_back( CladogeneticSpeciationRateMatrix::getClassTypeSpec() );
         speciationTypes.push_back( ModelVector< ModelVector<RealPos> >::getClassTypeSpec() );
-        memberRules.push_back( new ArgumentRule( slabels     , speciationTypes ,                          "The vector of speciation rates (for anagenetic-only models), or the map of speciation rates to cladogenetic event types."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( slabels     , speciationTypes ,                          "The vector of speciation rates (for anagenetic-only models), or the map of speciation rates to cladogenetic event types."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
         std::vector<std::string> elabels;
         elabels.push_back("extinctionRates");
         elabels.push_back("mu");
-        memberRules.push_back( new ArgumentRule( elabels     , ModelVector< ModelVector<RealPos> >::getClassTypeSpec() , "The vector of extinction rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( elabels     , ModelVector< ModelVector<RealPos> >::getClassTypeSpec() , "The vector of extinction rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
         std::vector<std::string> flabels;
         flabels.push_back("psi");
         flabels.push_back("phi");
-        memberRules.push_back( new ArgumentRule( flabels     , ModelVector< ModelVector<RealPos> >::getClassTypeSpec() , "The vector of serial sampling rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
-        memberRules.push_back( new ArgumentRule( "epochs"    , ModelVector< RealPos >::getClassTypeSpec()        , "The time intervals when the diversification and transition rates change.", ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "Q"         , ModelVector< RateGenerator >::getClassTypeSpec()        , "The rate matrix of jumping between rate categories.", ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
-        memberRules.push_back( new ArgumentRule( "delta"     , RealPos::getClassTypeSpec()              , "The rate-factor of jumping between rate categories.", ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-        memberRules.push_back( new ArgumentRule( "pi"        , Simplex::getClassTypeSpec()              , "State frequencies at the root."              , ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
-        memberRules.push_back( new ArgumentRule( "rho"       , Probability::getClassTypeSpec()          , "The taxon sampling probability."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, std::make_unique<Probability>(1.0) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( flabels     , ModelVector< ModelVector<RealPos> >::getClassTypeSpec() , "The vector of serial sampling rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "epochs"    , ModelVector< RealPos >::getClassTypeSpec()        , "The time intervals when the diversification and transition rates change.", ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "Q"         , ModelVector< RateGenerator >::getClassTypeSpec()        , "The rate matrix of jumping between rate categories.", ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "delta"     , RealPos::getClassTypeSpec()              , "The rate-factor of jumping between rate categories.", ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "pi"        , Simplex::getClassTypeSpec()              , "State frequencies at the root."              , ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rho"       , Probability::getClassTypeSpec()          , "The taxon sampling probability."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, std::make_unique<Probability>(1.0) ) );
         
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "time" );
         optionsCondition.push_back( "survival" );
-        memberRules.push_back( new OptionRule( "condition"    , std::make_unique<RlString>("time") , optionsCondition, "The condition of the birth-death process." ) );
-        memberRules.push_back( new ArgumentRule( "nTimeSlices",RealPos::getClassTypeSpec(),      "The number of time slices for the numeric ODE.",           ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<RealPos>(500.0) ) );
-        memberRules.push_back( new ArgumentRule( "minNumLineages", Natural::getClassTypeSpec(),  "The minimum number of lineages to simulate.",       ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<Natural>() ) );
-        memberRules.push_back( new ArgumentRule( "maxNumLineages", Natural::getClassTypeSpec(),  "The maximum number of lineages to simulate.",       ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<Natural>(500) ) );
-        memberRules.push_back( new ArgumentRule( "pruneExtinctLineages", RlBoolean::getClassTypeSpec(),  "When simulating should extinct lineages be pruned off?",       ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        memberRules.push_back( std::make_shared<const OptionRule>( "condition"    , std::make_unique<RlString>("time") , optionsCondition, "The condition of the birth-death process." ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "nTimeSlices",RealPos::getClassTypeSpec(),      "The number of time slices for the numeric ODE.",           ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<RealPos>(500.0) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "minNumLineages", Natural::getClassTypeSpec(),  "The minimum number of lineages to simulate.",       ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<Natural>() ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "maxNumLineages", Natural::getClassTypeSpec(),  "The maximum number of lineages to simulate.",       ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<Natural>(500) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "pruneExtinctLineages", RlBoolean::getClassTypeSpec(),  "When simulating should extinct lineages be pruned off?",       ArgumentRule::BY_VALUE                , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         rules_set = true;
     }

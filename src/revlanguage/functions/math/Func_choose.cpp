@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_choose.cpp
 //  revbayes-proj
@@ -63,8 +64,8 @@ const ArgumentRules& Func_choose::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "n"    , Natural::getClassTypeSpec(), "Number of total elements.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "k"    , Natural::getClassTypeSpec(), "Number of chosen elements.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "n"    , Natural::getClassTypeSpec(), "Number of total elements.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "k"    , Natural::getClassTypeSpec(), "Number of chosen elements.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

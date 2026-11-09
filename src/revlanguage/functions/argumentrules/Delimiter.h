@@ -34,7 +34,6 @@ public:
     Delimiter( const std::string& def = "", const std::string &desc = DESCRIPTION);         //! Some type specification needs to be met, value arguments by default
 
     // Basic utility functions
-    Delimiter* clone(void) const { return new Delimiter(*this); }   //!< Clone object
 };
 
 
@@ -48,7 +47,6 @@ public:
     WriteDelimiter( const std::string& def, const std::string &desc = DESCRIPTION);        //! Some type specification needs to be met, value arguments by default
 
     // Basic utility functions
-    WriteDelimiter* clone(void) const { return new WriteDelimiter(*this); }   //!< Clone object
 };
 
 }

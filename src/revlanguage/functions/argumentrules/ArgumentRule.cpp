@@ -166,11 +166,6 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::
 }
 
 
-ArgumentRule* RevLanguage::ArgumentRule::clone( void ) const
-{
-
-    return new ArgumentRule( *this );
-}
 
 
 /**

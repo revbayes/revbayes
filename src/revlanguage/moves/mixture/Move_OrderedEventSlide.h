@@ -151,8 +151,8 @@ const RevLanguage::MemberRules& RevLanguage::Move_OrderedEventSlide<rlValueType>
 
     if ( !rules_set )
     {
-        move_member_rules.push_back( new ArgumentRule( "x",     RlOrderedEvents<rlValueType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "delta", RealPos::getClassTypeSpec(), "The side of the window to slide values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ));
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x",     RlOrderedEvents<rlValueType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "delta", RealPos::getClassTypeSpec(), "The side of the window to slide values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ));
 
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

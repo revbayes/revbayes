@@ -55,15 +55,15 @@ RootedTripletDistribution::RootedTripletDistribution(void) : ModelObject<RevBaye
     methods.addFunction( std::make_unique<MemberProcedure>("taxa", ModelVector<Taxon>::getClassTypeSpec(), TaxaArgRules) );
     
     ArgumentRules* setTaxaArgRules = new ArgumentRules();
-    setTaxaArgRules->push_back( new ArgumentRule( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setTaxaArgRules->push_back( std::make_shared<const ArgumentRule>( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setTaxa", RlUtils::Void, setTaxaArgRules) );
     
     ArgumentRules* setSpeciesArgRules = new ArgumentRules();
-    setSpeciesArgRules->push_back( new ArgumentRule( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setSpeciesArgRules->push_back( std::make_shared<const ArgumentRule>( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setSpecies", RlUtils::Void, setSpeciesArgRules) );
     
     ArgumentRules* extractTripletsArgRules = new ArgumentRules();
-    extractTripletsArgRules->push_back( new ArgumentRule( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    extractTripletsArgRules->push_back( std::make_shared<const ArgumentRule>( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("extractTriplets", RlUtils::Void,            extractTripletsArgRules) );
     
 }
@@ -84,15 +84,15 @@ RootedTripletDistribution::RootedTripletDistribution(RevBayesCore::RootedTriplet
     methods.addFunction( std::make_unique<MemberProcedure>("taxa", ModelVector<Taxon>::getClassTypeSpec(), TaxaArgRules) );
     
     ArgumentRules* setTaxaArgRules = new ArgumentRules();
-    setTaxaArgRules->push_back( new ArgumentRule( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setTaxaArgRules->push_back( std::make_shared<const ArgumentRule>( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setTaxa", RlUtils::Void, setTaxaArgRules) );
     
     ArgumentRules* setSpeciesArgRules = new ArgumentRules();
-    setSpeciesArgRules->push_back( new ArgumentRule( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setSpeciesArgRules->push_back( std::make_shared<const ArgumentRule>( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setSpecies", RlUtils::Void, setSpeciesArgRules) );
     
     ArgumentRules* extractTripletsArgRules = new ArgumentRules();
-    extractTripletsArgRules->push_back( new ArgumentRule( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    extractTripletsArgRules->push_back( std::make_shared<const ArgumentRule>( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("extractTriplets", RlUtils::Void,            extractTripletsArgRules) );
     
 }
@@ -113,15 +113,15 @@ RootedTripletDistribution::RootedTripletDistribution(const RevBayesCore::RootedT
     methods.addFunction( std::make_unique<MemberProcedure>("taxa", ModelVector<Taxon>::getClassTypeSpec(), TaxaArgRules) );
     
     ArgumentRules* setTaxaArgRules = new ArgumentRules();
-    setTaxaArgRules->push_back( new ArgumentRule( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setTaxaArgRules->push_back( std::make_shared<const ArgumentRule>( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setTaxa", RlUtils::Void, setTaxaArgRules) );
     
     ArgumentRules* setSpeciesArgRules = new ArgumentRules();
-    setSpeciesArgRules->push_back( new ArgumentRule( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setSpeciesArgRules->push_back( std::make_shared<const ArgumentRule>( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setSpecies", RlUtils::Void, setSpeciesArgRules) );
     
     ArgumentRules* extractTripletsArgRules = new ArgumentRules();
-    extractTripletsArgRules->push_back( new ArgumentRule( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    extractTripletsArgRules->push_back( std::make_shared<const ArgumentRule>( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("extractTriplets", RlUtils::Void,            extractTripletsArgRules) );
     
 }
@@ -142,15 +142,15 @@ RootedTripletDistribution::RootedTripletDistribution(RevBayesCore::TypedDagNode<
     methods.addFunction( std::make_unique<MemberProcedure>("taxa", ModelVector<Taxon>::getClassTypeSpec(), TaxaArgRules) );
     
     ArgumentRules* setTaxaArgRules = new ArgumentRules();
-    setTaxaArgRules->push_back( new ArgumentRule( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setTaxaArgRules->push_back( std::make_shared<const ArgumentRule>( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setTaxa", RlUtils::Void, setTaxaArgRules) );
     
     ArgumentRules* setSpeciesArgRules = new ArgumentRules();
-    setSpeciesArgRules->push_back( new ArgumentRule( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setSpeciesArgRules->push_back( std::make_shared<const ArgumentRule>( "species", ModelVector<RlString>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setSpecies", RlUtils::Void, setSpeciesArgRules) );
     
     ArgumentRules* extractTripletsArgRules = new ArgumentRules();
-    extractTripletsArgRules->push_back( new ArgumentRule( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    extractTripletsArgRules->push_back( std::make_shared<const ArgumentRule>( "trees", ModelVector<TimeTree>::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("extractTriplets", RlUtils::Void,            extractTripletsArgRules) );
     
 }

@@ -31,7 +31,7 @@ BootstrapAnalysis::BootstrapAnalysis() : WorkspaceToCoreWrapperObject<RevBayesCo
 {
     
     ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( new ArgumentRule( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.001) ) );
+    runArgRules->push_back( std::make_shared<const ArgumentRule>( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.001) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
         
 }
@@ -128,8 +128,8 @@ const MemberRules& BootstrapAnalysis::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule("estimator"     , MaximumLikelihoodAnalysis::getClassTypeSpec(), "The maximum likelihood estimation object.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("simulations"   , Natural::getClassTypeSpec()                  , "How many replicate simulations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("estimator"     , MaximumLikelihoodAnalysis::getClassTypeSpec(), "The maximum likelihood estimation object.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("simulations"   , Natural::getClassTypeSpec()                  , "How many replicate simulations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

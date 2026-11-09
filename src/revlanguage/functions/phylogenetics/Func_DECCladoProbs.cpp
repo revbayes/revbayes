@@ -164,30 +164,30 @@ const ArgumentRules& Func_DECCladoProbs::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "eventProbs", Simplex::getClassTypeSpec(), "The probabilities of the different event types.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "numCharacters", Natural::getClassTypeSpec(), "The number of characters.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "maxRangeSize", Natural::getClassTypeSpec(), "The maximum range size.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "eventProbs", Simplex::getClassTypeSpec(), "The probabilities of the different event types.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "numCharacters", Natural::getClassTypeSpec(), "The number of characters.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "maxRangeSize", Natural::getClassTypeSpec(), "The maximum range size.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
 
         std::vector<std::string> options;
         options.push_back( "pattern" );
         options.push_back( "class" );
-        argumentRules.push_back( new OptionRule( "probType", std::make_unique<RlString>("pattern") , options, "Assign event weights over classes of patterns or over specific patterns" ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "probType", std::make_unique<RlString>("pattern") , options, "Assign event weights over classes of patterns or over specific patterns" ) );
         
-        argumentRules.push_back( new ArgumentRule( "widespreadAllopatry", RlBoolean::getClassTypeSpec(), "Allopatry may result in both daughter ranges being larger than size 1.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "widespreadAllopatry", RlBoolean::getClassTypeSpec(), "Allopatry may result in both daughter ranges being larger than size 1.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         
-        argumentRules.push_back( new ArgumentRule( "eventTypes",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "eventTypes",
                                  ModelVector<RlString>::getClassTypeSpec(),
                                  "Vector of cladogenetic event types.",
                                  ArgumentRule::BY_VALUE,
                                  ArgumentRule::ANY) );
         
-        argumentRules.push_back( new ArgumentRule( "connectivityGraph",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "connectivityGraph",
                                                   ModelVector<ModelVector<RealPos> >::getClassTypeSpec(),
                                                   "Connectivity graph of allowed ranges.",
                                                   ArgumentRule::BY_VALUE,
                                                   ArgumentRule::CONSTANT, std::make_unique<ModelVector<ModelVector<RealPos> >>() ));
         
-        argumentRules.push_back( new ArgumentRule( "vicarianceGraph",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "vicarianceGraph",
                                                   ModelVector<ModelVector<RealPos> >::getClassTypeSpec(),
                                                   "Graph to model vicariance events.",
                                                   ArgumentRule::BY_VALUE,

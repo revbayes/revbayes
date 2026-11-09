@@ -64,14 +64,14 @@ Move_AVMVN::Move_AVMVN() : Move()
 
 
     // next, set the specific arguments
-    addRealArgRules->push_back(                     new ArgumentRule( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addRealPosArgRules->push_back(                  new ArgumentRule( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addSimplexArgRules->push_back(                  new ArgumentRule( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    addModelVectorArgRules->push_back(              new ArgumentRule( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeRealArgRules->push_back(                  new ArgumentRule( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeRealPosArgRules->push_back(               new ArgumentRule( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeSimplexArgRules->push_back(               new ArgumentRule( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    removeModelVectorArgRules->push_back(           new ArgumentRule( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addRealArgRules->push_back(                     std::make_shared<const ArgumentRule>( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addRealPosArgRules->push_back(                  std::make_shared<const ArgumentRule>( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addSimplexArgRules->push_back(                  std::make_shared<const ArgumentRule>( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    addModelVectorArgRules->push_back(              std::make_shared<const ArgumentRule>( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeRealArgRules->push_back(                  std::make_shared<const ArgumentRule>( "var"        , Real::getClassTypeSpec(),                 "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeRealPosArgRules->push_back(               std::make_shared<const ArgumentRule>( "var"        , RealPos::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeSimplexArgRules->push_back(               std::make_shared<const ArgumentRule>( "var"        , Simplex::getClassTypeSpec(),              "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    removeModelVectorArgRules->push_back(           std::make_shared<const ArgumentRule>( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
 
 
     // finally, create the methods
@@ -366,25 +366,25 @@ const MemberRules& Move_AVMVN::getParameterRules(void) const
 
     if ( rules_set == false )
     {
-        member_rules.push_back( new ArgumentRule( "sigmaSquared"        , RealPos::getClassTypeSpec()  , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-        member_rules.push_back( new ArgumentRule( "epsilon"             , RealPos::getClassTypeSpec()  , "The mixture weight of the post-learning move on a simple identity matrix.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<Probability>(0.05) ) );
-        member_rules.push_back( new ArgumentRule( "waitBeforeLearning"  , Natural::getClassTypeSpec()  , "The number of move attempts to wait before tracking the covariance of the variables.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(2500) ) );
-        member_rules.push_back( new ArgumentRule( "waitBeforeUsing"     , Natural::getClassTypeSpec()  , "The number of move attempts to wait before using the learned covariance matrix.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(5000) ) );
-        member_rules.push_back( new ArgumentRule( "maxUpdates"          , Natural::getClassTypeSpec()  , "The maximum number of updates to the empirical covariance matrix (matrix is only updated when MCMC tunes).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10000) ) );
-        member_rules.push_back( new ArgumentRule( "tune"                , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "sigmaSquared"        , RealPos::getClassTypeSpec()  , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "epsilon"             , RealPos::getClassTypeSpec()  , "The mixture weight of the post-learning move on a simple identity matrix.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<Probability>(0.05) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "waitBeforeLearning"  , Natural::getClassTypeSpec()  , "The number of move attempts to wait before tracking the covariance of the variables.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(2500) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "waitBeforeUsing"     , Natural::getClassTypeSpec()  , "The number of move attempts to wait before using the learned covariance matrix.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(5000) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "maxUpdates"          , Natural::getClassTypeSpec()  , "The maximum number of updates to the empirical covariance matrix (matrix is only updated when MCMC tunes).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10000) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"                , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inherited_rules = Move::getParameterRules();
-        for (size_t i = 0; i < inherited_rules.size(); ++i)
+        for (const auto& rule : inherited_rules)
         {
-            if ( inherited_rules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                member_rules.push_back( inherited_rules[i].clone() );
+                member_rules.push_back( rule );
             }
         }
         
         /* Provide our own default value for tuneTarget */
-        member_rules.push_back( new ArgumentRule( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.234) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.234) ) );
 
         rules_set = true;
     }

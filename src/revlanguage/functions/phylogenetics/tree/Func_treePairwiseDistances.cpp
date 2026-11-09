@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_treePairwiseDistances.h"
 
@@ -76,7 +77,7 @@ const ArgumentRules& Func_treePairwiseDistances::getArgumentRules( void ) const
          treeTypes.push_back( BranchLengthTree::getClassTypeSpec() );*/
         
         
-        argumentRules.push_back( new ArgumentRule( "tree", Tree::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree", Tree::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

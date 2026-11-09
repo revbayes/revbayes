@@ -121,7 +121,7 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
     // Get argument rules from the formals
     ArgumentRules* argRules = new ArgumentRules();
     for ( std::list<SyntaxFormal*>::iterator it = formal_args->begin(); it !=formal_args->end(); ++it )
-        argRules->push_back( (*it)->getArgumentRule()->clone() );
+        argRules->push_back( (*it)->getArgumentRule() );
 
     // Check whether statements are function-safe if we are a function
     if ( !is_procedure_def )

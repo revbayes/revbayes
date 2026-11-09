@@ -62,7 +62,7 @@ const ArgumentRules& Func_stop::getArgumentRules( void ) const
     
     if ( !rulesSet )
     {
-      argumentRules.push_back(new ArgumentRule("msg", RlString::getClassTypeSpec(), "The error message to display.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("Execution halted by user.") ));
+      argumentRules.push_back(std::make_shared<const ArgumentRule>("msg", RlString::getClassTypeSpec(), "The error message to display.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("Execution halted by user.") ));
       rulesSet = true;
     }
     

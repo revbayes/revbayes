@@ -162,21 +162,21 @@ const MemberRules& Move_EllipticalSliceSamplingSimple::getParameterRules(void) c
 
     if ( !rules_set )
     {
-        move_member_rules.push_back( new ArgumentRule( "x"            , ModelVector<Real>::getClassTypeSpec(), "The variable on which this move operates", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "window"       , RealPos::getClassTypeSpec(),           "The anglular window (steps-size) of proposals, a value in the interval (0,2*pi].", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(RbConstants::TwoPI) ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"         , RlBoolean::getClassTypeSpec(),         "Should we tune the move during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
-        move_member_rules.push_back( new ArgumentRule( "forceAccept"  , RlBoolean::getClassTypeSpec(),         "If we hit maximum slice iterations, should we force the sampler to return the initial values (accept a step of size 0)? Not generally recommended.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"            , ModelVector<Real>::getClassTypeSpec(), "The variable on which this move operates", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "window"       , RealPos::getClassTypeSpec(),           "The anglular window (steps-size) of proposals, a value in the interval (0,2*pi].", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(RbConstants::TwoPI) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"         , RlBoolean::getClassTypeSpec(),         "Should we tune the move during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "forceAccept"  , RlBoolean::getClassTypeSpec(),         "If we hit maximum slice iterations, should we force the sampler to return the initial values (accept a step of size 0)? Not generally recommended.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above. Strictly speaking,
          * EllipticalSliceSamplingLognormalIIDMove does have a tuning parameter, but it doesn't make sense to let its value
          * approach a user-set target.
          */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
 

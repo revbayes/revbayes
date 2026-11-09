@@ -102,9 +102,9 @@ const ArgumentRules& Func_hiddenStateRateMatrix::getArgumentRules( void ) const
         transition_rate_types.push_back( ModelVector<ModelVector<RealPos> >::getClassTypeSpec() );
         transition_rate_types.push_back( ModelVector<RealPos>::getClassTypeSpec() );
         transition_rate_types.push_back( RateGenerator::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "observered_transition_rates", transition_rate_types,         "Transition rates between observed states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "hidden_transition_rates",     transition_rate_types,         "Transition rates between hidden states.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rescaled",                    RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?",          ArgumentRule::BY_VALUE,              ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "observered_transition_rates", transition_rate_types,         "Transition rates between observed states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "hidden_transition_rates",     transition_rate_types,         "Transition rates between hidden states.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rescaled",                    RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?",          ArgumentRule::BY_VALUE,              ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         rules_set = true;
     }
     

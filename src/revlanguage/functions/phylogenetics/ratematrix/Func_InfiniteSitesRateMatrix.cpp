@@ -56,7 +56,7 @@ const ArgumentRules& Func_InfiniteSitesRateMatrix::getArgumentRules( void ) cons
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "num_states", Natural::getClassTypeSpec(), "The number of states.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(2) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "num_states", Natural::getClassTypeSpec(), "The number of states.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(2) ) );
         
         rules_set = true;
     }

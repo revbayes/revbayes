@@ -175,9 +175,9 @@ const MemberRules& CorrespondenceAnalysis::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        CorrespondenceAnalysisMemberRules.push_back( new ArgumentRule("data",       MatrixReal::getClassTypeSpec(), "The matrix of numerical values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        CorrespondenceAnalysisMemberRules.push_back( new ArgumentRule("numAxes",    Natural::getClassTypeSpec(),    "The number of principle components.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        CorrespondenceAnalysisMemberRules.push_back( new ArgumentRule("tolerance",  RealPos::getClassTypeSpec(),    "The allowed machine tolerance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0000001) ) );
+        CorrespondenceAnalysisMemberRules.push_back( std::make_shared<const ArgumentRule>("data",       MatrixReal::getClassTypeSpec(), "The matrix of numerical values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        CorrespondenceAnalysisMemberRules.push_back( std::make_shared<const ArgumentRule>("numAxes",    Natural::getClassTypeSpec(),    "The number of principle components.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        CorrespondenceAnalysisMemberRules.push_back( std::make_shared<const ArgumentRule>("tolerance",  RealPos::getClassTypeSpec(),    "The allowed machine tolerance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0000001) ) );
         
         rules_set = true;
     }

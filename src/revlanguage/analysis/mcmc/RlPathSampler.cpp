@@ -34,11 +34,11 @@ PathSampler::PathSampler() : WorkspaceToCoreWrapperObject<RevBayesCore::PathSamp
     methods.addFunction( std::make_unique<MemberProcedure>("marginal", Real::getClassTypeSpec(), marginalArgRules) );
     
     ArgumentRules* stdErrorArgRules = new ArgumentRules();
-    stdErrorArgRules->push_back( new ArgumentRule( "bootstrap", RlBoolean::getClassTypeSpec(), "Should we use the block bootstrap method to calculate the standard error?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ));
-    stdErrorArgRules->push_back( new ArgumentRule( "replicates", Natural::getClassTypeSpec(), "How many block bootstrap replicates to generate. (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ));
-    stdErrorArgRules->push_back( new ArgumentRule( "blockLength", Probability::getClassTypeSpec(), "Average block length, given as a fraction of the total chain length. (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.1) ));
-    stdErrorArgRules->push_back( new ArgumentRule( "printFiles", RlBoolean::getClassTypeSpec(), "Should we save the bootstrap replicates as text files? (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ));
-    stdErrorArgRules->push_back( new ArgumentRule( "verbose", RlBoolean::getClassTypeSpec(), "Should we print the marginal likelihoods and 95% CI calculated from the bootstrap replicates? (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ));
+    stdErrorArgRules->push_back( std::make_shared<const ArgumentRule>( "bootstrap", RlBoolean::getClassTypeSpec(), "Should we use the block bootstrap method to calculate the standard error?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ));
+    stdErrorArgRules->push_back( std::make_shared<const ArgumentRule>( "replicates", Natural::getClassTypeSpec(), "How many block bootstrap replicates to generate. (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(100) ));
+    stdErrorArgRules->push_back( std::make_shared<const ArgumentRule>( "blockLength", Probability::getClassTypeSpec(), "Average block length, given as a fraction of the total chain length. (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.1) ));
+    stdErrorArgRules->push_back( std::make_shared<const ArgumentRule>( "printFiles", RlBoolean::getClassTypeSpec(), "Should we save the bootstrap replicates as text files? (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ));
+    stdErrorArgRules->push_back( std::make_shared<const ArgumentRule>( "verbose", RlBoolean::getClassTypeSpec(), "Should we print the marginal likelihoods and 95% CI calculated from the bootstrap replicates? (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ));
     methods.addFunction( std::make_unique<MemberProcedure>("stdError", Real::getClassTypeSpec(), stdErrorArgRules) );
 
 }
@@ -155,10 +155,10 @@ const MemberRules& PathSampler::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        samplerMemberRules.push_back( new ArgumentRule("filename"            , RlString::getClassTypeSpec(), "The filename where the likelihood samples are stored in.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        samplerMemberRules.push_back( new ArgumentRule("powerColumnName"     , RlString::getClassTypeSpec(), "The name of the column that holds the values of the powers.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        samplerMemberRules.push_back( new ArgumentRule("likelihoodColumnName", RlString::getClassTypeSpec(), "The name of the column that holds the likelihood values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        samplerMemberRules.push_back( new Delimiter() );
+        samplerMemberRules.push_back( std::make_shared<const ArgumentRule>("filename"            , RlString::getClassTypeSpec(), "The filename where the likelihood samples are stored in.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        samplerMemberRules.push_back( std::make_shared<const ArgumentRule>("powerColumnName"     , RlString::getClassTypeSpec(), "The name of the column that holds the values of the powers.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        samplerMemberRules.push_back( std::make_shared<const ArgumentRule>("likelihoodColumnName", RlString::getClassTypeSpec(), "The name of the column that holds the likelihood values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        samplerMemberRules.push_back( std::make_shared<const Delimiter>() );
         
         rules_set = true;
     }

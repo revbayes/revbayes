@@ -36,7 +36,6 @@ namespace RevLanguage {
         virtual                            ~ArgumentRule(void) {}
         
         // Basic utility functions
-        virtual ArgumentRule*               clone(void) const;                                                              //!< Clone object
         virtual void                        printValue(std::ostream& o) const;                                              //!< Print value for user
 
         // ArgumentRule functions

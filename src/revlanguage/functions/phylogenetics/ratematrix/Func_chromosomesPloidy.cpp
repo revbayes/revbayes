@@ -81,20 +81,20 @@ const ArgumentRules& Func_chromosomesPloidy::getArgumentRules( void ) const
     if ( !rules_set )
     {
       
-        argumentRules.push_back( new ArgumentRule( "maxChromosomes", Natural::getClassTypeSpec(), "Maximum number of chromosomes.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "gamma_d"       , RealPos::getClassTypeSpec(), "Diploid rate of gain of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "delta_d"       , RealPos::getClassTypeSpec(), "Diploid rate of loss of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "rho_d"         , RealPos::getClassTypeSpec(), "Diploid rate of polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "eta_d"         , RealPos::getClassTypeSpec(), "Disploid rate of demi-polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "gamma_dl"      , Real::getClassTypeSpec(), "Diploid rate modifier for chromosome gains.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "delta_dl"      , Real::getClassTypeSpec(), "Diploid rate modifier for chromosome losses.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "gamma_p"       , RealPos::getClassTypeSpec(), "Polyploid rate of gain of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "delta_p"       , RealPos::getClassTypeSpec(), "Polyploid rate of loss of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "rho_p"         , RealPos::getClassTypeSpec(), "Polyploid rate of polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "eta_p"         , RealPos::getClassTypeSpec(), "Polyploid rate of demi-polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "gamma_pl"      , Real::getClassTypeSpec(), "Polyploid rate modifier for chromosome gains.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "delta_pl"      , Real::getClassTypeSpec(), "Polyploid rate modifier for chromosome losses.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "beta"          , Real::getClassTypeSpec(), "Rate of rediploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "maxChromosomes", Natural::getClassTypeSpec(), "Maximum number of chromosomes.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "gamma_d"       , RealPos::getClassTypeSpec(), "Diploid rate of gain of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "delta_d"       , RealPos::getClassTypeSpec(), "Diploid rate of loss of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rho_d"         , RealPos::getClassTypeSpec(), "Diploid rate of polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "eta_d"         , RealPos::getClassTypeSpec(), "Disploid rate of demi-polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "gamma_dl"      , Real::getClassTypeSpec(), "Diploid rate modifier for chromosome gains.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "delta_dl"      , Real::getClassTypeSpec(), "Diploid rate modifier for chromosome losses.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "gamma_p"       , RealPos::getClassTypeSpec(), "Polyploid rate of gain of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "delta_p"       , RealPos::getClassTypeSpec(), "Polyploid rate of loss of a single chromosome.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rho_p"         , RealPos::getClassTypeSpec(), "Polyploid rate of polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "eta_p"         , RealPos::getClassTypeSpec(), "Polyploid rate of demi-polyploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "gamma_pl"      , Real::getClassTypeSpec(), "Polyploid rate modifier for chromosome gains.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "delta_pl"      , Real::getClassTypeSpec(), "Polyploid rate modifier for chromosome losses.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "beta"          , Real::getClassTypeSpec(), "Rate of rediploidization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
         
         rules_set = true;
     }

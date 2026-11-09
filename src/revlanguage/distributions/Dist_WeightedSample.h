@@ -184,8 +184,8 @@ const RevLanguage::MemberRules& RevLanguage::Dist_WeightedSample<valType>::getPa
         baseDistributionTypes.push_back( WorkspaceVector<TypedDistribution<valType> >::getClassTypeSpec() );
 //        dist_member_rules.push_back( new ArgumentRule( "Q", rateMatrixTypes, "The global, branch-specific or site-mixture rate matrices.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
-        dist_empirical_sample_member_rules.push_back( new ArgumentRule( "baseDistribution", baseDistributionTypes, "The base distribution(s) for the sampled values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_empirical_sample_member_rules.push_back( new ArgumentRule( "numSamples", Natural::getClassTypeSpec(), "The number of samples in the weighted average.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>() ) );
+        dist_empirical_sample_member_rules.push_back( std::make_shared<const ArgumentRule>( "baseDistribution", baseDistributionTypes, "The base distribution(s) for the sampled values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_empirical_sample_member_rules.push_back( std::make_shared<const ArgumentRule>( "numSamples", Natural::getClassTypeSpec(), "The number of samples in the weighted average.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>() ) );
         
         rules_set = true;
     }

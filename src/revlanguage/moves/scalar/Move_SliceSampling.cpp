@@ -166,24 +166,24 @@ const MemberRules& Move_SliceSampling::getParameterRules(void) const
 
     if ( !rules_set )
     {
-        move_member_rules.push_back( new ArgumentRule( "x"     ,  Real::getClassTypeSpec()    , "The variable on which this move operates", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "window", RealPos::getClassTypeSpec()  , "The window (steps-size) of proposals.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune the move during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"     ,  Real::getClassTypeSpec()    , "The variable on which this move operates", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "window", RealPos::getClassTypeSpec()  , "The window (steps-size) of proposals.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune the move during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
 
         std::vector<std::string> optionsMethod;
         optionsMethod.push_back( "stepping_out" );
         optionsMethod.push_back( "doubling" );
-        move_member_rules.push_back( new OptionRule( "search_method", std::make_unique<RlString>("doubling") , optionsMethod, "The method used to find the slice boundaries." ) );
+        move_member_rules.push_back( std::make_shared<const OptionRule>( "search_method", std::make_unique<RlString>("doubling") , optionsMethod, "The method used to find the slice boundaries." ) );
 
         rules_set = true;
     }

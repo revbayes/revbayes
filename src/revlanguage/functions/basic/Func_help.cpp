@@ -124,7 +124,7 @@ const ArgumentRules& Func_help::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "topic", RlString::getClassTypeSpec(), "Retrieve help for a specific topic.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "topic", RlString::getClassTypeSpec(), "Retrieve help for a specific topic.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
         rules_set = true;
     }
     

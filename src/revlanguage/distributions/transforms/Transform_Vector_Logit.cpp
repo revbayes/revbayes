@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Transform_Vector_Logit.h"
@@ -85,7 +86,7 @@ const RevLanguage::MemberRules& RevLanguage::Transform_Vector_Logit::getParamete
 	// Should we add 
 	std::vector<TypeSpec> distTypes = { TypedDistribution<ModelVector<Probability>>::getClassTypeSpec() };
 
-        dist_member_rules.push_back( new ArgumentRule( "baseDistribution", distTypes, "The distribution to be transformed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "baseDistribution", distTypes, "The distribution to be transformed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

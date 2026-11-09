@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
@@ -110,7 +111,7 @@ const MemberRules& Dist_pointMass::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        distUnifMemberRules.push_back( new ArgumentRule( "value", Real::getClassTypeSpec(), "The value where mass is concentrated.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        distUnifMemberRules.push_back( std::make_shared<const ArgumentRule>( "value", Real::getClassTypeSpec(), "The value where mass is concentrated.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <iosfwd>
 #include <vector>
@@ -83,10 +84,10 @@ const ArgumentRules& Func_CladeSpecificHierarchicalBranchRate::getArgumentRules(
     if ( rules_set == false )
     {
         
-        argumentRules.push_back( new ArgumentRule( "tree",       TimeTree::getClassTypeSpec(),             "The tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "clades",     ModelVector<Clade>::getClassTypeSpec(),   "The character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "baseRates",  ModelVector<RealPos>::getClassTypeSpec(), "The branch rates without clade multipliers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "cladeRates", ModelVector<RealPos>::getClassTypeSpec(), "The rate multipliers for the clades.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree",       TimeTree::getClassTypeSpec(),             "The tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "clades",     ModelVector<Clade>::getClassTypeSpec(),   "The character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "baseRates",  ModelVector<RealPos>::getClassTypeSpec(), "The branch rates without clade multipliers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "cladeRates", ModelVector<RealPos>::getClassTypeSpec(), "The rate multipliers for the clades.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

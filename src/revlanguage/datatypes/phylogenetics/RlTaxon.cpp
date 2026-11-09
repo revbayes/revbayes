@@ -247,13 +247,13 @@ const MemberRules& Taxon::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule("taxonName"  , RlString::getClassTypeSpec(), "The name of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("speciesName", RlString::getClassTypeSpec(), "The name of the species it belongs to.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("taxonName") ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("taxonName"  , RlString::getClassTypeSpec(), "The name of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("speciesName", RlString::getClassTypeSpec(), "The name of the species it belongs to.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("taxonName") ) );
         std::vector<std::string> ageLabels;
         ageLabels.push_back("age");
         ageLabels.push_back("min");
-        memberRules.push_back( new ArgumentRule(ageLabels,     RealPos::getClassTypeSpec(), "The (minimum) age before the present when this taxon was sampled.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("unspecified") ) );
-        memberRules.push_back( new ArgumentRule("max",         RealPos::getClassTypeSpec(), "The maximum age before the present when this taxon was sampled.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("age/min") ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>(ageLabels,     RealPos::getClassTypeSpec(), "The (minimum) age before the present when this taxon was sampled.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("unspecified") ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("max",         RealPos::getClassTypeSpec(), "The maximum age before the present when this taxon was sampled.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("age/min") ) );
 
         rules_set = true;
     }
@@ -315,17 +315,17 @@ void Taxon::initMethods( void )
     methods.addFunction( std::make_unique<MemberProcedure>("getMaxAge", RealPos::getClassTypeSpec(), age_arg_rules) );
 
     ArgumentRules* set_min_age_arg_rules = new ArgumentRules();
-    set_min_age_arg_rules->push_back( new ArgumentRule( "a", RealPos::getClassTypeSpec(), "The min age of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    set_min_age_arg_rules->push_back( std::make_shared<const ArgumentRule>( "a", RealPos::getClassTypeSpec(), "The min age of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setMinAge", RlUtils::Void, set_min_age_arg_rules) );
 
     ArgumentRules* set_max_age_arg_rules = new ArgumentRules();
-    set_max_age_arg_rules->push_back( new ArgumentRule( "a", RealPos::getClassTypeSpec(), "The max age of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    set_max_age_arg_rules->push_back( std::make_shared<const ArgumentRule>( "a", RealPos::getClassTypeSpec(), "The max age of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setMaxAge", RlUtils::Void, set_max_age_arg_rules) );
 
     ArgumentRules* set_age_range_arg_rules = new ArgumentRules();
-    set_age_range_arg_rules->push_back(new ArgumentRule("minAge", RealPos::getClassTypeSpec(),
+    set_age_range_arg_rules->push_back(std::make_shared<const ArgumentRule>("minAge", RealPos::getClassTypeSpec(),
         "The minimum age of the taxon.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY));
-    set_age_range_arg_rules->push_back(new ArgumentRule("maxAge", RealPos::getClassTypeSpec(),
+    set_age_range_arg_rules->push_back(std::make_shared<const ArgumentRule>("maxAge", RealPos::getClassTypeSpec(),
         "The maximum age of the taxon.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY));
     methods.addFunction( std::make_unique<MemberProcedure>("setAgeRange", RlUtils::Void, set_age_range_arg_rules) );
 }

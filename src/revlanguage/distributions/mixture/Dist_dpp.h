@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration of the Dirichlet process prior distribution, which is used create
@@ -162,9 +163,9 @@ const RevLanguage::MemberRules& RevLanguage::Dist_dpp<valType>::getParameterRule
     if ( !rules_set )
     {
     
-        distDPPMemberRules.push_back( new ArgumentRule( "concentration"   , RealPos::getClassTypeSpec()                   , "The concentration parameter.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        distDPPMemberRules.push_back( new ArgumentRule( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        distDPPMemberRules.push_back( new ArgumentRule( "numElements"     , Natural::getClassTypeSpec()                   , "The number of elements drawn from this distribution.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        distDPPMemberRules.push_back( std::make_shared<const ArgumentRule>( "concentration"   , RealPos::getClassTypeSpec()                   , "The concentration parameter.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        distDPPMemberRules.push_back( std::make_shared<const ArgumentRule>( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        distDPPMemberRules.push_back( std::make_shared<const ArgumentRule>( "numElements"     , Natural::getClassTypeSpec()                   , "The number of elements drawn from this distribution.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

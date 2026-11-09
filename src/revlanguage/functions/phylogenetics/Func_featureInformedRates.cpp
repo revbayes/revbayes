@@ -80,27 +80,27 @@ const ArgumentRules& Func_featureInformedRates::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "categoricalFeatures",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "categoricalFeatures",
                                                   ModelVector<ModelVector<ModelVector<Integer> > >::getClassTypeSpec(),
                                                   "Vector of layers for categorical regional features.",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,
                                                   ArgumentRule::ANY ));
-        argumentRules.push_back( new ArgumentRule( "quantitativeFeatures",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "quantitativeFeatures",
                                                   ModelVector<ModelVector<ModelVector<Real> > >::getClassTypeSpec(),
                                                   "Vector of layers for quantitative regional features.",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,
                                                   ArgumentRule::ANY ));
-        argumentRules.push_back( new ArgumentRule( "sigma",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "sigma",
                                                   ModelVector<Real>::getClassTypeSpec(),
                                                   "Vector of effect parameters for each categorical feature layer.",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,
                                                   ArgumentRule::ANY ));
-        argumentRules.push_back( new ArgumentRule( "phi",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "phi",
                                                   ModelVector<Real>::getClassTypeSpec(),
                                                   "Vector of effect parameters for each quantitative feature layer.",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,
                                                   ArgumentRule::ANY ));
-        argumentRules.push_back( new ArgumentRule( "null_rate",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "null_rate",
                                                   RealPos::getClassTypeSpec(),
                                                   "The rate assigned when a feature equals the null value (e.g. nan).",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,

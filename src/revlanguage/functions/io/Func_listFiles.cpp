@@ -89,10 +89,10 @@ const ArgumentRules& Func_listFiles::getArgumentRules( void ) const
     if (!rules_set)
     {
         
-        argument_rules.push_back( new ArgumentRule( "path", RlString::getClassTypeSpec(), "The path in which to list files.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>(".") ) );
-        argument_rules.push_back( new ArgumentRule( "allFiles", RlBoolean::getClassTypeSpec(), "Should special files be returned.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-        argument_rules.push_back( new ArgumentRule( "recursive", RlBoolean::getClassTypeSpec(), "Should we search directories recursively.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
-        argument_rules.push_back( new ArgumentRule( "includeDirs", RlBoolean::getClassTypeSpec(), "Should we re return directory names in recursive search.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "path", RlString::getClassTypeSpec(), "The path in which to list files.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>(".") ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "allFiles", RlBoolean::getClassTypeSpec(), "Should special files be returned.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "recursive", RlBoolean::getClassTypeSpec(), "Should we search directories recursively.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "includeDirs", RlBoolean::getClassTypeSpec(), "Should we re return directory names in recursive search.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         rules_set = true;
 
     }

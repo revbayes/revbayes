@@ -76,8 +76,8 @@ const ArgumentRules& Func_profile::getArgumentRules( void ) const
         options.push_back( "reportTotalTime" );
         options.push_back( "reportPerCallAvgTime" );
 
-        argument_rules.push_back( new OptionRule( "command", std::make_unique<RlString>("start") , options, "The command to apply (start, stop, reportTotalTime or reportPerCallAvgTime)." ) );
-        argument_rules.push_back( new ArgumentRule( "event", RlString::getClassTypeSpec(), "The name of the event to track.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const OptionRule>( "command", std::make_unique<RlString>("start") , options, "The command to apply (start, stop, reportTotalTime or reportPerCallAvgTime)." ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "event", RlString::getClassTypeSpec(), "The name of the event to track.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

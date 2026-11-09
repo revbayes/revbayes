@@ -218,7 +218,7 @@ void TimeTree::initMethods( void )
 {
     
     ArgumentRules* is_root_arg_rules = new ArgumentRules();
-    is_root_arg_rules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    is_root_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("isRoot", RlBoolean::getClassTypeSpec(), is_root_arg_rules) );
 
     ArgumentRules* drop_fossils_arg_rules = new ArgumentRules();
@@ -228,7 +228,7 @@ void TimeTree::initMethods( void )
     methods.addFunction( std::make_unique<MemberProcedure>("getFossils", ModelVector<Taxon>::getClassTypeSpec(), get_fossils_arg_rules) );
 
     ArgumentRules* collapse_negative_branches_arg_rules = new ArgumentRules();
-    collapse_negative_branches_arg_rules->push_back( new ArgumentRule( "length", RealPos::getClassTypeSpec(), "The new length of all negative branches.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ));
+    collapse_negative_branches_arg_rules->push_back( std::make_shared<const ArgumentRule>( "length", RealPos::getClassTypeSpec(), "The new length of all negative branches.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ));
     methods.addFunction( std::make_unique<MemberProcedure>("collapseNegativeBranches", RlUtils::Void, collapse_negative_branches_arg_rules) );
 
     ArgumentRules* n_sampled_ancestors_arg_rules = new ArgumentRules();
@@ -239,7 +239,7 @@ void TimeTree::initMethods( void )
     methods.addFunction( std::make_unique<MemberFunction<TimeTree, RealPos>>("rootAge", this, height_arg_rules) );
     
     ArgumentRules* node_age_arg_rules = new ArgumentRules();
-    node_age_arg_rules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    node_age_arg_rules->push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberFunction<TimeTree, RealPos>>("nodeAge", this, node_age_arg_rules) );
 
     ArgumentRules* colless_arg_rules = new ArgumentRules();
@@ -249,8 +249,8 @@ void TimeTree::initMethods( void )
     methods.addFunction( std::make_unique<MemberFunction<TimeTree, Real>>("gammaStatistic", this, gamma_arg_rules) );
 
     ArgumentRules* set_age_arg_rules         = new ArgumentRules();
-    set_age_arg_rules->push_back( new ArgumentRule("index"    , Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    set_age_arg_rules->push_back( new ArgumentRule("value"    , RealPos::getClassTypeSpec(), "The new age value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    set_age_arg_rules->push_back( std::make_shared<const ArgumentRule>("index"    , Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    set_age_arg_rules->push_back( std::make_shared<const ArgumentRule>("value"    , RealPos::getClassTypeSpec(), "The new age value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("setAge", RlUtils::Void, set_age_arg_rules) );
 
     ArgumentRules* unroot_arg_rules = new ArgumentRules();

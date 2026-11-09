@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_ScaleVectorSiteMixtureModel.h"
 
@@ -114,9 +115,9 @@ const ArgumentRules& Func_ScaleVectorSiteMixtureModel::getArgumentRules( void ) 
 	std::vector<TypeSpec> modelsTypes;
 	modelsTypes.push_back( ModelVector<SiteMixtureModel>::getClassTypeSpec()  );
 	modelsTypes.push_back( SiteMixtureModel::getClassTypeSpec()  );
-        argumentRules.push_back( new ArgumentRule( "models"    , modelsTypes, "The mixture models to scale.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "models"    , modelsTypes, "The mixture models to scale.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
-        argumentRules.push_back( new ArgumentRule( "rates"     , ModelVector<RealPos>::getClassTypeSpec(), "The factors by which to scale the speed of each model.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rates"     , ModelVector<RealPos>::getClassTypeSpec(), "The factors by which to scale the speed of each model.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
 
         rules_set = true;
     }

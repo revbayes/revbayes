@@ -140,16 +140,16 @@ const MemberRules& Move_MultiValueEventBirthDeath::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        move_member_rules.push_back( new ArgumentRule( "x"   , MultiValueEvent::getClassTypeSpec(),  "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "ac", RlBoolean::getClassTypeSpec(), "Should we use the autocorrelated proposal?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"   , MultiValueEvent::getClassTypeSpec(),  "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "ac", RlBoolean::getClassTypeSpec(), "Should we use the autocorrelated proposal?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inherited_rules = Move::getParameterRules();
-        for (size_t i = 0; i < inherited_rules.size(); ++i)
+        for (const auto& rule : inherited_rules)
         {
-            if ( inherited_rules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inherited_rules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
         

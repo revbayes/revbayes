@@ -249,8 +249,8 @@ void AverageDistanceMatrix::initializeMethods( void )
     
     // add method for call "getElement" as a function
     ArgumentRules* getElementArgRules = new ArgumentRules();
-    getElementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    getElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    getElementArgRules->push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    getElementArgRules->push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     methods.addFunction( std::make_unique<MemberProcedure>("getElement", ModelVector<Real>::getClassTypeSpec(), getElementArgRules) );
 
 }

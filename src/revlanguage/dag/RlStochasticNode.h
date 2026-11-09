@@ -50,11 +50,11 @@ RevLanguage::StochasticNode<valueType>::StochasticNode( const std::string& n, Re
 {
     
     ArgumentRules* clampArgRules = new ArgumentRules();
-    clampArgRules->push_back( new ArgumentRule("x", rlDistribution->getVariableTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    clampArgRules->push_back( std::make_shared<const ArgumentRule>("x", rlDistribution->getVariableTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("clamp",  RlUtils::Void, clampArgRules) );
 
     ArgumentRules* integrate_out_arg_ules = new ArgumentRules();
-    integrate_out_arg_ules->push_back( new ArgumentRule("x", RlBoolean::getClassTypeSpec(), "Should we integrate over this variable?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    integrate_out_arg_ules->push_back( std::make_shared<const ArgumentRule>("x", RlBoolean::getClassTypeSpec(), "Should we integrate over this variable?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("integrateOut", RlUtils::Void, integrate_out_arg_ules) );
     
     ArgumentRules* redrawArgRules = new ArgumentRules();
@@ -73,7 +73,7 @@ RevLanguage::StochasticNode<valueType>::StochasticNode( const std::string& n, Re
     this->methods.addFunction( std::make_unique<DagMemberFunction< ModelVector<Real> >>("MixtureLikelihoods", this, mixture_prob_arg_rules) );
 
     ArgumentRules* setValueArgRules = new ArgumentRules();
-    setValueArgRules->push_back( new ArgumentRule("x", rlDistribution->getVariableTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    setValueArgRules->push_back( std::make_shared<const ArgumentRule>("x", rlDistribution->getVariableTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("setValue", RlUtils::Void, setValueArgRules) );
     
     ArgumentRules* unclampArgRules = new ArgumentRules();

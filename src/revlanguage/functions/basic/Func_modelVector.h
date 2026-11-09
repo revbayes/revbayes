@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_modelVector_H
 #define Func_modelVector_H
 
@@ -95,8 +96,8 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_modelVector<valType>::getArg
     
     if ( rules_set == false )
     {
-        argument_rules.push_back( new ArgumentRule( "", valType::getClassTypeSpec(), "First value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new Ellipsis ( "More values ...", valType::getClassTypeSpec() ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "", valType::getClassTypeSpec(), "First value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const Ellipsis>( "More values ...", valType::getClassTypeSpec() ) );
         rules_set = true;
     }
     

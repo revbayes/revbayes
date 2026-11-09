@@ -80,9 +80,9 @@ const ArgumentRules& Func_stirling::getArgumentRules( void ) const
         optionsCondition.push_back( "first" );
         optionsCondition.push_back( "lnFirst" );
         optionsCondition.push_back( "second" );
-        argumentRules.push_back( new OptionRule( "kind"    , std::make_unique<RlString>("first") , optionsCondition, "The type of the stirling number to compute." ) );
-        argumentRules.push_back( new ArgumentRule( "n"    , Natural::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "k", Natural::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "kind"    , std::make_unique<RlString>("first") , optionsCondition, "The type of the stirling number to compute." ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "n"    , Natural::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "k", Natural::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

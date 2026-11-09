@@ -79,8 +79,8 @@ const ArgumentRules& Func_FreeK::getArgumentRules( void ) const
         std::vector<TypeSpec> transitionRateTypes;
         transitionRateTypes.push_back( ModelVector<ModelVector<RealPos> >::getClassTypeSpec() );
         transitionRateTypes.push_back( ModelVector<RealPos>::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "transition_rates", transitionRateTypes,           "Transition rates between states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rescaled",         RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?", ArgumentRule::BY_VALUE,              ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "transition_rates", transitionRateTypes,           "Transition rates between states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rescaled",         RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?", ArgumentRule::BY_VALUE,              ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         std::vector<std::string> optionsMethod;
         optionsMethod.push_back( "scalingAndSquaring" );
@@ -88,7 +88,7 @@ const ArgumentRules& Func_FreeK::getArgumentRules( void ) const
         optionsMethod.push_back( "scalingAndSquaringTaylor" );
         optionsMethod.push_back( "uniformization" );
         optionsMethod.push_back( "eigen" );
-        argumentRules.push_back( new OptionRule( "matrixExponentialMethod", std::make_unique<RlString>("eigen") , optionsMethod, "The method used to compute the matrix exponential." ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "matrixExponentialMethod", std::make_unique<RlString>("eigen") , optionsMethod, "The method used to compute the matrix exponential." ) );
         
         rules_set = true;
     }

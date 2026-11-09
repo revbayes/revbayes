@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxFormal_H
 #define SyntaxFormal_H
 
@@ -40,15 +41,14 @@ namespace RevLanguage {
         SyntaxFormal*               clone() const;                                                      //!< Clone object
         
         // Regular functions
-        const ArgumentRule*         getArgumentRule(void) const;                                        //!< Get the argument rule
-        ArgumentRule*               getArgumentRule(void);                                              //!< Get the argument rule (non-const to return non-const rule)
+        std::shared_ptr<const ArgumentRule> getArgumentRule() const;                                    //!< Share the immutable rule
         const std::string&          getLabel(void) const;                                               //!< Get label
         RevPtr<RevVariable>         evaluateContent(const std::shared_ptr<Environment>& env, bool dynamic=false);   //!< Get semantic value
         void                        setIsProtected( bool prot = true );                                 //!< Set protected flag of the formal argument specification
         
     protected:
         
-        ArgumentRule*               argRule;                                                            //!< The argument rule version of the formal
+        std::shared_ptr<const ArgumentRule> argRule;                                                            //!< The argument rule version of the formal
     
     };
     

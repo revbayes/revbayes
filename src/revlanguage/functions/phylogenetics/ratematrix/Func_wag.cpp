@@ -200,7 +200,7 @@ const ArgumentRules& Func_wag::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "aaFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Simplex>(RevBayesCore::Simplex(wag_empirical_freqs())) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "aaFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Simplex>(RevBayesCore::Simplex(wag_empirical_freqs())) ) );
         
         rules_set = true;
     }

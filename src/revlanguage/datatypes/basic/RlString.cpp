@@ -206,24 +206,24 @@ void RlString::initMethods( void )
     this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), size_arg_rules) );
 
     ArgumentRules* char_at_arg_rules = new ArgumentRules();
-    char_at_arg_rules->push_back( new ArgumentRule( "index", Natural::getClassTypeSpec(), "The index of the element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    char_at_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index", Natural::getClassTypeSpec(), "The index of the element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("charAt", RlString::getClassTypeSpec(), char_at_arg_rules) );
 
     ArgumentRules* substr_arg_rules = new ArgumentRules();
-    substr_arg_rules->push_back( new ArgumentRule( "begin", Natural::getClassTypeSpec(), "The index of the first character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    substr_arg_rules->push_back( new ArgumentRule( "end",   Natural::getClassTypeSpec(), "The index of the last character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    substr_arg_rules->push_back( std::make_shared<const ArgumentRule>( "begin", Natural::getClassTypeSpec(), "The index of the first character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    substr_arg_rules->push_back( std::make_shared<const ArgumentRule>( "end",   Natural::getClassTypeSpec(), "The index of the last character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("substr", RlString::getClassTypeSpec(), substr_arg_rules) );
 
     ArgumentRules* index_of_arg_rules = new ArgumentRules();
-    index_of_arg_rules->push_back( new ArgumentRule( "substr", RlString::getClassTypeSpec(), "The substring for which we want to find the position.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    index_of_arg_rules->push_back( std::make_shared<const ArgumentRule>( "substr", RlString::getClassTypeSpec(), "The substring for which we want to find the position.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("indexOf", Natural::getClassTypeSpec(), index_of_arg_rules) );
 
     ArgumentRules* find_arg_rules = new ArgumentRules();
-    find_arg_rules->push_back( new ArgumentRule( "substr", RlString::getClassTypeSpec(), "The substring for which we want to find the position.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    find_arg_rules->push_back( std::make_shared<const ArgumentRule>( "substr", RlString::getClassTypeSpec(), "The substring for which we want to find the position.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("find", Natural::getClassTypeSpec(), find_arg_rules) );
 
     ArgumentRules* element_arg_rules = new ArgumentRules();
-    element_arg_rules->push_back( new ArgumentRule( "index", Natural::getClassTypeSpec(), "The index of the element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    element_arg_rules->push_back( std::make_shared<const ArgumentRule>( "index", Natural::getClassTypeSpec(), "The index of the element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("[]", RlString::getClassTypeSpec(), element_arg_rules) );
     
 }

@@ -124,9 +124,9 @@ void RateGenerator::initMethods(void) {
     
     // member functions
     ArgumentRules* transitionProbabilityArgRules = new ArgumentRules();
-    transitionProbabilityArgRules->push_back( new ArgumentRule( "rate", RealPos::getClassTypeSpec(), "The rate of the process (or duration of the process assuming rate=1).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    transitionProbabilityArgRules->push_back( new ArgumentRule( "startAge", RealPos::getClassTypeSpec(), "The start age of the process.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
-    transitionProbabilityArgRules->push_back( new ArgumentRule( "endAge", RealPos::getClassTypeSpec(), "The end age of the process.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
+    transitionProbabilityArgRules->push_back( std::make_shared<const ArgumentRule>( "rate", RealPos::getClassTypeSpec(), "The rate of the process (or duration of the process assuming rate=1).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    transitionProbabilityArgRules->push_back( std::make_shared<const ArgumentRule>( "startAge", RealPos::getClassTypeSpec(), "The start age of the process.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+    transitionProbabilityArgRules->push_back( std::make_shared<const ArgumentRule>( "endAge", RealPos::getClassTypeSpec(), "The end age of the process.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
     methods.addFunction( std::make_unique<MemberFunction<RateGenerator, ModelVector<ModelVector<RealPos> > >>("getTransitionProbabilities", this, transitionProbabilityArgRules) );
     
 }
