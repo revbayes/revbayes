@@ -59,12 +59,12 @@ DistanceMatrix::DistanceMatrix(void) : ModelObject<RevBayesCore::DistanceMatrix>
     setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules           ) );
-    methods.addFunction( new MemberProcedure( "matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "getElement", Real::getClassTypeSpec(),                  elementArgRules         ) );
-    methods.addFunction( new MemberProcedure( "setElement", RlUtils::Void,                  		      setElementArgRules      ) );
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getElement", Real::getClassTypeSpec(),                  elementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setElement", RlUtils::Void,                  		      setElementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
 
 	
 }
@@ -87,12 +87,12 @@ DistanceMatrix::DistanceMatrix( RevBayesCore::DistanceMatrix *v) : ModelObject<R
     setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules           ) );
-    methods.addFunction( new MemberProcedure( "matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "getElement", Real::getClassTypeSpec(),                  elementArgRules         ) );
-    methods.addFunction( new MemberProcedure( "setElement", RlUtils::Void,                  		      setElementArgRules      ) );
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getElement", Real::getClassTypeSpec(),                  elementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setElement", RlUtils::Void,                  		      setElementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
 
 
 }
@@ -115,12 +115,12 @@ DistanceMatrix::DistanceMatrix( const RevBayesCore::DistanceMatrix &v) : ModelOb
     setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules           ) );
-    methods.addFunction( new MemberProcedure( "matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "getElement", Real::getClassTypeSpec(),                  elementArgRules         ) );
-    methods.addFunction( new MemberProcedure( "setElement", RlUtils::Void,                  		      setElementArgRules      ) );
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getElement", Real::getClassTypeSpec(),                  elementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setElement", RlUtils::Void,                  		      setElementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
 
 }
 
@@ -142,12 +142,12 @@ DistanceMatrix::DistanceMatrix( RevBayesCore::TypedDagNode<RevBayesCore::Distanc
     setElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     setElementArgRules->push_back( new ArgumentRule( "v" , Real::getClassTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules           ) );
-    methods.addFunction( new MemberProcedure( "matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules          ) );
-    methods.addFunction( new MemberProcedure( "getElement", Real::getClassTypeSpec(),                  elementArgRules         ) );
-    methods.addFunction( new MemberProcedure( "setElement", RlUtils::Void,                  		      setElementArgRules      ) );
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("matrix", MatrixReal::getClassTypeSpec(),            matrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("symmetricMatrix", MatrixRealSymmetric::getClassTypeSpec(),            symmetricMatrixArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getElement", Real::getClassTypeSpec(),                  elementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setElement", RlUtils::Void,                  		      setElementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
 
 }
 

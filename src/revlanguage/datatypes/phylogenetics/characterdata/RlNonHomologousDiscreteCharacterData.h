@@ -168,7 +168,7 @@ void RevLanguage::NonHomologousDiscreteCharacterData<rlType>::initMethods( void 
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "[]", DiscreteTaxonData<rlType>::getClassTypeSpec(), squareBracketArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("[]", DiscreteTaxonData<rlType>::getClassTypeSpec(), squareBracketArgRules) );
 
 }
 

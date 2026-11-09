@@ -1,3 +1,4 @@
+#include <memory>
 
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -288,22 +289,22 @@ void MonteCarloAnalysis::initializeMethods()
     run_arg_rules->push_back( new ArgumentRule( "checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(0)  ) );
     run_arg_rules->push_back( new ArgumentRule( "verbose" , Natural::getClassTypeSpec(), "How much information to print to the screen (0: none, 1: basic information only, 2: more information at extra CPU time cost).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1)  ) );
     run_arg_rules->push_back( new ArgumentRule( "underPrior" , RlBoolean::getClassTypeSpec(), "DEPRECATED", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    methods.addFunction( new MemberProcedure( "run", RlUtils::Void, run_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, run_arg_rules) );
 
     ArgumentRules* burninArgRules = new ArgumentRules();
     burninArgRules->push_back( new ArgumentRule( "generations"   , Natural::getClassTypeSpec(), "The number of generation to run this burnin simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
     burninArgRules->push_back( new ArgumentRule( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
     burninArgRules->push_back( new ArgumentRule( "verbose", Natural::getClassTypeSpec(), "How much information to print to the screen (0: none, 1: basic information only, 2: more information at extra CPU time cost).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1)  ) );
     burninArgRules->push_back( new ArgumentRule( "underPrior" , RlBoolean::getClassTypeSpec(), "DEPRECATED", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
-    methods.addFunction( new MemberProcedure( "burnin", RlUtils::Void, burninArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burninArgRules) );
 
     ArgumentRules* operatorSummaryArgRules = new ArgumentRules();
     operatorSummaryArgRules->push_back( new ArgumentRule( "currentPeriod" , RlBoolean::getClassTypeSpec(), "Should the operator summary (number of tries and acceptance, and the acceptance ratio) of only the current period (i.e., after the last tuning) be printed?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
-    methods.addFunction( new MemberProcedure( "operatorSummary", RlUtils::Void, operatorSummaryArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("operatorSummary", RlUtils::Void, operatorSummaryArgRules) );
     
     ArgumentRules* initialize_checkpoint_arg_rules = new ArgumentRules();
     initialize_checkpoint_arg_rules->push_back( new ArgumentRule("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint filename.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "initializeFromCheckpoint", RlUtils::Void, initialize_checkpoint_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("initializeFromCheckpoint", RlUtils::Void, initialize_checkpoint_arg_rules) );
     
 }
 

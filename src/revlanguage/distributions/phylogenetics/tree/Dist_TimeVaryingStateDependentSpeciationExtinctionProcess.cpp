@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
@@ -225,22 +226,22 @@ MethodTable Dist_TimeVaryingStateDependentSpeciationExtinctionProcess::getDistri
     
     ArgumentRules* clampCharDataArgRules = new ArgumentRules();
     clampCharDataArgRules->push_back( new ArgumentRule( "value", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "clampCharData", RlUtils::Void, clampCharDataArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, clampCharDataArgRules) );
     
     ArgumentRules* getCharDataArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules) );
     
     ArgumentRules* getCharHistoryArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getCharHistory", RlString::getClassTypeSpec(), getCharHistoryArgRules   ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharHistory", RlString::getClassTypeSpec(), getCharHistoryArgRules) );
     
     ArgumentRules* avgSpeciationArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_TimeVaryingStateDependentSpeciationExtinctionProcess, ModelVector<RealPos> >( "averageSpeciationRate", variable, avgSpeciationArgRules   ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_TimeVaryingStateDependentSpeciationExtinctionProcess, ModelVector<RealPos> >>("averageSpeciationRate", variable, avgSpeciationArgRules) );
     
     ArgumentRules* avgExtinctionArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_TimeVaryingStateDependentSpeciationExtinctionProcess, ModelVector<RealPos> >( "averageExtinctionRate", variable, avgExtinctionArgRules   ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_TimeVaryingStateDependentSpeciationExtinctionProcess, ModelVector<RealPos> >>("averageExtinctionRate", variable, avgExtinctionArgRules) );
     
     ArgumentRules* timeInStateArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_TimeVaryingStateDependentSpeciationExtinctionProcess, ModelVector<RealPos> >( "getTimeInState", variable, timeInStateArgRules   ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_TimeVaryingStateDependentSpeciationExtinctionProcess, ModelVector<RealPos> >>("getTimeInState", variable, timeInStateArgRules) );
     
     return methods;
 }

@@ -127,21 +127,21 @@ void SiteModel::initMethods(void)
 {
     // add method for call "nStates" as a function
     ArgumentRules* nStatesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
 
     // add method for call "weights" as a function
     ArgumentRules* rateArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "rate", RealPos::getClassTypeSpec(), rateArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rate", RealPos::getClassTypeSpec(), rateArgRules) );
 
     // add method for call "rootFrequencies" as a function
     ArgumentRules* rootFrequenciesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "rootFrequencies", Simplex::getClassTypeSpec(), rootFrequenciesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rootFrequencies", Simplex::getClassTypeSpec(), rootFrequenciesArgRules) );
 
     // add method for call "getTransitionProbabilities" as a function
     ArgumentRules* getTransitionProbArgRules = new ArgumentRules();
     getTransitionProbArgRules->push_back( new ArgumentRule( "tree", Tree::getClassTypeSpec(), "The mixture component index.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     getTransitionProbArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The mixture component index.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     getTransitionProbArgRules->push_back( new ArgumentRule( "rate", RealPos::getClassTypeSpec(), "The rate of the process (or duration of the process assuming rate=1).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<SiteModel, ModelVector<ModelVector<ModelVector<RealPos> > > >( "getTransitionProbabilities", this, getTransitionProbArgRules   ) );
+    methods.addFunction( std::make_unique<MemberFunction<SiteModel, ModelVector<ModelVector<ModelVector<RealPos> > > >>("getTransitionProbabilities", this, getTransitionProbArgRules) );
 }
 

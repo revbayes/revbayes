@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef AddContinuousDistribution_h
 #define AddContinuousDistribution_h
 
@@ -22,10 +23,10 @@ void AddContinuousDistribution( RevLanguage::ContinuousDistribution *dist)
 {
     
     RevLanguage::Workspace::globalWorkspace().addDistribution( dist );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionPdf<T>( dist->clone() ) );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionCdf( dist->clone() ) );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionQuantileContinuous( dist->clone() ) );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionRv<T>( dist->clone() ) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionPdf<T>>(dist->clone()) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionCdf>(dist->clone()) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionQuantileContinuous>(dist->clone()) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionRv<T>>(dist->clone()) );
     
 }
 
@@ -39,10 +40,10 @@ void AddContinuousDistribution( RevLanguage::PositiveContinuousDistribution *dis
 {
     
     RevLanguage::Workspace::globalWorkspace().addDistribution( dist );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionPdf<T>( dist->clone() ) );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionCdf( dist->clone() ) );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionQuantilePositiveContinuous( dist->clone() ) );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionRv<T>( dist->clone() ) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionPdf<T>>(dist->clone()) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionCdf>(dist->clone()) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionQuantilePositiveContinuous>(dist->clone()) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionRv<T>>(dist->clone()) );
     
 }
 

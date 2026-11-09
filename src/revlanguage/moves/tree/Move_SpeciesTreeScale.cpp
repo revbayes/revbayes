@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -46,7 +47,7 @@ Move_SpeciesTreeScale::Move_SpeciesTreeScale() : Move()
     // add method for call "addGeneTreeVariable" as a function
     ArgumentRules* addGeneTreeArgRules = new ArgumentRules();
     addGeneTreeArgRules->push_back( new ArgumentRule( "geneTree" , TimeTree::getClassTypeSpec(), "A gene tree variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    methods.addFunction( new MemberProcedure( "addGeneTreeVariable", RlUtils::Void, addGeneTreeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addGeneTreeVariable", RlUtils::Void, addGeneTreeArgRules) );
 }
 
 

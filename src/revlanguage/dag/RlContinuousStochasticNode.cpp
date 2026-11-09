@@ -33,23 +33,23 @@ ContinuousStochasticNode::ContinuousStochasticNode( const std::string& n, RevBay
     
     ArgumentRules* clampArgRules = new ArgumentRules();
     clampArgRules->push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "clamp", RlUtils::Void, clampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("clamp", RlUtils::Void, clampArgRules) );
     
     ArgumentRules* redrawArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "redraw", RlUtils::Void, redrawArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("redraw", RlUtils::Void, redrawArgRules) );
     
     ArgumentRules* probArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "probability", RealPos::getClassTypeSpec(), probArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("probability", RealPos::getClassTypeSpec(), probArgRules) );
     
     ArgumentRules* lnprobArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "lnProbability", Real::getClassTypeSpec(), lnprobArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("lnProbability", Real::getClassTypeSpec(), lnprobArgRules) );
     
     ArgumentRules* setValueArgRules = new ArgumentRules();
     setValueArgRules->push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The value", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "setValue", RlUtils::Void, setValueArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("setValue", RlUtils::Void, setValueArgRules) );
     
     ArgumentRules* unclampArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "unclamp", RlUtils::Void, unclampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("unclamp", RlUtils::Void, unclampArgRules) );
     
 }
 
@@ -61,23 +61,23 @@ ContinuousStochasticNode::ContinuousStochasticNode( const std::string& n, RevBay
     
     ArgumentRules* clampArgRules = new ArgumentRules();
     clampArgRules->push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "clamp", RlUtils::Void, clampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("clamp", RlUtils::Void, clampArgRules) );
     
     ArgumentRules* redrawArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "redraw", RlUtils::Void, redrawArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("redraw", RlUtils::Void, redrawArgRules) );
     
     ArgumentRules* probArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "probability", RealPos::getClassTypeSpec(), probArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("probability", RealPos::getClassTypeSpec(), probArgRules) );
     
     ArgumentRules* lnprobArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "lnProbability", Real::getClassTypeSpec(), lnprobArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("lnProbability", Real::getClassTypeSpec(), lnprobArgRules) );
     
     ArgumentRules* setValueArgRules = new ArgumentRules();
     setValueArgRules->push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The value", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "setValue", RlUtils::Void, setValueArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("setValue", RlUtils::Void, setValueArgRules) );
     
     ArgumentRules* unclampArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "unclamp", RlUtils::Void, unclampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("unclamp", RlUtils::Void, unclampArgRules) );
     
 }
 
@@ -89,23 +89,23 @@ ContinuousStochasticNode::ContinuousStochasticNode( const std::string& n, RevBay
     
     ArgumentRules* clampArgRules = new ArgumentRules();
     clampArgRules->push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "clamp", RlUtils::Void, clampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("clamp", RlUtils::Void, clampArgRules) );
     
     ArgumentRules* redrawArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "redraw", RlUtils::Void, redrawArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("redraw", RlUtils::Void, redrawArgRules) );
     
     ArgumentRules* probArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "probability", RealPos::getClassTypeSpec(), probArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("probability", RealPos::getClassTypeSpec(), probArgRules) );
     
     ArgumentRules* lnprobArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "lnProbability", Real::getClassTypeSpec(), lnprobArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("lnProbability", Real::getClassTypeSpec(), lnprobArgRules) );
     
     ArgumentRules* setValueArgRules = new ArgumentRules();
     setValueArgRules->push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The value", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "setValue", RlUtils::Void, setValueArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("setValue", RlUtils::Void, setValueArgRules) );
     
     ArgumentRules* unclampArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "unclamp", RlUtils::Void, unclampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("unclamp", RlUtils::Void, unclampArgRules) );
     
 }
 

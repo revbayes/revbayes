@@ -48,11 +48,11 @@ CorrespondenceAnalysis::CorrespondenceAnalysis() : WorkspaceToCoreWrapperObject<
     ArgumentRules* colCoordArgRules         = new ArgumentRules();
     ArgumentRules* rankArgRules             = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "columnWeights", ModelVector<RealPos>::getClassTypeSpec(), columnWeightsArgRules ) );
-    methods.addFunction( new MemberProcedure( "principalAxes", MatrixReal::getClassTypeSpec(), principalAxesArgRules ) );
-    methods.addFunction( new MemberProcedure( "rowCoordinates", MatrixReal::getClassTypeSpec(), rowCoordArgRules ) );
-    methods.addFunction( new MemberProcedure( "columnCoordinates", MatrixReal::getClassTypeSpec(), colCoordArgRules ) );
-    methods.addFunction( new MemberProcedure( "rank", Natural::getClassTypeSpec(), rankArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("columnWeights", ModelVector<RealPos>::getClassTypeSpec(), columnWeightsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("principalAxes", MatrixReal::getClassTypeSpec(), principalAxesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rowCoordinates", MatrixReal::getClassTypeSpec(), rowCoordArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("columnCoordinates", MatrixReal::getClassTypeSpec(), colCoordArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rank", Natural::getClassTypeSpec(), rankArgRules) );
 
 }
 

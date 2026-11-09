@@ -25,11 +25,11 @@ AbstractDiscreteTaxonData::AbstractDiscreteTaxonData(void) : ModelObject<RevBaye
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
     
     // Add method for call "nchar" as a function
     ArgumentRules* nchar_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
     
 }
 
@@ -40,11 +40,11 @@ AbstractDiscreteTaxonData::AbstractDiscreteTaxonData( RevBayesCore::AbstractDisc
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
 
     // Add method for call "nchar" as a function
     ArgumentRules* nchar_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
     
 }
 
@@ -55,11 +55,11 @@ AbstractDiscreteTaxonData::AbstractDiscreteTaxonData( const RevBayesCore::Abstra
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
 
     // Add method for call "nchar" as a function
     ArgumentRules* nchar_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
     
 }
 
@@ -70,11 +70,11 @@ AbstractDiscreteTaxonData::AbstractDiscreteTaxonData( RevBayesCore::TypedDagNode
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", DiscreteCharacterState::getClassTypeSpec(), squareBracketArgRules) );
 
     // Add method for call "nchar" as a function
     ArgumentRules* nchar_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(), nchar_arg_rules) );
     
 }
 

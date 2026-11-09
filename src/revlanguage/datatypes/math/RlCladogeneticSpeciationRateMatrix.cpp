@@ -149,17 +149,17 @@ void CladogeneticSpeciationRateMatrix::printValue(std::ostream& o, bool user) co
 void CladogeneticSpeciationRateMatrix::initMethods(void) {
     
     ArgumentRules* speciationRateSumPerStateArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<RealPos> >( "getSpeciationRateSumPerState", this, speciationRateSumPerStateArgRules ) );
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<RealPos> >>("getSpeciationRateSumPerState", this, speciationRateSumPerStateArgRules) );
 
     ArgumentRules* cladogeneticProbabilityMatrixArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<CladogeneticSpeciationRateMatrix, CladogeneticProbabilityMatrix>( "getCladogeneticProbabilityMatrix", this, cladogeneticProbabilityMatrixArgRules ) );
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, CladogeneticProbabilityMatrix>>("getCladogeneticProbabilityMatrix", this, cladogeneticProbabilityMatrixArgRules) );
 
     ArgumentRules* getEventsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<ModelVector<Natural> > >( "getEvents", this, getEventsArgRules ) );
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, ModelVector<ModelVector<Natural> > >>("getEvents", this, getEventsArgRules) );
     
     ArgumentRules* getRateArgRules = new ArgumentRules();
     getRateArgRules->push_back(new ArgumentRule( "ancestorState", Natural::getClassTypeSpec(), "The state of the ancestral lineage before cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
     getRateArgRules->push_back(new ArgumentRule( "childState1", Natural::getClassTypeSpec(), "The state of the first child lineage after cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
     getRateArgRules->push_back(new ArgumentRule( "childState2", Natural::getClassTypeSpec(), "The state of the second child lineage after cladogenesis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    methods.addFunction( new MemberFunction<CladogeneticSpeciationRateMatrix, RealPos>( "getRate", this, getRateArgRules ) );
+    methods.addFunction( std::make_unique<MemberFunction<CladogeneticSpeciationRateMatrix, RealPos>>("getRate", this, getRateArgRules) );
 }

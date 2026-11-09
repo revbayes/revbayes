@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -78,14 +79,14 @@ Move_UpDownSlide::Move_UpDownSlide() : Move()
     
     
     // finally, create the methods
-    methods.addFunction( new MemberProcedure( "addVariable", RlUtils::Void, addScalarArgRules) );
-    methods.addFunction( new MemberProcedure( "addVariable", RlUtils::Void, addModelVectorArgRules) );
-    methods.addFunction( new MemberProcedure( "addVariable", RlUtils::Void, addCompositeVectorArgRules) );
-    methods.addFunction( new MemberProcedure( "addVariable", RlUtils::Void, addCompositeVectorPosArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeScalarArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeModelVectorArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeCompositeVectorArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeCompositeVectorPosArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addScalarArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addModelVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addCompositeVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable", RlUtils::Void, addCompositeVectorPosArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeScalarArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeModelVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeCompositeVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeCompositeVectorPosArgRules) );
     
 }
 

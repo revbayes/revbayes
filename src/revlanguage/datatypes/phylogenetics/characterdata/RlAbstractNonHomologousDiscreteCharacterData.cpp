@@ -139,8 +139,8 @@ void AbstractNonHomologousDiscreteCharacterData::initMethods( void )
     ArgumentRules* ishomologousArgRules        = new ArgumentRules();
     
     
-    methods.addFunction( new MemberProcedure( "chartype", RlString::getClassTypeSpec(),      chartypeArgRules           ) );
-    methods.addFunction( new MemberProcedure( "isHomologous", RlBoolean::getClassTypeSpec(),     ishomologousArgRules       ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("chartype", RlString::getClassTypeSpec(),      chartypeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("isHomologous", RlBoolean::getClassTypeSpec(),     ishomologousArgRules) );
 
 }
 

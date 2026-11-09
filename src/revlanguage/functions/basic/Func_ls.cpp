@@ -523,10 +523,12 @@ void Func_ls::printFunctions( bool printAll, std::string filter ) const
     if ( printAll )
     {
         const FunctionTable& globalFuncs = Workspace::globalWorkspace().getFunctionTable();
-        functions.insert( globalFuncs.begin(), globalFuncs.end() );
+        for (const auto& [name, function] : globalFuncs)
+            functions.emplace(name, function.get());
     }
     const FunctionTable& userFuncs = env->getFunctionTable();
-    functions.insert( userFuncs.begin(), userFuncs.end() );
+    for (const auto& [name, function] : userFuncs)
+        functions.emplace(name, function.get());
 
     // generate string of filtered functions
     std::string fn_str = makeFilteredFunctionString(functions, filter);

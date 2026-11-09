@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
@@ -176,16 +177,16 @@ void ValidationAnalysis::initializeMethods()
     
     ArgumentRules* runArgRules = new ArgumentRules();
     runArgRules->push_back( new ArgumentRule( "generations", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "run", RlUtils::Void, runArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
     
     ArgumentRules* burninArgRules = new ArgumentRules();
     burninArgRules->push_back( new ArgumentRule( "generations"   , Natural::getClassTypeSpec(), "The number of generation to run this burnin simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
     burninArgRules->push_back( new ArgumentRule( "tuningInterval", Natural::getClassTypeSpec(), "The interval when to update the tuning parameters of the moves.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    methods.addFunction( new MemberProcedure( "burnin", RlUtils::Void, burninArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burninArgRules) );
 
     ArgumentRules* summarizeArgRules = new ArgumentRules();
     summarizeArgRules->push_back( new ArgumentRule( "coverageProbability", Probability::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.9) ) );
-    methods.addFunction( new MemberProcedure( "summarize", RlUtils::Void, summarizeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, summarizeArgRules) );
     
 }
 

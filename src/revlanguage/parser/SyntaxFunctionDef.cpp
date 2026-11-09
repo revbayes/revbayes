@@ -1,3 +1,5 @@
+#include <memory>
+#include <utility>
 #include <cstddef>
 #include <sstream>
 #include <list>
@@ -162,11 +164,11 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
     UserFunctionDef* functionDef = new UserFunctionDef( argRules, return_type, stmts, function_name );
     
     // Create the function or the procedure
-    Function* the_function;
+    std::unique_ptr<Function> the_function;
     if ( is_procedure_def )
-        the_function = new UserProcedure( functionDef );
+        the_function = std::make_unique<UserProcedure>(functionDef);
     else
-        the_function = new UserFunction( functionDef );
+        the_function = std::make_unique<UserFunction>(functionDef);
     
     // Insert the function/procedure in the (user) workspace
     if ( env->getFunctionTable().existsFunctionInFrame( function_name, *argRules ) )
@@ -179,7 +181,7 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
 
         if ( ok )
         {
-            env->getFunctionTable().replaceFunction( function_name, the_function );
+            env->getFunctionTable().replaceFunction( function_name, std::move(the_function) );
         }
         else
         {
@@ -191,7 +193,7 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
     }
     else
     {
-        env->addFunction( the_function );
+        env->addFunction( std::move(the_function) );
     }
 
     // No return value 

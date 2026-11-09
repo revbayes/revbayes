@@ -468,35 +468,35 @@ void ModelVector<rlType>::initMethods( void )
     appendValueTypes.push_back( rlType::getClassTypeSpec() );
     appendValueTypes.push_back( ModelVector<rlType>::getClassTypeSpec() );
     append_arg_rules->push_back( new ArgumentRule( "x", appendValueTypes, "The element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "append", RlUtils::Void, append_arg_rules ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("append", RlUtils::Void, append_arg_rules) );
 
     ArgumentRules* contains_arg_rules = new ArgumentRules();
     contains_arg_rules->push_back( new ArgumentRule( "x", rlType::getClassTypeSpec(), "The element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "contains", RlBoolean::getClassTypeSpec(), contains_arg_rules ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("contains", RlBoolean::getClassTypeSpec(), contains_arg_rules) );
 
     ArgumentRules* erase_arg_rules = new ArgumentRules();
     std::vector<TypeSpec> erase_value_types;
     erase_value_types.push_back( rlType::getClassTypeSpec() );
     erase_value_types.push_back( ModelVector<rlType>::getClassTypeSpec() );
     erase_arg_rules->push_back( new ArgumentRule( "x", erase_value_types, "The element that you want to erase.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "erase", RlUtils::Void, erase_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("erase", RlUtils::Void, erase_arg_rules) );
 
     ArgumentRules* find_arg_rules = new ArgumentRules();
     find_arg_rules->push_back( new ArgumentRule( "x", rlType::getClassTypeSpec(), "The element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "find", RlBoolean::getClassTypeSpec(), find_arg_rules ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("find", RlBoolean::getClassTypeSpec(), find_arg_rules) );
     
     ArgumentRules* sizeArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
     
     ArgumentRules* sortArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "sort", RlUtils::Void, sortArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("sort", RlUtils::Void, sortArgRules) );
     
     ArgumentRules* uniqueArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "unique", RlUtils::Void, uniqueArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("unique", RlUtils::Void, uniqueArgRules) );
     
     ArgumentRules* elementArgRules = new ArgumentRules();
     elementArgRules->push_back( new ArgumentRule( "index", Natural::getClassTypeSpec(), "The index of the element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", rlType::getClassTypeSpec(), elementArgRules ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", rlType::getClassTypeSpec(), elementArgRules) );
     
 }
 

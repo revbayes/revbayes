@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -386,14 +387,14 @@ MethodTable Dist_GLHBDSP::getDistributionMethods( void ) const
     data_types.push_back( AbstractHomologousDiscreteCharacterData::getClassTypeSpec() );
     data_types.push_back( DiscretizedContinuousCharacterData::getClassTypeSpec() );
     clampCharDataArgRules->push_back( new ArgumentRule( "value", data_types, "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "clampCharData", RlUtils::Void, clampCharDataArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, clampCharDataArgRules) );
 
     ArgumentRules* getCharDataArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules) );
 
     ArgumentRules* dumpModelArgRules = new ArgumentRules();
     dumpModelArgRules->push_back( new ArgumentRule( "filename", RlString::getClassTypeSpec(), "The file to write the model in.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "dumpModel", RlUtils::Void, dumpModelArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("dumpModel", RlUtils::Void, dumpModelArgRules) );
 
     return methods;
 }

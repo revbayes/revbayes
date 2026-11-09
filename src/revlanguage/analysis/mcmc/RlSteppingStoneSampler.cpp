@@ -31,7 +31,7 @@ SteppingStoneSampler::SteppingStoneSampler() : WorkspaceToCoreWrapperObject<RevB
 {
 
     ArgumentRules* marginalArgRules = new ArgumentRules();
-    methods.addFunction(new MemberProcedure( "marginal", Real::getClassTypeSpec(), marginalArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("marginal", Real::getClassTypeSpec(), marginalArgRules) );
     
     ArgumentRules* stdErrorArgRules = new ArgumentRules();
     stdErrorArgRules->push_back( new ArgumentRule( "bootstrap", RlBoolean::getClassTypeSpec(), "Should we use the block bootstrap method to calculate the standard error?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ));
@@ -39,7 +39,7 @@ SteppingStoneSampler::SteppingStoneSampler() : WorkspaceToCoreWrapperObject<RevB
     stdErrorArgRules->push_back( new ArgumentRule( "blockLength", Probability::getClassTypeSpec(), "Average block length, given as a fraction of the total chain length. (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.1) ));
     stdErrorArgRules->push_back( new ArgumentRule( "printFiles", RlBoolean::getClassTypeSpec(), "Should we save the bootstrap replicates as text files? (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ));
     stdErrorArgRules->push_back( new ArgumentRule( "verbose", RlBoolean::getClassTypeSpec(), "Should we print the marginal likelihoods and 95% CI calculated from the bootstrap replicates? (Has effect only if bootstrap=TRUE)", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true) ));
-    methods.addFunction(new MemberProcedure( "stdError", Real::getClassTypeSpec(), stdErrorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("stdError", Real::getClassTypeSpec(), stdErrorArgRules) );
 
 }
 

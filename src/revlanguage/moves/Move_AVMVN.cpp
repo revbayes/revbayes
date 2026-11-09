@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -74,14 +75,14 @@ Move_AVMVN::Move_AVMVN() : Move()
 
 
     // finally, create the methods
-    methods.addFunction( new MemberProcedure( "addVariable",    RlUtils::Void, addRealArgRules) );
-    methods.addFunction( new MemberProcedure( "addVariable",    RlUtils::Void, addRealPosArgRules) );
-    methods.addFunction( new MemberProcedure( "addVariable",    RlUtils::Void, addSimplexArgRules) );
-    methods.addFunction( new MemberProcedure( "addVariable",    RlUtils::Void, addModelVectorArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeRealArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeRealPosArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeSimplexArgRules) );
-    methods.addFunction( new MemberProcedure( "removeVariable", RlUtils::Void, removeModelVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addRealArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addRealPosArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addSimplexArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addVariable",    RlUtils::Void, addModelVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeRealArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeRealPosArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeSimplexArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeVariable", RlUtils::Void, removeModelVectorArgRules) );
 
 }
 

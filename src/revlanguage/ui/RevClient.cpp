@@ -63,7 +63,7 @@ std::vector<std::string> getDefaultCompletions( void )
     std::set<std::string> c;
     
     const FunctionTable& ft = RevLanguage::Workspace::userWorkspace().getFunctionTable();
-    for (std::multimap<std::string, Function*>::const_iterator it = ft.begin(); it != ft.end(); ++it)
+    for (auto it = ft.begin(); it != ft.end(); ++it)
     {
         c.insert(it->first);
     }

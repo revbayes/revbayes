@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -204,14 +205,14 @@ MethodTable Dist_AutocorrelatedEvent::getDistributionMethods( void ) const
     // member functions
     ArgumentRules* get_real_values_arg_rules = new ArgumentRules();
     get_real_values_arg_rules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<Real> >( "getRealValues", this->variable, get_real_values_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<Real> >>("getRealValues", this->variable, get_real_values_arg_rules, true) );
 
     ArgumentRules* get_real_pos_values_arg_rules = new ArgumentRules();
     get_real_pos_values_arg_rules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<RealPos> >( "getRealPosValues", this->variable, get_real_pos_values_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<RealPos> >>("getRealPosValues", this->variable, get_real_pos_values_arg_rules, true) );
 
     ArgumentRules* get_num_events_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_AutocorrelatedEvent, Natural >( "getNumberOfEvents", this->variable, get_num_events_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_AutocorrelatedEvent, Natural >>("getNumberOfEvents", this->variable, get_num_events_arg_rules, true) );
     
     
     return methods;

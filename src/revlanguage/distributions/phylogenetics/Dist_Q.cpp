@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <math.h>
 #include <cstddef>
@@ -144,16 +145,16 @@ MethodTable Dist_Q::getDistributionMethods(void) const {
     
     // member functions
     ArgumentRules* get_reversibility_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, RlBoolean >( "isReversible", this->variable, get_reversibility_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, RlBoolean >>("isReversible", this->variable, get_reversibility_arg_rules, true) );
 
     ArgumentRules* get_pi_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Simplex >( "getPi", this->variable, get_pi_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Simplex >>("getPi", this->variable, get_pi_arg_rules, true) );
 
     ArgumentRules* get_rates_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, ModelVector<RealPos> >( "getRates", this->variable, get_rates_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, ModelVector<RealPos> >>("getRates", this->variable, get_rates_arg_rules, true) );
 
     ArgumentRules* get_u_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, ModelVector<Probability> >( "getU", this->variable, get_u_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, ModelVector<Probability> >>("getU", this->variable, get_u_arg_rules, true) );
 
     /* The prior on the model indicator. These matter when the prior is being
        tuned by mvMPQRateMatrix(tuneModelPrior=TRUE), because the sampled model
@@ -165,13 +166,13 @@ MethodTable Dist_Q::getDistributionMethods(void) const {
        Monitor lnPriorOdds alongside isReversible and the tuned value is on record
        with the samples it produced. */
     ArgumentRules* get_ln_prior_odds_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Real >( "lnPriorOdds", this->variable, get_ln_prior_odds_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Real >>("lnPriorOdds", this->variable, get_ln_prior_odds_arg_rules, true) );
 
     ArgumentRules* get_ln_rho_rev_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Real >( "lnRhoReversible", this->variable, get_ln_rho_rev_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Real >>("lnRhoReversible", this->variable, get_ln_rho_rev_arg_rules, true) );
 
     ArgumentRules* get_ln_rho_nonrev_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Real >( "lnRhoNonReversible", this->variable, get_ln_rho_nonrev_arg_rules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Real >>("lnRhoNonReversible", this->variable, get_ln_rho_nonrev_arg_rules, true) );
 
     return methods;
 }

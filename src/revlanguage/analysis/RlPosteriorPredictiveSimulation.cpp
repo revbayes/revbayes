@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlPosteriorPredictiveSimulation.h"
 
@@ -32,7 +33,7 @@ PosteriorPredictiveSimulation::PosteriorPredictiveSimulation() : WorkspaceToCore
     
     ArgumentRules* runArgRules = new ArgumentRules();
     runArgRules->push_back( new ArgumentRule("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1)) );
-    this->methods.addFunction( new MemberProcedure( "run", RlUtils::Void, runArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
     
 }
 
@@ -42,7 +43,7 @@ PosteriorPredictiveSimulation::PosteriorPredictiveSimulation(const RevBayesCore:
     
     ArgumentRules* runArgRules = new ArgumentRules();
     runArgRules->push_back( new ArgumentRule("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1)) );
-    this->methods.addFunction( new MemberProcedure( "run", RlUtils::Void, runArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
     
     
 }

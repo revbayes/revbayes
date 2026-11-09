@@ -18,11 +18,11 @@ RateGeneratorSequence::RateGeneratorSequence(void) : ModelObject<RevBayesCore::R
     
     // add method for call "x.nChars()" as a function
     ArgumentRules* nCharsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nChars", Natural::getClassTypeSpec(), nCharsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nChars", Natural::getClassTypeSpec(), nCharsArgRules) );
     
     // add method for call "x.nStates()" as a function
     ArgumentRules* nStatesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
 
 }
 
@@ -32,11 +32,11 @@ RateGeneratorSequence::RateGeneratorSequence( RevBayesCore::RateGeneratorSequenc
     
     // add method for call "x.nChars()" as a function
     ArgumentRules* nCharsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nChars", Natural::getClassTypeSpec(), nCharsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nChars", Natural::getClassTypeSpec(), nCharsArgRules) );
     
     // add method for call "x.nStates()" as a function
     ArgumentRules* nStatesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
     
 }
 
@@ -46,11 +46,11 @@ RateGeneratorSequence::RateGeneratorSequence( RevBayesCore::TypedDagNode<RevBaye
     
     // add method for call "x.nChars()" as a function
     ArgumentRules* nCharsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nChars", Natural::getClassTypeSpec(), nCharsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nChars", Natural::getClassTypeSpec(), nCharsArgRules) );
     
     // add method for call "x.nStates()" as a function
     ArgumentRules* nStatesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nStates", Natural::getClassTypeSpec(), nStatesArgRules) );
     
 }
 

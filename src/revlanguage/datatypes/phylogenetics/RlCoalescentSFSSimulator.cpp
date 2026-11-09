@@ -44,7 +44,7 @@ CoalescentSFSSimulator::CoalescentSFSSimulator() : WorkspaceToCoreWrapperObject<
     sfs_arg_rules->push_back( new ArgumentRule( "sampleSize"    , Natural::getClassTypeSpec(), "The sample size, i.e., number of individuals at present.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     sfs_arg_rules->push_back( new ArgumentRule( "reps"          , Natural::getClassTypeSpec(), "The number of replicate to simulate the frequencies.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
-    methods.addFunction(new MemberProcedure( "simulateSFS", ModelVector< Natural >::getClassTypeSpec(), sfs_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("simulateSFS", ModelVector< Natural >::getClassTypeSpec(), sfs_arg_rules) );
     
     // simulating coalescent trees and storing statistics in a file
     
@@ -55,7 +55,7 @@ CoalescentSFSSimulator::CoalescentSFSSimulator() : WorkspaceToCoreWrapperObject<
     coal_arg_rules->push_back( new ArgumentRule( "statsFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent summary statistics (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
     coal_arg_rules->push_back( new ArgumentRule( "treesFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent trees (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
 
-    methods.addFunction(new MemberProcedure( "simulateCoalescent", ModelVector< Natural >::getClassTypeSpec(), coal_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("simulateCoalescent", ModelVector< Natural >::getClassTypeSpec(), coal_arg_rules) );
 
     
 }

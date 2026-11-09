@@ -310,19 +310,19 @@ void WorkspaceVector<rlType>::initMethods( void )
 {
     
     ArgumentRules* size_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), size_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), size_arg_rules) );
     
     ArgumentRules* element_arg_rules = new ArgumentRules();
     element_arg_rules->push_back( new ArgumentRule( "index", Natural::getClassTypeSpec(), "The index of the element.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", rlType::getClassTypeSpec(), element_arg_rules ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", rlType::getClassTypeSpec(), element_arg_rules) );
 
     ArgumentRules* append_arg_rules = new ArgumentRules();
     append_arg_rules->push_back( new ArgumentRule( "x", rlType::getClassTypeSpec(), "The element that you want to add.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "append", RlUtils::Void, append_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("append", RlUtils::Void, append_arg_rules) );
 
     ArgumentRules* erase_arg_rules = new ArgumentRules();
     erase_arg_rules->push_back( new ArgumentRule( "x", rlType::getClassTypeSpec(), "The element that you want to erase.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "erase", RlUtils::Void, erase_arg_rules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("erase", RlUtils::Void, erase_arg_rules) );
 
 }
 

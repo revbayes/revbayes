@@ -35,7 +35,7 @@ RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints(void)
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 
@@ -45,7 +45,7 @@ RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( RevB
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 
@@ -55,7 +55,7 @@ RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( cons
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 
@@ -65,7 +65,7 @@ RlRelativeNodeAgeWeightedConstraints::RlRelativeNodeAgeWeightedConstraints( RevB
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 

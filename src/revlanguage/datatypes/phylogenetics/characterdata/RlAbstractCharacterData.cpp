@@ -98,28 +98,28 @@ MethodTable AbstractCharacterData::getCharacterDataMethods( void ) const
     setTaxonObjectArgRules->push_back(      new ArgumentRule("new"        , Taxon::getClassTypeSpec(), "The new name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     taxonIndexArgRules->push_back(          new ArgumentRule("name"       , RlString::getClassTypeSpec(), "he name of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
-    methods.addFunction( new MemberProcedure( "addMissingTaxa",  RlUtils::Void, addTaxonArgRules ) );
-    methods.addFunction( new MemberProcedure( "excludeTaxa",  RlUtils::Void, excludeTaxaArgRules ) );
-    methods.addFunction( new MemberProcedure( "excludeTaxa", RlUtils::Void, excludeTaxaArgRules2 ) );
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), filenameArgRules ) );
-    methods.addFunction( new MemberProcedure( "includeTaxa", RlUtils::Void, includeTaxaArgRules ) );
-    methods.addFunction( new MemberProcedure( "includeTaxa", RlUtils::Void, includeTaxaArgRules2 ) );
-    methods.addFunction( new MemberProcedure( "isSequenceMissing", RlBoolean::getClassTypeSpec(), isSequenceMissingArgRules ) );
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules ) );
-    methods.addFunction( new MemberProcedure( "ntaxa", Natural::getClassTypeSpec(), ntaxaArgRules ) );
-    methods.addFunction( new MemberProcedure( "percentageMissing", Probability::getClassTypeSpec(), percentageMissingArgRules ) );
-    methods.addFunction( new MemberProcedure( "show", RlUtils::Void, showdataArgRules ) );
-    methods.addFunction( new MemberProcedure( "removeTaxa", RlUtils::Void, removeTaxaArgRules ) );
-    methods.addFunction( new MemberProcedure( "removeTaxa", RlUtils::Void, removeTaxaArgRules2 ) );
-    methods.addFunction( new MemberProcedure( "setHomeologPhase", RlUtils::Void, setHomeologPhaseArgRules ) );
-    methods.addFunction( new MemberProcedure( "setTaxonName", RlUtils::Void, setTaxonNameArgRules ) );
-    methods.addFunction( new MemberProcedure( "setTaxonObject", RlUtils::Void, setTaxonObjectArgRules ) );
-    methods.addFunction( new MemberProcedure( "taxa", ModelVector<Taxon>::getClassTypeSpec(), taxaArgRules ) );
-    methods.addFunction( new MemberProcedure( "taxonIndex", Natural::getClassTypeSpec(), taxonIndexArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addMissingTaxa",  RlUtils::Void, addTaxonArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeTaxa",  RlUtils::Void, excludeTaxaArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeTaxa", RlUtils::Void, excludeTaxaArgRules2) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), filenameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeTaxa", RlUtils::Void, includeTaxaArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeTaxa", RlUtils::Void, includeTaxaArgRules2) );
+    methods.addFunction( std::make_unique<MemberProcedure>("isSequenceMissing", RlBoolean::getClassTypeSpec(), isSequenceMissingArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("ntaxa", Natural::getClassTypeSpec(), ntaxaArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("percentageMissing", Probability::getClassTypeSpec(), percentageMissingArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("show", RlUtils::Void, showdataArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeTaxa", RlUtils::Void, removeTaxaArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("removeTaxa", RlUtils::Void, removeTaxaArgRules2) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setHomeologPhase", RlUtils::Void, setHomeologPhaseArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setTaxonName", RlUtils::Void, setTaxonNameArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setTaxonObject", RlUtils::Void, setTaxonObjectArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("taxa", ModelVector<Taxon>::getClassTypeSpec(), taxaArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("taxonIndex", Natural::getClassTypeSpec(), taxonIndexArgRules) );
     
     // Add method for call "size" as a function
     ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
     
     return methods;
 }

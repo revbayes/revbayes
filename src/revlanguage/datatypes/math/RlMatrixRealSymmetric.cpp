@@ -1,3 +1,4 @@
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -159,13 +160,13 @@ void MatrixRealSymmetric::initializeMethods( void )
 {
 
     ArgumentRules* precisionArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<MatrixRealSymmetric, MatrixRealSymmetric>( "precision", this, precisionArgRules) );
+    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, MatrixRealSymmetric>>("precision", this, precisionArgRules) );
     
     ArgumentRules* diagonalArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >( "diagonal", this, diagonalArgRules) );
+    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >>("diagonal", this, diagonalArgRules) );
     
     ArgumentRules* upperTriangleArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >( "upperTriangle", this, upperTriangleArgRules) );
+    methods.addFunction( std::make_unique<MemberFunction<MatrixRealSymmetric, ModelVector<RealPos> >>("upperTriangle", this, upperTriangleArgRules) );
     
 
 }

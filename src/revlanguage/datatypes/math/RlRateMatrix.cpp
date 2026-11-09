@@ -109,15 +109,15 @@ void RateMatrix::initMethods(void) {
 
     // member procedures
     ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
 
     // member functions
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<RateMatrix, ModelVector<Real> >( "[]", this, squareBracketArgRules   ) );
+    methods.addFunction( std::make_unique<MemberFunction<RateMatrix, ModelVector<Real> >>("[]", this, squareBracketArgRules) );
     
     // member functions
     ArgumentRules* stationaryFrequenciesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<RateMatrix, Simplex>( "getStationaryFrequencies", this, stationaryFrequenciesArgRules  ) );
+    methods.addFunction( std::make_unique<MemberFunction<RateMatrix, Simplex>>("getStationaryFrequencies", this, stationaryFrequenciesArgRules) );
     
 }

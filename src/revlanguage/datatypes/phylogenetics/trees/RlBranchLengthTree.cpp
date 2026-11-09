@@ -135,8 +135,8 @@ const TypeSpec& BranchLengthTree::getTypeSpec( void ) const
 void BranchLengthTree::initMethods( void )
 {
     ArgumentRules* makeUltraArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "makeUltrametric", RlUtils::Void, makeUltraArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("makeUltrametric", RlUtils::Void, makeUltraArgRules) );
     
     ArgumentRules* unrootArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "unroot", RlUtils::Void, unrootArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("unroot", RlUtils::Void, unrootArgRules) );
 }

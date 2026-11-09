@@ -35,7 +35,7 @@ RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints(void) : ModelObject<R
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 
@@ -45,7 +45,7 @@ RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( RevBayesCore::Relati
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 
@@ -55,7 +55,7 @@ RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( const RevBayesCore::
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 
@@ -65,7 +65,7 @@ RlRelativeNodeAgeConstraints::RlRelativeNodeAgeConstraints( RevBayesCore::TypedD
     
     ArgumentRules* nameArgRules               = new ArgumentRules();
     
-    methods.addFunction( new MemberProcedure( "filename", RlString::getClassTypeSpec(), nameArgRules           ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("filename", RlString::getClassTypeSpec(), nameArgRules) );
     
 }
 

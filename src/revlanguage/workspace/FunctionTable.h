@@ -4,6 +4,7 @@
 #include "RevPtr.h"
 
 #include <map>
+#include <memory>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -21,14 +22,18 @@ namespace RevLanguage {
      * @brief FunctionTable: A multimap from function names to functions
      *
      * FunctionTable is used to hold functions in Workspace and Environment (frame)
-     * objects. It holds the functions, which it owns, in a std::multimap, which it
-     * is derived from. Function tables can be nested; each table defers
+     * objects. It owns its functions in a private std::multimap.
+     * Function tables can be nested; each table defers
      * calls to its parent(s) when the task cannot be solved locally.
      *
      */
-    class FunctionTable : public std::multimap<std::string, Function*> {
+    class FunctionTable {
         
     public:
+        using const_iterator = std::multimap<std::string, std::unique_ptr<Function>>::const_iterator;
+        const_iterator begin() const { return functions.begin(); }
+        const_iterator end() const { return functions.end(); }
+
 
         FunctionTable(FunctionTable* parent = NULL);                                                                                        //!< Empty table
         FunctionTable(const FunctionTable& x);                                                                                              //!< Copy constructor
@@ -43,7 +48,7 @@ namespace RevLanguage {
 
         // Lookup results borrow entries until replacement, erasure, or destruction of their table.
         // FunctionTable functions
-        bool                                    addFunction(Function *func, bool no_except=false);                                          //!< Add function
+        bool                                    addFunction(std::unique_ptr<Function> func, bool no_except=false);                                          //!< Add function
         void                                    clear(void);                                                                                //!< Clear table
 //        RevPtr<RevVariable>                        executeFunction(const std::string&           name,
 //                                                                const std::vector<Argument>& args);                                         //!< Evaluate function (once)
@@ -58,16 +63,18 @@ namespace RevLanguage {
         const Function&                         getFunction(const std::string& name, const std::vector<Argument>& args) const;              //!< Get function
         bool                                    isDistinctFormal(const ArgumentRules& x, const ArgumentRules& y) const;                     //!< Are formals unique?
         bool                                    isProcedure(const std::string& fxnName) const;                                              //!< Is 'fxnName' a procedure?
-        void                                    replaceFunction(const std::string &name, Function* func);                                   //!< Replace existing function
+        void                                    replaceFunction(const std::string &name, std::unique_ptr<Function> func);                                   //!< Replace existing function
         void                                    setParentTable(const FunctionTable* ft) { parentTable = ft; }                               //!< Set parent table
 
     protected:
         
-        void                                    testFunctionValidity(const std::string& name, Function* func) const;                        //!< Test whether function can be added
+        void                                    testFunctionValidity(const std::string& name, const Function* func) const;                        //!< Test whether function can be added
         
         // Member variables
         const FunctionTable*                    parentTable;                                                                                //!< Enclosing table
 
+    private:
+        std::multimap<std::string, std::unique_ptr<Function>> functions;
 };
     
 }

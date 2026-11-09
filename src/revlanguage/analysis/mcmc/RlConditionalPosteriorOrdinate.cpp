@@ -34,7 +34,7 @@ ConditionalPosteriorOrdinate::ConditionalPosteriorOrdinate() : WorkspaceToCoreWr
     cpo_arg_rules->push_back( new ArgumentRule("counts", ModelVector<RealPos>::getClassTypeSpec(), "The number of observation for each site (if a site pattern was observed multiple times and we compressed the data).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new ModelVector<RealPos>(  ) ) );
     cpo_arg_rules->push_back( new ArgumentRule("log", RlBoolean::getClassTypeSpec(), "Whether the probabilities were stored as log values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( true ) ) );
     cpo_arg_rules->push_back( new ArgumentRule("folded", RlBoolean::getClassTypeSpec(), "Whether the actual observed data are folded.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
-    methods.addFunction(new MemberProcedure( "predictiveProbability", Real::getClassTypeSpec(), cpo_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("predictiveProbability", Real::getClassTypeSpec(), cpo_arg_rules) );
 
 }
 

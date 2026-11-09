@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "ArgumentRule.h"
@@ -40,7 +41,7 @@ Move_RateAgeSubtreeProposal::Move_RateAgeSubtreeProposal() : Move()
 //    removeModelVectorArgRules->push_back(           new ArgumentRule( "var"        , ModelVector<Real>::getClassTypeSpec(),    "The variable to move"             , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
     
     // finally, create the methods
-    methods.addFunction( new MemberProcedure( "addRates",    RlUtils::Void, addModelVectorArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addRates",    RlUtils::Void, addModelVectorArgRules) );
 //    methods.addFunction( new MemberProcedure( "removeRates", RlUtils::Void, removeModelVectorArgRules) );
     
 }

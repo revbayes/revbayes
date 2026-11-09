@@ -225,33 +225,33 @@ void AverageDistanceMatrix::initializeMethods( void )
 {
     // add method for call "distanceMatrix" as a function
     ArgumentRules* distanceMatrixArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "distanceMatrix", DistanceMatrix::getClassTypeSpec(), distanceMatrixArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("distanceMatrix", DistanceMatrix::getClassTypeSpec(), distanceMatrixArgRules) );
     
     // add method for call "mask" as a function
     ArgumentRules* maskArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "mask", MatrixBoolean::getClassTypeSpec(), maskArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("mask", MatrixBoolean::getClassTypeSpec(), maskArgRules) );
     
     // add method for call "names" as a function
     ArgumentRules* namesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules) );
     
     // add method for call "size" as a function
     ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
     
     // add method for call "completeness" as a function
     ArgumentRules* complArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "completeness", Real::getClassTypeSpec(), complArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("completeness", Real::getClassTypeSpec(), complArgRules) );
     
     // add method for call "ultrametricImputation" as a function
     ArgumentRules* ultraImputeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "ultrametricImputation", RlUtils::Void, ultraImputeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("ultrametricImputation", RlUtils::Void, ultraImputeArgRules) );
     
     // add method for call "getElement" as a function
     ArgumentRules* getElementArgRules = new ArgumentRules();
     getElementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     getElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "getElement", ModelVector<Real>::getClassTypeSpec(), getElementArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getElement", ModelVector<Real>::getClassTypeSpec(), getElementArgRules) );
 
 }
 

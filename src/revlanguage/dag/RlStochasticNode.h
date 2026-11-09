@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef RlStochasticNode_H
 #define RlStochasticNode_H
 
@@ -50,33 +51,33 @@ RevLanguage::StochasticNode<valueType>::StochasticNode( const std::string& n, Re
     
     ArgumentRules* clampArgRules = new ArgumentRules();
     clampArgRules->push_back( new ArgumentRule("x", rlDistribution->getVariableTypeSpec(), "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "clamp",  RlUtils::Void, clampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("clamp",  RlUtils::Void, clampArgRules) );
 
     ArgumentRules* integrate_out_arg_ules = new ArgumentRules();
     integrate_out_arg_ules->push_back( new ArgumentRule("x", RlBoolean::getClassTypeSpec(), "Should we integrate over this variable?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "integrateOut", RlUtils::Void, integrate_out_arg_ules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("integrateOut", RlUtils::Void, integrate_out_arg_ules) );
     
     ArgumentRules* redrawArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "redraw", RlUtils::Void, redrawArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("redraw", RlUtils::Void, redrawArgRules) );
     
     ArgumentRules* prob_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new DagMemberFunction<RealPos>( "probability", this, prob_arg_rules) );
+    this->methods.addFunction( std::make_unique<DagMemberFunction<RealPos>>("probability", this, prob_arg_rules) );
     
     ArgumentRules* lnprob_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new DagMemberFunction<Real>( "lnProbability", this, lnprob_arg_rules) );
+    this->methods.addFunction( std::make_unique<DagMemberFunction<Real>>("lnProbability", this, lnprob_arg_rules) );
     
     ArgumentRules* ln_mixture_prob_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new DagMemberFunction< ModelVector<Real> >( "lnMixtureLikelihoods", this, ln_mixture_prob_arg_rules) );
+    this->methods.addFunction( std::make_unique<DagMemberFunction< ModelVector<Real> >>("lnMixtureLikelihoods", this, ln_mixture_prob_arg_rules) );
     
     ArgumentRules* mixture_prob_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new DagMemberFunction< ModelVector<Real> >( "MixtureLikelihoods", this, mixture_prob_arg_rules) );
+    this->methods.addFunction( std::make_unique<DagMemberFunction< ModelVector<Real> >>("MixtureLikelihoods", this, mixture_prob_arg_rules) );
 
     ArgumentRules* setValueArgRules = new ArgumentRules();
     setValueArgRules->push_back( new ArgumentRule("x", rlDistribution->getVariableTypeSpec(), "The value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "setValue", RlUtils::Void, setValueArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("setValue", RlUtils::Void, setValueArgRules) );
     
     ArgumentRules* unclampArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "unclamp", RlUtils::Void, unclampArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("unclamp", RlUtils::Void, unclampArgRules) );
     
     // add the distribution member methods
     RevMemberObject* mo = dynamic_cast<RevMemberObject*>( rlDistribution );

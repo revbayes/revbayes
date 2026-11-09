@@ -199,31 +199,31 @@ void MatrixReal::initializeMethods( void )
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<MatrixReal,ModelVector<Real> >("[]", this, squareBracketArgRules ) );
+    methods.addFunction( std::make_unique<MemberFunction<MatrixReal,ModelVector<Real> >>("[]", this, squareBracketArgRules) );
     
     // add method for call "min" as a function
     ArgumentRules* minArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "min", Real::getClassTypeSpec(), minArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("min", Real::getClassTypeSpec(), minArgRules) );
     
     // add method for call "max" as a function
     ArgumentRules* maxArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "max", Real::getClassTypeSpec(), maxArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("max", Real::getClassTypeSpec(), maxArgRules) );
     
     // add method for call "column" as a function
     ArgumentRules* columnArgRules = new ArgumentRules();
     columnArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "column", ModelVector<Real>::getClassTypeSpec(), columnArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("column", ModelVector<Real>::getClassTypeSpec(), columnArgRules) );
     
     // add method for call "size" as a function
     ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
 
     // add method for call "size" as a function
     ArgumentRules* nRowsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nrows", Natural::getClassTypeSpec(), nRowsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nrows", Natural::getClassTypeSpec(), nRowsArgRules) );
 
     // add method for call "size" as a function
     ArgumentRules* nColumnsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "ncolumns", Natural::getClassTypeSpec(), nColumnsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("ncolumns", Natural::getClassTypeSpec(), nColumnsArgRules) );
 
 }

@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include <cstdio>
 #include <iostream>
@@ -43,7 +44,7 @@ RevObject::RevObject( bool includeMemberMethods ) : RevMemberObject()
         ArgumentRules* getMethodsArgRules = new ArgumentRules();
     
         // Add the 'methods()' method
-        methods.addFunction( new MemberProcedure( "methods", RlUtils::Void, getMethodsArgRules) );
+        methods.addFunction( std::make_unique<MemberProcedure>("methods", RlUtils::Void, getMethodsArgRules) );
     }
     
 }
@@ -404,7 +405,7 @@ std::vector<RevBayesCore::RbHelpFunction> RevObject::getHelpMethods( void ) cons
     
     const MethodTable &methods = getMethods();
     
-    for (std::multimap<std::string, Function*>::const_iterator it = methods.begin(); it != methods.end(); ++it)
+    for (auto it = methods.begin(); it != methods.end(); ++it)
     {
         
         Function &the_function = *it->second;

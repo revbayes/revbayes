@@ -233,15 +233,15 @@ void DiscretizedContinuousCharacterData::initMethods( void )
     
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY  ) );
-    methods.addFunction( new MemberProcedure( "[]", AbstractDiscreteTaxonData::getClassTypeSpec(), squareBracketArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("[]", AbstractDiscreteTaxonData::getClassTypeSpec(), squareBracketArgRules) );
 
     ArgumentRules* getDxArgRules = new ArgumentRules();
     getDxArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-    methods.addFunction( new MemberProcedure( "getDx", RealPos::getClassTypeSpec(), getDxArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getDx", RealPos::getClassTypeSpec(), getDxArgRules) );
 
     ArgumentRules* getPointsArgRules = new ArgumentRules();
     getPointsArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "getPoints", ModelVector<Real>::getClassTypeSpec(), getPointsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getPoints", ModelVector<Real>::getClassTypeSpec(), getPointsArgRules) );
 
 }
 

@@ -62,15 +62,15 @@ MethodTable HomologousCharacterData::getCharacterDataMethods( void ) const
     isResolvedArgRules->push_back(          new ArgumentRule("charIndex"  , Natural::getClassTypeSpec()              , "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     
-    methods.addFunction( new MemberProcedure( "nchar", Natural::getClassTypeSpec(),         ncharArgRules        ) );
-    methods.addFunction( new MemberProcedure( "excludeCharacter", RlUtils::Void,            excludecharArgRules  ) );
-    methods.addFunction( new MemberProcedure( "excludeCharacter", RlUtils::Void,            excludecharArgRules2 ) );
-    methods.addFunction( new MemberProcedure( "excludeAll", RlUtils::Void,                  excludeallArgRules   ) );
-    methods.addFunction( new MemberProcedure( "getIncludedCharacterIndices", ModelVector<Natural>::getClassTypeSpec(), getIncludedCharacterIndicesArgRules   ) );
-    methods.addFunction( new MemberProcedure( "includeCharacter", RlUtils::Void,            includecharArgRules  ) );
-    methods.addFunction( new MemberProcedure( "includeCharacter", RlUtils::Void,            includecharArgRules2 ) );
-    methods.addFunction( new MemberProcedure( "includeAll", RlUtils::Void,                  includeallArgRules   ) );
-    methods.addFunction( new MemberProcedure( "isResolved", RlBoolean::getClassTypeSpec(),  isResolvedArgRules   ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nchar", Natural::getClassTypeSpec(),         ncharArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeCharacter", RlUtils::Void,            excludecharArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeCharacter", RlUtils::Void,            excludecharArgRules2) );
+    methods.addFunction( std::make_unique<MemberProcedure>("excludeAll", RlUtils::Void,                  excludeallArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getIncludedCharacterIndices", ModelVector<Natural>::getClassTypeSpec(), getIncludedCharacterIndicesArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeCharacter", RlUtils::Void,            includecharArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeCharacter", RlUtils::Void,            includecharArgRules2) );
+    methods.addFunction( std::make_unique<MemberProcedure>("includeAll", RlUtils::Void,                  includeallArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("isResolved", RlBoolean::getClassTypeSpec(),  isResolvedArgRules) );
     
     
     return methods;

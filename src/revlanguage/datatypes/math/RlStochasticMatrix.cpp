@@ -230,12 +230,12 @@ void StochasticMatrix::initializeMethods( void )
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<StochasticMatrix, ModelVector<RealPos> >("[]", this, squareBracketArgRules ) );
+    methods.addFunction( std::make_unique<MemberFunction<StochasticMatrix, ModelVector<RealPos> >>("[]", this, squareBracketArgRules) );
     
     // add method for call "column" as a function
     ArgumentRules* columnArgRules = new ArgumentRules();
     columnArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "column", ModelVector<RealPos>::getClassTypeSpec(), columnArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("column", ModelVector<RealPos>::getClassTypeSpec(), columnArgRules) );
     
 }
 

@@ -55,7 +55,7 @@ BurninEstimationConvergenceAssessment::BurninEstimationConvergenceAssessment() :
 {
     
     ArgumentRules* runArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "run", RlUtils::Void, runArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
     
     std::vector<std::string> options;
     options.push_back( "ESS" );
@@ -63,11 +63,11 @@ BurninEstimationConvergenceAssessment::BurninEstimationConvergenceAssessment() :
     
     ArgumentRules* burninMethodArgRules = new ArgumentRules();
     burninMethodArgRules->push_back( new OptionRule("method", options, "The burnin estimation method." ) );
-    methods.addFunction( new MemberProcedure( "setBurninMethod", RlUtils::Void, burninMethodArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setBurninMethod", RlUtils::Void, burninMethodArgRules) );
     
     ArgumentRules* verboseArgRules = new ArgumentRules();
     verboseArgRules->push_back( new ArgumentRule("x", RlBoolean::getClassTypeSpec(), "Should the output be verbose?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "verbose", RlUtils::Void, verboseArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("verbose", RlUtils::Void, verboseArgRules) );
 
     
 }

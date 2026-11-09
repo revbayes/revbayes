@@ -1,3 +1,4 @@
+#include <memory>
 /*
  * RlOrderedEventTimes.cpp
  *
@@ -103,10 +104,10 @@ void RlOrderedEventTimes::initMethods( void )
 {
 
     ArgumentRules* num_events_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<RlOrderedEventTimes, Natural>( "getNumberOfEvents", this, num_events_arg_rules   ) );
+    methods.addFunction( std::make_unique<MemberFunction<RlOrderedEventTimes, Natural>>("getNumberOfEvents", this, num_events_arg_rules) );
 
     ArgumentRules* event_time_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<RlOrderedEventTimes, ModelVector<RealPos> >( "getTimes", this, event_time_arg_rules   ) );
+    methods.addFunction( std::make_unique<MemberFunction<RlOrderedEventTimes, ModelVector<RealPos> >>("getTimes", this, event_time_arg_rules) );
 
 }
 

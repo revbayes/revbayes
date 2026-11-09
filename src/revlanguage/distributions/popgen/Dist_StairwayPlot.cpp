@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <math.h>
 #include <stddef.h>
@@ -137,10 +138,10 @@ MethodTable Dist_StairwayPlot::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution< ModelVector<RealPos> >::getDistributionMethods();
     
     ArgumentRules* times_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_StairwayPlot, ModelVector<RealPos> >( "getTimes", variable, times_arg_rules, true, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_StairwayPlot, ModelVector<RealPos> >>("getTimes", variable, times_arg_rules, true, true) );
 
     ArgumentRules* esfs_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_StairwayPlot, ModelVector<RealPos> >( "getExpectedAlleleFrequencies", variable, esfs_arg_rules, true, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_StairwayPlot, ModelVector<RealPos> >>("getExpectedAlleleFrequencies", variable, esfs_arg_rules, true, true) );
 
     return methods;
 }

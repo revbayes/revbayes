@@ -219,41 +219,41 @@ void TimeTree::initMethods( void )
     
     ArgumentRules* is_root_arg_rules = new ArgumentRules();
     is_root_arg_rules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "isRoot", RlBoolean::getClassTypeSpec(), is_root_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("isRoot", RlBoolean::getClassTypeSpec(), is_root_arg_rules) );
 
     ArgumentRules* drop_fossils_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "dropFossils", RlUtils::Void, drop_fossils_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("dropFossils", RlUtils::Void, drop_fossils_arg_rules) );
 
     ArgumentRules* get_fossils_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getFossils", ModelVector<Taxon>::getClassTypeSpec(), get_fossils_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getFossils", ModelVector<Taxon>::getClassTypeSpec(), get_fossils_arg_rules) );
 
     ArgumentRules* collapse_negative_branches_arg_rules = new ArgumentRules();
     collapse_negative_branches_arg_rules->push_back( new ArgumentRule( "length", RealPos::getClassTypeSpec(), "The new length of all negative branches.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(0.0) ));
-    methods.addFunction( new MemberProcedure( "collapseNegativeBranches", RlUtils::Void, collapse_negative_branches_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("collapseNegativeBranches", RlUtils::Void, collapse_negative_branches_arg_rules) );
 
     ArgumentRules* n_sampled_ancestors_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<TimeTree, Natural>( "numSampledAncestors", this, n_sampled_ancestors_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberFunction<TimeTree, Natural>>("numSampledAncestors", this, n_sampled_ancestors_arg_rules) );
 
     // member functions
     ArgumentRules* height_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<TimeTree, RealPos>( "rootAge", this, height_arg_rules   ) );
+    methods.addFunction( std::make_unique<MemberFunction<TimeTree, RealPos>>("rootAge", this, height_arg_rules) );
     
     ArgumentRules* node_age_arg_rules = new ArgumentRules();
     node_age_arg_rules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<TimeTree, RealPos>( "nodeAge", this, node_age_arg_rules   ) );
+    methods.addFunction( std::make_unique<MemberFunction<TimeTree, RealPos>>("nodeAge", this, node_age_arg_rules) );
 
     ArgumentRules* colless_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<TimeTree, Natural>( "colless", this, colless_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberFunction<TimeTree, Natural>>("colless", this, colless_arg_rules) );
     
     ArgumentRules* gamma_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<TimeTree, Real>( "gammaStatistic", this, gamma_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberFunction<TimeTree, Real>>("gammaStatistic", this, gamma_arg_rules) );
 
     ArgumentRules* set_age_arg_rules         = new ArgumentRules();
     set_age_arg_rules->push_back( new ArgumentRule("index"    , Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     set_age_arg_rules->push_back( new ArgumentRule("value"    , RealPos::getClassTypeSpec(), "The new age value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "setAge", RlUtils::Void, set_age_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setAge", RlUtils::Void, set_age_arg_rules) );
 
     ArgumentRules* unroot_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "unroot", BranchLengthTree::getClassTypeSpec(), unroot_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("unroot", BranchLengthTree::getClassTypeSpec(), unroot_arg_rules) );
 
 }

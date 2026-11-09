@@ -492,92 +492,92 @@ void TraceTree::initMethods( void )
     burninTypes.push_back( Probability::getClassTypeSpec() );
     burninTypes.push_back( Integer::getClassTypeSpec() );
     burninArgRules->push_back( new ArgumentRule("burnin", burninTypes, "The fraction/number of samples to disregard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    this->methods.addFunction( new MemberProcedure( "setBurnin", RlUtils::Void, burninArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("setBurnin", RlUtils::Void, burninArgRules) );
     
     ArgumentRules* outgroupArgRules = new ArgumentRules();
     outgroupArgRules->push_back( new ArgumentRule("clade", Clade::getClassTypeSpec(), "The (monophyletic) outgroup.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    this->methods.addFunction( new MemberProcedure( "setOutgroup", RlUtils::Void, outgroupArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("setOutgroup", RlUtils::Void, outgroupArgRules) );
 
     ArgumentRules* summarizeArgRules = new ArgumentRules();
     summarizeArgRules->push_back( new ArgumentRule("credibleTreeSetSize", Probability::getClassTypeSpec(), "The cumulative probability of trees to be included in the credible set.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.95)) );
     summarizeArgRules->push_back( new ArgumentRule("minCladeProbability", Probability::getClassTypeSpec(), "Print only clades with a probability above this threshold.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.05)) );
     summarizeArgRules->push_back( new ArgumentRule("probabilistic", RlBoolean::getClassTypeSpec(), "Should we construct the credible set probabilistically if we cannot obtain a cumulative probability precisely equal to credibleTreeSetSize?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
     summarizeArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "summarize", RlUtils::Void, summarizeArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, summarizeArgRules) );
     
     ArgumentRules* cladeProbArgRules = new ArgumentRules();
     cladeProbArgRules->push_back( new ArgumentRule("clade", Clade::getClassTypeSpec(), "The clade whose probability is to be computed.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
     cladeProbArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "cladeProbability", Probability::getClassTypeSpec(), cladeProbArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("cladeProbability", Probability::getClassTypeSpec(), cladeProbArgRules) );
     
     ArgumentRules* jointCladeProbArgRules = new ArgumentRules();
     jointCladeProbArgRules->push_back( new ArgumentRule("clades", ModelVector<Clade>::getClassTypeSpec(), "The set of clades whose joint probability is to be computed.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
     jointCladeProbArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "jointCladeProbability", Probability::getClassTypeSpec(), jointCladeProbArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("jointCladeProbability", Probability::getClassTypeSpec(), jointCladeProbArgRules) );
     
     ArgumentRules* computeEntropyArgRules = new ArgumentRules();
     computeEntropyArgRules->push_back( new ArgumentRule("credibleTreeSetSize", Probability::getClassTypeSpec(), "The cumulative probability of trees to be included in the credible set.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.95)) );
     computeEntropyArgRules->push_back( new ArgumentRule("probabilistic", RlBoolean::getClassTypeSpec(), "Should we construct the credible set probabilistically if we cannot obtain a cumulative probability precisely equal to credibleTreeSetSize?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
     computeEntropyArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "computeEntropy", RealPos::getClassTypeSpec(), computeEntropyArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("computeEntropy", RealPos::getClassTypeSpec(), computeEntropyArgRules) );
     
     ArgumentRules* computePairwiseRFDistanceArgRules = new ArgumentRules();
     computePairwiseRFDistanceArgRules->push_back( new ArgumentRule("credibleTreeSetSize", Probability::getClassTypeSpec(), "The cumulative probability of trees to be included in the credible set.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.95)) );
     computePairwiseRFDistanceArgRules->push_back( new ArgumentRule("probabilistic", RlBoolean::getClassTypeSpec(), "Should we construct the credible set probabilistically if we cannot obtain a cumulative probability precisely equal to credibleTreeSetSize?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
     computePairwiseRFDistanceArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "computePairwiseRFDistances", ModelVector<RealPos>::getClassTypeSpec(), computePairwiseRFDistanceArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("computePairwiseRFDistances", ModelVector<RealPos>::getClassTypeSpec(), computePairwiseRFDistanceArgRules) );
     
     ArgumentRules* computeTreeLengthsArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "computeTreeLengths", ModelVector<RealPos>::getClassTypeSpec(), computeTreeLengthsArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("computeTreeLengths", ModelVector<RealPos>::getClassTypeSpec(), computeTreeLengthsArgRules) );
     
     ArgumentRules* getSizeArgRules = new ArgumentRules();
     getSizeArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
-    this->methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), getSizeArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), getSizeArgRules) );
    
     ArgumentRules* getNumberSamplesArgRules = new ArgumentRules();
     getNumberSamplesArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
-    this->methods.addFunction( new MemberProcedure( "getNumberSamples", Natural::getClassTypeSpec(), getNumberSamplesArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getNumberSamples", Natural::getClassTypeSpec(), getNumberSamplesArgRules) );
     
     ArgumentRules* getBurninArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "getBurnin", Natural::getClassTypeSpec(), getBurninArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getBurnin", Natural::getClassTypeSpec(), getBurninArgRules) );
     
     ArgumentRules* getTreeArgRules = new ArgumentRules();
     getTreeArgRules->push_back( new ArgumentRule("index", Natural::getClassTypeSpec(), "The index of the tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
     getTreeArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Use post-burnin indices?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
-    this->methods.addFunction( new MemberProcedure( "getTree", Tree::getClassTypeSpec(), getTreeArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getTree", Tree::getClassTypeSpec(), getTreeArgRules) );
     
     ArgumentRules* getTopologyFrequencyArgRules = new ArgumentRules();
     getTopologyFrequencyArgRules->push_back( new ArgumentRule("tree", Tree::getClassTypeSpec(), "The tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
     getTopologyFrequencyArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "getTopologyFrequency", RealPos::getClassTypeSpec(), getTopologyFrequencyArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getTopologyFrequency", RealPos::getClassTypeSpec(), getTopologyFrequencyArgRules) );
     
     ArgumentRules* getUniqueCladesArgRules = new ArgumentRules();
     getUniqueCladesArgRules->push_back( new ArgumentRule("minCladeProbability", Probability::getClassTypeSpec(), "List only clades with a probability above this threshold.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.05)) );
     getUniqueCladesArgRules->push_back( new ArgumentRule("nonTrivial", RlBoolean::getClassTypeSpec(), "Retrieve only the non-trivial clades.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
     getUniqueCladesArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "getUniqueClades", ModelVector<Clade>::getClassTypeSpec(), getUniqueCladesArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getUniqueClades", ModelVector<Clade>::getClassTypeSpec(), getUniqueCladesArgRules) );
     
     ArgumentRules* getUniqueTreesArgRules = new ArgumentRules();
     getUniqueTreesArgRules->push_back( new ArgumentRule("credibleTreeSetSize", Probability::getClassTypeSpec(), "The cumulative probability of trees to be included in the credible set.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.95)) );
     getUniqueTreesArgRules->push_back( new ArgumentRule("probabilistic", RlBoolean::getClassTypeSpec(), "Should we construct the credible set probabilistically if we cannot obtain a cumulative probability precisely equal to credibleTreeSetSize?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
     getUniqueTreesArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "getUniqueTrees", ModelVector<Tree>::getClassTypeSpec(), getUniqueTreesArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getUniqueTrees", ModelVector<Tree>::getClassTypeSpec(), getUniqueTreesArgRules) );
     
     ArgumentRules* isCoveredArgRules = new ArgumentRules();
     isCoveredArgRules->push_back( new ArgumentRule("tree", Tree::getClassTypeSpec(), "The tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
     isCoveredArgRules->push_back( new ArgumentRule("credibleTreeSetSize", Probability::getClassTypeSpec(), "The size of the credible set.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.95)) );
     isCoveredArgRules->push_back( new ArgumentRule("probabilistic", RlBoolean::getClassTypeSpec(), "Should we construct the credible set probabilistically if we cannot obtain a cumulative probability precisely equal to credibleTreeSetSize?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
     isCoveredArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Printing verbose output.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
-    this->methods.addFunction( new MemberProcedure( "isTreeCovered", RlBoolean::getClassTypeSpec(), isCoveredArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("isTreeCovered", RlBoolean::getClassTypeSpec(), isCoveredArgRules) );
     
     ArgumentRules* getTmrcaArgRules = new ArgumentRules();
     getTmrcaArgRules->push_back( new ArgumentRule("clade",  Clade::getClassTypeSpec(), "A clade object containing the taxa whose TMRCA (time to the most recent common ancestor) is to be computed.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
     getTmrcaArgRules->push_back( new ArgumentRule("strict", RlBoolean::getClassTypeSpec(), "Do not report the TMRCA of given taxa for those trees in which the taxa do not form an exclusive clade.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
     getTmrcaArgRules->push_back( new ArgumentRule("stem",   RlBoolean::getClassTypeSpec(), "Do we want the age of the stem or crown of this clade?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
-    this->methods.addFunction( new MemberProcedure("getTMRCA", ModelVector<Real>::getClassTypeSpec(), getTmrcaArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getTMRCA", ModelVector<Real>::getClassTypeSpec(), getTmrcaArgRules) );
     
     ArgumentRules* getTreesArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "getTrees", ModelVector<Tree>::getClassTypeSpec(), getTreesArgRules) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getTrees", ModelVector<Tree>::getClassTypeSpec(), getTreesArgRules) );
     
 }
 

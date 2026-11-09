@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <iosfwd>
@@ -162,7 +163,7 @@ MethodTable Dist_BirthDeathBurstProcess::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
     ArgumentRules* num_spec_events_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_BirthDeathBurstProcess, Natural >( "numBurstSpeciations", variable, num_spec_events_arg_rules   ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_BirthDeathBurstProcess, Natural >>("numBurstSpeciations", variable, num_spec_events_arg_rules) );
 
     return methods;
 }

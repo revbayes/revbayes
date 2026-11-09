@@ -173,11 +173,11 @@ void MaximumLikelihoodAnalysis::initializeMethods()
     
     ArgumentRules* runArgRules = new ArgumentRules();
     runArgRules->push_back( new ArgumentRule( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos(0.001) ) );
-    methods.addFunction( new MemberProcedure( "run", RlUtils::Void, runArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
 
     ArgumentRules* varArgRules = new ArgumentRules();
     varArgRules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "variable", AbstractModelObject::getClassTypeSpec(), varArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("variable", AbstractModelObject::getClassTypeSpec(), varArgRules) );
 
     
 }

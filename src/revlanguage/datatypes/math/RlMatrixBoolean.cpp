@@ -163,23 +163,23 @@ void MatrixBoolean::initializeMethods( void )
     // Add method for call "x[]" as a function
     ArgumentRules* squareBracketArgRules = new ArgumentRules();
     squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<MatrixBoolean, ModelVector< RlBoolean > >("[]", this, squareBracketArgRules ) );
+    methods.addFunction( std::make_unique<MemberFunction<MatrixBoolean, ModelVector< RlBoolean > >>("[]", this, squareBracketArgRules) );
     
     // add method for call "column" as a function
     ArgumentRules* columnArgRules = new ArgumentRules();
     columnArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "column", ModelVector< RlBoolean >::getClassTypeSpec(), columnArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("column", ModelVector< RlBoolean >::getClassTypeSpec(), columnArgRules) );
     
     // add method for call "size" as a function
     ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), sizeArgRules) );
     
     // add method for call "ncolumns" as a function
     ArgumentRules* nColumnsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "ncolumns", Natural::getClassTypeSpec(), nColumnsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("ncolumns", Natural::getClassTypeSpec(), nColumnsArgRules) );
 
     // add method for call "nrows" as a function
     ArgumentRules* nRowsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nrows", Natural::getClassTypeSpec(), nRowsArgRules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nrows", Natural::getClassTypeSpec(), nRowsArgRules) );
 
 }

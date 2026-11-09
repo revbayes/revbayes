@@ -350,36 +350,36 @@ void Clade::initMethods( void )
     
     
     ArgumentRules* ntipsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", RlUtils::Void, ntipsArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("size", RlUtils::Void, ntipsArgRules) );
     
     ArgumentRules* get_age_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getAge", RealPos::getClassTypeSpec(), get_age_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getAge", RealPos::getClassTypeSpec(), get_age_arg_rules) );
     
     ArgumentRules* get_clade_name_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getCladeName", RlString::getClassTypeSpec(), get_clade_name_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getCladeName", RlString::getClassTypeSpec(), get_clade_name_arg_rules) );
     
     ArgumentRules* namesArgRules = new ArgumentRules();
     namesArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "getTaxonName", RlString::getClassTypeSpec(), namesArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getTaxonName", RlString::getClassTypeSpec(), namesArgRules) );
     
     ArgumentRules* taxaArgRules = new ArgumentRules();
     taxaArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "getTaxon", Taxon::getClassTypeSpec(), taxaArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getTaxon", Taxon::getClassTypeSpec(), taxaArgRules) );
 
     ArgumentRules* get_num_missing_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getNumberOfTaxaMissing", Natural::getClassTypeSpec(), get_num_missing_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getNumberOfTaxaMissing", Natural::getClassTypeSpec(), get_num_missing_arg_rules) );
 
     ArgumentRules* set_age_arg_rules = new ArgumentRules();
     set_age_arg_rules->push_back( new ArgumentRule( "a", RealPos::getClassTypeSpec(), "The age of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "setAge", RlUtils::Void, set_age_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setAge", RlUtils::Void, set_age_arg_rules) );
     
     ArgumentRules* set_clade_name_arg_rules = new ArgumentRules();
     set_clade_name_arg_rules->push_back( new ArgumentRule( "x", RlString::getClassTypeSpec(), "The name of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "setCladeName", RlUtils::Void, set_clade_name_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setCladeName", RlUtils::Void, set_clade_name_arg_rules) );
 
     ArgumentRules* set_num_missing_arg_rules = new ArgumentRules();
     set_num_missing_arg_rules->push_back( new ArgumentRule( "n", Natural::getClassTypeSpec(), "The number of missing taxa.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "setNumberOfTaxaMissing", RlUtils::Void, set_num_missing_arg_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setNumberOfTaxaMissing", RlUtils::Void, set_num_missing_arg_rules) );
 
     
 }

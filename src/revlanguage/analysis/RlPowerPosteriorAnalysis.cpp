@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
@@ -51,22 +52,22 @@ PowerPosteriorAnalysis::PowerPosteriorAnalysis() : WorkspaceToCoreWrapperObject<
     run_arg_rules->push_back( new ArgumentRule("tuningInterval", Natural::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(100) ) );
     run_arg_rules->push_back( new ArgumentRule("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
     run_arg_rules->push_back( new ArgumentRule("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(0) ) );
-    methods.addFunction( new MemberProcedure( "run", RlUtils::Void, run_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, run_arg_rules) );
     
     ArgumentRules* run_one_stone_arg_rules = new ArgumentRules();
     run_one_stone_arg_rules->push_back( new ArgumentRule("index", Natural::getClassTypeSpec(), "Index of the stone/power to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     run_one_stone_arg_rules->insert( run_one_stone_arg_rules->end(), run_arg_rules->begin(), run_arg_rules->end() );
-    methods.addFunction( new MemberProcedure( "runOneStone", RlUtils::Void, run_one_stone_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("runOneStone", RlUtils::Void, run_one_stone_arg_rules) );
     
     ArgumentRules* summarize_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "summarize", RlUtils::Void, summarize_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, summarize_arg_rules) );
 
     ArgumentRules* burnin_arg_rules = new ArgumentRules();
     burnin_arg_rules->push_back( new ArgumentRule("generations"   , Natural::getClassTypeSpec(), "The number of generations to run. Can be omitted when resuming from a checkpoint to complete the originally planned length.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
     burnin_arg_rules->push_back( new ArgumentRule("tuningInterval", Natural::getClassTypeSpec(), "The frequency at which the moves are tuned (usually between 50 and 1000).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     burnin_arg_rules->push_back( new ArgumentRule("checkpointFile", RlString::getClassTypeSpec(), "The filename for the checkpoint file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
     burnin_arg_rules->push_back( new ArgumentRule("checkpointInterval", Natural::getClassTypeSpec(), "The interval when to write parameters values to a file for checkpointing.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(0) ) );
-    methods.addFunction( new MemberProcedure( "burnin", RlUtils::Void, burnin_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burnin_arg_rules) );
 
     ArgumentRules* init_from_ckp_rules = new ArgumentRules();
     std::vector<TypeSpec> index_types;
@@ -75,7 +76,7 @@ PowerPosteriorAnalysis::PowerPosteriorAnalysis() : WorkspaceToCoreWrapperObject<
     index_types.push_back( ModelVector< ModelVector<Natural> >::getClassTypeSpec() );
     init_from_ckp_rules->push_back( new ArgumentRule("checkpointFile", RlString::getClassTypeSpec(), "The checkpoint file base name.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     init_from_ckp_rules->push_back( new ArgumentRule("stones", index_types, "1-based index, vector, or nested vector; for nested layouts only the first index in each inner vector requires a checkpoint file. Not required when resuming the pre-burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-    methods.addFunction( new MemberProcedure( "initializeFromCheckpoint", RlUtils::Void, init_from_ckp_rules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("initializeFromCheckpoint", RlUtils::Void, init_from_ckp_rules) );
 
 }
 
