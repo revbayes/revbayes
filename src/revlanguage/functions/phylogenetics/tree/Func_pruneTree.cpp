@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_pruneTree.h"
@@ -80,9 +81,10 @@ RevBayesCore::TypedFunction<RevBayesCore::Tree>* Func_pruneTree::createFunction(
 /** Execute function */
 RevPtr<RevVariable> Func_pruneTree::execute( void )
 {
-    RevBayesCore::TypedFunction<RevBayesCore::Tree>* d = createFunction();
+    std::unique_ptr<RevBayesCore::TypedFunction<RevBayesCore::Tree>> d(createFunction());
+    std::unique_ptr<Function> invocation(this->clone());
     RevBayesCore::DeterministicNode<RevBayesCore::Tree>* rv;
-    rv = new DeterministicNode<RevBayesCore::Tree>("", d, this->clone());
+    rv = new DeterministicNode<RevBayesCore::Tree>("", d.release(), std::move(invocation));
 
     RevObject& ro = args[0].getVariable()->getRevObject();
     if ( ro.isType( TimeTree::getClassTypeSpec() ) )
