@@ -263,36 +263,32 @@ prog    :       END_OF_INPUT
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute statement or expression\n");
 #endif
-                    int rv = parser.execute($1, executionEnvironment);
-                    delete $1;
-                    return rv;
+                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
+                    return parser.execute(std::move(root), executionEnvironment);
                 }
         |       stmt_or_expr ';'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute statement or expression\n");
 #endif
-                    int rv =  parser.execute($1, executionEnvironment);
-                    delete $1;
-                    return rv;
+                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
+                    return parser.execute(std::move(root), executionEnvironment);
                 }
         |       declaration '\n'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute declaration\n");
 #endif
-                    int rv =  parser.execute($1, executionEnvironment);
-                    delete $1;
-                    return rv;
+                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
+                    return parser.execute(std::move(root), executionEnvironment);
                 }
         |       declaration ';'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute declaration\n");
 #endif
-                    int rv =  parser.execute($1, executionEnvironment);
-                    delete $1;
-                    return rv;
+                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
+                    return parser.execute(std::move(root), executionEnvironment);
                 }
         |       '?' identifier '\n'
                 {
@@ -337,18 +333,16 @@ prog    :       END_OF_INPUT
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to get help for function call\n");
 #endif
-                    int rv =  parser.help($2);
-                    delete $2;
-                    return rv;
+                    std::unique_ptr<SyntaxFunctionCall> root(std::exchange($2, nullptr));
+                    return parser.help(root.get());
                 }
         |       '?' functionCall ';'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to get help for function call\n");
 #endif
-                    int rv =  parser.help($2);
-                    delete $2;
-                    return rv;
+                    std::unique_ptr<SyntaxFunctionCall> root(std::exchange($2, nullptr));
+                    return parser.help(root.get());
                 }
         |       error '\n'
                 {

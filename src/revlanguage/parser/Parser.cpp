@@ -155,10 +155,10 @@ RevLanguage::ParserInfo RevLanguage::Parser::breakIntoLines(const std::string& c
 
 /**
  * This function causes recursive execution of a syntax tree by calling the root to get its value.
- * As std::int64_t as we return to the bison code, bison takes care of deleting the syntax tree. However,
- * if we encounter a quit() call, we delete the syntax tree ourselves and exit immediately.
+ * The completed tree is owned for the duration of execution, including checking and error paths.
+ * A quit request releases it explicitly because exit() does not unwind local owners.
  */
-int RevLanguage::Parser::execute(SyntaxElement* root, const std::shared_ptr<Environment>& env) const
+int RevLanguage::Parser::execute(std::unique_ptr<SyntaxElement> root, const std::shared_ptr<Environment>& env) const
 {
 
     // don't execute command if we are in checking mode
@@ -183,7 +183,7 @@ int RevLanguage::Parser::execute(SyntaxElement* root, const std::shared_ptr<Envi
         // Catch a quit request
         if (rbException.getExceptionType() == RbException::QUIT)
         {
-            delete( root);
+            root.reset();
             
             RevClient::shutdown();
 
@@ -192,7 +192,7 @@ int RevLanguage::Parser::execute(SyntaxElement* root, const std::shared_ptr<Envi
 
         // Catch a missing variable exception that might be interpreted as a request for
         // usage help on a function
-        SyntaxVariable* rootPtr = dynamic_cast<SyntaxVariable*> ((SyntaxElement*) root);
+        SyntaxVariable* rootPtr = dynamic_cast<SyntaxVariable*>(root.get());
         SyntaxVariable* theVariable = rootPtr;
         if (rbException.getExceptionType() == RbException::MISSING_VARIABLE && theVariable != NULL)
         {

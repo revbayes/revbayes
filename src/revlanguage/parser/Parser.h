@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <list>
+#include <memory>
 #include <string>
 #include <sstream>
 #include <vector>
@@ -59,8 +60,8 @@ namespace RevLanguage {
      * the syntax element tree is complete. The execute function executes the syntax
      * tree corresponding to the statement, while the help function gets appropriate help
      * information if the tree corresponds to a single statement that is a help request.
-     * This behavior is defined in the grammar.y file. Once the syntax tree has been
-     * evaluated, it is deleted by the execute or the help function in the parser.
+     * This behavior is defined in grammar.y. Execution takes ownership of the completed
+     * syntax tree; help borrows a tree owned locally by its grammar action.
      *
      * Note that there can be nested calls to the parser, for instance
      * if the 'source' function starts parsing a file as part of the
@@ -94,7 +95,7 @@ namespace RevLanguage {
         enum ParserMode { CHECKING, EXECUTING };                                                    //!< Parser modes
 
         // Regular functions
-        int                 execute(SyntaxElement* root, const std::shared_ptr<Environment>& env) const;  //!< Execute the syntax tree
+        int                 execute(std::unique_ptr<SyntaxElement> root, const std::shared_ptr<Environment>& env) const;  //!< Execute the syntax tree
         void                getline(char* buf, size_t maxsize);                                     //!< Give flex the next chunk of the current Rev line (long lines are returned in multiple calls)
         int                 help(const std::string& symbol) const;                                  //!< Get help for a symbol
         int                 help(const std::string& baseSymbol, const std::string& symbol) const;   //!< Get help for a symbol
