@@ -345,7 +345,7 @@ std::shared_ptr<Environment> Environment::getChildEnvironment(const std::string 
 
 
 /** Get function. This call will throw an error if the name is missing or present multiple times. */
-Function* Environment::getFunction(const std::string& name)
+const Function& Environment::getFunction(const std::string& name) const
 {
     return function_table.getFunction(name);
 }

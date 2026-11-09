@@ -244,10 +244,10 @@ bool FunctionTable::existsFunctionInFrame( std::string const &name, const Argume
  *       are functions matching the name in the current
  *       workspace.
  */
-std::vector<Function *> FunctionTable::findFunctions(const std::string& name) const
+std::vector<const Function *> FunctionTable::findFunctions(const std::string& name) const
 {
 
-    std::vector<Function *>  the_functions;
+    std::vector<const Function *>  the_functions;
 
     size_t hits = count(name);
     if (hits == 0)
@@ -270,7 +270,7 @@ std::vector<Function *> FunctionTable::findFunctions(const std::string& name) co
     std::multimap<std::string, Function *>::const_iterator it;
     for ( it=ret_val.first; it!=ret_val.second; it++ )
     {
-        the_functions.push_back( (*it).second->clone() );
+        the_functions.push_back( (*it).second );
     }
     
     return the_functions;
@@ -486,63 +486,34 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
 }
 
 
-/**
- * Get first function. This function will find the first function with a matching name without
- * throwing an error. Compare with the getFunction(name) function, which will throw an error
- * if the function name is overloaded.
- */
-Function* FunctionTable::getFirstFunction( const std::string& name ) const
+// Borrow the first local overload, consulting the parent only if the name is absent locally.
+const Function& FunctionTable::getFirstFunction(const std::string& name) const
 {
-    // find the template function
-    std::vector<Function *> the_functions = findFunctions(name);
-    
-    if ( the_functions.size() == 0 )
-    {
-        throw RbException() << "Could not find function with name '" << name << "'";
-    }
-    
-    // free memory
-    for (size_t i=1; i<the_functions.size(); ++i)
-    {
-        Function *the_function = the_functions[i];
-        delete the_function;
-        
-        // just for savety
-        the_functions[i] = NULL;
-    }
-    
-    return the_functions[0];
+    auto it = find(name);
+    if (it != end())
+        return *it->second;
+    if (parentTable)
+        return parentTable->getFirstFunction(name);
+    throw RbException() << "Could not find function with name '" << name << "'";
 }
 
 
-/** Get function. This function will throw an error if the name is missing or if there are several matches (overloaded functions) */
-Function* FunctionTable::getFunction( const std::string& name ) const
+// Borrow an unambiguous function. Missing names and multiple local overloads are errors.
+const Function& FunctionTable::getFunction(const std::string& name) const
 {
-    
-    // find the template function
-    std::vector<Function *> the_functions = findFunctions(name);
-    
-    // free memory
-    for (size_t i=1; i<the_functions.size(); ++i)
+    size_t hits = count(name);
+    if (hits == 0)
     {
-        Function *the_function = the_functions[i];
-        delete the_function;
-        
-        // just for savety
-        the_functions[i] = NULL;
+        if (parentTable)
+            return parentTable->getFunction(name);
+        throw RbException() << "No function named '" << name << "'";
     }
-    
-    if ( the_functions.size() > 1 )
+    if (hits > 1)
     {
-        Function *the_function = the_functions[0];
-        delete the_function;
-        
-        std::ostringstream o;
-        o << "Found " << the_functions.size() << " functions with name \"" << name + "\". Identification not possible if arguments are not specified.";
-        throw RbException( o.str() );
+        throw RbException() << "Found " << hits << " functions with name \"" << name
+                            << "\". Identification not possible if arguments are not specified.";
     }
-    
-    return the_functions[0];
+    return *find(name)->second;
 }
 
 
@@ -780,10 +751,10 @@ void FunctionTable::testFunctionValidity( const std::string& name, Function* fun
     // We only need to make these tests if the function name already exists
     if ( existsFunction( name ) )
     {
-        Function* fxn = getFirstFunction( name );
+        const Function& fxn = getFirstFunction( name );
         
         // Functions need to be of same type (procedure or function)
-        if ( fxn->isProcedure() != func->isProcedure() )
+        if ( fxn.isProcedure() != func->isProcedure() )
         {
             // Construct an error message
             std::ostringstream msg;
@@ -800,7 +771,7 @@ void FunctionTable::testFunctionValidity( const std::string& name, Function* fun
             func->printValue(msg, true);
             
             msg << " cannot overload ";
-            if ( fxn->isProcedure() )
+            if ( fxn.isProcedure() )
             {
                 msg << " procedure ";
             }
@@ -809,11 +780,8 @@ void FunctionTable::testFunctionValidity( const std::string& name, Function* fun
                 msg << " function ";
             }
             msg << name << " = ";
-            fxn->printValue(msg, true);
+            fxn.printValue(msg, true);
             msg << " : procedure/function mismatch" << std::endl;
-            
-            // free function memory
-            delete fxn;
             
             // throw the error message
             throw RbException(msg.str());
@@ -842,17 +810,12 @@ void FunctionTable::testFunctionValidity( const std::string& name, Function* fun
             fxn.printValue(msg);
             msg << " : return types differ" << std::endl;
             
-            // free function memory
-            delete fxn;
-            
             // throw the error message
             throw RbException(msg.str());
         }
 #endif
         
         
-        // free function memory
-        delete fxn;
     }
     
 }

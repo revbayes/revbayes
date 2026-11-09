@@ -37,13 +37,12 @@ Func_ls::Func_ls( void ) : Procedure()
     
 }
 
-std::string Func_ls::makeFilteredFunctionString( const std::multimap<std::string, Function*>& table, std::string filter ) const
+std::string Func_ls::makeFilteredFunctionString( const std::multimap<std::string, const Function*>& table, std::string filter ) const
 {
-    FunctionTable filteredTable;
     
     std::stringstream s;
 
-    std::multimap<std::string, Function*>::const_iterator it;
+    std::multimap<std::string, const Function*>::const_iterator it;
     
     std::stringstream t1, t2;
     for (it = table.begin(); it != table.end(); it++)
@@ -520,7 +519,7 @@ void Func_ls::printFunctions( bool printAll, std::string filter ) const
 {
     
     // we want to filter thie table prior to printing
-    std::multimap<std::string, Function*> functions = FunctionTable();
+    std::multimap<std::string, const Function*> functions;
     if ( printAll )
     {
         const FunctionTable& globalFuncs = Workspace::globalWorkspace().getFunctionTable();
