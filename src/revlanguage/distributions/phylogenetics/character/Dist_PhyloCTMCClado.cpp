@@ -341,8 +341,7 @@ const MemberRules& Dist_phyloCTMCClado::getParameterRules(void) const
         dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "branchRates"    , branchRateTypes, "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
         
         
-        auto defaultSiteRates = std::make_unique<ModelVector<RealPos>>();
-        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRates"      , ModelVector<RealPos>::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultSiteRates) ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRates"      , ModelVector<RealPos>::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<ModelVector<RealPos>>() ) );
         dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "pInv"           , Probability::getClassTypeSpec()         , "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Probability>(0.0) ) );
         
         dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "nSites"         , Natural::getClassTypeSpec()             , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10) ) );

@@ -598,8 +598,7 @@ const MemberRules& Dist_phyloCTMCDASequence::getParameterRules(void) const
         branchRateTypes.push_back( ModelVector<RealPos>::getClassTypeSpec() );
         distMemberRules.push_back( std::make_shared<const ArgumentRule>( "branchRates", branchRateTypes, "The global or branch-specific rate multipliers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
         
-        auto defaultSiteRates = std::make_unique<ModelVector<RealPos>>();
-        distMemberRules.push_back( std::make_shared<const ArgumentRule>( "siteRates", ModelVector<RealPos>::getClassTypeSpec(), "The rate categories for the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultSiteRates) ) );
+        distMemberRules.push_back( std::make_shared<const ArgumentRule>( "siteRates", ModelVector<RealPos>::getClassTypeSpec(), "The rate categories for the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<ModelVector<RealPos>>() ) );
         distMemberRules.push_back( std::make_shared<const ArgumentRule>( "pInv", Probability::getClassTypeSpec(), "The probability of a site being invariant.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Probability>(0.0) ) );
         
         distMemberRules.push_back( std::make_shared<const ArgumentRule>( "nSites", Natural::getClassTypeSpec(), "The number of sites, used for simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10) ) );

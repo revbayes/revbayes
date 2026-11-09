@@ -154,8 +154,7 @@ const MemberRules& Dist_PhyloBrownianMultiSampleREML::getParameterRules(void) co
         std::vector<TypeSpec> siteRateTypes;
         siteRateTypes.push_back( RealPos::getClassTypeSpec() );
         siteRateTypes.push_back( ModelVector<RealPos>::getClassTypeSpec() );
-        auto defaultSiteRates = std::make_unique<RealPos>(1.0);
-        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRates" , siteRateTypes, "The per site rate-multiplier(s).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultSiteRates) ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRates" , siteRateTypes, "The per site rate-multiplier(s).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
         dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "taxa"  , ModelVector<Taxon>::getClassTypeSpec(), "The vector of taxa which have species and individual names.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "nSites"         ,  Natural::getClassTypeSpec(), "The number of sites used for simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10) ) );

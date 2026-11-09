@@ -161,14 +161,12 @@ const MemberRules& Dist_PhyloBrownianMVN::getParameterRules(void) const
         std::vector<TypeSpec> siteRateTypes;
         siteRateTypes.push_back( RealPos::getClassTypeSpec() );
         siteRateTypes.push_back( ModelVector<RealPos>::getClassTypeSpec() );
-        auto defaultSiteRates = std::make_unique<RealPos>(1.0);
-        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRates" , siteRateTypes, "The rate of evolution per site.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultSiteRates) ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRates" , siteRateTypes, "The rate of evolution per site.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
         
         std::vector<TypeSpec> rootStateTypes;
         rootStateTypes.push_back( Real::getClassTypeSpec() );
         rootStateTypes.push_back( ModelVector<Real>::getClassTypeSpec() );
-        auto defaultRootStates = std::make_unique<Real>(0.0);
-        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "rootStates" , rootStateTypes, "The vector of root states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultRootStates) ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "rootStates" , rootStateTypes, "The vector of root states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
         
         dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "nSites"         ,  Natural::getClassTypeSpec(), "The number of sites which is used for the initialized (random draw) from this distribution.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10) ) );
         
