@@ -972,36 +972,36 @@ vectorList  :   vectorList ',' expression   { $1->push_back(new SyntaxLabeledExp
 
 constant    :   FALSE
                 {
-                    $$ = new SyntaxConstant(new RlBoolean(false) );
+                    $$ = new SyntaxConstant( std::make_unique<RlBoolean>(false) );
                 }
             |   TRUE
                 {
-                    $$ = new SyntaxConstant(new RlBoolean(true) );
+                    $$ = new SyntaxConstant( std::make_unique<RlBoolean>(true) );
                 }
             |   RBNULL
                 {
-                    $$ = new SyntaxConstant( NULL );
+                    $$ = new SyntaxConstant( nullptr );
                 }
             |   RBTAB
                 {
-                    $$ = new SyntaxConstant( new RlString("\t") );
+                    $$ = new SyntaxConstant( std::make_unique<RlString>("\t") );
                 }
             |   RBINF
                 {
-                    $$ = new SyntaxConstant( new RealPos( RbConstants::Double::inf ) );
+                    $$ = new SyntaxConstant( std::make_unique<RealPos>( RbConstants::Double::inf ) );
                 }
             |   INT
                 {
                     if ( $1 < 0 ) {
-                        $$ = new SyntaxConstant(new Integer($1) );
+                        $$ = new SyntaxConstant( std::make_unique<Integer>($1) );
                     }
                     else { 
-                        $$ = new SyntaxConstant(new Natural($1) );
+                        $$ = new SyntaxConstant( std::make_unique<Natural>($1) );
                     }
                 }
             |   STRING
                 {
-                    $$ = new SyntaxConstant(new RlString($1) );
+                    $$ = new SyntaxConstant( std::make_unique<RlString>($1) );
                 }
             |   REAL
                 {
@@ -1047,19 +1047,19 @@ constant    :   FALSE
                         #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting RealPos constant in syntax tree \n");
                         #endif
-                        $$ = new SyntaxConstant(new Probability($1) );
+                        $$ = new SyntaxConstant( std::make_unique<Probability>($1) );
                     }
                     else if ($1 >= 0.0) {
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting RealPos constant in syntax tree \n");
 #endif
-                        $$ = new SyntaxConstant(new RealPos($1) );
+                        $$ = new SyntaxConstant( std::make_unique<RealPos>($1) );
                     }
                     else {
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting Real constant in syntax tree \n");
 #endif
-                        $$ = new SyntaxConstant(new Real($1) );
+                        $$ = new SyntaxConstant( std::make_unique<Real>($1) );
                     }
                 }
             ;

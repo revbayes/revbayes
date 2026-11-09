@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxConstant_H
 #define SyntaxConstant_H
 
@@ -18,7 +19,7 @@ namespace RevLanguage {
     class SyntaxConstant : public SyntaxElement {
 
     public:
-                                                SyntaxConstant(RevObject* val);                         //!< Constructor from value
+                                                SyntaxConstant(std::unique_ptr<RevObject> val);                         //!< Constructor from value
                                                 SyntaxConstant(const SyntaxConstant& sc);               //!< Copy constructor
 	    virtual                                ~SyntaxConstant();                                       //!< Destructor deletes value
 
@@ -34,7 +35,7 @@ namespace RevLanguage {
 
     protected:
         
-        RevObject*                              value;                                                  //!< The constant value
+        std::unique_ptr<RevObject> value;                                                  //!< The constant value
     
     };
     

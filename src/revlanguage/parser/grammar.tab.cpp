@@ -3322,7 +3322,7 @@ yyreduce:
   case 153: /* constant: FALSE  */
 #line 974 "./grammar.y"
                 {
-                    (yyval.syntaxElement) = new SyntaxConstant(new RlBoolean(false) );
+                    (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlBoolean>(false) );
                 }
 #line 3328 "./grammar.tab.c"
     break;
@@ -3330,7 +3330,7 @@ yyreduce:
   case 154: /* constant: TRUE  */
 #line 978 "./grammar.y"
                 {
-                    (yyval.syntaxElement) = new SyntaxConstant(new RlBoolean(true) );
+                    (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlBoolean>(true) );
                 }
 #line 3336 "./grammar.tab.c"
     break;
@@ -3338,7 +3338,7 @@ yyreduce:
   case 155: /* constant: RBNULL  */
 #line 982 "./grammar.y"
                 {
-                    (yyval.syntaxElement) = new SyntaxConstant( NULL );
+                    (yyval.syntaxElement) = new SyntaxConstant( nullptr );
                 }
 #line 3344 "./grammar.tab.c"
     break;
@@ -3346,7 +3346,7 @@ yyreduce:
   case 156: /* constant: RBTAB  */
 #line 986 "./grammar.y"
                 {
-                    (yyval.syntaxElement) = new SyntaxConstant( new RlString("\t") );
+                    (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlString>("\t") );
                 }
 #line 3352 "./grammar.tab.c"
     break;
@@ -3354,7 +3354,7 @@ yyreduce:
   case 157: /* constant: RBINF  */
 #line 990 "./grammar.y"
                 {
-                    (yyval.syntaxElement) = new SyntaxConstant( new RealPos( RbConstants::Double::inf ) );
+                    (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RealPos>( RbConstants::Double::inf ) );
                 }
 #line 3360 "./grammar.tab.c"
     break;
@@ -3363,10 +3363,10 @@ yyreduce:
 #line 994 "./grammar.y"
                 {
                     if ( (yyvsp[0].longIntValue) < 0 ) {
-                        (yyval.syntaxElement) = new SyntaxConstant(new Integer((yyvsp[0].longIntValue)) );
+                        (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<Integer>((yyvsp[0].longIntValue)) );
                     }
                     else { 
-                        (yyval.syntaxElement) = new SyntaxConstant(new Natural((yyvsp[0].longIntValue)) );
+                        (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<Natural>((yyvsp[0].longIntValue)) );
                     }
                 }
 #line 3373 "./grammar.tab.c"
@@ -3375,7 +3375,7 @@ yyreduce:
   case 159: /* constant: STRING  */
 #line 1003 "./grammar.y"
                 {
-                    (yyval.syntaxElement) = new SyntaxConstant(new RlString((yyvsp[0].c_string)) );
+                    (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlString>((yyvsp[0].c_string)) );
                 }
 #line 3381 "./grammar.tab.c"
     break;
@@ -3425,19 +3425,19 @@ yyreduce:
                         #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting RealPos constant in syntax tree \n");
                         #endif
-                        (yyval.syntaxElement) = new SyntaxConstant(new Probability((yyvsp[0].realValue)) );
+                        (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<Probability>((yyvsp[0].realValue)) );
                     }
                     else if ((yyvsp[0].realValue) >= 0.0) {
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting RealPos constant in syntax tree \n");
 #endif
-                        (yyval.syntaxElement) = new SyntaxConstant(new RealPos((yyvsp[0].realValue)) );
+                        (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RealPos>((yyvsp[0].realValue)) );
                     }
                     else {
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting Real constant in syntax tree \n");
 #endif
-                        (yyval.syntaxElement) = new SyntaxConstant(new Real((yyvsp[0].realValue)) );
+                        (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<Real>((yyvsp[0].realValue)) );
                     }
                 }
 #line 3444 "./grammar.tab.c"
