@@ -40,8 +40,7 @@ SyntaxConstant& SyntaxConstant::operator=( const SyntaxConstant& x )
     {
         SyntaxElement::operator=( x );
         
-        std::unique_ptr<RevObject> replacement(x.value ? x.value->clone() : nullptr);
-        value = std::move(replacement);
+        value.reset(x.value ? x.value->clone() : nullptr);
     }
 
     return (*this);

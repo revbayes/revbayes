@@ -83,11 +83,8 @@ void SyntaxAdditionAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVariab
     // Get a reference to the rhs value object
     const RevObject& rhs_value = rhs->getRevObject();
     
-    // Generate result of the multiplication
-    std::unique_ptr<RevObject> new_value(lhs_value.add( rhs_value ));
-    
-    // Fill the slot with the new RevVariable
-    lhs->replaceRevObject( std::move(new_value) );
+    // Compute the result and replace the value in the variable
+    lhs->replaceRevObject( std::unique_ptr<RevObject>(lhs_value.add( rhs_value )) );
 
     // Reset it as workspace (control) variable, if it was a workspace (control) variable before the assignment.
     // When we fill the slot, the workspace (control) variable property is reset to false by default.

@@ -125,8 +125,7 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateLHSContent( const std::shared_
                     if ( !env->existsVariable( elementIdentifier ) )
                     {
                         // create a new variable for environment slot `elementIdentifier`
-                        auto element = c->copyElement(i-1);
-                        RevPtr<RevVariable> theElementVar = new RevVariable( std::move(element) );
+                        RevPtr<RevVariable> theElementVar = new RevVariable( c->copyElement(i-1) );
                         env->addVariable( elementIdentifier, theElementVar );
                         theElementVar->setName( elementIdentifier );
                     }

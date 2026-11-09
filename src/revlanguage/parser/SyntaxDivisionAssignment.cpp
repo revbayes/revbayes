@@ -83,11 +83,8 @@ void SyntaxDivisionAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVariab
     // Get a reference to the rhs value object
     const RevObject& rhs_value = rhs->getRevObject();
     
-    // Generate result of the multiplication
-    std::unique_ptr<RevObject> newValue(lhs_value.divide( rhs_value ));
-    
-    // Fill the slot with the new RevVariable
-    lhs->replaceRevObject( std::move(newValue) );
+    // Compute the result and replace the value in the variable
+    lhs->replaceRevObject( std::unique_ptr<RevObject>(lhs_value.divide( rhs_value )) );
     
     // Reset it as control variable, if it was a control variable before the assignment.
     // When we fill the slot, the control variable property is reset to false by default.

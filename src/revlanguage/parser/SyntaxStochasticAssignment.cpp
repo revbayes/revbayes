@@ -49,11 +49,8 @@ void SyntaxStochasticAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVari
     }
     const Distribution &dist = dynamic_cast<const Distribution &>( exprValue );
         
-    // Create new stochastic variable
-    std::unique_ptr<RevObject> rv(dist.createRandomVariable());
-    
-    // Fill the slot with the new stochastic variable
-    lhs->replaceRevObject( std::move(rv) );
+    // Fill the slot with a newly created stochastic variable
+    lhs->replaceRevObject( std::unique_ptr<RevObject>(dist.createRandomVariable()) );
     
     // make sure all the implicitly created variables got a correct name
     RevBayesCore::DagNode* the_node = lhs->getRevObject().getDagNode();
