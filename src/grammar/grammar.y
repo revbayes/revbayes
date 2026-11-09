@@ -817,7 +817,7 @@ formal      :   identifier
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting labeled formal argument without default in syntax tree\n");
 #endif
-                    $$ = new SyntaxFormal(*$1, NULL );
+                    $$ = new SyntaxFormal(*$1, nullptr );
                     delete $1;
                 }
             |   identifier EQUAL expression
@@ -825,7 +825,8 @@ formal      :   identifier
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting labeled formal argument with default in syntax tree\n");
 #endif
-                    $$ = new SyntaxFormal(*$1, $3);
+                    std::unique_ptr<SyntaxElement> default_value(std::exchange($3, nullptr));
+                    $$ = new SyntaxFormal(*$1, std::move(default_value));
                     delete $1;
                 }
             |   typeSpec identifier
@@ -833,7 +834,7 @@ formal      :   identifier
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting typed labeled formal argument without default in syntax tree\n");
 #endif
-                    $$ = new SyntaxFormal(*$1, *$2, NULL);
+                    $$ = new SyntaxFormal(*$1, *$2, nullptr);
                     delete $1;
                     delete $2;
                 }
@@ -842,7 +843,8 @@ formal      :   identifier
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting typed labeled formal argument with default in syntax tree\n");
 #endif
-                    $$ = new SyntaxFormal(*$1, *$2, $4);
+                    std::unique_ptr<SyntaxElement> default_value(std::exchange($4, nullptr));
+                    $$ = new SyntaxFormal(*$1, *$2, std::move(default_value));
                     delete $1;
                     delete $2;
                 }
