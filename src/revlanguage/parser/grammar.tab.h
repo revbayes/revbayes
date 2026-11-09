@@ -44,6 +44,13 @@
 #if YYDEBUG
 extern int yydebug;
 #endif
+/* "%code requires" blocks.  */
+#line 84 "./grammar.y"
+
+#include <memory>
+#include <list>
+
+#line 54 "./grammar.tab.h"
 
 /* Token kinds.  */
 #ifndef YYTOKENTYPE
@@ -175,7 +182,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 85 "./grammar.y"
+#line 90 "./grammar.y"
 
     char*                                           c_string;
     std::string*                                    string;
@@ -187,11 +194,11 @@ union YYSTYPE
     RevLanguage::SyntaxFunctionCall*                syntaxFunctionCall;
     RevLanguage::SyntaxLabeledExpr*                 syntaxLabeledExpr;
     RevLanguage::SyntaxFormal*                      syntaxFormal;
-    std::list<RevLanguage::SyntaxElement*>*         syntaxElementList;
+    std::list<std::unique_ptr<RevLanguage::SyntaxElement>>*         syntaxElementList;
     std::list<RevLanguage::SyntaxLabeledExpr*>*     argumentList;
-    std::list<RevLanguage::SyntaxFormal*>*          formalList;
+    std::list<std::unique_ptr<RevLanguage::SyntaxFormal>>*          formalList;
 
-#line 195 "./grammar.tab.h"
+#line 202 "./grammar.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

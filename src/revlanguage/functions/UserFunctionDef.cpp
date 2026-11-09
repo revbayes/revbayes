@@ -1,3 +1,4 @@
+#include <memory>
 #include <utility>
 #include <cstddef>
 #include <sstream>
@@ -15,10 +16,10 @@ using namespace RevLanguage;
 /** Standard constructor */
 UserFunctionDef::UserFunctionDef( ArgumentRules        argRules,
                                   const TypeSpec&             retType ,
-                                  std::list<SyntaxElement*>*  stmts   ,
+                                  std::list<std::unique_ptr<SyntaxElement>>  stmts   ,
                                   std::string                 n)      :
     argumentRules( std::move(argRules) ),
-    code( stmts ),
+    code( std::move(stmts) ),
     name( n ),
     referenceCount( 0 ),
     return_type( retType )
@@ -29,63 +30,36 @@ UserFunctionDef::UserFunctionDef( ArgumentRules        argRules,
 /** Copy constructor */
 UserFunctionDef::UserFunctionDef( const UserFunctionDef& x ) :
     argumentRules( x.argumentRules ),
-    code( NULL ),
     name( x.name ),
     referenceCount( 0 ),
     return_type( x.return_type )
 {
-    // Create a new list for the code
-    code = new std::list<SyntaxElement*>();
-    for ( std::list<SyntaxElement*>::const_iterator it = x.code->begin(); it != x.code->end(); ++it )
-    {
-        SyntaxElement* element = (*it)->clone();
-        code->push_back( element );
-    }
+    for (const auto& statement : x.code)
+        code.push_back(std::unique_ptr<SyntaxElement>(statement ? statement->clone() : nullptr));
 }
 
 
 /** Assignment operator. Deal with argument rules and code. */
 UserFunctionDef& UserFunctionDef::operator=( const UserFunctionDef &f )
 {
-    if ( this != &f ) {
-        
-        if ( return_type != f.return_type )
-            throw RbException( "Illegal assignment of user-function definition involving different return types" );
+    if (this != &f)
+    {
+        if (return_type != f.return_type)
+            throw RbException("Illegal assignment of user-function definition involving different return types");
 
-        argumentRules = f.argumentRules;
-        
-        for (std::list<SyntaxElement*>::iterator it = code->begin(); it != code->end(); it++)
-        {
-            SyntaxElement* theSyntaxElement = *it;
-            delete theSyntaxElement;
-        }
-        code->clear();
-        
-        // Create a new list for the code
-        for (std::list<SyntaxElement*>::const_iterator i=f.code->begin(); i!=f.code->end(); i++)
-        {
-            SyntaxElement* element = (*i)->clone();
-            code->push_back(element);
-        }
+        ArgumentRules new_rules(f.argumentRules);
+        std::list<std::unique_ptr<SyntaxElement>> new_code;
+        for (const auto& statement : f.code)
+            new_code.push_back(std::unique_ptr<SyntaxElement>(statement ? statement->clone() : nullptr));
+        argumentRules = std::move(new_rules);
+        code = std::move(new_code);
     }
-    
     return *this;
 }
 
 
 /** Destructor */
-UserFunctionDef::~UserFunctionDef()
-{
-
-    
-    for (std::list<SyntaxElement*>::iterator it = code->begin(); it != code->end(); it++)
-    {
-        SyntaxElement* theSyntaxElement = *it;
-        delete theSyntaxElement;
-    }
-    
-    delete code;
-}
+UserFunctionDef::~UserFunctionDef() = default;
 
 
 /** Decrement reference count */
@@ -105,9 +79,9 @@ const ArgumentRules& UserFunctionDef::getArgumentRules(void) const
 
 
 /** Get code */
-const std::list<SyntaxElement*>& UserFunctionDef::getCode(void) const
+const std::list<std::unique_ptr<SyntaxElement>>& UserFunctionDef::getCode(void) const
 {
-    return *code;
+    return code;
 }
 
 /** Get name */

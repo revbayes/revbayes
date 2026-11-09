@@ -32,13 +32,13 @@ using namespace RevLanguage;
 /** Construct global function call from function name and arguments */
 SyntaxFunctionDef::SyntaxFunctionDef( const std::string&            type,
                                       const std::string&            name,
-                                      std::list<SyntaxFormal*>*     formals,
-                                      std::list<SyntaxElement*>*    stmts,
+                                      std::list<std::unique_ptr<SyntaxFormal>>     formals,
+                                      std::list<std::unique_ptr<SyntaxElement>>    stmts,
                                       bool                          isProcDef) :
     SyntaxElement(),
-    code( stmts ),
+    code( std::move(stmts) ),
     function_name( name ),
-    formal_args( formals ),
+    formal_args( std::move(formals) ),
     return_type( RlUtils::Void ),
     is_procedure_def( isProcDef )
 {
@@ -56,49 +56,31 @@ SyntaxFunctionDef::SyntaxFunctionDef( const SyntaxFunctionDef& x ) :
     return_type( x.return_type ),
     is_procedure_def( x.is_procedure_def )
 {
-    for ( std::list<SyntaxFormal*>::const_iterator it = x.formal_args->begin(); it != x.formal_args->end(); ++it )
-        formal_args->push_back( (*it)->clone() );
-    
-    for ( std::list<SyntaxElement*>::const_iterator it = x.code->begin(); it != x.code->end(); ++it )
-        code->push_back( (*it)->clone() );
+    for (const auto& element : x.formal_args)
+        formal_args.push_back(std::unique_ptr<SyntaxFormal>(element ? element->clone() : nullptr));
+    for (const auto& element : x.code)
+        code.push_back(std::unique_ptr<SyntaxElement>(element ? element->clone() : nullptr));
 }
 
 
 /** Destructor deletes members */
-SyntaxFunctionDef::~SyntaxFunctionDef( void )
-{
-    for ( std::list<SyntaxFormal*>::iterator it = formal_args->begin(); it != formal_args->end(); ++it )
-        delete *it;
-    delete formal_args;
-    
-    for ( std::list<SyntaxElement*>::iterator it = code->begin(); it != code->end(); ++it )
-        delete *it;
-    delete code;
-}
+SyntaxFunctionDef::~SyntaxFunctionDef( void ) = default;
 
 
 /** Assignment operator */
 SyntaxFunctionDef& SyntaxFunctionDef::operator=( const SyntaxFunctionDef& x )
 {
-    if ( &x != this )
+    if (&x != this)
     {
-        SyntaxElement::operator=( x );
-
-        function_name    = x.function_name;
-        is_procedure_def  = x.is_procedure_def;
-        return_type      = x.return_type;
-        
-        formal_args->clear();
-        for ( std::list<SyntaxFormal*>::const_iterator it = x.formal_args->begin(); it != x.formal_args->end(); ++it )
-            formal_args->push_back( (*it)->clone() );
-        
-        code->clear();
-        for ( std::list<SyntaxElement*>::const_iterator it = x.code->begin(); it != x.code->end(); ++it )
-            code->push_back( (*it)->clone() );
-        
+        SyntaxFunctionDef replacement(x);
+        SyntaxElement::operator=(x);
+        std::swap(function_name, replacement.function_name);
+        std::swap(return_type, replacement.return_type);
+        std::swap(is_procedure_def, replacement.is_procedure_def);
+        formal_args = std::move(replacement.formal_args);
+        code = std::move(replacement.code);
     }
-
-    return ( *this );
+    return *this;
 }
 
 
@@ -120,8 +102,8 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
 {
     // Get argument rules from the formals
     ArgumentRules argRules;
-    for ( std::list<SyntaxFormal*>::iterator it = formal_args->begin(); it !=formal_args->end(); ++it )
-        argRules.push_back( (*it)->getArgumentRule() );
+    for (const auto& formal : formal_args)
+        argRules.push_back( formal->getArgumentRule() );
 
     // Check whether statements are function-safe if we are a function
     if ( !is_procedure_def )
@@ -135,9 +117,9 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
         }
 
         // Now check that all statements are function-safe
-        for( std::list<SyntaxElement*>::const_iterator it = code->begin(); it != code->end(); ++it )
+        for (const auto& statement : code)
         {
-            if ( !(*it)->isFunctionSafe( *env, localVars ) )
+            if ( !statement->isFunctionSafe( *env, localVars ) )
             {
                 std::ostringstream msg;
                 msg << "The code of the function includes statements that modify or potentially modify" << std::endl;
@@ -148,21 +130,19 @@ RevPtr<RevVariable> SyntaxFunctionDef::evaluateContent( const std::shared_ptr<En
         }
 
         // Finally check whether last statement (if there is one) retrieves an external variable
-        std::list<SyntaxElement*>::const_reverse_iterator rit = code->rbegin();
-       if ( rit != code->rend() && (*rit)->retrievesExternVar( *env, localVars, false ) )
+        auto rit = code.rbegin();
+        if ( rit != code.rend() && (*rit)->retrievesExternVar( *env, localVars, false ) )
             throw RbException( "The code is not function-safe." );
     }
 
-    // Create copy of the statements
-    std::list<SyntaxElement*>* stmts = new std::list<SyntaxElement*>();
+    // Clone into owners so a failure releases the completed part of the body.
+    std::list<std::unique_ptr<SyntaxElement>> stmts;
+    for (const auto& statement : code)
+        stmts.push_back(std::unique_ptr<SyntaxElement>(statement ? statement->clone() : nullptr));
 
-    for( std::list<SyntaxElement*>::const_iterator it = code->begin(); it != code->end(); ++it ) {
-        stmts->push_back( (*it)->clone() );
-    }
-    
-    // Create the function definition
-    UserFunctionDef* functionDef = new UserFunctionDef( std::move(argRules), return_type, stmts, function_name );
-    
+    // Keep the definition alive even if allocating the function or procedure throws.
+    RevPtr<UserFunctionDef> functionDef = new UserFunctionDef( std::move(argRules), return_type, std::move(stmts), function_name );
+
     // Create the function or the procedure
     std::unique_ptr<Function> the_function;
     if ( is_procedure_def )

@@ -86,10 +86,8 @@ RevPtr<RevVariable> UserFunction::executeCode( void )
     RevPtr<RevVariable> ret_var = NULL;
     
     // Execute code
-    const std::list<SyntaxElement*>& code = function_def->getCode();
-    for ( std::list<SyntaxElement*>::const_iterator it = code.begin(); it != code.end(); ++it )
+    for (const auto& the_syntax_element : function_def->getCode())
     {
-        SyntaxElement* the_syntax_element = *it;
         ret_var = the_syntax_element->evaluateContent( function_frame );
         
         if ( Signals::getSignals().isSet( Signals::RETURN ) )

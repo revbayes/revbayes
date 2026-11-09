@@ -81,6 +81,11 @@ Parser& parser = Parser::getParser();
 #define YY_NEVER_INTERACTIVE
 %}
 
+%code requires {
+#include <memory>
+#include <list>
+}
+
 /* Bison needs a union of the types handled by the parser */
 %union {
     char*                                           c_string;
@@ -93,9 +98,9 @@ Parser& parser = Parser::getParser();
     RevLanguage::SyntaxFunctionCall*                syntaxFunctionCall;
     RevLanguage::SyntaxLabeledExpr*                 syntaxLabeledExpr;
     RevLanguage::SyntaxFormal*                      syntaxFormal;
-    std::list<RevLanguage::SyntaxElement*>*         syntaxElementList;
+    std::list<std::unique_ptr<RevLanguage::SyntaxElement>>*         syntaxElementList;
     std::list<RevLanguage::SyntaxLabeledExpr*>*     argumentList;
-    std::list<RevLanguage::SyntaxFormal*>*          formalList;
+    std::list<std::unique_ptr<RevLanguage::SyntaxFormal>>*          formalList;
 };
 
 /* Return types of the elements handled by the parser */
@@ -140,9 +145,9 @@ Parser& parser = Parser::getParser();
 %token END_OF_INPUT
 
 /* Destructors */
-%destructor { for (std::list<SyntaxElement*>::iterator it=$$->begin(); it != $$->end(); it++) { SyntaxElement* theElement = *it; delete theElement; }; delete ($$); } elementList optElements stmts stmtList memberDefs 
+%destructor { delete $$; } elementList optElements stmts stmtList memberDefs
 %destructor { for (std::list<SyntaxLabeledExpr*>::iterator it=$$->begin(); it != $$->end(); it++) { SyntaxLabeledExpr* theElement = *it; delete theElement; }; delete ($$); } argumentList optArguments vectorList vector
-%destructor { for (std::list<SyntaxFormal*>::iterator it=$$->begin(); it != $$->end(); it++) { SyntaxFormal* theElement = *it; delete theElement; }; delete ($$); } formalList optFormals
+%destructor { delete $$; } formalList optFormals
 %destructor { delete ($$); } identifier typeSpec optDims dimList 
 %destructor { delete ($$); } variable functionCall fxnCall argument formal constant
 %destructor { delete ($$); } statement expression stmt_or_expr 
@@ -641,50 +646,49 @@ variable    :   identifier optElements
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting variable (NAMED_VAR) in syntax tree\n");
 #endif
-                    $$ = new SyntaxVariable(*$1);
-                    for (std::list<SyntaxElement*>::iterator it=$2->begin(); it!=$2->end(); ++it)
-                    {
-                        $$ = new SyntaxIndexOperation($$,*it);
-                    }
-                    delete $1;
-                    delete $2;
+                    std::unique_ptr<std::string> name(std::exchange($1, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($2, nullptr));
+                    std::unique_ptr<SyntaxElement> variable = std::make_unique<SyntaxVariable>(*name);
+                    for (auto& index : *indices)
+                        variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
+                    $$ = variable.release();
                 }
             |   fxnCall elementList
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting variable (FUNCTION_VAR) in syntax tree\n");
 #endif
-                    $$ = $1;
-                    for (auto& element: *$2)
-                    {
-                        $$ = new SyntaxIndexOperation($$, element);
-                    }
-                    delete $2;
+                    std::unique_ptr<SyntaxElement> variable(std::exchange($1, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($2, nullptr));
+                    for (auto& index : *indices)
+                        variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
+                    $$ = variable.release();
                 }
             |   '(' expression ')' elementList
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting variable (EXPRESSION_VAR) in syntax tree\n");
 #endif
-                    $$ = $2;
-                    for (auto& element: *$4)
-                    {
-                        $$ = new SyntaxIndexOperation($$, element);
-                    }
-                    delete $4;
+                    std::unique_ptr<SyntaxElement> variable(std::exchange($2, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($4, nullptr));
+                    for (auto& index : *indices)
+                        variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
+                    $$ = variable.release();
                 }
             |   variable '.' fxnCall elementList
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting member variable (FUNCTION_VAR) in syntax tree\n");
 #endif
-                    $3->setBaseVariable($1);
-                    $$ = $3;
-                    for (auto& element: *$4)
-                    {
-                        $$ = new SyntaxIndexOperation($$, element);
-                    }
-                    delete $4;
+                    std::unique_ptr<SyntaxElement> receiver(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxFunctionCall> call(std::exchange($3, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($4, nullptr));
+                    // Temporary raw transfer until function-call receiver ownership is migrated.
+                    call->setBaseVariable(receiver.release());
+                    std::unique_ptr<SyntaxElement> variable = std::move(call);
+                    for (auto& index : *indices)
+                        variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
+                    $$ = variable.release();
                 }
             |   PIPE_PLACEHOLDER
                 {
@@ -692,14 +696,28 @@ variable    :   identifier optElements
                 }
             ;
 
-optElements :   /* empty */                     { $$ = new std::list<SyntaxElement*>(); }
+optElements :   /* empty */                     { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
             |   elementList                     { $$ = $1; }
             ;
 
-elementList :   '[' expression ']'              { $$ = new std::list<SyntaxElement*>(1, $2); }
-            |   '[' ']'                         { $$ = new std::list<SyntaxElement*>(); }
-            |   elementList '[' expression ']'  { $1->push_back($3); $$ = $1; }
-            |   elementList '[' ']'             { $1->push_back( NULL ); $$ = $1; }
+elementList :   '[' expression ']'              {
+                    std::unique_ptr<SyntaxElement> element(std::exchange($2, nullptr));
+                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
+            |   '[' ']'                         { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
+            |   elementList '[' expression ']'  {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
+            |   elementList '[' ']'             {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
+                    elements->push_back(nullptr);
+                    $$ = elements.release();
+                }
             ;
 
 fxnCall     :   identifier '(' optArguments ')'
@@ -765,8 +783,10 @@ functionDef :   FUNCTION identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting function definition in syntax tree\n");
 #endif
-                    $$ = new SyntaxFunctionDef("", *$2, $4, $6);
-                    delete $2;
+                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($4, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($6, nullptr));
+                    $$ = new SyntaxFunctionDef("", *name, std::move(*formals), std::move(*stmts));
                 }
  
             |   FUNCTION identifier optDims identifier '(' optFormals ')' stmts
@@ -774,11 +794,13 @@ functionDef :   FUNCTION identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting typed function definition in syntax tree\n");
 #endif
-                    $2->append(*$3);
-                    $$ = new SyntaxFunctionDef(*$2, *$4, $6, $8);
-                    delete $2;
-                    delete $3;
-                    delete $4;
+                    std::unique_ptr<std::string> type(std::exchange($2, nullptr));
+                    std::unique_ptr<std::string> dims(std::exchange($3, nullptr));
+                    std::unique_ptr<std::string> name(std::exchange($4, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($6, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($8, nullptr));
+                    type->append(*dims);
+                    $$ = new SyntaxFunctionDef(*type, *name, std::move(*formals), std::move(*stmts));
                 }
             ;
 
@@ -787,8 +809,10 @@ procedureDef :   PROCEDURE identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting procedure definition in syntax tree\n");
 #endif
-                    $$ = new SyntaxFunctionDef("", *$2, $4, $6, true);
-                    delete $2;
+                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($4, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($6, nullptr));
+                    $$ = new SyntaxFunctionDef("", *name, std::move(*formals), std::move(*stmts), true);
                 }
  
             |   PROCEDURE identifier optDims identifier '(' optFormals ')' stmts
@@ -796,20 +820,32 @@ procedureDef :   PROCEDURE identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting typed procedure definition in syntax tree\n");
 #endif
-                    $2->append(*$3);
-                    $$ = new SyntaxFunctionDef(*$2, *$4, $6, $8, true);
-                    delete $2;
-                    delete $3;
-                    delete $4;
+                    std::unique_ptr<std::string> type(std::exchange($2, nullptr));
+                    std::unique_ptr<std::string> dims(std::exchange($3, nullptr));
+                    std::unique_ptr<std::string> name(std::exchange($4, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($6, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($8, nullptr));
+                    type->append(*dims);
+                    $$ = new SyntaxFunctionDef(*type, *name, std::move(*formals), std::move(*stmts), true);
                 }
             ;
 
-optFormals  :   /* empty */             { $$ = new std::list<SyntaxFormal*>(); }
+optFormals  :   /* empty */             { $$ = new std::list<std::unique_ptr<SyntaxFormal>>(); }
             |   formalList              { $$ = $1; }
             ;
 
-formalList  :   formal                  { $$ = new std::list<SyntaxFormal*>(1, $1); }
-            |   formalList ',' formal   { $1->push_back($3); $$ = $1; }
+formalList  :   formal                  {
+                    std::unique_ptr<SyntaxFormal> element(std::exchange($1, nullptr));
+                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxFormal>>>();
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
+            |   formalList ',' formal   {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> elements(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxFormal> element(std::exchange($3, nullptr));
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
             ;
 
 formal      :   identifier
@@ -868,17 +904,33 @@ dimList     :   '[' ']'                     { $$ = new std::string("[]"); }
 stmts       :   '{' stmtList '}'                { $$ = $2; }
             |   stmt_or_expr
                 {
-                    std::list<SyntaxElement*>* stmts = new std::list<SyntaxElement*>();
-                    stmts->push_back($1);
-                    $$ = stmts;
+                    std::unique_ptr<SyntaxElement> statement(std::exchange($1, nullptr));
+                    auto stmts = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
+                    stmts->push_back(std::move(statement));
+                    $$ = stmts.release();
                 }
             ;
 
-stmtList    :   /* empty */                 { $$ = new std::list<SyntaxElement*>(); }
-            |   stmt_or_expr                { $$ = new std::list<SyntaxElement*>(1, $1); }
-            |   stmtList ';' stmt_or_expr   { $1->push_back($3); $$ = $1; }
+stmtList    :   /* empty */                 { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
+            |   stmt_or_expr                {
+                    std::unique_ptr<SyntaxElement> element(std::exchange($1, nullptr));
+                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
+            |   stmtList ';' stmt_or_expr   {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
             |   stmtList ';'                { $$ = $1; }
-            |   stmtList '\n' stmt_or_expr  { $1->push_back($3); $$ = $1; }
+            |   stmtList '\n' stmt_or_expr  {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
             |   stmtList '\n'               { $$ = $1; }
             ;
 
@@ -902,17 +954,33 @@ declaration     :   classDef            { $$ = $1; }
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting variable declaration in syntax tree\n");
 #endif
-                        $$ = new SyntaxVariableDecl(*$1, $2, *$3);
-                        delete $1;
-                        delete $3;
+                        std::unique_ptr<std::string> type(std::exchange($1, nullptr));
+                        std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> lengths(std::exchange($2, nullptr));
+                        std::unique_ptr<std::string> name(std::exchange($3, nullptr));
+                        $$ = new SyntaxVariableDecl(*type, std::move(*lengths), *name);
                     }
                 ;
 
-memberDefs      :   /* empty */                 { $$ = new std::list<SyntaxElement*>(); }
-                |   memberDef                   { $$ = new std::list<SyntaxElement*>(1, $1); }
-                |   memberDefs ';' memberDef    { $1->push_back($3); $$ = $1; }
+memberDefs      :   /* empty */                 { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
+                |   memberDef                   {
+                    std::unique_ptr<SyntaxElement> element(std::exchange($1, nullptr));
+                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
+                |   memberDefs ';' memberDef    {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
                 |   memberDefs ';'              { $$ = $1; }
-                |   memberDefs '\n' memberDef   { $1->push_back($3); $$ = $1; }
+                |   memberDefs '\n' memberDef   {
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
+                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
+                    elements->push_back(std::move(element));
+                    $$ = elements.release();
+                }
                 |   memberDefs '\n'             { $$ = $1; }
                 ;
 
@@ -927,25 +995,43 @@ classDef    :   CLASS identifier ':' identifier '{' memberDefs '}'
 #ifdef DEBUG_BISON_FLEX
                 printf("Parser inserting class definition (CLASS_DEF) in syntax tree\n");
 #endif
-                    $$ = new SyntaxClassDef(*$2, *$4, $6);
-                    delete $2;
-                    delete $4;
+                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
+                    std::unique_ptr<std::string> base(std::exchange($4, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> definitions(std::exchange($6, nullptr));
+                    $$ = new SyntaxClassDef(*name, *base, std::move(*definitions));
                 }
             ;
 
-ifStatement :   IF cond stmts               { $$ = new SyntaxStatement(SyntaxStatement::If, $2, $3); }
-            |   IF cond stmts ELSE stmts    { $$ = new SyntaxStatement(SyntaxStatement::IfElse, $2, $3, $5); }
+ifStatement :   IF cond stmts               {
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
+                    $$ = new SyntaxStatement(SyntaxStatement::If, std::move(expression), std::move(*stmts));
+                }
+            |   IF cond stmts ELSE stmts    {
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> else_stmts(std::exchange($5, nullptr));
+                    $$ = new SyntaxStatement(SyntaxStatement::IfElse, std::move(expression), std::move(*stmts), std::move(*else_stmts));
+                }
 
 cond    :   '(' expression ')'    { $$ = $2; }
         ;
 
-forStatement    :   FOR forCond stmts   { $$ = new SyntaxStatement(SyntaxStatement::For, $2, $3); }
+forStatement    :   FOR forCond stmts   {
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
+                    $$ = new SyntaxStatement(SyntaxStatement::For, std::move(expression), std::move(*stmts));
+                }
                 ;
 
 forCond     :   '(' identifier IN expression ')'    { $$ = new SyntaxForLoop(*$2, $4); delete $2; }
             ;
 
-whileStatement  :   WHILE cond stmts    { $$ = new SyntaxStatement(SyntaxStatement::While, $2, $3); }
+whileStatement  :   WHILE cond stmts    {
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
+                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
+                    $$ = new SyntaxStatement(SyntaxStatement::While, std::move(expression), std::move(*stmts));
+                }
                 ;
 
 nextStatement   :   NEXT    { $$ = new SyntaxStatement(SyntaxStatement::Next); }
@@ -955,7 +1041,10 @@ breakStatement  :   BREAK   { $$ = new SyntaxStatement(SyntaxStatement::Break); 
                 ;
 
 returnStatement :   RETURN              { $$ = new SyntaxStatement(SyntaxStatement::Return); }
-                |   RETURN expression   { $$ = new SyntaxStatement(SyntaxStatement::Return, $2); }
+                |   RETURN expression   {
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
+                    $$ = new SyntaxStatement(SyntaxStatement::Return, std::move(expression));
+                }
                 ;
 
 identifier  :   NAME    { $$ = new std::string($1); }

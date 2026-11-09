@@ -1,6 +1,8 @@
 #ifndef SyntaxClassDef_H
 #define SyntaxClassDef_H
 
+#include <memory>
+
 #include "SyntaxElement.h"
 #include "SyntaxFormal.h"
 #include "SyntaxVariable.h"
@@ -26,7 +28,7 @@ namespace RevLanguage {
     class SyntaxClassDef : public SyntaxElement {
 
     public:
-        SyntaxClassDef(const std::string& name, const std::string& base, std::list<SyntaxElement*>* defs);          //!< Standard constructor
+        SyntaxClassDef(const std::string& name, const std::string& base, std::list<std::unique_ptr<SyntaxElement>> defs);          //!< Standard constructor
         SyntaxClassDef(const SyntaxClassDef& x);                                                                    //!< Copy constructor
     
 	    virtual                    ~SyntaxClassDef();                                                               //!< Destructor
@@ -43,7 +45,7 @@ namespace RevLanguage {
     protected:
         std::string                 className;                                                                      //!< The name of the class
         std::string                 baseClass;                                                                      //!< The name of the base class
-        std::list<SyntaxElement*>*  definitions;                                                                    //!< Defined member variables and functions
+        std::list<std::unique_ptr<SyntaxElement>>  definitions;                                                                    //!< Defined member variables and functions
     
     };
     

@@ -1,6 +1,8 @@
 #ifndef SyntaxFunctionDef_H
 #define SyntaxFunctionDef_H
 
+#include <memory>
+
 #include "SyntaxElement.h"
 #include "SyntaxFormal.h"
 #include "SyntaxVariable.h"
@@ -28,8 +30,8 @@ namespace RevLanguage {
     public:
         SyntaxFunctionDef(const std::string&            type,
                           const std::string&            name,
-                          std::list<SyntaxFormal*>*     formals,
-                          std::list<SyntaxElement*>*    stmts,
+                          std::list<std::unique_ptr<SyntaxFormal>>     formals,
+                          std::list<std::unique_ptr<SyntaxElement>>    stmts,
                           bool                          isProcDef = false );                    //!< Standard constructor
         SyntaxFunctionDef(const SyntaxFunctionDef& x);                                          //!< Copy constructor
 	    
@@ -46,9 +48,9 @@ namespace RevLanguage {
 
     protected:
         
-        std::list<SyntaxElement*>*      code;                                                   //!< The list of statements
+        std::list<std::unique_ptr<SyntaxElement>>      code;                                                   //!< The list of statements
         std::string                     function_name;                                          //!< The name of the function
-        std::list<SyntaxFormal*>*       formal_args;                                            //!< The formal arguments
+        std::list<std::unique_ptr<SyntaxFormal>>       formal_args;                                            //!< The formal arguments
         TypeSpec                        return_type;                                            //!< The return type specification of the function
         bool                            is_procedure_def;                                       //!< Is this a procedure definition?
         
