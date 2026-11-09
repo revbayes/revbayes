@@ -8,6 +8,7 @@
 #include "RbVector.h"
 
 #include <iostream>
+#include <memory>
 #include <vector>
 
 namespace RevLanguage {
@@ -49,7 +50,7 @@ namespace RevLanguage {
         virtual RevPtr<RevVariable>                             executeMethod(std::string const &name, const std::vector<Argument> &args, bool &found); //!< Map member methods to internal methods
         
         // Container functions provided here
-        virtual rlType*                                         getElement(size_t idx) const;                               //!< Get element variable (single index)
+        std::unique_ptr<RevObject>                              copyElement(size_t idx) const override;
 
         // ModelVector functions: override if you do not want to support these in-place algorithms
         virtual void                                            clear(void);                                                //!< Clear the vector
@@ -135,12 +136,8 @@ ModelVector<rlType>::ModelVector( RevBayesCore::TypedDagNode<valueType> *n ) :
 
 
 /**
- * Subscript operator, provided for convenience. Note that we should
- * not allow the user to assign to our elements, so we need to give
- * out a copy and not a reference to the element. This makes it
- * possible to implement this as a const function returning a non-const
- * variable. The return of a copy is ensured by not specifying a reference
- * (&) on the return type.
+ * Borrow the underlying core value without constructing a Rev wrapper.
+ * The reference must not outlive the stored value or be retained across its replacement.
  */
 template <typename rlType>
 const typename rlType::valueType& ModelVector<rlType>::operator[]( size_t index ) const
@@ -406,7 +403,8 @@ RevPtr<RevVariable> ModelVector<rlType>::executeMethod( std::string const &name,
         found = true;
         
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
-        return RevPtr<RevVariable>( new RevVariable( getElement( index ) ) );
+        auto element = copyElement(index);
+        return RevPtr<RevVariable>( new RevVariable( element.release() ) );
     }
     
     return ModelObject<RevBayesCore::RbVector<typename rlType::valueType> >::executeMethod( name, args, found );
@@ -443,9 +441,9 @@ const RevLanguage::TypeSpec& ModelVector<rlType>::getClassTypeSpec(void)
 
 
 template <typename rlType>
-rlType* ModelVector<rlType>::getElement(size_t idx) const
+std::unique_ptr<RevObject> ModelVector<rlType>::copyElement(size_t idx) const
 {
-    return new rlType( this->getValue()[ idx ] );
+    return std::make_unique<rlType>( this->getValue()[ idx ] );
 }
 
 

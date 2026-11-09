@@ -105,10 +105,10 @@ const std::string& SyntaxForLoop::getIndexVarName( void ) const
 void SyntaxForLoop::getNextLoopState( void )
 {
     // Get the next value from the container
-    RevObject* elm = stateSpace->getElement( nextIndex-1 )->clone();
+    auto elm = stateSpace->copyElement( nextIndex-1 );
 
     // Set the loop variable to the next value using a control variable assignment
-    loopVariable->replaceRevObject( elm );
+    loopVariable->replaceRevObject( elm.release() );
     loopVariable->setWorkspaceVariableState( true );
 
     // Increment the element index

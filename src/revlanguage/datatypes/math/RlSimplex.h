@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <iostream>
+#include <memory>
 #include <vector>
 #include <string>
 
@@ -31,12 +32,9 @@ class TypeSpec;
     /**
      * @brief Rev simplex variable class
      *
-     * This class is derived from ModelVector<RealPos> and inherits all
-     * its indexing and type conversion functionality. The only changes
-     * we need to introduce here are to override some vector functions
-     * that are not applicable to simplices (sort, unique) and to override
-     * the two functions providing assignment or external modification
-     * abilities to the parser (findOrCreateElement, getElement).
+     * Wraps a core Simplex as a Rev container. Element copies are Probability wrappers;
+     * the underlying values can be accessed through getValue(). Composite-container
+     * assignment is disabled to preserve the simplex representation.
      */
     
     class Simplex : public ModelObject<RevBayesCore::Simplex>, public Container {
@@ -60,7 +58,7 @@ class TypeSpec;
 
         const MemberRules&                          getParameterRules(void) const;                                      //!< Get member rules (const)
         virtual const TypeSpec&                     getTypeSpec(void) const;                                            //!< Get language type of the object
-        virtual Probability*                        getElement(size_t idx) const;                                       //!< Get element variable (vector of indices)
+        std::unique_ptr<RevObject>                   copyElement(size_t idx) const override;
         double                                      isConvertibleTo( const TypeSpec& type, bool convert_by_value ) const;
         void                                        initMethods(void);
         void                                        printValue( std::ostream& o, bool user ) const;

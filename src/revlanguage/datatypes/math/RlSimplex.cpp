@@ -268,9 +268,9 @@ const TypeSpec& Simplex::getTypeSpec(void) const
 }
 
 
-Probability* Simplex::getElement(size_t idx) const
+std::unique_ptr<RevObject> Simplex::copyElement(size_t idx) const
 {
-    return new Probability( this->getValue()[ idx ] );
+    return std::make_unique<Probability>( this->getValue()[ idx ] );
 }
 
 

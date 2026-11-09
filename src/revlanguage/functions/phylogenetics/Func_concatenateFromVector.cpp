@@ -1,6 +1,7 @@
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
+#include <memory>
 #include <vector>
 
 #include "Argument.h"
@@ -49,16 +50,16 @@ RevPtr<RevVariable> Func_concatenateFromVector::execute( void )
     const ModelVector<AbstractHomologousDiscreteCharacterData>& v = objectForRevType<ModelVector<AbstractHomologousDiscreteCharacterData>>(args[0].getVariable());
     const std::string& type = valueForRevType<RlString>(args[1].getVariable());
     
-    AbstractHomologousDiscreteCharacterData* a = dynamic_cast<const AbstractHomologousDiscreteCharacterData *>( v.getElement(0) )->clone();
+    auto a = std::make_unique<AbstractHomologousDiscreteCharacterData>(v[0]);
     for (size_t i = 1; i < v.size(); ++i)
     {
-        const AbstractHomologousDiscreteCharacterData* b = dynamic_cast<const AbstractHomologousDiscreteCharacterData *>( v.getElement(i) );
+        auto b = v.copyElement(i);
         
         a->concatenate( *b, type );
         
     }
     
-    return new RevVariable( a );
+    return new RevVariable( a.release() );
 }
 
 

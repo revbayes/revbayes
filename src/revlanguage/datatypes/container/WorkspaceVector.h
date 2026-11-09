@@ -8,6 +8,7 @@
 #include "WorkspaceToCoreWrapperObject.h"
 
 #include <iostream>
+#include <memory>
 #include <vector>
 
 namespace RevLanguage {
@@ -59,7 +60,7 @@ namespace RevLanguage {
         virtual double                              isConvertibleTo(const TypeSpec& type, bool convert_by_value) const;             //!< Is this object convertible to the requested type?
 
         // Container functions provided here
-        virtual rlType*                             getElement(size_t idx) const;                                       //!< Get element variable (single index)
+        std::unique_ptr<RevObject>                  copyElement(size_t idx) const override;
 
         // WorkspaceVector functions
         void                                        printValue(std::ostream& o, bool) const;                       //!< Print value for user
@@ -223,7 +224,8 @@ RevPtr<RevVariable> WorkspaceVector<rlType>::executeMethod( std::string const &n
         found = true;
         
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
-        return RevPtr<RevVariable>( new RevVariable( getElement( index ) ) );
+        auto element = copyElement(index);
+        return RevPtr<RevVariable>( new RevVariable( element.release() ) );
     }
     else if ( name == "append" )
     {
@@ -282,13 +284,13 @@ const TypeSpec& WorkspaceVector<rlType>::getClassTypeSpec(void)
 
 
 /**
- * Get element at specified position.
+ * Clone the stored Rev wrapper at the specified position.
  */
 template <typename rlType>
-rlType* WorkspaceVector<rlType>::getElement(size_t idx) const
+std::unique_ptr<RevObject> WorkspaceVector<rlType>::copyElement(size_t idx) const
 {
     const rlType &element = this->operator[](idx);
-    return element.clone();
+    return std::unique_ptr<RevObject>(element.clone());
 }
 
 
