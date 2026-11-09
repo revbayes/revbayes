@@ -354,11 +354,9 @@ bool SyntaxStatement::isTrue( SyntaxElement* expr, const std::shared_ptr<Environ
     }
     else
     {
-        RevObject *tempObject = temp->getRevObject().convertTo( RlBoolean::getClassTypeSpec() );
-        RlBoolean* tempBool = cast_to_derived<RlBoolean*>( tempObject );
+        std::unique_ptr<RevObject> tempObject(temp->getRevObject().convertTo( RlBoolean::getClassTypeSpec() ));
+        RlBoolean* tempBool = cast_to_derived<RlBoolean*>( tempObject.get() );
         bool     retValue = tempBool->getValue();
-        
-        delete tempBool;
         
         return   retValue;
     }

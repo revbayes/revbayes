@@ -104,9 +104,8 @@ RevPtr<RevVariable> SyntaxVariableDecl::evaluateContent( const std::shared_ptr<E
                 theLength = size_t( cast_to_derived<const Natural&>( value ).getValue() );
             else if ( value.isConvertibleTo( Natural::getClassTypeSpec(), true ) )
             {
-                RevObject* convObj = value.convertTo( Natural::getClassTypeSpec() );
-                theLength = size_t( cast_to_derived<Natural*>( convObj )->getValue() );
-                delete convObj;
+                std::unique_ptr<RevObject> convObj(value.convertTo( Natural::getClassTypeSpec() ));
+                theLength = size_t( cast_to_derived<Natural*>( convObj.get() )->getValue() );
             }
             else
                 throw RbException( "Length specification does not evaluate to an object of type 'Natural'" );
