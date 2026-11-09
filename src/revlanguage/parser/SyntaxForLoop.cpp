@@ -18,10 +18,10 @@ using namespace RevLanguage;
 
 
 /** Standard constructor */
-SyntaxForLoop::SyntaxForLoop( const std::string& identifier, SyntaxElement* inExpr ) : SyntaxElement(),
+SyntaxForLoop::SyntaxForLoop( const std::string& identifier, std::unique_ptr<SyntaxElement> inExpr ) : SyntaxElement(),
     varName( identifier ),
-    inExpression( inExpr ),
-    stateSpace( NULL ),
+    inExpression( std::move(inExpr) ),
+    stateSpace( nullptr ),
     nextIndex( 0 )
 {
     if ( inExpression == NULL )
@@ -33,39 +33,30 @@ SyntaxForLoop::SyntaxForLoop( const std::string& identifier, SyntaxElement* inEx
 
 
 /** Deep copy constructor */
-SyntaxForLoop::SyntaxForLoop( const SyntaxForLoop& x ) : SyntaxElement(x)
+SyntaxForLoop::SyntaxForLoop( const SyntaxForLoop& x ) : SyntaxElement(x),
+    varName(x.varName),
+    inExpression(x.inExpression->clone()),
+    stateSpace(nullptr),
+    nextIndex(0)
 {
-    varName                     = x.varName;
-    inExpression                = x.inExpression->clone();
-    stateSpace                  = NULL;
-    nextIndex                   = 0;
 }
 
 
 /** Destructor deletes members */
-SyntaxForLoop::~SyntaxForLoop()
-{
-    delete inExpression;
-    delete stateSpace;
-}
+SyntaxForLoop::~SyntaxForLoop() = default;
 
 
 /** Assignment operator */
 SyntaxForLoop& SyntaxForLoop::operator=( const SyntaxForLoop& x )
 {
-    if ( &x != this )
+    if (&x != this)
     {
+        SyntaxForLoop replacement(x);
         SyntaxElement::operator=(x);
-
-        delete inExpression;
-        delete stateSpace;
-
-        varName                     = x.varName;
-        inExpression                = x.inExpression->clone();
-        stateSpace                  = NULL;
-        nextIndex                   = 0;
+        varName.swap(replacement.varName);
+        inExpression = std::move(replacement.inExpression);
+        finalizeLoop();
     }
-
     return *this;
 }
 
@@ -84,9 +75,11 @@ RevPtr<RevVariable> SyntaxForLoop::evaluateContent( const std::shared_ptr<Enviro
 }
 
 
-/** Finalize loop. */
+/** Release execution state while leaving the loop variable in its environment. */
 void SyntaxForLoop::finalizeLoop( void )
 {
+    stateSpace.reset();
+    loopVariable = nullptr;
     nextIndex = 0;
 }
 
@@ -134,8 +127,9 @@ void SyntaxForLoop::initializeLoop( const std::shared_ptr<Environment>& env )
     const RevObject&             theValue    = theVar->getRevObject();
 
     // Check that it is a container (the first dimension of which we will use)
-    stateSpace = dynamic_cast<Container*>( theValue.clone() );
-    if ( stateSpace == NULL )
+    std::unique_ptr<RevObject> state(theValue.clone());
+    Container* container = dynamic_cast<Container*>(state.get());
+    if ( container == nullptr )
     {
        throw RbException( "The 'in' expression does not evaluate to a container" );
     }
@@ -146,10 +140,14 @@ void SyntaxForLoop::initializeLoop( const std::shared_ptr<Environment>& env )
         env->addVariable( varName, new RevVariable( std::unique_ptr<RevObject>{} ) );
     }
     
-    // Set the local smart pointer to the loop variable
-    loopVariable = env->getVariable( varName );
-    
-    // Initialize nextValue
+    // Prepare the variable before installing the new execution state.
+    RevPtr<RevVariable> variable = env->getVariable( varName );
+
+    // Container is a separate interface. Transfer the validated clone through its virtual
+    // destructor only after initialization succeeds; failed casts retain the RevObject owner.
+    stateSpace.reset(container);
+    state.release();
+    loopVariable = variable;
     nextIndex = 1;
 }
 

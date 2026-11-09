@@ -5,6 +5,7 @@
 
 #include <iostream>
 #include <list>
+#include <memory>
 
 namespace RevLanguage {
 
@@ -39,7 +40,7 @@ namespace RevLanguage {
     class SyntaxForLoop : public SyntaxElement {
 
     public:
-        SyntaxForLoop(const std::string &identifier, SyntaxElement* inExpr);                       //!< Standard constructor
+        SyntaxForLoop(const std::string &identifier, std::unique_ptr<SyntaxElement> inExpr);                       //!< Standard constructor
         SyntaxForLoop(const SyntaxForLoop& x);                                                     //!< Copy constructor
 	    
         virtual                     ~SyntaxForLoop();                                               //!< Destructor
@@ -63,8 +64,8 @@ namespace RevLanguage {
     protected:
         
         std::string                 varName;                                                        //!< The name of the loop variable
-        SyntaxElement*              inExpression;                                                   //!< The in expression (a vector of values)
-        Container*                  stateSpace;                                                     //!< Vector result of 'in' expression
+        std::unique_ptr<SyntaxElement> inExpression;                                                   //!< The in expression (a vector of values)
+        std::unique_ptr<Container>  stateSpace;                                                     //!< Vector result of 'in' expression
         size_t                      nextIndex;                                                      //!< Next element in vector
         RevPtr<RevVariable>         loopVariable;                                                   //!< Smart pointer to the loop variable in the environment
 

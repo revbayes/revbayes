@@ -1047,7 +1047,11 @@ forStatement    :   FOR forCond stmts   {
                 }
                 ;
 
-forCond     :   '(' identifier IN expression ')'    { $$ = new SyntaxForLoop(*$2, $4); delete $2; }
+forCond     :   '(' identifier IN expression ')'    {
+                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
+                    std::unique_ptr<SyntaxElement> expression(std::exchange($4, nullptr));
+                    $$ = new SyntaxForLoop(*name, std::move(expression));
+                }
             ;
 
 whileStatement  :   WHILE cond stmts    {

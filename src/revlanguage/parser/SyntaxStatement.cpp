@@ -126,63 +126,72 @@ RevPtr<RevVariable> SyntaxStatement::evaluateContent(const std::shared_ptr<Envir
 
         // Initialize for loop. We use current environment for the loop variables (as in R)
         Signals::getSignals().clearFlags();
-        for_loop->initializeLoop( env );
-
-        // Now loop over statements inside the for loop
-        while ( for_loop->isFinished() == false )
+        try
         {
-            // Get next loop state. This will update the value of the loop variable
-            for_loop->getNextLoopState();
+            for_loop->initializeLoop( env );
 
-            for (const auto& statement : statements1)
+            // Now loop over statements inside the for loop
+            while ( for_loop->isFinished() == false )
             {
-                // Get a convenient pointer to the syntax element
-                SyntaxElement* theSyntaxElement = statement.get();
-                
-                // Execute statement
-                result = theSyntaxElement->evaluateContent( env );
+                // Get next loop state. This will update the value of the loop variable
+                for_loop->getNextLoopState();
 
-                // We do not print the result (as in R).
-                // Print result if it is not an assign expression (== NULL)
-                if ( !Signals::getSignals().isSet( Signals::RETURN ) && !theSyntaxElement->isAssignment() &&
-                     result != NULL && result->getRevObject() != RevNullObject::getInstance())
+                for (const auto& statement : statements1)
                 {
-                    std::ostringstream msg;
-                    result->getRevObject().printValue(msg,true);
-                    RBOUT( msg.str() );
+                    // Get a convenient pointer to the syntax element
+                    SyntaxElement* theSyntaxElement = statement.get();
+
+                    // Execute statement
+                    result = theSyntaxElement->evaluateContent( env );
+
+                    // We do not print the result (as in R).
+                    // Print result if it is not an assign expression (== NULL)
+                    if ( !Signals::getSignals().isSet( Signals::RETURN ) && !theSyntaxElement->isAssignment() &&
+                         result != NULL && result->getRevObject() != RevNullObject::getInstance())
+                    {
+                        std::ostringstream msg;
+                        result->getRevObject().printValue(msg,true);
+                        RBOUT( msg.str() );
+                    }
+
+                    // Catch a return signal
+                    // TODO: This appears to inappropriately discard the return value of a return statement
+                    if ( !Signals::getSignals().isSet( Signals::RETURN ) && result != NULL)
+                    {
+                        result = NULL;  // discard result
+                    }
+
+                    // Catch signal
+                    if ( !Signals::getSignals().isGood() )
+                    {
+                        break;
+                    }
+
                 }
 
-                // Catch a return signal
-                // TODO: This appears to inappropriately discard the return value of a return statement
-				if ( !Signals::getSignals().isSet( Signals::RETURN ) && result != NULL)
+                // Catch signals
+                if ( Signals::getSignals().isSet(Signals::BREAK) )
                 {
-                    result = NULL;  // discard result
+                    Signals::getSignals().clearFlags();
+                    break;
                 }
-
-                // Catch signal
-                if ( !Signals::getSignals().isGood() )
+                else if ( Signals::getSignals().isSet(Signals::CONTINUE) )
+                {
+                    Signals::getSignals().clearFlags();  // Just continue with next loop state
+                }
+                else if ( Signals::getSignals().isSet(Signals::RETURN) )
                 {
                     break;
                 }
-                
-            }
-            
-            // Catch signals
-            if ( Signals::getSignals().isSet(Signals::BREAK) )
-            {
-                Signals::getSignals().clearFlags();
-                break;
-            }
-            else if ( Signals::getSignals().isSet(Signals::CONTINUE) )
-            {
-                Signals::getSignals().clearFlags();  // Just continue with next loop state
-            }
-            else if ( Signals::getSignals().isSet(Signals::RETURN) )
-            {
-                break;
             }
         }
-        
+        catch (...)
+        {
+            // A failed initialization or body must not leave this AST's loop state active.
+            for_loop->finalizeLoop();
+            throw;
+        }
+
         // Finalize the loop (resets the forloop state for next execution round)
         for_loop->finalizeLoop();
         

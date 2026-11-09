@@ -710,9 +710,9 @@ static const yytype_int16 yyrline[] =
      937,   938,   944,   950,   951,   957,   960,   961,   962,   963,
      964,   965,   968,   969,   972,   973,   974,   975,   987,   988,
      994,  1000,  1001,  1007,  1010,  1011,  1012,  1013,  1016,  1028,
-    1033,  1040,  1043,  1050,  1053,  1060,  1063,  1066,  1067,  1073,
-    1077,  1080,  1086,  1095,  1099,  1103,  1107,  1111,  1115,  1124,
-    1128
+    1033,  1040,  1043,  1050,  1057,  1064,  1067,  1070,  1071,  1077,
+    1081,  1084,  1090,  1099,  1103,  1107,  1111,  1115,  1119,  1128,
+    1132
 };
 #endif
 
@@ -3361,123 +3361,127 @@ yyreduce:
 
   case 143: /* forCond: '(' identifier IN expression ')'  */
 #line 1050 "./grammar.y"
-                                                    { (yyval.syntaxElement) = new SyntaxForLoop(*(yyvsp[-3].string), (yyvsp[-1].syntaxElement)); delete (yyvsp[-3].string); }
-#line 3366 "./grammar.tab.c"
+                                                    {
+                    std::unique_ptr<std::string> name(std::exchange((yyvsp[-3].string), nullptr));
+                    std::unique_ptr<SyntaxElement> expression(std::exchange((yyvsp[-1].syntaxElement), nullptr));
+                    (yyval.syntaxElement) = new SyntaxForLoop(*name, std::move(expression));
+                }
+#line 3370 "./grammar.tab.c"
     break;
 
   case 144: /* whileStatement: WHILE cond stmts  */
-#line 1053 "./grammar.y"
+#line 1057 "./grammar.y"
                                         {
                     std::unique_ptr<SyntaxElement> expression(std::exchange((yyvsp[-1].syntaxElement), nullptr));
                     std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange((yyvsp[0].syntaxElementList), nullptr));
                     (yyval.syntaxElement) = new SyntaxStatement(SyntaxStatement::While, std::move(expression), std::move(*stmts));
                 }
-#line 3376 "./grammar.tab.c"
+#line 3380 "./grammar.tab.c"
     break;
 
   case 145: /* nextStatement: NEXT  */
-#line 1060 "./grammar.y"
+#line 1064 "./grammar.y"
                             { (yyval.syntaxElement) = new SyntaxStatement(SyntaxStatement::Next); }
-#line 3382 "./grammar.tab.c"
+#line 3386 "./grammar.tab.c"
     break;
 
   case 146: /* breakStatement: BREAK  */
-#line 1063 "./grammar.y"
+#line 1067 "./grammar.y"
                             { (yyval.syntaxElement) = new SyntaxStatement(SyntaxStatement::Break); }
-#line 3388 "./grammar.tab.c"
+#line 3392 "./grammar.tab.c"
     break;
 
   case 147: /* returnStatement: RETURN  */
-#line 1066 "./grammar.y"
+#line 1070 "./grammar.y"
                                         { (yyval.syntaxElement) = new SyntaxStatement(SyntaxStatement::Return); }
-#line 3394 "./grammar.tab.c"
+#line 3398 "./grammar.tab.c"
     break;
 
   case 148: /* returnStatement: RETURN expression  */
-#line 1067 "./grammar.y"
+#line 1071 "./grammar.y"
                                         {
                     std::unique_ptr<SyntaxElement> expression(std::exchange((yyvsp[0].syntaxElement), nullptr));
                     (yyval.syntaxElement) = new SyntaxStatement(SyntaxStatement::Return, std::move(expression));
                 }
-#line 3403 "./grammar.tab.c"
+#line 3407 "./grammar.tab.c"
     break;
 
   case 149: /* identifier: NAME  */
-#line 1073 "./grammar.y"
+#line 1077 "./grammar.y"
                         { (yyval.string) = new std::string((yyvsp[0].c_string)); }
-#line 3409 "./grammar.tab.c"
+#line 3413 "./grammar.tab.c"
     break;
 
   case 150: /* vector: '[' vectorList ']'  */
-#line 1077 "./grammar.y"
+#line 1081 "./grammar.y"
                                         { (yyval.argumentList) = (yyvsp[-1].argumentList); }
-#line 3415 "./grammar.tab.c"
+#line 3419 "./grammar.tab.c"
     break;
 
   case 151: /* vectorList: vectorList ',' expression  */
-#line 1080 "./grammar.y"
+#line 1084 "./grammar.y"
                                             {
                     std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange((yyvsp[-2].argumentList), nullptr));
                     std::unique_ptr<SyntaxElement> expression(std::exchange((yyvsp[0].syntaxElement), nullptr));
                     args->push_back(std::make_unique<SyntaxLabeledExpr>("", std::move(expression)));
                     (yyval.argumentList) = args.release();
                 }
-#line 3426 "./grammar.tab.c"
+#line 3430 "./grammar.tab.c"
     break;
 
   case 152: /* vectorList: expression  */
-#line 1087 "./grammar.y"
+#line 1091 "./grammar.y"
                 {
                     std::unique_ptr<SyntaxElement> expression(std::exchange((yyvsp[0].syntaxElement), nullptr));
                     auto args = std::make_unique<std::list<std::unique_ptr<SyntaxLabeledExpr>>>();
                     args->push_back(std::make_unique<SyntaxLabeledExpr>("", std::move(expression)));
                     (yyval.argumentList) = args.release();
                 }
-#line 3437 "./grammar.tab.c"
+#line 3441 "./grammar.tab.c"
     break;
 
   case 153: /* constant: FALSE  */
-#line 1096 "./grammar.y"
+#line 1100 "./grammar.y"
                 {
                     (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlBoolean>(false) );
                 }
-#line 3445 "./grammar.tab.c"
+#line 3449 "./grammar.tab.c"
     break;
 
   case 154: /* constant: TRUE  */
-#line 1100 "./grammar.y"
+#line 1104 "./grammar.y"
                 {
                     (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlBoolean>(true) );
                 }
-#line 3453 "./grammar.tab.c"
+#line 3457 "./grammar.tab.c"
     break;
 
   case 155: /* constant: RBNULL  */
-#line 1104 "./grammar.y"
+#line 1108 "./grammar.y"
                 {
                     (yyval.syntaxElement) = new SyntaxConstant( nullptr );
                 }
-#line 3461 "./grammar.tab.c"
+#line 3465 "./grammar.tab.c"
     break;
 
   case 156: /* constant: RBTAB  */
-#line 1108 "./grammar.y"
+#line 1112 "./grammar.y"
                 {
                     (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlString>("\t") );
                 }
-#line 3469 "./grammar.tab.c"
+#line 3473 "./grammar.tab.c"
     break;
 
   case 157: /* constant: RBINF  */
-#line 1112 "./grammar.y"
+#line 1116 "./grammar.y"
                 {
                     (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RealPos>( RbConstants::Double::inf ) );
                 }
-#line 3477 "./grammar.tab.c"
+#line 3481 "./grammar.tab.c"
     break;
 
   case 158: /* constant: INT  */
-#line 1116 "./grammar.y"
+#line 1120 "./grammar.y"
                 {
                     if ( (yyvsp[0].longIntValue) < 0 ) {
                         (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<Integer>((yyvsp[0].longIntValue)) );
@@ -3486,19 +3490,19 @@ yyreduce:
                         (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<Natural>((yyvsp[0].longIntValue)) );
                     }
                 }
-#line 3490 "./grammar.tab.c"
+#line 3494 "./grammar.tab.c"
     break;
 
   case 159: /* constant: STRING  */
-#line 1125 "./grammar.y"
+#line 1129 "./grammar.y"
                 {
                     (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<RlString>((yyvsp[0].c_string)) );
                 }
-#line 3498 "./grammar.tab.c"
+#line 3502 "./grammar.tab.c"
     break;
 
   case 160: /* constant: REAL  */
-#line 1129 "./grammar.y"
+#line 1133 "./grammar.y"
                 {
                     /* This code records and preserves input format of the real */
                     /*
@@ -3557,11 +3561,11 @@ yyreduce:
                         (yyval.syntaxElement) = new SyntaxConstant( std::make_unique<Real>((yyvsp[0].realValue)) );
                     }
                 }
-#line 3561 "./grammar.tab.c"
+#line 3565 "./grammar.tab.c"
     break;
 
 
-#line 3565 "./grammar.tab.c"
+#line 3569 "./grammar.tab.c"
 
       default: break;
     }
@@ -3759,7 +3763,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1189 "./grammar.y"
+#line 1193 "./grammar.y"
 
 
 
