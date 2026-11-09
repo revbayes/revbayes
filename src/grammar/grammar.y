@@ -17,7 +17,7 @@
  * @author Fredrik Ronquist and Sebastian Hoehna
  */
 
-/* The following statements go into the resulting C code */
+/* Implementation includes for the generated C++ parser. */
 
 #include "Environment.h"
 #include "Integer.h"
@@ -67,11 +67,9 @@
 
 using namespace RevLanguage;
 
-extern int yylex(void);
+
 extern char *yytext;
 
-/* The function yyerror handles errors. It is defined below. */
-int yyerror(const char *);
 std::unique_ptr<RevLanguage::SyntaxElement> xxpipe(std::unique_ptr<RevLanguage::SyntaxElement> arg, std::unique_ptr<RevLanguage::SyntaxElement> fxnCallE);
 
 /* We use the global parser to execute the syntax tree */
@@ -81,54 +79,55 @@ Parser& parser = Parser::getParser();
 #define YY_NEVER_INTERACTIVE
 %}
 
+%require "3.2"
+%skeleton "lalr1.cc"
+%define api.namespace {RevLanguage}
+%define api.parser.class {GrammarParser}
+%define api.value.type variant
+%define api.location.file none
+
 %code requires {
+#include <cstdint>
 #include <memory>
 #include <list>
+#include <string>
+#include "SyntaxElement.h"
+#include "SyntaxFunctionCall.h"
+#include "SyntaxLabeledExpr.h"
+#include "SyntaxFormal.h"
 }
 
-/* Bison needs a union of the types handled by the parser */
-%union {
-    char*                                           c_string;
-    std::string*                                    string;
-    double                                          realValue;
-    std::int64_t                                    longIntValue;
-    bool                                            boolValue;
-    RevLanguage::SyntaxElement*                     syntaxElement;
-    RevLanguage::SyntaxVariable*                    syntaxVariable;
-    RevLanguage::SyntaxFunctionCall*                syntaxFunctionCall;
-    RevLanguage::SyntaxLabeledExpr*                 syntaxLabeledExpr;
-    RevLanguage::SyntaxFormal*                      syntaxFormal;
-    std::list<std::unique_ptr<RevLanguage::SyntaxElement>>*         syntaxElementList;
-    std::list<std::unique_ptr<RevLanguage::SyntaxLabeledExpr>>*     argumentList;
-    std::list<std::unique_ptr<RevLanguage::SyntaxFormal>>*          formalList;
-};
+%code provides {
+int yylex(RevLanguage::GrammarParser::value_type* value, RevLanguage::GrammarParser::location_type* location);
+
+// Diagnostics outlive parser-stack entries, as they did with the C parser's global yylloc.
+extern RevLanguage::GrammarParser::location_type last_error_location;
+}
 
 /* Return types of the elements handled by the parser */
-%type <c_string> NAME STRING
-%type <realValue> REAL RBINF
-%type <longIntValue> INT RBNULL
-%type <boolValue> FALSE TRUE
-%type <string> RBTAB
-%type <string> identifier typeSpec optDims dimList 
-%type <syntaxElement> variable
-%type <syntaxFunctionCall> functionCall fxnCall
-%type <syntaxLabeledExpr> argument
-%type <syntaxFormal> formal
-%type <syntaxElement> constant
-%type <syntaxElement> statement expression stmt_or_expr
-%type <syntaxElement> arrowAssign tildeAssign equationAssign workspaceAssign
-%type <syntaxElement> referenceAssign
-%type <syntaxElement> additionAssign subtractionAssign multiplicationAssign divisionAssign
-%type <syntaxElement> declaration classDef memberDef
-%type <syntaxElement> functionDef procedureDef
-%type <syntaxElement> forStatement ifStatement whileStatement
-%type <syntaxElement> forCond cond returnStatement
-%type <syntaxElement> nextStatement breakStatement
-%type <syntaxElementList> elementList optElements
-%type <syntaxElementList> stmts stmtList
-%type <syntaxElementList> memberDefs
-%type <argumentList> argumentList optArguments vectorList vector
-%type <formalList> formalList optFormals
+%type <std::string> NAME STRING
+%type <double> REAL
+%type <std::int64_t> INT
+%type <std::string> identifier typeSpec optDims dimList
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> variable
+%type <std::unique_ptr<RevLanguage::SyntaxFunctionCall>> functionCall fxnCall
+%type <std::unique_ptr<RevLanguage::SyntaxLabeledExpr>> argument
+%type <std::unique_ptr<RevLanguage::SyntaxFormal>> formal
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> constant
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> statement expression stmt_or_expr
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> arrowAssign tildeAssign equationAssign workspaceAssign
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> referenceAssign
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> additionAssign subtractionAssign multiplicationAssign divisionAssign
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> declaration classDef memberDef
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> functionDef procedureDef
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> forStatement ifStatement whileStatement
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> forCond cond returnStatement
+%type <std::unique_ptr<RevLanguage::SyntaxElement>> nextStatement breakStatement
+%type <std::list<std::unique_ptr<RevLanguage::SyntaxElement>>> elementList optElements
+%type <std::list<std::unique_ptr<RevLanguage::SyntaxElement>>> stmts stmtList
+%type <std::list<std::unique_ptr<RevLanguage::SyntaxElement>>> memberDefs
+%type <std::list<std::unique_ptr<RevLanguage::SyntaxLabeledExpr>>> argumentList optArguments vectorList vector
+%type <std::list<std::unique_ptr<RevLanguage::SyntaxFormal>>> formalList optFormals
 
 /* Tokens returned by the lexer and handled by the parser */
 %token REAL INT NAME STRING RBNULL RBTAB FALSE TRUE RBINF
@@ -143,22 +142,6 @@ Parser& parser = Parser::getParser();
 %token PIPE
 %token PIPE_PLACEHOLDER
 %token END_OF_INPUT
-
-/* Destructors */
-%destructor { delete $$; } elementList optElements stmts stmtList memberDefs
-%destructor { delete $$; } argumentList optArguments vectorList vector
-%destructor { delete $$; } formalList optFormals
-%destructor { delete ($$); } identifier typeSpec optDims dimList 
-%destructor { delete ($$); } variable functionCall fxnCall argument formal constant
-%destructor { delete ($$); } statement expression stmt_or_expr 
-%destructor { delete ($$); } arrowAssign tildeAssign equationAssign workspaceAssign
-%destructor { delete ($$); } referenceAssign
-%destructor { delete ($$); } additionAssign subtractionAssign multiplicationAssign divisionAssign
-%destructor { delete ($$); } declaration classDef memberDef 
-%destructor { delete ($$); } functionDef procedureDef 
-%destructor { delete ($$); } forStatement ifStatement whileStatement 
-%destructor { delete ($$); } forCond cond returnStatement
-%destructor { delete ($$); } nextStatement breakStatement
 
 /* Use location tracking */
 %locations
@@ -244,6 +227,8 @@ Parser& parser = Parser::getParser();
  * documentation at http://revbayes.net.
  */
 
+/* Direct returns preserve execution status codes. Remaining semantic values are destroyed
+ * when the script's parser starts its next parse or is destroyed; completed roots move out. */
 prog    :       END_OF_INPUT
                 {
 #ifdef DEBUG_BISON_FLEX
@@ -263,77 +248,63 @@ prog    :       END_OF_INPUT
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute statement or expression\n");
 #endif
-                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
-                    return parser.execute(std::move(root), executionEnvironment);
+                    return parser.execute(std::move($1), executionEnvironment);
                 }
         |       stmt_or_expr ';'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute statement or expression\n");
 #endif
-                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
-                    return parser.execute(std::move(root), executionEnvironment);
+                    return parser.execute(std::move($1), executionEnvironment);
                 }
         |       declaration '\n'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute declaration\n");
 #endif
-                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
-                    return parser.execute(std::move(root), executionEnvironment);
+                    return parser.execute(std::move($1), executionEnvironment);
                 }
         |       declaration ';'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to execute declaration\n");
 #endif
-                    std::unique_ptr<SyntaxElement> root(std::exchange($1, nullptr));
-                    return parser.execute(std::move(root), executionEnvironment);
+                    return parser.execute(std::move($1), executionEnvironment);
                 }
         |       '?' identifier '\n'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to get help for symbol\n");
 #endif
-                    int rv =  parser.help(*$2);
-                    delete $2;
-                    return rv;
+                    return parser.help($2);
                 }
         |       '?' identifier ';'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to get help for symbol\n");
 #endif
-                    int rv =  parser.help(*$2);
-                    delete $2;
-                    return rv;
+                    return parser.help($2);
                 }
         |       '?' identifier '.' identifier '\n'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to get help for symbol\n");
 #endif
-                    int rv =  parser.help(*$2, *$4);
-                    delete $2;
-                    delete $4;
-                    return rv;
+                    return parser.help($2, $4);
                 }
         |       '?' identifier '.' identifier ';'
                 {
 #ifdef DEBUG_BISON_FLEX
-                printf("Bison trying to get help for symbol\n");
+                    printf("Bison trying to get help for symbol\n");
 #endif
-                int rv =  parser.help(*$2, *$4);
-                delete $2;
-                delete $4;
-                return rv;
+                    return parser.help($2, $4);
                 }
         |       '?' functionCall '\n'
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to get help for function call\n");
 #endif
-                    std::unique_ptr<SyntaxFunctionCall> root(std::exchange($2, nullptr));
+                    auto root = std::move($2);
                     return parser.help(root.get());
                 }
         |       '?' functionCall ';'
@@ -341,305 +312,188 @@ prog    :       END_OF_INPUT
 #ifdef DEBUG_BISON_FLEX
                     printf("Bison trying to get help for function call\n");
 #endif
-                    std::unique_ptr<SyntaxFunctionCall> root(std::exchange($2, nullptr));
+                    auto root = std::move($2);
                     return parser.help(root.get());
                 }
         |       error '\n'
                 {
 #ifdef DEBUG_BISON_FLEX
-                    printf("Bison error when reading line %d position %d to line %d position %d\n", @$.first_line, @$.first_column, @$.last_line, @$.last_column);
+                    printf("Bison error when reading line %d position %d to line %d position %d\n", @$.begin.line, @$.begin.column, @$.end.line, (@$.end.column - 1));
 #endif
                     YYABORT;
                 }
         |       error ';'
                 {
 #ifdef DEBUG_BISON_FLEX
-                    printf("Bison error when reading line %d position %d to line %d position %d\n", @$.first_line, @$.first_column, @$.last_line, @$.last_column);
+                    printf("Bison error when reading line %d position %d to line %d position %d\n", @$.begin.line, @$.begin.column, @$.end.line, (@$.end.column - 1));
 #endif
                     YYABORT;
                 }
         ;
 
-expression  :   constant                    { $$ = $1; }
-            |   PIPE_PLACEHOLDER            { $$ = new SyntaxPipePlaceholder(); }
+expression  :   constant                    { $$ = std::move($1); }
+            |   PIPE_PLACEHOLDER            { $$ = std::make_unique<SyntaxPipePlaceholder>(); }
 
-            |   vector                      {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($1, nullptr));
-                    $$ = new SyntaxFunctionCall("v", std::move(*args));
-                }
+            |   vector                      { $$ = std::make_unique<SyntaxFunctionCall>("v", std::move($1)); }
 
-            |   '(' expression ')'          { $$ = $2; }
+            |   '(' expression ')'          { $$ = std::move($2); }
 
-            /* Transfer children out of parser slots before allocating their parent.
-             * Local owners release them if construction throws. */
+            /* Semantic values own their children; moves transfer them to the parent.
+             * Untransferred children are destroyed with their parser-stack entries. */
             |   '-' expression %prec UMINUS
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
-                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UMinus, std::move(child));
-                }
+                { $$ = std::make_unique<SyntaxUnaryExpr>(SyntaxUnaryExpr::UMinus, std::move($2)); }
             |   '+' expression %prec UPLUS
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
-                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UPlus, std::move(child));
-                }
+                { $$ = std::make_unique<SyntaxUnaryExpr>(SyntaxUnaryExpr::UPlus, std::move($2)); }
             |   '!' expression %prec UNOT
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
-                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UNot, std::move(child));
-                }
+                { $$ = std::make_unique<SyntaxUnaryExpr>(SyntaxUnaryExpr::UNot, std::move($2)); }
             |   AND expression %prec UAND
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
-                    $$ = new SyntaxUnaryExpr(SyntaxUnaryExpr::UAnd, std::move(child));
-                }
+                { $$ = std::make_unique<SyntaxUnaryExpr>(SyntaxUnaryExpr::UAnd, std::move($2)); }
 
             |   DECREMENT variable
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
-                    $$ = new SyntaxDecrement(std::move(child), false);
-                }
+                { $$ = std::make_unique<SyntaxDecrement>(std::move($2), false); }
             |   variable DECREMENT
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($1, nullptr));
-                    $$ = new SyntaxDecrement(std::move(child), true);
-                }
+                { $$ = std::make_unique<SyntaxDecrement>(std::move($1), true); }
             |   INCREMENT variable
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($2, nullptr));
-                    $$ = new SyntaxIncrement(std::move(child), false);
-                }
+                { $$ = std::make_unique<SyntaxIncrement>(std::move($2), false); }
             |   variable INCREMENT
-                {
-                    std::unique_ptr<SyntaxElement> child(std::exchange($1, nullptr));
-                    $$ = new SyntaxIncrement(std::move(child), true);
-                }
+                { $$ = std::make_unique<SyntaxIncrement>(std::move($1), true); }
 
             |   expression ':' expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Range, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Range, std::move($1), std::move($3)); }
 
             |   expression '+' expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Add, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Add, std::move($1), std::move($3)); }
             |   expression '-' expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Sub, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Sub, std::move($1), std::move($3)); }
             |   expression '*' expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Mul, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Mul, std::move($1), std::move($3)); }
             |   expression '/' expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Div, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Div, std::move($1), std::move($3)); }
             |   expression '^' expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Exp, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Exp, std::move($1), std::move($3)); }
             |   expression '%' expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Mod, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Mod, std::move($1), std::move($3)); }
 
             |   expression LT expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Lt, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Lt, std::move($1), std::move($3)); }
             |   expression LE expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Le, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Le, std::move($1), std::move($3)); }
             |   expression EQ expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Eq, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Eq, std::move($1), std::move($3)); }
             |   expression NE expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Ne, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Ne, std::move($1), std::move($3)); }
             |   expression GE expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Ge, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Ge, std::move($1), std::move($3)); }
             |   expression GT expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Gt, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Gt, std::move($1), std::move($3)); }
 
             |   expression AND expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::And, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::And, std::move($1), std::move($3)); }
             |   expression OR expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Or, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Or, std::move($1), std::move($3)); }
             |   expression AND2 expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::And2, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::And2, std::move($1), std::move($3)); }
             |   expression OR2 expression
-                {
-                    std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                    $$ = new SyntaxBinaryExpr(SyntaxBinaryExpr::Or2, std::move(lhs), std::move(rhs));
-                }
+                { $$ = std::make_unique<SyntaxBinaryExpr>(SyntaxBinaryExpr::Or2, std::move($1), std::move($3)); }
 
-            |   expression PIPE expression  {
-                    std::unique_ptr<SyntaxElement> arg(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> call(std::exchange($3, nullptr));
-                    $$ = xxpipe(std::move(arg), std::move(call)).release();
-                }
+            |   expression PIPE expression  { $$ = xxpipe(std::move($1), std::move($3)); }
 
-            |   arrowAssign                 { $$ = $1; }
-            |   equationAssign              { $$ = $1; }
-            |   tildeAssign                 { $$ = $1; }
-            |   workspaceAssign             { $$ = $1; }
-            |   referenceAssign             { $$ = $1; }
+            |   arrowAssign                 { $$ = std::move($1); }
+            |   equationAssign              { $$ = std::move($1); }
+            |   tildeAssign                 { $$ = std::move($1); }
+            |   workspaceAssign             { $$ = std::move($1); }
+            |   referenceAssign             { $$ = std::move($1); }
 
-            |   additionAssign              { $$ = $1; }
-            |   subtractionAssign           { $$ = $1; }
-            |   multiplicationAssign        { $$ = $1; }
-            |   divisionAssign              { $$ = $1; }
+            |   additionAssign              { $$ = std::move($1); }
+            |   subtractionAssign           { $$ = std::move($1); }
+            |   multiplicationAssign        { $$ = std::move($1); }
+            |   divisionAssign              { $$ = std::move($1); }
 
-            |   functionCall                { $$ = $1; }
+            |   functionCall                { $$ = std::move($1); }
 
-            |   variable                    { $$ = $1; }
+            |   variable                    { $$ = std::move($1); }
 
             ;
 
 arrowAssign     :   expression ARROW_ASSIGN expression
-                    { 
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting arrow assignment (ARROW_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting arrow assignment (ARROW_ASSIGN) in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                        $$ = new SyntaxConstantAssignment(std::move(lhs), std::move(rhs));
-                    }
+                    $$ = std::make_unique<SyntaxConstantAssignment>(std::move($1), std::move($3));
+                }
                 ;
 
 tildeAssign     :   expression TILDE_ASSIGN expression
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting tilde assignment (TILDE_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting tilde assignment (TILDE_ASSIGN) in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                        $$ = new SyntaxStochasticAssignment(std::move(lhs), std::move(rhs));
-                    }
+                    $$ = std::make_unique<SyntaxStochasticAssignment>(std::move($1), std::move($3));
+                }
                 ;
 
 equationAssign  :   expression EQUATION_ASSIGN expression
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting equation assignment (EQUATION_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting equation assignment (EQUATION_ASSIGN) in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                        $$ = new SyntaxDeterministicAssignment(std::move(lhs), std::move(rhs)); 
-                    }
+                    $$ = std::make_unique<SyntaxDeterministicAssignment>(std::move($1), std::move($3));
+                }
                 ;
 
 workspaceAssign :   expression EQUAL expression
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting workspace assignment (WORKSPACE_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting workspace assignment (WORKSPACE_ASSIGN) in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                        $$ = new SyntaxWorkspaceVariableAssignment(std::move(lhs), std::move(rhs));
-                    }
+                    $$ = std::make_unique<SyntaxWorkspaceVariableAssignment>(std::move($1), std::move($3));
+                }
                 ;
 
 referenceAssign :   expression REFERENCE_ASSIGN expression
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting reference assignment (REFERENCE_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting reference assignment (REFERENCE_ASSIGN) in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                        $$ = new SyntaxReferenceAssignment(std::move(lhs), std::move(rhs));
-                    }
+                    $$ = std::make_unique<SyntaxReferenceAssignment>(std::move($1), std::move($3));
+                }
                 ;
 
 additionAssign  :   expression ADDITION_ASSIGN expression
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting addition assignment (ADDITION_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting addition assignment (ADDITION_ASSIGN) in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                        $$ = new SyntaxAdditionAssignment(std::move(lhs), std::move(rhs)); 
-                    }
+                    $$ = std::make_unique<SyntaxAdditionAssignment>(std::move($1), std::move($3));
+                }
                 ;
 
 subtractionAssign   :   expression SUBTRACTION_ASSIGN expression
-                        {
+                {
 #ifdef DEBUG_BISON_FLEX
-                            printf("Parser inserting subtraction assignment (SUBTRACTION_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting subtraction assignment (SUBTRACTION_ASSIGN) in syntax tree\n");
 #endif
-                            std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                            std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                            $$ = new SyntaxSubtractionAssignment(std::move(lhs), std::move(rhs)); 
-                        }
+                    $$ = std::make_unique<SyntaxSubtractionAssignment>(std::move($1), std::move($3));
+                }
                     ;
 
 multiplicationAssign    :   expression MULTIPLICATION_ASSIGN expression
-                            {
+                {
 #ifdef DEBUG_BISON_FLEX
-                                printf("Parser inserting multiplication assignment (MULTIPLICATION_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting multiplication assignment (MULTIPLICATION_ASSIGN) in syntax tree\n");
 #endif
-                                std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                                std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                                $$ = new SyntaxMultiplicationAssignment(std::move(lhs), std::move(rhs)); 
-                            }
+                    $$ = std::make_unique<SyntaxMultiplicationAssignment>(std::move($1), std::move($3));
+                }
                         ;
 
 divisionAssign  :   expression DIVISION_ASSIGN expression
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting division assignment (DIVISION_ASSIGN) in syntax tree\n");
+                    printf("Parser inserting division assignment (DIVISION_ASSIGN) in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> lhs(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxElement> rhs(std::exchange($3, nullptr));
-                        $$ = new SyntaxDivisionAssignment(std::move(lhs), std::move(rhs)); 
-                    }
+                    $$ = std::make_unique<SyntaxDivisionAssignment>(std::move($1), std::move($3));
+                }
                 ;
 
 variable    :   identifier optElements
@@ -647,133 +501,92 @@ variable    :   identifier optElements
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting variable (NAMED_VAR) in syntax tree\n");
 #endif
-                    std::unique_ptr<std::string> name(std::exchange($1, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($2, nullptr));
-                    std::unique_ptr<SyntaxElement> variable = std::make_unique<SyntaxVariable>(*name);
-                    for (auto& index : *indices)
+                    std::unique_ptr<SyntaxElement> variable = std::make_unique<SyntaxVariable>($1);
+                    for (auto& index : $2)
                         variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
-                    $$ = variable.release();
+                    $$ = std::move(variable);
                 }
             |   fxnCall elementList
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting variable (FUNCTION_VAR) in syntax tree\n");
 #endif
-                    std::unique_ptr<SyntaxElement> variable(std::exchange($1, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($2, nullptr));
-                    for (auto& index : *indices)
+                    std::unique_ptr<SyntaxElement> variable = std::move($1);
+                    for (auto& index : $2)
                         variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
-                    $$ = variable.release();
+                    $$ = std::move(variable);
                 }
             |   '(' expression ')' elementList
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting variable (EXPRESSION_VAR) in syntax tree\n");
 #endif
-                    std::unique_ptr<SyntaxElement> variable(std::exchange($2, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($4, nullptr));
-                    for (auto& index : *indices)
+                    std::unique_ptr<SyntaxElement> variable = std::move($2);
+                    for (auto& index : $4)
                         variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
-                    $$ = variable.release();
+                    $$ = std::move(variable);
                 }
             |   variable '.' fxnCall elementList
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting member variable (FUNCTION_VAR) in syntax tree\n");
 #endif
-                    std::unique_ptr<SyntaxElement> receiver(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxFunctionCall> call(std::exchange($3, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> indices(std::exchange($4, nullptr));
-                    call->setBaseVariable(std::move(receiver));
-                    std::unique_ptr<SyntaxElement> variable = std::move(call);
-                    for (auto& index : *indices)
+                    $3->setBaseVariable(std::move($1));
+                    std::unique_ptr<SyntaxElement> variable = std::move($3);
+                    for (auto& index : $4)
                         variable = std::make_unique<SyntaxIndexOperation>(std::move(variable), std::move(index));
-                    $$ = variable.release();
+                    $$ = std::move(variable);
                 }
             |   PIPE_PLACEHOLDER
-                {
-                    $$ = new SyntaxPipePlaceholder;
-                }
+                { $$ = std::make_unique<SyntaxPipePlaceholder>(); }
             ;
 
-optElements :   /* empty */                     { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
-            |   elementList                     { $$ = $1; }
+optElements :   /* empty */                     { $$ = std::list<std::unique_ptr<SyntaxElement>>(); }
+            |   elementList                     { $$ = std::move($1); }
             ;
 
-elementList :   '[' expression ']'              {
-                    std::unique_ptr<SyntaxElement> element(std::exchange($2, nullptr));
-                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-            |   '[' ']'                         { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
-            |   elementList '[' expression ']'  {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-            |   elementList '[' ']'             {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
-                    elements->push_back(nullptr);
-                    $$ = elements.release();
-                }
+elementList :   '[' expression ']'              { $$.push_back(std::move($2)); }
+            |   '[' ']'                         { $$ = std::list<std::unique_ptr<SyntaxElement>>(); }
+            |   elementList '[' expression ']'  { $1.push_back(std::move($3)); $$ = std::move($1); }
+            |   elementList '[' ']'             { $1.push_back(nullptr); $$ = std::move($1); }
             ;
 
 fxnCall     :   identifier '(' optArguments ')'
-                {
-                    std::unique_ptr<std::string> name(std::exchange($1, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($3, nullptr));
-                    $$ = new SyntaxFunctionCall(*name, std::move(*args));
-                }
+                { $$ = std::make_unique<SyntaxFunctionCall>($1, std::move($3)); }
             ;
 
 functionCall    :   fxnCall
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting function call in syntax tree\n");
+                    printf("Parser inserting function call in syntax tree\n");
 #endif
-                        $$ = $1;
-                    }
+                    $$ = std::move($1);
+                }
                 |   variable '.' fxnCall
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting member call in syntax tree\n");
+                    printf("Parser inserting member call in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> receiver(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxFunctionCall> call(std::exchange($3, nullptr));
-                        call->setBaseVariable(std::move(receiver));
-                        $$ = call.release();
-                    }
+                    $3->setBaseVariable(std::move($1));
+                    $$ = std::move($3);
+                }
                 |   functionCall '.' fxnCall
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting member call in syntax tree\n");
+                    printf("Parser inserting member call in syntax tree\n");
 #endif
-                        std::unique_ptr<SyntaxElement> receiver(std::exchange($1, nullptr));
-                        std::unique_ptr<SyntaxFunctionCall> call(std::exchange($3, nullptr));
-                        call->setBaseVariable(std::move(receiver));
-                        $$ = call.release();
-                    }
+                    $3->setBaseVariable(std::move($1));
+                    $$ = std::move($3);
+                }
                 ;
 
 
-optArguments    :   /* empty */             { $$ = new std::list<std::unique_ptr<SyntaxLabeledExpr>>(); }
-                |   argumentList            { $$ = $1; }
+optArguments    :   /* empty */             { $$ = std::list<std::unique_ptr<SyntaxLabeledExpr>>(); }
+                |   argumentList            { $$ = std::move($1); }
                 ;
 
-argumentList    :   argument                    {
-                    std::unique_ptr<SyntaxLabeledExpr> argument(std::exchange($1, nullptr));
-                    auto args = std::make_unique<std::list<std::unique_ptr<SyntaxLabeledExpr>>>();
-                    args->push_back(std::move(argument));
-                    $$ = args.release();
-                }
-                |   argumentList ',' argument   {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxLabeledExpr> argument(std::exchange($3, nullptr));
-                    args->push_back(std::move(argument));
-                    $$ = args.release();
-                }
+argumentList    :   argument                    { $$.push_back(std::move($1)); }
+                |   argumentList ',' argument   { $1.push_back(std::move($3)); $$ = std::move($1); }
                 ;
 
 argument   :    expression
@@ -781,17 +594,14 @@ argument   :    expression
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting unlabeled argument in syntax tree\n");
 #endif
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($1, nullptr));
-                    $$ = new SyntaxLabeledExpr("", std::move(expression));
+                    $$ = std::make_unique<SyntaxLabeledExpr>("", std::move($1));
                 }
             |   identifier EQUAL expression
-                { 
+                {
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting labeled argument in syntax tree\n");
 #endif
-                    std::unique_ptr<std::string> label(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($3, nullptr));
-                    $$ = new SyntaxLabeledExpr(*label, std::move(expression));
+                    $$ = std::make_unique<SyntaxLabeledExpr>($1, std::move($3));
                 }
             ;
 
@@ -800,10 +610,7 @@ functionDef :   FUNCTION identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting function definition in syntax tree\n");
 #endif
-                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($4, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($6, nullptr));
-                    $$ = new SyntaxFunctionDef("", *name, std::move(*formals), std::move(*stmts));
+                    $$ = std::make_unique<SyntaxFunctionDef>("", $2, std::move($4), std::move($6));
                 }
  
             |   FUNCTION identifier optDims identifier '(' optFormals ')' stmts
@@ -811,13 +618,8 @@ functionDef :   FUNCTION identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting typed function definition in syntax tree\n");
 #endif
-                    std::unique_ptr<std::string> type(std::exchange($2, nullptr));
-                    std::unique_ptr<std::string> dims(std::exchange($3, nullptr));
-                    std::unique_ptr<std::string> name(std::exchange($4, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($6, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($8, nullptr));
-                    type->append(*dims);
-                    $$ = new SyntaxFunctionDef(*type, *name, std::move(*formals), std::move(*stmts));
+                    $2.append($3);
+                    $$ = std::make_unique<SyntaxFunctionDef>($2, $4, std::move($6), std::move($8));
                 }
             ;
 
@@ -826,10 +628,7 @@ procedureDef :   PROCEDURE identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting procedure definition in syntax tree\n");
 #endif
-                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($4, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($6, nullptr));
-                    $$ = new SyntaxFunctionDef("", *name, std::move(*formals), std::move(*stmts), true);
+                    $$ = std::make_unique<SyntaxFunctionDef>("", $2, std::move($4), std::move($6), true);
                 }
  
             |   PROCEDURE identifier optDims identifier '(' optFormals ')' stmts
@@ -837,32 +636,17 @@ procedureDef :   PROCEDURE identifier '(' optFormals ')' stmts
 #ifdef DEBUG_BISON_FLEX
                     printf("Parser inserting typed procedure definition in syntax tree\n");
 #endif
-                    std::unique_ptr<std::string> type(std::exchange($2, nullptr));
-                    std::unique_ptr<std::string> dims(std::exchange($3, nullptr));
-                    std::unique_ptr<std::string> name(std::exchange($4, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> formals(std::exchange($6, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($8, nullptr));
-                    type->append(*dims);
-                    $$ = new SyntaxFunctionDef(*type, *name, std::move(*formals), std::move(*stmts), true);
+                    $2.append($3);
+                    $$ = std::make_unique<SyntaxFunctionDef>($2, $4, std::move($6), std::move($8), true);
                 }
             ;
 
-optFormals  :   /* empty */             { $$ = new std::list<std::unique_ptr<SyntaxFormal>>(); }
-            |   formalList              { $$ = $1; }
+optFormals  :   /* empty */             { $$ = std::list<std::unique_ptr<SyntaxFormal>>(); }
+            |   formalList              { $$ = std::move($1); }
             ;
 
-formalList  :   formal                  {
-                    std::unique_ptr<SyntaxFormal> element(std::exchange($1, nullptr));
-                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxFormal>>>();
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-            |   formalList ',' formal   {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxFormal>>> elements(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxFormal> element(std::exchange($3, nullptr));
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
+formalList  :   formal                  { $$.push_back(std::move($1)); }
+            |   formalList ',' formal   { $1.push_back(std::move($3)); $$ = std::move($1); }
             ;
 
 formal      :   identifier
@@ -870,259 +654,164 @@ formal      :   identifier
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting labeled formal argument without default in syntax tree\n");
 #endif
-                    $$ = new SyntaxFormal(*$1, nullptr );
-                    delete $1;
+                    $$ = std::make_unique<SyntaxFormal>($1, nullptr );
                 }
             |   identifier EQUAL expression
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting labeled formal argument with default in syntax tree\n");
 #endif
-                    std::unique_ptr<SyntaxElement> default_value(std::exchange($3, nullptr));
-                    $$ = new SyntaxFormal(*$1, std::move(default_value));
-                    delete $1;
+                    $$ = std::make_unique<SyntaxFormal>($1, std::move($3));
                 }
             |   typeSpec identifier
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting typed labeled formal argument without default in syntax tree\n");
 #endif
-                    $$ = new SyntaxFormal(*$1, *$2, nullptr);
-                    delete $1;
-                    delete $2;
+                    $$ = std::make_unique<SyntaxFormal>($1, $2, nullptr);
                 }
             |   typeSpec identifier EQUAL expression
                 {
 #ifdef DEBUG_BISON_FLEX
                     printf("Inserting typed labeled formal argument with default in syntax tree\n");
 #endif
-                    std::unique_ptr<SyntaxElement> default_value(std::exchange($4, nullptr));
-                    $$ = new SyntaxFormal(*$1, *$2, std::move(default_value));
-                    delete $1;
-                    delete $2;
+                    $$ = std::make_unique<SyntaxFormal>($1, $2, std::move($4));
                 }
             ;
 
-typeSpec    :   identifier optDims                      { $1->append(*($2)); delete $2; $$ = $1; }
-            |   MOD_CONST identifier optDims            { $2->append(*($3)); $2->insert(0, "const ");           delete $3; $$ = $2; }
-            |   MOD_DYNAMIC identifier optDims          { $2->append(*($3)); $2->insert(0, "dynamic ");         delete $3; $$ = $2; }
-            |   MOD_STOCHASTIC identifier optDims       { $2->append(*($3)); $2->insert(0, "stochastic ");      delete $3; $$ = $2; }
-            |   MOD_DETERMINISTIC identifier optDims    { $2->append(*($3)); $2->insert(0, "deterministic ");   delete $3; $$ = $2; }
+typeSpec    :   identifier optDims                      { $1.append($2); $$ = std::move($1); }
+            |   MOD_CONST identifier optDims            { $2.append($3); $2.insert(0, "const "); $$ = std::move($2); }
+            |   MOD_DYNAMIC identifier optDims          { $2.append($3); $2.insert(0, "dynamic "); $$ = std::move($2); }
+            |   MOD_STOCHASTIC identifier optDims       { $2.append($3); $2.insert(0, "stochastic "); $$ = std::move($2); }
+            |   MOD_DETERMINISTIC identifier optDims    { $2.append($3); $2.insert(0, "deterministic "); $$ = std::move($2); }
             ;
 
-optDims     :   /* empty */                 { $$ = new std::string(""); }
-            |   dimList                     { $$ = $1; }
+optDims     :   /* empty */                 { $$ = std::string(""); }
+            |   dimList                     { $$ = std::move($1); }
             ;
 
-dimList     :   '[' ']'                     { $$ = new std::string("[]"); }
-            |   dimList '[' ']'             { $1->append("[]"); $$ = $1; }
+dimList     :   '[' ']'                     { $$ = std::string("[]"); }
+            |   dimList '[' ']'             { $1.append("[]"); $$ = std::move($1); }
             ;
 
-stmts       :   '{' stmtList '}'                { $$ = $2; }
+stmts       :   '{' stmtList '}'                { $$ = std::move($2); }
             |   stmt_or_expr
-                {
-                    std::unique_ptr<SyntaxElement> statement(std::exchange($1, nullptr));
-                    auto stmts = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
-                    stmts->push_back(std::move(statement));
-                    $$ = stmts.release();
-                }
+                { $$.push_back(std::move($1)); }
             ;
 
-stmtList    :   /* empty */                 { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
-            |   stmt_or_expr                {
-                    std::unique_ptr<SyntaxElement> element(std::exchange($1, nullptr));
-                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-            |   stmtList ';' stmt_or_expr   {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-            |   stmtList ';'                { $$ = $1; }
-            |   stmtList '\n' stmt_or_expr  {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-            |   stmtList '\n'               { $$ = $1; }
+stmtList    :   /* empty */                 { $$ = std::list<std::unique_ptr<SyntaxElement>>(); }
+            |   stmt_or_expr                { $$.push_back(std::move($1)); }
+            |   stmtList ';' stmt_or_expr   { $1.push_back(std::move($3)); $$ = std::move($1); }
+            |   stmtList ';'                { $$ = std::move($1); }
+            |   stmtList '\n' stmt_or_expr  { $1.push_back(std::move($3)); $$ = std::move($1); }
+            |   stmtList '\n'               { $$ = std::move($1); }
             ;
 
-statement   :   ifStatement             { $$ = $1; }
-            |   forStatement            { $$ = $1; }
-            |   whileStatement          { $$ = $1; }
-            |   nextStatement           { $$ = $1; }
-            |   breakStatement          { $$ = $1; }
-            |   returnStatement         { $$ = $1; }
+statement   :   ifStatement             { $$ = std::move($1); }
+            |   forStatement            { $$ = std::move($1); }
+            |   whileStatement          { $$ = std::move($1); }
+            |   nextStatement           { $$ = std::move($1); }
+            |   breakStatement          { $$ = std::move($1); }
+            |   returnStatement         { $$ = std::move($1); }
             ;
 
-stmt_or_expr    :   statement           { $$ = $1; }
-                |   expression          { $$ = $1; }
+stmt_or_expr    :   statement           { $$ = std::move($1); }
+                |   expression          { $$ = std::move($1); }
                 ;
 
-declaration     :   classDef            { $$ = $1; }
-                |   functionDef         { $$ = $1; }
-                |   procedureDef        { $$ = $1; }
+declaration     :   classDef            { $$ = std::move($1); }
+                |   functionDef         { $$ = std::move($1); }
+                |   procedureDef        { $$ = std::move($1); }
                 |   identifier optElements identifier
-                    {
+                {
 #ifdef DEBUG_BISON_FLEX
-                        printf("Parser inserting variable declaration in syntax tree\n");
+                    printf("Parser inserting variable declaration in syntax tree\n");
 #endif
-                        std::unique_ptr<std::string> type(std::exchange($1, nullptr));
-                        std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> lengths(std::exchange($2, nullptr));
-                        std::unique_ptr<std::string> name(std::exchange($3, nullptr));
-                        $$ = new SyntaxVariableDecl(*type, std::move(*lengths), *name);
-                    }
+                    $$ = std::make_unique<SyntaxVariableDecl>($1, std::move($2), $3);
+                }
                 ;
 
-memberDefs      :   /* empty */                 { $$ = new std::list<std::unique_ptr<SyntaxElement>>(); }
-                |   memberDef                   {
-                    std::unique_ptr<SyntaxElement> element(std::exchange($1, nullptr));
-                    auto elements = std::make_unique<std::list<std::unique_ptr<SyntaxElement>>>();
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-                |   memberDefs ';' memberDef    {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-                |   memberDefs ';'              { $$ = $1; }
-                |   memberDefs '\n' memberDef   {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> elements(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> element(std::exchange($3, nullptr));
-                    elements->push_back(std::move(element));
-                    $$ = elements.release();
-                }
-                |   memberDefs '\n'             { $$ = $1; }
+memberDefs      :   /* empty */                 { $$ = std::list<std::unique_ptr<SyntaxElement>>(); }
+                |   memberDef                   { $$.push_back(std::move($1)); }
+                |   memberDefs ';' memberDef    { $1.push_back(std::move($3)); $$ = std::move($1); }
+                |   memberDefs ';'              { $$ = std::move($1); }
+                |   memberDefs '\n' memberDef   { $1.push_back(std::move($3)); $$ = std::move($1); }
+                |   memberDefs '\n'             { $$ = std::move($1); }
                 ;
 
-memberDef   :   formal              { $$ = $1; }
-            |   PROTECTED formal    { $2->setIsProtected(); $$ = $2; }
-            |   functionDef         { $$ = $1; }
-            |   procedureDef        { $$ = $1; }
+memberDef   :   formal              { $$ = std::move($1); }
+            |   PROTECTED formal    { $2->setIsProtected(); $$ = std::move($2); }
+            |   functionDef         { $$ = std::move($1); }
+            |   procedureDef        { $$ = std::move($1); }
             ;
 
 classDef    :   CLASS identifier ':' identifier '{' memberDefs '}'
                 {
 #ifdef DEBUG_BISON_FLEX
-                printf("Parser inserting class definition (CLASS_DEF) in syntax tree\n");
+                    printf("Parser inserting class definition (CLASS_DEF) in syntax tree\n");
 #endif
-                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
-                    std::unique_ptr<std::string> base(std::exchange($4, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> definitions(std::exchange($6, nullptr));
-                    $$ = new SyntaxClassDef(*name, *base, std::move(*definitions));
+                    $$ = std::make_unique<SyntaxClassDef>($2, $4, std::move($6));
                 }
             ;
 
-ifStatement :   IF cond stmts               {
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
-                    $$ = new SyntaxStatement(SyntaxStatement::If, std::move(expression), std::move(*stmts));
-                }
-            |   IF cond stmts ELSE stmts    {
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> else_stmts(std::exchange($5, nullptr));
-                    $$ = new SyntaxStatement(SyntaxStatement::IfElse, std::move(expression), std::move(*stmts), std::move(*else_stmts));
-                }
+ifStatement :   IF cond stmts               { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::If, std::move($2), std::move($3)); }
+            |   IF cond stmts ELSE stmts    { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::IfElse, std::move($2), std::move($3), std::move($5)); }
 
-cond    :   '(' expression ')'    { $$ = $2; }
+cond    :   '(' expression ')'    { $$ = std::move($2); }
         ;
 
-forStatement    :   FOR forCond stmts   {
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
-                    $$ = new SyntaxStatement(SyntaxStatement::For, std::move(expression), std::move(*stmts));
-                }
+forStatement    :   FOR forCond stmts   { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::For, std::move($2), std::move($3)); }
                 ;
 
-forCond     :   '(' identifier IN expression ')'    {
-                    std::unique_ptr<std::string> name(std::exchange($2, nullptr));
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($4, nullptr));
-                    $$ = new SyntaxForLoop(*name, std::move(expression));
-                }
+forCond     :   '(' identifier IN expression ')'    { $$ = std::make_unique<SyntaxForLoop>($2, std::move($4)); }
             ;
 
-whileStatement  :   WHILE cond stmts    {
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxElement>>> stmts(std::exchange($3, nullptr));
-                    $$ = new SyntaxStatement(SyntaxStatement::While, std::move(expression), std::move(*stmts));
-                }
+whileStatement  :   WHILE cond stmts    { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::While, std::move($2), std::move($3)); }
                 ;
 
-nextStatement   :   NEXT    { $$ = new SyntaxStatement(SyntaxStatement::Next); }
+nextStatement   :   NEXT    { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::Next); }
                 ;
 
-breakStatement  :   BREAK   { $$ = new SyntaxStatement(SyntaxStatement::Break); }
+breakStatement  :   BREAK   { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::Break); }
                 ;
 
-returnStatement :   RETURN              { $$ = new SyntaxStatement(SyntaxStatement::Return); }
-                |   RETURN expression   {
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($2, nullptr));
-                    $$ = new SyntaxStatement(SyntaxStatement::Return, std::move(expression));
-                }
+returnStatement :   RETURN              { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::Return); }
+                |   RETURN expression   { $$ = std::make_unique<SyntaxStatement>(SyntaxStatement::Return, std::move($2)); }
                 ;
 
-identifier  :   NAME    { $$ = new std::string($1); }
+identifier  :   NAME    { $$ = std::move($1); }
             ;
 
 
-vector      :   '[' vectorList ']'      { $$ = $2; }
+vector      :   '[' vectorList ']'      { $$ = std::move($2); }
             ;
 
-vectorList  :   vectorList ',' expression   {
-                    std::unique_ptr<std::list<std::unique_ptr<SyntaxLabeledExpr>>> args(std::exchange($1, nullptr));
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($3, nullptr));
-                    args->push_back(std::make_unique<SyntaxLabeledExpr>("", std::move(expression)));
-                    $$ = args.release();
-                }
+vectorList  :   vectorList ',' expression   { $1.push_back(std::make_unique<SyntaxLabeledExpr>("", std::move($3))); $$ = std::move($1); }
             |   expression
-                {
-                    std::unique_ptr<SyntaxElement> expression(std::exchange($1, nullptr));
-                    auto args = std::make_unique<std::list<std::unique_ptr<SyntaxLabeledExpr>>>();
-                    args->push_back(std::make_unique<SyntaxLabeledExpr>("", std::move(expression)));
-                    $$ = args.release();
-                }
+                { $$.push_back(std::make_unique<SyntaxLabeledExpr>("", std::move($1))); }
             ;
 
 constant    :   FALSE
-                {
-                    $$ = new SyntaxConstant( std::make_unique<RlBoolean>(false) );
-                }
+                { $$ = std::make_unique<SyntaxConstant>( std::make_unique<RlBoolean>(false) ); }
             |   TRUE
-                {
-                    $$ = new SyntaxConstant( std::make_unique<RlBoolean>(true) );
-                }
+                { $$ = std::make_unique<SyntaxConstant>( std::make_unique<RlBoolean>(true) ); }
             |   RBNULL
-                {
-                    $$ = new SyntaxConstant( nullptr );
-                }
+                { $$ = std::make_unique<SyntaxConstant>( nullptr ); }
             |   RBTAB
-                {
-                    $$ = new SyntaxConstant( std::make_unique<RlString>("\t") );
-                }
+                { $$ = std::make_unique<SyntaxConstant>( std::make_unique<RlString>("\t") ); }
             |   RBINF
-                {
-                    $$ = new SyntaxConstant( std::make_unique<RealPos>( RbConstants::Double::inf ) );
-                }
+                { $$ = std::make_unique<SyntaxConstant>( std::make_unique<RealPos>( RbConstants::Double::inf ) ); }
             |   INT
                 {
                     if ( $1 < 0 ) {
-                        $$ = new SyntaxConstant( std::make_unique<Integer>($1) );
+                        $$ = std::make_unique<SyntaxConstant>( std::make_unique<Integer>($1) );
                     }
-                    else { 
-                        $$ = new SyntaxConstant( std::make_unique<Natural>($1) );
+                    else {
+                        $$ = std::make_unique<SyntaxConstant>( std::make_unique<Natural>($1) );
                     }
                 }
             |   STRING
-                {
-                    $$ = new SyntaxConstant( std::make_unique<RlString>($1) );
-                }
+                { $$ = std::make_unique<SyntaxConstant>( std::make_unique<RlString>($1) ); }
             |   REAL
                 {
                     /* This code records and preserves input format of the real */
@@ -1167,19 +856,19 @@ constant    :   FALSE
                         #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting RealPos constant in syntax tree \n");
                         #endif
-                        $$ = new SyntaxConstant( std::make_unique<Probability>($1) );
+                        $$ = std::make_unique<SyntaxConstant>( std::make_unique<Probability>($1) );
                     }
                     else if ($1 >= 0.0) {
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting RealPos constant in syntax tree \n");
 #endif
-                        $$ = new SyntaxConstant( std::make_unique<RealPos>($1) );
+                        $$ = std::make_unique<SyntaxConstant>( std::make_unique<RealPos>($1) );
                     }
                     else {
 #ifdef DEBUG_BISON_FLEX
                         printf("Parser inserting Real constant in syntax tree \n");
 #endif
-                        $$ = new SyntaxConstant( std::make_unique<Real>($1) );
+                        $$ = std::make_unique<SyntaxConstant>( std::make_unique<Real>($1) );
                     }
                 }
             ;
@@ -1187,21 +876,17 @@ constant    :   FALSE
 %%
 
 
-/* Definition of yyerror. */
-int yyerror(const char *msg)
+RevLanguage::GrammarParser::location_type last_error_location;
+
+// Save the existing scanner-based diagnostic range independently of the parser stack.
+void RevLanguage::GrammarParser::error(const location_type&, const std::string& msg)
 {
 #ifdef DEBUG_BISON_FLEX
-    printf("Bison code said: %s\n", msg);
+    printf("Bison code said: %s\n", msg.c_str());
 #endif
-    if ( foundNewline == true )
-        foundErrorBeforeEnd = false;
-    else
-        foundErrorBeforeEnd = true;
-
-    yylloc.first_column = yycolumn - yyleng;
-    yylloc.last_column  = yycolumn - 1;
-
-    return 1;
+    foundErrorBeforeEnd = !foundNewline;
+    last_error_location.begin.column = yycolumn - yyleng;
+    last_error_location.end.column = yycolumn;
 }
 
 // Own both sides while validating and rewriting a pipe, including rejected expressions.

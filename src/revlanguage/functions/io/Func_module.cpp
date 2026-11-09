@@ -31,6 +31,7 @@
 #include "Module.h"
 #include "ModuleSystem.h"
 #include "Parser.h"
+#include "grammar.tab.h"
 #include "RbException.h"
 #include "RevNullObject.h"
 #include "RlString.h"
@@ -114,6 +115,9 @@ RevPtr<RevVariable> Func_module::execute( void )
     int result = 0;     // result from processing of last command
     RBOUT("Processing module \"" + moduleName + "\"");
     
+    // Keep one parsing stack for this script; nested scripts construct their own.
+    RevLanguage::GrammarParser parser;
+
     /* Command-processing loop */
     for ( std::vector<std::string>::const_iterator it = commandLines.begin(); it != commandLines.end(); ++it)
     {
@@ -129,7 +133,7 @@ RevPtr<RevVariable> Func_module::execute( void )
             command = line;
         
         // Process the line and record result
-        result = Parser::getParser().processCommand( command, execEnv );
+        result = Parser::getParser().processCommand( command, execEnv, parser );
         if ( result == 2 ) {
             std::ostringstream msg;
             msg << "Problem processing line " << lineNumber << " in module \"" << moduleName << "\"";

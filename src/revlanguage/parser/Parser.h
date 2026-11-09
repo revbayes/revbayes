@@ -27,6 +27,7 @@ namespace RevLanguage {
     };
     
     class Environment;
+    class GrammarParser;
     class SyntaxElement;
     class SyntaxFunctionCall;
     class SyntaxVariable;
@@ -42,15 +43,15 @@ namespace RevLanguage {
      * a string buffer containing one or more, possibly incomplete, Rev
      * lines. The function breaks the buffer into Rev lines using the
      * breakIntoLines help function. Then it cycles through the lines,
-     * using the bison and flex code through the call to bison's yyparse
-     * function. The call to yyparse generates one or more calls to flex's
+     * using the bison and flex code through the call to GrammarParser::parse()
+     * function. The call to GrammarParser::parse() generates one or more calls to flex's
      * yylex function, which in turn calls the global rrinput function,
      * defined in the Parser.cpp file. The rrinput function uses the parser's
      * getline function to get a single line of input from the global
      * stringstream rrcommand, which is loaded with one Rev line at a time by
      * the processCommand function before the call to yyparse.
      * 
-     * The call to yyparse generates an error code if there is a syntax error
+     * The call to GrammarParser::parse() generates an error code if there is a syntax error
      * in the command buffer. The destructors in the bison-generated code should
      * deal with the deletion of the syntax element subtrees that have been created
      * up to the point when the error was encountered.
@@ -63,24 +64,16 @@ namespace RevLanguage {
      * This behavior is defined in grammar.y. Execution takes ownership of the completed
      * syntax tree; help borrows a tree owned locally by its grammar action.
      *
-     * Note that there can be nested calls to the parser, for instance
-     * if the 'source' function starts parsing a file as part of the
-     * execution of a statement resulting from the parsing of a
-     * command buffer containing a 'source' call. Rather than using
-     * multiple parsers to handle this, each with its own flex buffer, we
-     * use a unique global parser. This works because we rely on the fact that
-     * each call to processCommand generates its own command buffer with its
-     * constituent Rev lines. By making sure we only call the bison and flex
-     * code with one Rev line at a time, we avoid any issues with global state
-     * flags or buffers that have to be maintained across calls to yyparse.
-     * Nested calls to processCommand work because each call maintains its own set
-     * of Rev lines. Once an inner call to processCommand has finished, the outer
-     * call can continue processing its remaining lines, if any.
+     * Each script owns a GrammarParser and reuses its stack across processCommand calls.
+     * Nested source() calls create separate GrammarParser objects, so an inner parse cannot
+     * clear an outer parse's active stack. Standalone commands and checking requests use
+     * local GrammarParser objects. Direct returns from grammar actions preserve execution
+     * status codes; remaining semantic values are destroyed on the next parse or when the
+     * GrammarParser is destroyed.
      *
-     * If multiple Rev lines had been fed to a single flex buffer, then the remaining
-     * lines of the outer call would have been discarded by the time the inner call had
-     * finished. For instance, this problem would occur with a command string
-     * such as 'source("somefile"); <this statement would be discarded>'.
+     * The Flex scanner and input callbacks still share global state. As before, processCommand
+     * feeds one Rev line at a time, so a nested source() does not discard buffered statements
+     * from its caller. Each processCommand call retains its own vector of remaining lines.
      *
      * The parser class also supports processing of a partial command line, to find out
      * the parser state at the end of the command line. Local variables, such as
@@ -100,7 +93,8 @@ namespace RevLanguage {
         int                 help(const std::string& symbol) const;                                  //!< Get help for a symbol
         int                 help(const std::string& baseSymbol, const std::string& symbol) const;   //!< Get help for a symbol
         int                 help(const SyntaxFunctionCall* root) const;                             //!< Get help for a function call
-        int                 processCommand(std::string& command, const std::shared_ptr<Environment>& env);     //!< Process command with help from Bison
+        int                 processCommand(std::string& command, const std::shared_ptr<Environment>& env);     //!< Process a standalone command
+        int                 processCommand(std::string& command, const std::shared_ptr<Environment>& env, GrammarParser& parser); //!< Reuse a script's parser
 
         // State checking functions
         bool                isChecking(void) { return parser_mode == CHECKING; }                     //!< Are we in state-checking mode?
