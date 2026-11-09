@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_shortestDistance.cpp
 //  revbayes-branch-proj
@@ -86,7 +87,7 @@ const ArgumentRules& Func_shortestDistance::getArgumentRules( void ) const
     {
         
         argumentRules.push_back( new ArgumentRule( "adjacencies", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), "The adjaceny matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "distances", ModelVector<ModelVector<RealPos> >::getClassTypeSpec(), "The distance matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
+        argumentRules.push_back( new ArgumentRule( "distances", ModelVector<ModelVector<RealPos> >::getClassTypeSpec(), "The distance matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
 
         rules_set = true;
     }

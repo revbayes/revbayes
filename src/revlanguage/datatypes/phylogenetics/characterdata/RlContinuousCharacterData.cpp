@@ -405,9 +405,9 @@ void ContinuousCharacterData::initMethods( void )
     this->methods.addFunction( std::make_unique<MemberProcedure>("withinSpeciesVar", RealPos::getClassTypeSpec(), within_species_var_arg_rules) );
 
     ArgumentRules* discretize_arg_rules = new ArgumentRules();
-    discretize_arg_rules->push_back(new ArgumentRule( "error", RealPos::getClassTypeSpec(), "The amount of error in the measured tip states (currently a global value). NULL means all the probability will be placed in the bin closes to the observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos(0.0) ) );
+    discretize_arg_rules->push_back(new ArgumentRule( "error", RealPos::getClassTypeSpec(), "The amount of error in the measured tip states (currently a global value). NULL means all the probability will be placed in the bin closes to the observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
     discretize_arg_rules->push_back(new ArgumentRule( "nBins", Natural::getClassTypeSpec(), "The number of discrete bins.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    discretize_arg_rules->push_back(new ArgumentRule( "cushionWidth", RealPos::getClassTypeSpec(), "The amount of padding around the range of observed values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos(5.0) ) );
+    discretize_arg_rules->push_back(new ArgumentRule( "cushionWidth", RealPos::getClassTypeSpec(), "The amount of padding around the range of observed values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(5.0) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("discretizeCharacter", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), discretize_arg_rules) );
 
     

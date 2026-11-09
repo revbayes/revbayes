@@ -169,8 +169,8 @@ const MemberRules& Dist_heterogeneousRateBirthDeath::getParameterRules(void) con
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "time" );
         optionsCondition.push_back( "survival" );
-        memberRules.push_back( new OptionRule( "condition"    , new RlString("survival"), optionsCondition, "The condition of the birth-death process." ) );
-        memberRules.push_back( new ArgumentRule( "allowSameCategory", RlBoolean::getClassTypeSpec()          , "Do we allow shifts into the same category", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RlBoolean(true) ) );
+        memberRules.push_back( new OptionRule( "condition"    , std::make_unique<RlString>("survival") , optionsCondition, "The condition of the birth-death process." ) );
+        memberRules.push_back( new ArgumentRule( "allowSameCategory", RlBoolean::getClassTypeSpec()          , "Do we allow shifts into the same category", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         memberRules.push_back( new ArgumentRule( "taxa"      , ModelVector<Taxon>::getClassTypeSpec(), "The taxon names used for initialization.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;

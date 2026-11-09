@@ -97,7 +97,7 @@ const ArgumentRules& Func_simTree::getArgumentRules( void ) const
         optionsCondition.push_back( "balanced" );
         optionsCondition.push_back( "caterpillar" );
 //        optionsCondition.push_back( "random" );
-        argumentRules.push_back( new OptionRule( "type"    , new RlString("balanced"), optionsCondition, "The type of the shape of the topology." ) );
+        argumentRules.push_back( new OptionRule( "type"    , std::make_unique<RlString>("balanced") , optionsCondition, "The type of the shape of the topology." ) );
 
         rules_set = true;
     }

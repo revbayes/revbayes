@@ -1,3 +1,4 @@
+#include <memory>
 
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -111,14 +112,14 @@ const MemberRules& AbstractConvergenceStoppingRule::getParameterRules(void) cons
     {
         
         memberRules.push_back( new ArgumentRule( "filename" , RlString::getClassTypeSpec(), "The name of the file containing the samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "frequency", IntegerPos::getClassTypeSpec() , "The frequency how often to check for convergence.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new IntegerPos(10000) ) );
+        memberRules.push_back( new ArgumentRule( "frequency", IntegerPos::getClassTypeSpec() , "The frequency how often to check for convergence.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<IntegerPos>(10000) ) );
         
         std::vector<std::string> bMethods;
         bMethods.push_back( "ESS" );
         bMethods.push_back( "SEM" );
         bMethods.push_back( "fixed" );
-        memberRules.push_back( new OptionRule( "burninMethod", new RlString("ESS"), bMethods, "Which type of burnin method to use." ) );
-        memberRules.push_back( new ArgumentRule( "burnin", Probability::getClassTypeSpec(), "The fraction of samples to discard as burnin (only used when burninMethod is \"fixed\").", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.25) ) );
+        memberRules.push_back( new OptionRule( "burninMethod", std::make_unique<RlString>("ESS") , bMethods, "Which type of burnin method to use." ) );
+        memberRules.push_back( new ArgumentRule( "burnin", Probability::getClassTypeSpec(), "The fraction of samples to discard as burnin (only used when burninMethod is \"fixed\").", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
         
         
         rules_set = true;

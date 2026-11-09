@@ -32,7 +32,7 @@ PosteriorPredictiveSimulation::PosteriorPredictiveSimulation() : WorkspaceToCore
 {
     
     ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( new ArgumentRule("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1)) );
+    runArgRules->push_back( new ArgumentRule("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
     
 }
@@ -42,7 +42,7 @@ PosteriorPredictiveSimulation::PosteriorPredictiveSimulation(const RevBayesCore:
 {
     
     ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( new ArgumentRule("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1)) );
+    runArgRules->push_back( new ArgumentRule("thinning", Natural::getClassTypeSpec(), "The number of samples to jump over.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
     
     
@@ -163,7 +163,7 @@ const MemberRules& PosteriorPredictiveSimulation::getParameterRules(void) const
         memberRules.push_back( new ArgumentRule("model", Model::getClassTypeSpec(), "The reference model instance.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         memberRules.push_back( new ArgumentRule("directory", RlString::getClassTypeSpec(), "The name of the directory where we store the simulations.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         memberRules.push_back( new ArgumentRule("trace", WorkspaceVector<ModelTrace>::getClassTypeSpec(), "The sample trace object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("ancestralStateTrace", WorkspaceVector<AncestralStateTrace>::getClassTypeSpec(), "The ancestral state trace object. Used only for simulating CDBDP when conditioning on sampled tip states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
+        memberRules.push_back( new ArgumentRule("ancestralStateTrace", WorkspaceVector<AncestralStateTrace>::getClassTypeSpec(), "The ancestral state trace object. Used only for simulating CDBDP when conditioning on sampled tip states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
         
         rules_set = true;
     }

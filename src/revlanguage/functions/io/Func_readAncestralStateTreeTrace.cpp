@@ -127,14 +127,14 @@ const ArgumentRules& Func_readAncestralStateTreeTrace::getArgumentRules( void ) 
         std::vector<std::string> options;
         options.push_back( "clock" );
         options.push_back( "non-clock" );
-        argumentRules.push_back( new OptionRule( "treetype", new RlString("clock"), options, "The type of tree." ) );
+        argumentRules.push_back( new OptionRule( "treetype", std::make_unique<RlString>("clock") , options, "The type of tree." ) );
 
         argumentRules.push_back( new Delimiter() );
 
         std::vector<TypeSpec> burninTypes;
         burninTypes.push_back( Probability::getClassTypeSpec() );
         burninTypes.push_back( Integer::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.25) ) );
+        argumentRules.push_back( new ArgumentRule( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
 
 
         rules_set = true;

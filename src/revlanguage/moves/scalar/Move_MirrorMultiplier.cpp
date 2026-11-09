@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
@@ -152,13 +153,13 @@ const MemberRules& Move_MirrorMultiplier::getParameterRules(void) const
     if ( !rules_set )
     {
         MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "x"                   , Real::getClassTypeSpec()     , "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "waitBeforeLearning"  , Natural::getClassTypeSpec()  , "The number of move attempts to wait before tracking the mean and variance of the variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(500) ) );
-        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "waitBeforeUsing"     , Natural::getClassTypeSpec()  , "The number of move attempts to wait before using the learned mean and variance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1000) ) );
-        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "maxUpdates"          , Natural::getClassTypeSpec()  , "The maximum number of updates to the empirical mean and variance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(10000) ) );
-        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "mu0"                 , Real::getClassTypeSpec()     , "Initial guess at posterior log-mean.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new Real(0.0) ) );
-        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "sigma"               , RealPos::getClassTypeSpec()  , "The tuning parameter, adjusts variance of proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RealPos(1.0) ) );
-        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "tune"                , RlBoolean::getClassTypeSpec(), "Should we tune the move during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
-        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "adaptOnly"           , RlBoolean::getClassTypeSpec(), "If true, sigma is not tuned but mean and variance are still learned", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( false ) ) );
+        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "waitBeforeLearning"  , Natural::getClassTypeSpec()  , "The number of move attempts to wait before tracking the mean and variance of the variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(500) ) );
+        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "waitBeforeUsing"     , Natural::getClassTypeSpec()  , "The number of move attempts to wait before using the learned mean and variance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1000) ) );
+        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "maxUpdates"          , Natural::getClassTypeSpec()  , "The maximum number of updates to the empirical mean and variance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10000) ) );
+        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "mu0"                 , Real::getClassTypeSpec()     , "Initial guess at posterior log-mean.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<Real>(0.0) ) );
+        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "sigma"               , RealPos::getClassTypeSpec()  , "The tuning parameter, adjusts variance of proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RealPos>(1.0) ) );
+        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "tune"                , RlBoolean::getClassTypeSpec(), "Should we tune the move during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(true) ) );
+        MirrorMultipliermove_member_rules.push_back( new ArgumentRule( "adaptOnly"           , RlBoolean::getClassTypeSpec(), "If true, sigma is not tuned but mean and variance are still learned", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(false) ) );
 
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

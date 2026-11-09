@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <iosfwd>
@@ -164,7 +165,7 @@ const MemberRules& Dist_divDepYuleProcess::getParameterRules(void) const
         optionsCondition.push_back( "time" );
         optionsCondition.push_back( "survival" );
         optionsCondition.push_back( "nTaxa" );
-        memberRules.push_back( new OptionRule( "condition"    , new RlString("survival"), optionsCondition, "The condition of the process." ) );
+        memberRules.push_back( new OptionRule( "condition"    , std::make_unique<RlString>("survival") , optionsCondition, "The condition of the process." ) );
         memberRules.push_back( new ArgumentRule( "taxa"      , ModelVector<Taxon>::getClassTypeSpec(), "The names of the taxa used for simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         // add the rules from the base class

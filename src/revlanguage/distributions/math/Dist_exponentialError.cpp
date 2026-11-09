@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
@@ -257,8 +258,8 @@ const MemberRules& Dist_exponentialError::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        dist_member_rules.push_back( new ArgumentRule( "avgDistMat", AverageDistanceMatrix::getClassTypeSpec(), "The average distance matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
-        dist_member_rules.push_back( new ArgumentRule( "distMat", DistanceMatrix::getClassTypeSpec(), "The distance matrix of the proposed supertree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
+        dist_member_rules.push_back( new ArgumentRule( "avgDistMat", AverageDistanceMatrix::getClassTypeSpec(), "The average distance matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        dist_member_rules.push_back( new ArgumentRule( "distMat", DistanceMatrix::getClassTypeSpec(), "The distance matrix of the proposed supertree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
         dist_member_rules.push_back( new ArgumentRule( "lambda", RealPos::getClassTypeSpec(), "The rate of the exponential distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;

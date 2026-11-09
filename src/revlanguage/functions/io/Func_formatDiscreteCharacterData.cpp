@@ -120,9 +120,9 @@ const ArgumentRules& Func_formatDiscreteCharacterData::getArgumentRules( void ) 
         std::vector<std::string> optionsStrategy;
         optionsStrategy.push_back( "DEC" );
         optionsStrategy.push_back( "GeoSSE" );
-        argumentRules.push_back( new OptionRule( "format", new RlString("DEC"), optionsStrategy, "The data format." ) );
+        argumentRules.push_back( new OptionRule( "format", std::make_unique<RlString>("DEC") , optionsStrategy, "The data format." ) );
         
-        argumentRules.push_back( new ArgumentRule( "numStates", Natural::getClassTypeSpec(), "The number of states (format==\"DEC\" or \"GeoSSE\" only).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(0)) );
+        argumentRules.push_back( new ArgumentRule( "numStates", Natural::getClassTypeSpec(), "The number of states (format==\"DEC\" or \"GeoSSE\" only).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
 
         rulesSet = true;
     }

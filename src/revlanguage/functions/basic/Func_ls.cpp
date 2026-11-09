@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <fstream>
@@ -354,7 +355,7 @@ const ArgumentRules& Func_ls::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "all", RlBoolean::getClassTypeSpec(), "Should we print all variables and functions including provided ones by RevBayes?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+        argumentRules.push_back( new ArgumentRule( "all", RlBoolean::getClassTypeSpec(), "Should we print all variables and functions including provided ones by RevBayes?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         
         std::vector<std::string> options;
         options.push_back( "all" );
@@ -370,7 +371,7 @@ const ArgumentRules& Func_ls::getArgumentRules( void ) const
         options.push_back( "summary" );
         options.push_back( "uncategorized" );
         
-        argumentRules.push_back( new OptionRule( "filter", new RlString("all"), options, "List objects for the provided type." ) );
+        argumentRules.push_back( new OptionRule( "filter", std::make_unique<RlString>("all") , options, "List objects for the provided type." ) );
         
         rules_set = true;
     }

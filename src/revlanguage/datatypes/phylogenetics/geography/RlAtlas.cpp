@@ -60,7 +60,7 @@ RlAtlas::RlAtlas(void) : ModelObject<RevBayesCore::TimeAtlas>( )
     optionsValue.push_back( "latlon" );
     optionsValue.push_back( "altitude" );
     optionsValue.push_back( "size" );
-    adjacentArgRules->push_back( new OptionRule( "value", new RlString( "dispersal" ), optionsValue, "" ) );
+    adjacentArgRules->push_back( new OptionRule( "value", std::make_unique<RlString>("dispersal") , optionsValue, "" ) );
     //    adjacentArgRules->push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
     //    adjacentArgRules->push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, adjacentArgRules) );
@@ -93,7 +93,7 @@ atlas(v)
     optionsValue.push_back( "latlon" );
     optionsValue.push_back( "altitude" );
     optionsValue.push_back( "size" );
-    adjacentArgRules->push_back( new OptionRule( "value", new RlString( "dispersal" ), optionsValue, "" ) );
+    adjacentArgRules->push_back( new OptionRule( "value", std::make_unique<RlString>("dispersal") , optionsValue, "" ) );
     //    adjacentArgRules->push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
     //    adjacentArgRules->push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, adjacentArgRules) );
@@ -126,7 +126,7 @@ atlas(&m->getValue())
     optionsValue.push_back( "latlon" );
     optionsValue.push_back( "altitude" );
     optionsValue.push_back( "size" );
-    adjacentArgRules->push_back( new OptionRule( "value", new RlString( "dispersal" ), optionsValue, "" ) );
+    adjacentArgRules->push_back( new OptionRule( "value", std::make_unique<RlString>("dispersal") , optionsValue, "" ) );
     //    adjacentArgRules->push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
     //    adjacentArgRules->push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, adjacentArgRules) );

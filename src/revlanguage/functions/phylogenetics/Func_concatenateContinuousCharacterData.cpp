@@ -78,7 +78,7 @@ const ArgumentRules& Func_concatenateContinuousCharacterData::getArgumentRules( 
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "union" );
         optionsCondition.push_back( "intersection" );
-        argumentRules.push_back( new OptionRule( "merge", new RlString("Taxa must match"), optionsCondition, "How to merge differing taxa" ) );
+        argumentRules.push_back( new OptionRule( "merge", std::make_unique<RlString>("Taxa must match") , optionsCondition, "How to merge differing taxa" ) );
         
         rules_set = true;
     }

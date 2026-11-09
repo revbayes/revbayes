@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration of ConstructorFunction, which is used
@@ -82,7 +83,7 @@ RevLanguage::DistributionFunctionPdf<valueType>::DistributionFunctionPdf( TypedD
     {
         argRules.push_back( (*it)->clone() );
     }
-    argRules.push_back( new ArgumentRule("log", RlBoolean::getClassTypeSpec(), "Log-transformed probability?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
+    argRules.push_back( new ArgumentRule("log", RlBoolean::getClassTypeSpec(), "Log-transformed probability?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 }
 
 

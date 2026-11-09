@@ -150,7 +150,7 @@ const MemberRules& MaximumLikelihoodAnalysis::getParameterRules(void) const
         options.push_back( "random" );
         options.push_back( "single" );
         
-        memberRules.push_back( new OptionRule( "moveschedule", new RlString( "random" ), options, "The strategy how the moves are used." ) );
+        memberRules.push_back( new OptionRule( "moveschedule", std::make_unique<RlString>("random") , options, "The strategy how the moves are used." ) );
         
         rules_set = true;
     }
@@ -172,7 +172,7 @@ void MaximumLikelihoodAnalysis::initializeMethods()
 {
     
     ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( new ArgumentRule( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos(0.001) ) );
+    runArgRules->push_back( new ArgumentRule( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.001) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, runArgRules) );
 
     ArgumentRules* varArgRules = new ArgumentRules();

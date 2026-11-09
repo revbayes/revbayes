@@ -52,8 +52,8 @@ CoalescentSFSSimulator::CoalescentSFSSimulator() : WorkspaceToCoreWrapperObject<
     
     coal_arg_rules->push_back( new ArgumentRule( "sampleSize"    , Natural::getClassTypeSpec(),  "The sample size, i.e., number of individuals at present.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     coal_arg_rules->push_back( new ArgumentRule( "reps"          , Natural::getClassTypeSpec(),  "The number of replicate to simulate the frequencies.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    coal_arg_rules->push_back( new ArgumentRule( "statsFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent summary statistics (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
-    coal_arg_rules->push_back( new ArgumentRule( "treesFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent trees (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
+    coal_arg_rules->push_back( new ArgumentRule( "statsFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent summary statistics (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+    coal_arg_rules->push_back( new ArgumentRule( "treesFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent trees (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
 
     methods.addFunction( std::make_unique<MemberProcedure>("simulateCoalescent", ModelVector< Natural >::getClassTypeSpec(), coal_arg_rules) );
 
@@ -186,7 +186,7 @@ const MemberRules& CoalescentSFSSimulator::getParameterRules(void) const
         std::vector<std::string> ploidy_options;
         ploidy_options.push_back( "haploid" );
         ploidy_options.push_back( "diploid" );
-        argument_rules.push_back( new OptionRule( "ploidy", new RlString("diploid"), ploidy_options, "The ploidy type of the individuals in the population, to scale N if necessary." ) );
+        argument_rules.push_back( new OptionRule( "ploidy", std::make_unique<RlString>("diploid") , ploidy_options, "The ploidy type of the individuals in the population, to scale N if necessary." ) );
         
         
         rules_set = true;

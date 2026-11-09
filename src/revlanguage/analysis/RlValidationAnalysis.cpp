@@ -152,7 +152,7 @@ const MemberRules& ValidationAnalysis::getParameterRules(void) const
         
         memberRules.push_back( new ArgumentRule("sampler"       , MonteCarloAnalysis::getClassTypeSpec(), "The template Monte Carlo sampler instance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         memberRules.push_back( new ArgumentRule("simulations"   , Natural::getClassTypeSpec()           , "How many replicate simulations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("directory"     , RlString::getClassTypeSpec()          , "The directory for the output of the simulations.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString( "output" ) ) );
+        memberRules.push_back( new ArgumentRule("directory"     , RlString::getClassTypeSpec()          , "The directory for the output of the simulations.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("output") ) );
 
         rules_set = true;
     }
@@ -185,7 +185,7 @@ void ValidationAnalysis::initializeMethods()
     methods.addFunction( std::make_unique<MemberProcedure>("burnin", RlUtils::Void, burninArgRules) );
 
     ArgumentRules* summarizeArgRules = new ArgumentRules();
-    summarizeArgRules->push_back( new ArgumentRule( "coverageProbability", Probability::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.9) ) );
+    summarizeArgRules->push_back( new ArgumentRule( "coverageProbability", Probability::getClassTypeSpec(), "The number of generations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.9) ) );
     methods.addFunction( std::make_unique<MemberProcedure>("summarize", RlUtils::Void, summarizeArgRules) );
     
 }

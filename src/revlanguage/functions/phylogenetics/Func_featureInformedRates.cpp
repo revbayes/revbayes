@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_featureInformedRates.cpp
 //  revbayes-tensorphylo-proj
@@ -103,8 +104,7 @@ const ArgumentRules& Func_featureInformedRates::getArgumentRules( void ) const
                                                   RealPos::getClassTypeSpec(),
                                                   "The rate assigned when a feature equals the null value (e.g. nan).",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,
-                                                  ArgumentRule::ANY,
-                                                  new RealPos(0.0) ) );
+                                                  ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
         
         rules_set = true;
     }

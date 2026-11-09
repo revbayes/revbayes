@@ -69,7 +69,7 @@ const ArgumentRules& Func_type::getArgumentRules( void ) const
     {
         
         argument_rules.push_back( new ArgumentRule( "x",    RevObject::getClassTypeSpec(), "A variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "verbose", RlBoolean::getClassTypeSpec(), "Show parent classes.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+        argument_rules.push_back( new ArgumentRule( "verbose", RlBoolean::getClassTypeSpec(), "Show parent classes.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         rules_set = true;
         
     }

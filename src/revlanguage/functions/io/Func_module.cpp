@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the implementation of Func_module, which is
@@ -154,7 +155,7 @@ const ArgumentRules& Func_module::getArgumentRules( void ) const
     {
         
         argumentRules.push_back( new ArgumentRule( "file"     , RlString::getClassTypeSpec(), "Relative or absolute name of module file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "namespace", RlString::getClassTypeSpec(), "Namespace used to rescue variables from overwriting.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
+        argumentRules.push_back( new ArgumentRule( "namespace", RlString::getClassTypeSpec(), "Namespace used to rescue variables from overwriting.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
         argumentRules.push_back( new Ellipsis( "Additinal variables passed into the module.", RevObject::getClassTypeSpec() ) );
         
         rules_set = true;

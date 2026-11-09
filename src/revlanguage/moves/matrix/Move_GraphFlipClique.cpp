@@ -1,3 +1,4 @@
+#include <memory>
 /*
  * File:   Move_GraphFlipClique.cpp
  * Author: nl
@@ -137,11 +138,11 @@ const MemberRules& Move_GraphFlipClique::getParameterRules(void) const
         std::vector<TypeSpec> matTypes;
         matTypes.push_back( MatrixRealSymmetric::getClassTypeSpec() );
         move_member_rules.push_back( new ArgumentRule( "x"     , matTypes, "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "r_set", RealPos::getClassTypeSpec(), "Rate that is equal to the expected number of vertex-sets to perturb (min 1).", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new RealPos(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "p_vertex", Probability::getClassTypeSpec(), "Probability of including a vertex in a vertex-set (min 2 vertices/set).", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new Probability(0.1) ) );
-        move_member_rules.push_back( new ArgumentRule( "p_edge", Probability::getClassTypeSpec(), "Probability of forcing edge to consensus value (0,1) in a vertex-set.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new Probability(1.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "vertices" , ModelVector<Natural>::getClassTypeSpec(), "A vector of vertices to target with this proposal. An empty vector is interpretted as the full list of vertices.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, new ModelVector<Natural>() ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec() , "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new RlBoolean( true ) ) );
+        move_member_rules.push_back( new ArgumentRule( "r_set", RealPos::getClassTypeSpec(), "Rate that is equal to the expected number of vertex-sets to perturb (min 1).", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        move_member_rules.push_back( new ArgumentRule( "p_vertex", Probability::getClassTypeSpec(), "Probability of including a vertex in a vertex-set (min 2 vertices/set).", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<Probability>(0.1) ) );
+        move_member_rules.push_back( new ArgumentRule( "p_edge", Probability::getClassTypeSpec(), "Probability of forcing edge to consensus value (0,1) in a vertex-set.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<Probability>(1.0) ) );
+        move_member_rules.push_back( new ArgumentRule( "vertices" , ModelVector<Natural>::getClassTypeSpec(), "A vector of vertices to target with this proposal. An empty vector is interpretted as the full list of vertices.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::make_unique<ModelVector<Natural>>() ) );
+        move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec() , "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();

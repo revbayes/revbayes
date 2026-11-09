@@ -44,8 +44,8 @@ Model::Model() : WorkspaceToCoreWrapperObject<RevBayesCore::Model>()
  
     auto* dotArgRules = new ArgumentRules();
     dotArgRules->push_back( new ArgumentRule("file", RlString::getClassTypeSpec(), "The name of the file where to save the model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    dotArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Verbose output?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
-    dotArgRules->push_back( new ArgumentRule("bg", RlString::getClassTypeSpec(), "The background color.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("lavenderblush2") ) );
+    dotArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Verbose output?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    dotArgRules->push_back( new ArgumentRule("bg", RlString::getClassTypeSpec(), "The background color.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("lavenderblush2") ) );
     methods.addFunction( std::make_unique<MemberProcedure>("graph", RlUtils::Void, dotArgRules) );
 
     auto* ignoreDataRules = new ArgumentRules();

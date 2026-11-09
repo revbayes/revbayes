@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Move_IndependentTopology.h"
@@ -158,8 +159,8 @@ const MemberRules& Move_IndependentTopology::getParameterRules(void) const
     {
         move_member_rules.push_back( new ArgumentRule( "tree", TimeTree::getClassTypeSpec(), "The stochastic time tree variable on which this moves operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         move_member_rules.push_back( new ArgumentRule( "proposal", TypedDistribution<Tree>::getClassTypeSpec(), "The proposal topology distribution.",  ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        move_member_rules.push_back( new ArgumentRule( "rates", ModelVector<RealPos>::getClassTypeSpec(), "The vector of branch-specific substitution rates.",  ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, NULL ) );
-        move_member_rules.push_back( new ArgumentRule( "outgroup", Clade::getClassTypeSpec(), "Outgroup used to root the proposal topologies.",  ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Clade() ) );
+        move_member_rules.push_back( new ArgumentRule( "rates", ModelVector<RealPos>::getClassTypeSpec(), "The vector of branch-specific substitution rates.",  ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        move_member_rules.push_back( new ArgumentRule( "outgroup", Clade::getClassTypeSpec(), "Outgroup used to root the proposal topologies.",  ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Clade>() ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();

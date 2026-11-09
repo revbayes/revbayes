@@ -1,3 +1,4 @@
+#include <memory>
 
 #include "RevTypeUtilities.h"
 #include <ostream>
@@ -111,7 +112,7 @@ const MemberRules& MaxTimeStoppingRule::getParameterRules(void) const
         optionsUnits.push_back( "seconds" );
         optionsUnits.push_back( "minutes" );
         optionsUnits.push_back( "hours" );
-        memberRules.push_back( new OptionRule( "unit", new RlString("seconds"), optionsUnits, "The unit in which we measure the maximum time." ) );
+        memberRules.push_back( new OptionRule( "unit", std::make_unique<RlString>("seconds") , optionsUnits, "The unit in which we measure the maximum time." ) );
 
         rules_set = true;
     }

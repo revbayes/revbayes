@@ -120,7 +120,7 @@ const ArgumentRules& Func_pruneTree::getArgumentRules( void ) const
 
         argumentRules.push_back( new ArgumentRule( labels , types , "Taxon set to prune/retain in the tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
-        argumentRules.push_back( new ArgumentRule( "pruneFossils" , RlBoolean::getClassTypeSpec() , "Prune all fossils from tree?", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RlBoolean(false) ) );
+        argumentRules.push_back( new ArgumentRule( "pruneFossils" , RlBoolean::getClassTypeSpec() , "Prune all fossils from tree?", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         rules_set = true;
     }
     

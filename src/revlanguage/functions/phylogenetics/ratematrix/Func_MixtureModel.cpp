@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_MixtureModel.h"
 
@@ -102,7 +103,7 @@ const ArgumentRules& Func_MixtureModel::getArgumentRules( void ) const
     if ( !rules_set )
     {
         argumentRules.push_back( new ArgumentRule( "models"    , ModelVector<SiteMixtureModel>::getClassTypeSpec(), "The mixture models to mix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "fractions" , Simplex::getClassTypeSpec(), "The probability of each model.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr) );
+        argumentRules.push_back( new ArgumentRule( "fractions" , Simplex::getClassTypeSpec(), "The probability of each model.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
 
         rules_set = true;
     }

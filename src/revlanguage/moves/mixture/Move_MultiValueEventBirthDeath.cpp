@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -140,7 +141,7 @@ const MemberRules& Move_MultiValueEventBirthDeath::getParameterRules(void) const
     {
         
         move_member_rules.push_back( new ArgumentRule( "x"   , MultiValueEvent::getClassTypeSpec(),  "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "ac", RlBoolean::getClassTypeSpec(), "Should we use the autocorrelated proposal?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
+        move_member_rules.push_back( new ArgumentRule( "ac", RlBoolean::getClassTypeSpec(), "Should we use the autocorrelated proposal?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inherited_rules = Move::getParameterRules();

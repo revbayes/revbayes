@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_freeSymmetricRateMatrix.h"
 
@@ -66,7 +67,7 @@ const ArgumentRules& Func_freeSymmetricRateMatrix::getArgumentRules( void ) cons
     if ( !rules_set )
     {
         argumentRules.push_back( new ArgumentRule( "transition_rates",   ModelVector<RealPos>::getClassTypeSpec(),   "The transition rates between states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rescaled",          RlBoolean::getClassTypeSpec(),              "Should the matrix be normalized?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true) ) );
+        argumentRules.push_back( new ArgumentRule( "rescaled",          RlBoolean::getClassTypeSpec(),              "Should the matrix be normalized?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         std::vector<std::string> optionsMethod;
         optionsMethod.push_back( "scalingAndSquaring" );
@@ -74,7 +75,7 @@ const ArgumentRules& Func_freeSymmetricRateMatrix::getArgumentRules( void ) cons
         optionsMethod.push_back( "scalingAndSquaringTaylor" );
         optionsMethod.push_back( "uniformization" );
         optionsMethod.push_back( "eigen" );
-        argumentRules.push_back( new OptionRule( "matrixExponentialMethod", new RlString("scalingAndSquaring"), optionsMethod, "The method used to compute the matrix exponential." ) );
+        argumentRules.push_back( new OptionRule( "matrixExponentialMethod", std::make_unique<RlString>("scalingAndSquaring") , optionsMethod, "The method used to compute the matrix exponential." ) );
         
         rules_set = true;
     }

@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_DECStationaryFrequencies.cpp
 //  revbayes-proj
@@ -149,17 +150,17 @@ const ArgumentRules& Func_DECStationaryFrequencies::getArgumentRules( void ) con
         
         argumentRules.push_back( new ArgumentRule( "dispersalRates"  , ModelVector<ModelVector<RealPos> >::getClassTypeSpec(), "Matrix of dispersal rates between areas.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         argumentRules.push_back( new ArgumentRule( "extirpationRates", ModelVector<RealPos>::getClassTypeSpec(), "The per area extinction rates.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rangeSize",        Simplex::getClassTypeSpec(), "Relative proportions of range sizes.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Simplex( RevBayesCore::RbVector<double>() ) ) );
-        argumentRules.push_back(  new ArgumentRule( "birthRate",        RealPos::getClassTypeSpec(), "Birth rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(0.0)) );
+        argumentRules.push_back( new ArgumentRule( "rangeSize",        Simplex::getClassTypeSpec(), "Relative proportions of range sizes.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Simplex>(RevBayesCore::RbVector<double>()) ) );
+        argumentRules.push_back(  new ArgumentRule( "birthRate",        RealPos::getClassTypeSpec(), "Birth rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ) );
         argumentRules.push_back( new ArgumentRule( "cladoProbs",  MatrixReal::getClassTypeSpec(), "Cladogenetic probabilities.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::DETERMINISTIC ) );
         
         std::vector<std::string> options;
         options.push_back( "CondSurv" );
         options.push_back( "Exclude" );
 //        options.push_back( "Include" );
-        argumentRules.push_back( new OptionRule( "nullRange", new RlString("CondSurv"), options, "How should DEC handle the null range?" ) );
+        argumentRules.push_back( new OptionRule( "nullRange", std::make_unique<RlString>("CondSurv") , options, "How should DEC handle the null range?" ) );
         
-        argumentRules.push_back( new ArgumentRule( "orderStatesBySize", RlBoolean::getClassTypeSpec(), "Order states by size?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ));
+        argumentRules.push_back( new ArgumentRule( "orderStatesBySize", RlBoolean::getClassTypeSpec(), "Order states by size?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ));
         
         
         rules_set = true;

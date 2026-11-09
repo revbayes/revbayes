@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_SampledCladogenesisRootFrequencies.cpp
 //  revbayes-proj
@@ -105,7 +106,7 @@ const ArgumentRules& Func_SampledCladogenesisRootFrequencies::getArgumentRules( 
         argumentRules.push_back( new ArgumentRule( "Q", RateGenerator::getClassTypeSpec(), "The anagenetic event rate matrix", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         argumentRules.push_back( new ArgumentRule( "cladogeneticProbabilities", MatrixReal::getClassTypeSpec(), "The cladogenetic event probabilities", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::DETERMINISTIC ) );
         argumentRules.push_back( new ArgumentRule( "tree", TimeTree::getClassTypeSpec(), "The time-tree variable containtain the sampled speciation events", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        argumentRules.push_back( new ArgumentRule( "clock", RealPos::getClassTypeSpec(), "The anagenetic clock rate", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(1.0) ) );
+        argumentRules.push_back( new ArgumentRule( "clock", RealPos::getClassTypeSpec(), "The anagenetic clock rate", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
         
         rules_set = true;
     }

@@ -322,10 +322,10 @@ const ArgumentRules& Func_readDelimitedCharacterData::getArgumentRules( void ) c
         type_options.push_back( "Standard" );
         type_options.push_back( "Continuous" );
         type_options.push_back( "Taxa" );
-        argumentRules.push_back( new OptionRule( "type", new RlString("NaturalNumbers"), type_options, "The type of data." ) );
-        argumentRules.push_back( new ArgumentRule( "stateLabels", RlString::getClassTypeSpec(), "The state labels (for standard states) or max number for NaturalNumbers.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString( "" ) ) );
+        argumentRules.push_back( new OptionRule( "type", std::make_unique<RlString>("NaturalNumbers") , type_options, "The type of data." ) );
+        argumentRules.push_back( new ArgumentRule( "stateLabels", RlString::getClassTypeSpec(), "The state labels (for standard states) or max number for NaturalNumbers.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
         argumentRules.push_back( new Delimiter() );
-        argumentRules.push_back( new ArgumentRule( "header", RlBoolean::getClassTypeSpec(), "Does this file have a header line?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( true ) ) );
+        argumentRules.push_back( new ArgumentRule( "header", RlBoolean::getClassTypeSpec(), "Does this file have a header line?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         rules_set = true;
         
     }

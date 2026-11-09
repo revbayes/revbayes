@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_TamuraNei.h"
 
@@ -64,7 +65,7 @@ const ArgumentRules& Func_TamuraNei::getArgumentRules( void ) const
         
         argumentRules.push_back( new ArgumentRule( "kappa1" , RealPos::getClassTypeSpec(), "The first transition rate (A<->G).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         argumentRules.push_back( new ArgumentRule( "kappa2" , RealPos::getClassTypeSpec(), "The second transition rate (C<->T).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "baseFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Simplex( RevBayesCore::RbVector<double>(4,0.25) ) ) );
+        argumentRules.push_back( new ArgumentRule( "baseFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Simplex>(RevBayesCore::RbVector<double>(4,0.25)) ) );
         
         rules_set = true;
     }

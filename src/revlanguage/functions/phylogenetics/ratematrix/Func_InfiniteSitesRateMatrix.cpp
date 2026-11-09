@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_InfiniteSitesRateMatrix.h"
 
@@ -55,7 +56,7 @@ const ArgumentRules& Func_InfiniteSitesRateMatrix::getArgumentRules( void ) cons
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "num_states", Natural::getClassTypeSpec(), "The number of states.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(2) ) );
+        argumentRules.push_back( new ArgumentRule( "num_states", Natural::getClassTypeSpec(), "The number of states.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(2) ) );
         
         rules_set = true;
     }

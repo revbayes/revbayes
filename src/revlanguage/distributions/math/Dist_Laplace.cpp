@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
@@ -144,8 +145,8 @@ const MemberRules& Dist_Laplace::getParameterRules(void) const
 
     if ( !rules_set )
     {
-        rules.push_back( new ArgumentRule( "mean",  Real::getClassTypeSpec()   , "The mean parameter.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Real(0.0) ) );
-        rules.push_back( new ArgumentRule( "scale", RealPos::getClassTypeSpec(), "The scale parameter.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(1.0) ) );
+        rules.push_back( new ArgumentRule( "mean",  Real::getClassTypeSpec()   , "The mean parameter.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        rules.push_back( new ArgumentRule( "scale", RealPos::getClassTypeSpec(), "The scale parameter.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
 
         rules_set = true;
     }

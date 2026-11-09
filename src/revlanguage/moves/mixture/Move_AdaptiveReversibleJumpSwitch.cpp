@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "AdaptiveReversibleJumpProposal.h"
@@ -109,9 +110,9 @@ const MemberRules& Move_AdaptiveReversibleJumpSwitch::getParameterRules(void) co
     if ( !rules_set )
     {
         move_member_rules.push_back( new ArgumentRule( "x", Real::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "waitBeforeLearning", Natural::getClassTypeSpec(), "Number of tries before learning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1000) ) );
-        move_member_rules.push_back( new ArgumentRule( "waitBeforeUsing", Natural::getClassTypeSpec(), "Number of tries before using.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(10000) ) );
-        move_member_rules.push_back( new ArgumentRule( "updateEvery", Natural::getClassTypeSpec(), "How frequent to update.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(1) ) );
+        move_member_rules.push_back( new ArgumentRule( "waitBeforeLearning", Natural::getClassTypeSpec(), "Number of tries before learning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1000) ) );
+        move_member_rules.push_back( new ArgumentRule( "waitBeforeUsing", Natural::getClassTypeSpec(), "Number of tries before using.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(10000) ) );
+        move_member_rules.push_back( new ArgumentRule( "updateEvery", Natural::getClassTypeSpec(), "How frequent to update.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();

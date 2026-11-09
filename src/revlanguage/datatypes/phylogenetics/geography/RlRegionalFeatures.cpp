@@ -77,15 +77,15 @@ void RlRegionalFeatures::initMethods(void) {
     methods.addFunction( std::make_unique<MemberProcedure>("numLayers", ModelVector<Natural>::getClassTypeSpec(), numLayersArgRules) );
     
     ArgumentRules* normalizeArgRules = new ArgumentRules();
-    normalizeArgRules->push_back( new OptionRule( "relationship", new RlString("within"), relationshipOptions, "" ) );
+    normalizeArgRules->push_back( new OptionRule( "relationship", std::make_unique<RlString>("within") , relationshipOptions, "" ) );
     methods.addFunction( std::make_unique<MemberProcedure>("normalize", RlUtils::Void, normalizeArgRules) );
     
     ArgumentRules* standardizeArgRules = new ArgumentRules();
     methods.addFunction( std::make_unique<MemberProcedure>("standardize", RlUtils::Void, standardizeArgRules) );
     
     ArgumentRules* getArgRules = new ArgumentRules();
-    getArgRules->push_back( new OptionRule( "relationship", new RlString("within"), relationshipOptions, "" ) );
-    getArgRules->push_back( new OptionRule( "type", new RlString("categorical"), typeOptions, "" ) );
+    getArgRules->push_back( new OptionRule( "relationship", std::make_unique<RlString>("within") , relationshipOptions, "" ) );
+    getArgRules->push_back( new OptionRule( "type", std::make_unique<RlString>("categorical") , typeOptions, "" ) );
     getArgRules->push_back( new ArgumentRule( "timeIndex", Natural::getClassTypeSpec(), "Index of time slice.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
     
     methods.addFunction( std::make_unique<MemberProcedure>("get", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), getArgRules) );

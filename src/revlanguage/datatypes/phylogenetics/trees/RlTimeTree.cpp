@@ -228,7 +228,7 @@ void TimeTree::initMethods( void )
     methods.addFunction( std::make_unique<MemberProcedure>("getFossils", ModelVector<Taxon>::getClassTypeSpec(), get_fossils_arg_rules) );
 
     ArgumentRules* collapse_negative_branches_arg_rules = new ArgumentRules();
-    collapse_negative_branches_arg_rules->push_back( new ArgumentRule( "length", RealPos::getClassTypeSpec(), "The new length of all negative branches.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(0.0) ));
+    collapse_negative_branches_arg_rules->push_back( new ArgumentRule( "length", RealPos::getClassTypeSpec(), "The new length of all negative branches.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0) ));
     methods.addFunction( std::make_unique<MemberProcedure>("collapseNegativeBranches", RlUtils::Void, collapse_negative_branches_arg_rules) );
 
     ArgumentRules* n_sampled_ancestors_arg_rules = new ArgumentRules();

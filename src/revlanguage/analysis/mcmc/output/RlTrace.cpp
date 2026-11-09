@@ -233,11 +233,11 @@ void Trace::initMethods( void )
     this->methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, get_values_arg_rules) );
 
     ArgumentRules* getNumberSamplesArgRules = new ArgumentRules();
-    getNumberSamplesArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
+    getNumberSamplesArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("getNumberSamples", Natural::getClassTypeSpec(), getNumberSamplesArgRules) );
 
     ArgumentRules* getSizeArgRules = new ArgumentRules();
-    getSizeArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
+    getSizeArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
     this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), getSizeArgRules) );
 }
 

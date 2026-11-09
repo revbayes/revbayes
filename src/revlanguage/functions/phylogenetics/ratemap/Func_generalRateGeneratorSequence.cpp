@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_exp.cpp
 //  RevBayesCore
@@ -85,7 +86,7 @@ const ArgumentRules& Func_generalRateGeneratorSequence::getArgumentRules( void )
     {
         argumentRules.push_back( new ArgumentRule( "Q", RateGenerator::getClassTypeSpec(), "The per-character rate generator.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         argumentRules.push_back( new ArgumentRule( "numChars", Natural::getClassTypeSpec(), "The number of characters.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rateModifiers", ModelVector<CharacterHistoryRateModifier>::getClassTypeSpec(), "The sequence-wide context-dependent rate modifiers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
+        argumentRules.push_back( new ArgumentRule( "rateModifiers", ModelVector<CharacterHistoryRateModifier>::getClassTypeSpec(), "The sequence-wide context-dependent rate modifiers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
         
         rulesSet = true;
     }

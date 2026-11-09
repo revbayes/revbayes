@@ -1,6 +1,7 @@
 #ifndef MultiOptionRule_H
 #define MultiOptionRule_H
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -20,7 +21,8 @@ class RlString;
 class MultiOptionRule : public OptionRule {
 
     public:
-        MultiOptionRule(const std::string& argName, RlString* defVal, const std::vector<std::string>& optVals, const std::string& sep, const std::string& argDesc );
+        MultiOptionRule(const std::string& argName, std::unique_ptr<RlString> defVal,
+                      const std::vector<std::string>& optVals, const std::string& sep, const std::string& argDesc );
 
         MultiOptionRule*                    clone(void) const;
         Argument                            fitArgument(Argument& arg) const;

@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration of the uniform partitioning prior distribution, which is used create
@@ -153,7 +154,7 @@ const RevLanguage::MemberRules& RevLanguage::Dist_upp<valType>::getParameterRule
     {
     
         dist_member_rules.push_back( new ArgumentRule( "values", ModelVector<valType>::getClassTypeSpec(), "The possible non-zero values in the most fragmented partition of the set.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "include_zero", RlBoolean::getClassTypeSpec(), "Should the partitions also include zero values?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true) ) );
+        dist_member_rules.push_back( new ArgumentRule( "include_zero", RlBoolean::getClassTypeSpec(), "Should the partitions also include zero values?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         rules_set = true;
     }
     

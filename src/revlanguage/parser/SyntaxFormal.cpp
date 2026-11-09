@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <cstddef>
 #include <sstream>
 #include <string>
@@ -41,8 +43,8 @@ SyntaxFormal::SyntaxFormal( const std::string& label, SyntaxElement* defaultVal 
     }
     else
     {
-        RevObject* defaultObj = defaultVal->evaluateContent( Workspace::userWorkspacePtr() )->getRevObject().clone();
-        argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, defaultObj );
+        std::unique_ptr<RevObject> defaultObj(defaultVal->evaluateContent( Workspace::userWorkspacePtr() )->getRevObject().clone());
+        argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
     }
 }
 
@@ -84,9 +86,9 @@ SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, S
     const TypeSpec& typeSpec = Workspace::userWorkspace().getClassTypeSpecOfType( typeName );
 
     // Generate the default object
-    RevObject* defaultObj = NULL;
+    std::unique_ptr<RevObject> defaultObj;
     if ( defaultVal != NULL )
-        defaultObj = defaultVal->evaluateContent( Workspace::userWorkspacePtr() )->getRevObject().clone();
+        defaultObj.reset(defaultVal->evaluateContent( Workspace::userWorkspacePtr() )->getRevObject().clone());
     
     // Now generate argument rule
     if ( modifier == "const" )
@@ -98,7 +100,7 @@ SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, S
         }
         else
         {
-            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, defaultObj );
+            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
         }
         
     }
@@ -111,7 +113,7 @@ SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, S
         }
         else
         {
-            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, defaultObj );
+            argRule = new ArgumentRule( label, typeSpec, "", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::move(defaultObj) );
         }
         
     }

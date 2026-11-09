@@ -203,14 +203,14 @@ const MemberRules& Dist_conditionedBirthDeathShiftProcessContinuous::getParamete
         memberRules.push_back( new ArgumentRule( "rootAge"      , RealPos::getClassTypeSpec()                   , "The age of the root."                                , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
         memberRules.push_back( new ArgumentRule( "rootLambda"   , RealPos::getClassTypeSpec()                   , "The speciation rate at the root."                    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
         memberRules.push_back( new ArgumentRule( "rootMu"       , RealPos::getClassTypeSpec()                   , "The extinction rate at the root."                    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "lambda"       , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the speciation rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, NULL ) );
-        memberRules.push_back( new ArgumentRule( "mu"           , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the extinction rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, NULL ) );
+        memberRules.push_back( new ArgumentRule( "lambda"       , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the speciation rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( new ArgumentRule( "mu"           , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the extinction rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
         memberRules.push_back( new ArgumentRule( "delta"        , RealPos::getClassTypeSpec()                   , "The rate of jumping between rate categories."        , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
         memberRules.push_back( new ArgumentRule( "rho"          , Probability::getClassTypeSpec()               , "The taxon sampling probability."                     , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "time" );
         optionsCondition.push_back( "survival" );
-        memberRules.push_back( new OptionRule( "condition"      , new RlString("survival"), optionsCondition    , "The condition of the birth-death process." ) );
+        memberRules.push_back( new OptionRule( "condition"      , std::make_unique<RlString>("survival") , optionsCondition    , "The condition of the birth-death process." ) );
         memberRules.push_back( new ArgumentRule( "taxa"         , ModelVector<Taxon>::getClassTypeSpec()        , "The taxon names used for initialization.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;

@@ -26,9 +26,9 @@ using namespace RevLanguage;
  * Construct rule with single type;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( 1, argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( std::vector<std::string>(1, argName) ),
@@ -44,9 +44,9 @@ ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp
  * Construct rule with multiple types;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( std::vector<std::string>(1, argName) ),
@@ -134,9 +134,9 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::
  * Construct rule with single type;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( 1, argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( argNames ),
@@ -152,9 +152,9 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeS
  * Construct rule with multiple types;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( argNames ),

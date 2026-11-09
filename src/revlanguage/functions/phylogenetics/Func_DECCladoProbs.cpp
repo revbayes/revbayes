@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_DECCladoProbs.cpp
 //  revbayes-proj
@@ -165,14 +166,14 @@ const ArgumentRules& Func_DECCladoProbs::getArgumentRules( void ) const
         
         argumentRules.push_back( new ArgumentRule( "eventProbs", Simplex::getClassTypeSpec(), "The probabilities of the different event types.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         argumentRules.push_back( new ArgumentRule( "numCharacters", Natural::getClassTypeSpec(), "The number of characters.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "maxRangeSize", Natural::getClassTypeSpec(), "The maximum range size.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(0) ) );
+        argumentRules.push_back( new ArgumentRule( "maxRangeSize", Natural::getClassTypeSpec(), "The maximum range size.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
 
         std::vector<std::string> options;
         options.push_back( "pattern" );
         options.push_back( "class" );
-        argumentRules.push_back( new OptionRule( "probType", new RlString("pattern"), options, "Assign event weights over classes of patterns or over specific patterns" ) );
+        argumentRules.push_back( new OptionRule( "probType", std::make_unique<RlString>("pattern") , options, "Assign event weights over classes of patterns or over specific patterns" ) );
         
-        argumentRules.push_back( new ArgumentRule( "widespreadAllopatry", RlBoolean::getClassTypeSpec(), "Allopatry may result in both daughter ranges being larger than size 1.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
+        argumentRules.push_back( new ArgumentRule( "widespreadAllopatry", RlBoolean::getClassTypeSpec(), "Allopatry may result in both daughter ranges being larger than size 1.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         
         argumentRules.push_back( new ArgumentRule( "eventTypes",
                                  ModelVector<RlString>::getClassTypeSpec(),
@@ -184,15 +185,13 @@ const ArgumentRules& Func_DECCladoProbs::getArgumentRules( void ) const
                                                   ModelVector<ModelVector<RealPos> >::getClassTypeSpec(),
                                                   "Connectivity graph of allowed ranges.",
                                                   ArgumentRule::BY_VALUE,
-                                                  ArgumentRule::CONSTANT,
-                                                  new ModelVector<ModelVector<RealPos> >() ));
+                                                  ArgumentRule::CONSTANT, std::make_unique<ModelVector<ModelVector<RealPos> >>() ));
         
         argumentRules.push_back( new ArgumentRule( "vicarianceGraph",
                                                   ModelVector<ModelVector<RealPos> >::getClassTypeSpec(),
                                                   "Graph to model vicariance events.",
                                                   ArgumentRule::BY_VALUE,
-                                                  ArgumentRule::CONSTANT,
-                                                  new ModelVector<ModelVector<RealPos> >() ));
+                                                  ArgumentRule::CONSTANT, std::make_unique<ModelVector<ModelVector<RealPos> >>() ));
 //                                 options, "Assign event weights over classes of patterns or over specific patterns" ) );
         
         

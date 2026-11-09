@@ -243,7 +243,7 @@ const MemberRules& Dist_AutocorrelatedEvent::getParameterRules(void) const
         dist_member_rules.push_back( new ArgumentRule( "autocorrelationTypes", ModelVector<RlString>::getClassTypeSpec(), "The autocorrelation types per variables. Allowed values are NONE|ACN|ACLN.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         dist_member_rules.push_back( new ArgumentRule( "autocorrelationDependencies", ModelVector<RlString>::getClassTypeSpec(), "The autocorrelation dependencies per variables. This is important if you want autocorrelation to be time-dependent. Allowed values are NONE or the name of another variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         dist_member_rules.push_back( new ArgumentRule( "autocorrelationSigmas", ModelVector<RealPos>::getClassTypeSpec(), "The standard deviation parameters of the autocorrelated variables.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "sort", RlString::getClassTypeSpec(), "The name of the variable to sort by. For example, if you want to enforce sorting by time the you need to specify the name of your time variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RlString("none") ) );
+        dist_member_rules.push_back( new ArgumentRule( "sort", RlString::getClassTypeSpec(), "The name of the variable to sort by. For example, if you want to enforce sorting by time the you need to specify the name of your time variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlString>("none") ) );
 
         rules_set = true;
     }

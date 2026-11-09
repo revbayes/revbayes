@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_avgDistanceMatrix.h"
 
@@ -78,7 +79,7 @@ const ArgumentRules& Func_avgDistanceMatrix::getArgumentRules( void ) const
     {
         
         argumentRules.push_back( new ArgumentRule( "distanceMatrices", ModelVector<DistanceMatrix>::getClassTypeSpec(), "The vector of distance matrices.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "weights", ModelVector<RealPos>::getClassTypeSpec(), "The vector of weights.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
+        argumentRules.push_back( new ArgumentRule( "weights", ModelVector<RealPos>::getClassTypeSpec(), "The vector of weights.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
         
         rules_set = true;
     }

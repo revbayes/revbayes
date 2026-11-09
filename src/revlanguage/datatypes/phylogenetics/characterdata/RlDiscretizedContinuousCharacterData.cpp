@@ -236,7 +236,7 @@ void DiscretizedContinuousCharacterData::initMethods( void )
     methods.addFunction( std::make_unique<MemberProcedure>("[]", AbstractDiscreteTaxonData::getClassTypeSpec(), squareBracketArgRules) );
 
     ArgumentRules* getDxArgRules = new ArgumentRules();
-    getDxArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
+    getDxArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the character.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
     methods.addFunction( std::make_unique<MemberProcedure>("getDx", RealPos::getClassTypeSpec(), getDxArgRules) );
 
     ArgumentRules* getPointsArgRules = new ArgumentRules();

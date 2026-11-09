@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_convertToPhylowood.h"
 
@@ -66,17 +67,17 @@ const ArgumentRules& Func_convertToPhylowood::getArgumentRules( void ) const
         argumentRules.push_back( new ArgumentRule( "treefile",  RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         argumentRules.push_back( new ArgumentRule( "geofile",   RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         argumentRules.push_back( new ArgumentRule( "outfile",   RlString::getClassTypeSpec()           , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "burnin",    Probability::getClassTypeSpec()        , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.25) ) );
+        argumentRules.push_back( new ArgumentRule( "burnin",    Probability::getClassTypeSpec()        , "", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
         
         std::vector<std::string> options;
         options.push_back( "NaturalNumbers" );
         options.push_back( "Standard" );
-        argumentRules.push_back( new OptionRule( "chartype", new RlString("NaturalNumbers"), options, "" ) );
+        argumentRules.push_back( new OptionRule( "chartype", std::make_unique<RlString>("NaturalNumbers") , options, "" ) );
         
         std::vector<std::string> options2;
         options2.push_back( "Range" );
         options2.push_back( "Area" );
-        argumentRules.push_back( new OptionRule( "bgtype", new RlString("Area"), options2, "" ) );
+        argumentRules.push_back( new OptionRule( "bgtype", std::make_unique<RlString>("Area") , options2, "" ) );
         
         rules_set = true;
     }
