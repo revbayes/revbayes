@@ -41,7 +41,6 @@ HillClimber::HillClimber(const Model& m, const RbVector<Move> &mvs, const RbVect
     model( m.clone() ),
     monitors( mons ),
     moves( mvs ),
-    schedule(NULL),
     scheduleType("random")
 {
     // create an independent copy of the model, monitors and moves
@@ -62,7 +61,6 @@ HillClimber::HillClimber(const HillClimber &m) : MaximumLikelihoodEstimation(m),
     model( m.model->clone() ),
     monitors( m.monitors ),
     moves( m.moves ),
-    schedule( NULL ),
     scheduleType( m.scheduleType )
 {
 
@@ -84,14 +82,7 @@ HillClimber::HillClimber(const HillClimber &m) : MaximumLikelihoodEstimation(m),
  */
 HillClimber::~HillClimber(void)
 {
-
-
-    // delete the move schedule
-    delete schedule;
-
-    // delete the model
     delete model;
-
 }
 
 
@@ -340,11 +331,7 @@ void HillClimber::initializeSampler( void )
     std::vector<DagNode *> orderedStochNodes = model->getOrderedStochasticNodes(  );
 
     // Get rid of previous move schedule, if any
-    if ( schedule )
-    {
-        delete schedule;
-    }
-    schedule = NULL;
+    schedule.reset();
 
     // Get initial lnProbability of model
 
@@ -438,15 +425,15 @@ void HillClimber::initializeSampler( void )
     // Create the move scheduler
     if ( scheduleType == "sequential" )
     {
-        schedule = new SequentialMoveSchedule( &moves );
+        schedule = std::make_unique<SequentialMoveSchedule>( &moves );
     }
     else if ( scheduleType == "single" )
     {
-        schedule = new SingleRandomMoveSchedule( &moves );
+        schedule = std::make_unique<SingleRandomMoveSchedule>( &moves );
     }
     else
     {
-        schedule = new RandomMoveSchedule( &moves );
+        schedule = std::make_unique<RandomMoveSchedule>( &moves );
     }
 
     generation = 0;

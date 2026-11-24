@@ -65,7 +65,6 @@ Mcmc::Mcmc(const Model& m, const RbVector<Move> &mvs, const RbVector<Monitor> &m
     monitors( mons ),
     moves( mvs ),
     num_init_attempts(ntries),
-    schedule(NULL),
     schedule_type("random")
 {
     // create an independent copy of the model, monitors and moves
@@ -109,7 +108,6 @@ Mcmc::Mcmc(const Mcmc &m) : MonteCarloSampler(m),
     monitors( m.monitors ),
     moves( m.moves ),
     num_init_attempts( m.num_init_attempts ),
-    schedule( NULL ),
     schedule_type( m.schedule_type )
 {
     
@@ -133,14 +131,7 @@ Mcmc::Mcmc(const Mcmc &m) : MonteCarloSampler(m),
  */
 Mcmc::~Mcmc(void)
 {
-    
-    
-    // delete the move schedule
-    delete schedule;
-    
-    // delete the model
     delete model;
-    
 }
 
 
@@ -536,11 +527,7 @@ void Mcmc::initializeSampler()
     std::vector<DagNode *> ordered_stoch_nodes = model->getOrderedStochasticNodes(  );
 
     // Get rid of previous move schedule, if any
-    if ( schedule != NULL )
-    {
-        delete schedule;
-    }
-    schedule = NULL;
+    schedule.reset();
 
     // Get initial ln_probability of model
 
@@ -657,15 +644,15 @@ void Mcmc::initializeSampler()
     // Create the move scheduler
     if ( schedule_type == "sequential" )
     {
-        schedule = new SequentialMoveSchedule( &moves );
+        schedule = std::make_unique<SequentialMoveSchedule>( &moves );
     }
     else if ( schedule_type == "single" )
     {
-        schedule = new SingleRandomMoveSchedule( &moves );
+        schedule = std::make_unique<SingleRandomMoveSchedule>( &moves );
     }
     else
     {
-        schedule = new RandomMoveSchedule( &moves );
+        schedule = std::make_unique<RandomMoveSchedule>( &moves );
     }
     
     generation = 0;

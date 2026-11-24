@@ -3,6 +3,8 @@
 
 #include "MonteCarloSampler.h"
 
+#include <memory>
+
 namespace RevBayesCore {
     
     class Monitor;
@@ -100,7 +102,7 @@ namespace RevBayesCore {
         RbVector<Move>                                      moves;
         std::vector<tuningInfo>                             moves_tuningInfo;
         size_t                                              num_init_attempts;
-        MoveSchedule*                                       schedule;
+        std::unique_ptr<MoveSchedule>                       schedule;
         std::string                                         schedule_type;                                                                           //!< Type of move schedule to be used
         std::vector<DagNode*>                               variable_nodes;
 

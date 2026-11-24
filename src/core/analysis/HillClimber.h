@@ -3,6 +3,8 @@
 
 #include "MaximumLikelihoodEstimation.h"
 
+#include <memory>
+
 namespace RevBayesCore {
     
     class Monitor;
@@ -66,7 +68,7 @@ namespace RevBayesCore {
         Model*                                              model;
         RbVector<Monitor>                                   monitors;
         RbVector<Move>                                      moves;
-        MoveSchedule*                                       schedule;
+        std::unique_ptr<MoveSchedule>                       schedule;
         std::string                                         scheduleType;                                                                           //!< Type of move schedule to be used
         
     };
