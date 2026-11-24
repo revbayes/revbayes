@@ -225,15 +225,14 @@ RevPtr<RevVariable> Func_readTrace::execute( void )
         data.push_back( single_trace );
     }
 
-    WorkspaceVector<WorkspaceVector<Trace> > all_traces;
-    for (size_t i = 0; i < data.size(); i++)
+    // Fill one file's result in place, whether it is returned alone or inside a vector of runs.
+    auto fill_trace = [&b](WorkspaceVector<Trace>& result, std::vector<RevBayesCore::TraceNumeric>& columns)
     {
-        WorkspaceVector<Trace> one_trace;
-        
-        for (std::vector<RevBayesCore::TraceNumeric>::iterator it = data[i].begin(); it != data[i].end(); ++it)
+        auto& traces = result.getValue();
+        traces.reserve(columns.size());
+        for (auto& column : columns)
         {
             int burnin = 0;
-            
             if ( b.isType( Integer::getClassTypeSpec() ) )
             {
                 burnin = (int)cast_to_derived<const Integer &>(b).getValue();
@@ -241,32 +240,29 @@ RevPtr<RevVariable> Func_readTrace::execute( void )
             else
             {
                 double burninFrac = cast_to_derived<const Probability &>(b).getValue();
-                burnin = int( floor( it->size()*burninFrac ) );
+                burnin = int( floor( column.size()*burninFrac ) );
             }
-            
-            it->computeStatistics();
-            
-            Trace trace( *it );
+
+            column.computeStatistics();
+            Trace& trace = traces.emplace_back(column);
             trace.getValue().setBurnin(burnin);
-            
-            one_trace.push_back( trace );
         }
-        
-        all_traces.push_back( one_trace );
-    }
-    
-    // return a vector of traces (one trace file) or vector of vectors of traces (multiple trace files)
-    auto rv = std::make_unique<WorkspaceVector<WorkspaceVector<Trace>>>(all_traces);
-    
-    if ( rv->size() == 1 )
+    };
+
+    // Return a vector of traces for one file, or a vector of vectors otherwise.
+    if (data.size() == 1)
     {
-        // Copy the element before destroying its owning container.
-        return new RevVariable( rv->copyElement(0) );
+        auto result = std::make_unique<WorkspaceVector<Trace>>();
+        fill_trace(*result, data.front());
+        return new RevVariable(std::move(result));
     }
-    else
-    {
-        return new RevVariable( std::move(rv) );
-    }
+
+    auto result = std::make_unique<WorkspaceVector<WorkspaceVector<Trace>>>();
+    auto& runs = result->getValue();
+    runs.reserve(data.size());
+    for (auto& columns : data)
+        fill_trace(runs.emplace_back(), columns);
+    return new RevVariable(std::move(result));
 }
 
 
