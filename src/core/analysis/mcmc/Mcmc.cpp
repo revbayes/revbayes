@@ -759,7 +759,7 @@ void Mcmc::replaceDag(const RbVector<Move> &mvs, const RbVector<Monitor> &mons)
     for (RbConstIterator<Move> it = mvs.begin(); it != mvs.end(); ++it)
     {
         
-        Move *the_move = it->clone();
+        std::unique_ptr<Move> the_move(it->clone());
         std::vector<DagNode*> nodes = the_move->getDagNodes();
         for (std::vector<DagNode*>::const_iterator j = nodes.begin(); j != nodes.end(); ++j)
         {
@@ -791,12 +791,11 @@ void Mcmc::replaceDag(const RbVector<Move> &mvs, const RbVector<Monitor> &mons)
             the_move->swapNode( *j, the_new_node );
         }
         moves.push_back( *the_move );
-        delete the_move;
     }
     
     for (RbConstIterator<Monitor> it = mons.begin(); it != mons.end(); ++it)
     {
-        Monitor *the_monitor = it->clone();
+        std::unique_ptr<Monitor> the_monitor(it->clone());
         std::vector<DagNode*> nodes = the_monitor->getDagNodes();
         for (std::vector<DagNode*>::const_iterator j = nodes.begin(); j != nodes.end(); ++j)
         {
@@ -828,7 +827,6 @@ void Mcmc::replaceDag(const RbVector<Move> &mvs, const RbVector<Monitor> &mons)
             the_monitor->swapNode( *j, the_new_node );
         }
         monitors.push_back( *the_monitor );
-        delete the_monitor;
         
     }
     

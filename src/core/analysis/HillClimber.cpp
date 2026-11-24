@@ -499,7 +499,7 @@ void HillClimber::replaceDag(const RbVector<Move> &mvs, const RbVector<Monitor> 
     for (RbConstIterator<Move> it = mvs.begin(); it != mvs.end(); ++it)
     {
 
-        Move *the_move = it->clone();
+        std::unique_ptr<Move> the_move(it->clone());
         std::vector<DagNode*> nodes = the_move->getDagNodes();
         for (std::vector<DagNode*>::const_iterator j = nodes.begin(); j != nodes.end(); ++j)
         {
@@ -531,12 +531,11 @@ void HillClimber::replaceDag(const RbVector<Move> &mvs, const RbVector<Monitor> 
             the_move->swapNode( *j, theNewNode );
         }
         moves.push_back( *the_move );
-        delete the_move;
     }
 
     for (RbConstIterator<Monitor> it = mons.begin(); it != mons.end(); ++it)
     {
-        Monitor *theMonitor = it->clone();
+        std::unique_ptr<Monitor> theMonitor(it->clone());
         std::vector<DagNode*> nodes = theMonitor->getDagNodes();
         for (std::vector<DagNode*>::const_iterator j = nodes.begin(); j != nodes.end(); ++j)
         {
@@ -568,7 +567,6 @@ void HillClimber::replaceDag(const RbVector<Move> &mvs, const RbVector<Monitor> 
             theMonitor->swapNode( *j, theNewNode );
         }
         monitors.push_back( *theMonitor );
-        delete theMonitor;
 
     }
 
