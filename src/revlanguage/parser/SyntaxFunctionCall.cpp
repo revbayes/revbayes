@@ -11,7 +11,6 @@
 #include "Environment.h"
 #include "RlMemberMethod.h"
 #include "RbException.h"
-#include "RlString.h"
 #include "SyntaxFunctionCall.h"
 #include "Workspace.h"
 #include "MethodTable.h"
@@ -111,12 +110,8 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
     std::vector<Argument> args;
     for (const auto& argument : arguments)
     {
-        
-        const RlString& theLabel = argument->getLabel();
         RevPtr<RevVariable> theVar = argument->getExpression().evaluateContent(env,dynamic);
-        
-        Argument theArg = Argument( theVar, theLabel.getValue() );
-        args.push_back( theArg );
+        args.emplace_back(theVar, argument->getLabel());
     }
     
     std::unique_ptr<Function> func;
