@@ -329,7 +329,7 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
     }
     else
     {
-        std::vector<double>* match_score = new std::vector<double>();
+        std::vector<double> match_score;
         std::vector<double> best_score;
         Function* best_match = NULL;
 
@@ -337,37 +337,37 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
         const_iterator it;
         for (it=ret_val.first; it!=ret_val.second; it++)
         {
-            match_score->clear();
+            match_score.clear();
             std::vector<bool> arg_mapped(args.size(), false);
-            if ( (*it).second->checkArguments(args, match_score, arg_mapped) == true )
+            if ( (*it).second->checkArguments(args, &match_score, arg_mapped) == true )
             {
-                std::sort(match_score->begin(), match_score->end(), std::greater<double>());
+                std::sort(match_score.begin(), match_score.end(), std::greater<double>());
                 if ( best_match == NULL )
                 {
-                    best_score = *match_score;
+                    best_score = match_score;
                     best_match = it->second.get();
                     ambiguous = false;
                 }
                 else
                 {
                     size_t j;
-                    for (j=0; j<match_score->size() && j<best_score.size(); ++j)
+                    for (j=0; j<match_score.size() && j<best_score.size(); ++j)
                     {
                         
-                        if ( (*match_score)[j] < best_score[j] )
+                        if ( match_score[j] < best_score[j] )
                         {
-                            best_score = *match_score;
+                            best_score = match_score;
                             best_match = it->second.get();
                             ambiguous = false;
                             break;
                         }
-                        else if ((*match_score)[j] > best_score[j])
+                        else if (match_score[j] > best_score[j])
                         {
                             break;
                         }
                         
                     }
-                    if (j==match_score->size() || j==best_score.size())
+                    if (j==match_score.size() || j==best_score.size())
                     {
                         ambiguous = true;   // Continue checking, there might be better matches ahead
                     }
@@ -377,9 +377,6 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
             }
             
         }
-        
-        // free the memory
-        delete match_score;
         
         /* Delete all processed arguments except those of the best matching function, if it is ambiguous */
         for ( it = ret_val.first; it != ret_val.second; it++ )
