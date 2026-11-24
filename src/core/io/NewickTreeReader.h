@@ -1,6 +1,7 @@
 #ifndef NewickTreeReader_H
 #define NewickTreeReader_H
 
+#include <memory>
 #include <string>
 #include <vector>
 #include "RbFileManager.h"
@@ -25,7 +26,7 @@ namespace RevBayesCore {
     public:
         NewickTreeReader();                                                                          //!< Default constructor.
         
-        std::vector<Tree*>*                 readBranchLengthTrees(const path &fn);                   //!< Read a set of trees with branch lengths in newick format from a file.
+        std::vector<std::unique_ptr<Tree>>  readBranchLengthTrees(const path &fn);                   //!< Read a set of trees with branch lengths in newick format from a file.
                 
     };
     

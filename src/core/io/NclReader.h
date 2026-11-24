@@ -24,6 +24,7 @@
 #include "RbFileManager.h"
 
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -78,9 +79,9 @@ namespace RevBayesCore {
         std::vector<AbstractCharacterData* >                    readMatrices(const std::vector<path> fn, const std::string fileFormat, const std::string dataType, const bool isInterleaved);  //!< Read a list of file names contained in a vector of strings
         
         // functions for reading trees
-        std::vector<Tree* >*                                    readBranchLengthTrees(const path &fn);                                   //!< Read trees
-        std::vector<Tree* >*                                    readBranchLengthTrees(const path &fn, std::vector<std::map<int,std::string> >& translationTables);
-        std::vector<Tree* >*                                    readTimeTrees(const path &treeFilename);
+        std::vector<std::unique_ptr<Tree>>                      readBranchLengthTrees(const path &fn);                                   //!< Read trees
+        std::vector<std::unique_ptr<Tree>>                      readBranchLengthTrees(const path &fn, std::vector<std::map<int,std::string> >& translationTables);
+        std::vector<std::unique_ptr<Tree>>                      readTimeTrees(const path &treeFilename);
         
     private:
         
@@ -103,9 +104,9 @@ namespace RevBayesCore {
         // methods for reading trees
         void                                                    constructBranchLengthTreefromNclRecursively(TopologyNode* tn, std::vector<TopologyNode*> &nodes, std::vector<double> &brlens, bool& reindex, const NxsSimpleNode* tnNcl, const NxsTaxaBlock *tb);  //!< Constructs a tree from NCL
      // void                                                    constructTreefromNclRecursively(TopologyNode* tn, const NxsSimpleNode* tnNcl, const NxsTaxaBlock *tb);  //!< Constructs a tree from NCL
-        std::vector<Tree* >*                                    readBranchLengthTrees(const path &fn, const std::string &fileFormat);            //!< Read trees
-        std::vector<Tree* >*                                    convertTreesFromNcl(void);                                                       //!< Converts trees stored by NCL into RevBayes formatted trees
-        Tree*                                                   translateNclSimpleTreeToBranchLengthTree(NxsSimpleTree &nTree,const NxsTaxaBlock *tb, bool rooted);  //!< Translate a single NCL tree into a RevBayes tree
+        std::vector<std::unique_ptr<Tree>>                      readBranchLengthTrees(const path &fn, const std::string &fileFormat);            //!< Read trees
+        std::vector<std::unique_ptr<Tree>>                      convertTreesFromNcl(void);                                                       //!< Converts trees stored by NCL into RevBayes formatted trees
+        std::unique_ptr<Tree>                                   translateNclSimpleTreeToBranchLengthTree(NxsSimpleTree &nTree,const NxsTaxaBlock *tb, bool rooted);  //!< Translate a single NCL tree into a RevBayes tree
         
         MultiFormatReader                                       nexusReader;                                                                     //!< The NCL object that reads the files
         std::set<std::string>                                   warningsSummary;                                                                 //!< A vector that contains the warnings that acumulate

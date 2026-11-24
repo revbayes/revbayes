@@ -515,37 +515,26 @@ WorkspaceVector<TraceTree>* Func_readTreeTrace::readTreesNexus(const std::vector
         // get the global instance of the NCL reader and clear warnings from its warnings buffer
         RevBayesCore::NclReader reader = RevBayesCore::NclReader();
 
-        std::vector<RevBayesCore::Tree*>* tmp;
-        if ( clock )
-        {
-            tmp = reader.readTimeTrees( fn );
-        }
-        else
-        {
-            tmp = reader.readBranchLengthTrees( fn );
-        }
+        auto trees = clock ? reader.readTimeTrees(fn) : reader.readBranchLengthTrees(fn);
         int nsamples = 0;
-        if (tmp)
+        for (auto& slot : trees)
         {
-            for (auto& tree: *tmp)
+            auto tree = std::move(slot);
+            if ( (nsamples-offset) % thin == 0)
             {
-                if ( (nsamples-offset) % thin == 0)
+                if (unroot_nonclock)
                 {
-                    if (unroot_nonclock)
-                    {
-                        tree->removeRootIfDegree2();
-                        tree->setRooted(false);
-                    }
-                    else
-                    {
-                        tree->setRooted(true);
-                    }
-
-                    tt.addObject(tree);
+                    tree->removeRootIfDegree2();
+                    tree->setRooted(false);
                 }
-                nsamples++;
+                else
+                {
+                    tree->setRooted(true);
+                }
+
+                tt.addObject(*tree);
             }
-            delete tmp;
+            nsamples++;
         }
 
         data.push_back(TraceTree(tt));

@@ -72,38 +72,30 @@ RevPtr<RevVariable> Func_readTrees::execute( void )
         {
             auto trees = std::make_unique<ModelVector<TimeTree>>();
             
-            std::vector<RevBayesCore::Tree*>* tmp = reader.readTimeTrees( fn );
-            for (std::vector<RevBayesCore::Tree*>::iterator t = tmp->begin(); t != tmp->end(); ++t)
-            {
-                trees->push_back( TimeTree(*t) );
-            }
-            delete tmp;
-            
+            auto input = reader.readTimeTrees(fn);
+            for (auto& tree : input)
+                trees->push_back(TimeTree(tree.release()));
+
             return new RevVariable( std::move(trees) );
         }
         else if ( treetype == "non-clock" )
         {
             auto trees = std::make_unique<ModelVector<BranchLengthTree>>();
             
-            std::vector<RevBayesCore::Tree*>* tmp_trees = reader.readBranchLengthTrees( fn );
-            // FIXME - this can be NULL for branch-length trees, but not for time trees!  Bad.
-            if (tmp_trees)
+            auto input = reader.readBranchLengthTrees(fn);
+            for (auto& tree : input)
             {
-                for (auto tree: *tmp_trees)
+                if (unroot_nonclock)
                 {
-                    if (unroot_nonclock)
-                    {
-                        tree->removeRootIfDegree2();
-                        tree->setRooted(false);
-                    }
-                    else
-                    {
-                        tree->setRooted(true);
-                    }
-
-                    trees->push_back( BranchLengthTree(*tree) );
+                    tree->removeRootIfDegree2();
+                    tree->setRooted(false);
                 }
-                delete tmp_trees;
+                else
+                {
+                    tree->setRooted(true);
+                }
+
+                trees->push_back(BranchLengthTree(tree.release()));
             }
             return new RevVariable( std::move(trees) );
         }

@@ -153,7 +153,7 @@ Tree* NewickConverter::convertFromNewick(std::string const &newick)
     return tree;
 }
 
-std::vector<Tree*> readNewicks(const std::string& input)
+std::vector<std::unique_ptr<Tree>> readNewicks(const std::string& input)
 {
     auto result = parseTrees(input, 0);
     if (not result)
@@ -163,11 +163,11 @@ std::vector<Tree*> readNewicks(const std::string& input)
     if (result.next_pos() != input.size())
         throw RbException()<<"Junk at end of newick string: '"<<input.substr(result.next_pos())<<"'";
 
-    auto trees = result.value();
+    auto trees = std::move(result.value());
 
     // post-process the trees
-    for(auto tree: trees)
-        postProcessNewick(tree);
+    for (const auto& tree : trees)
+        postProcessNewick(tree.get());
 
     return trees;
 }
@@ -410,16 +410,16 @@ std::vector<std::string> split_comment(const std::string& comment)
 }
 
 
-ParseResult<std::vector<Tree*>> parseTrees(const std::string& input, int start_pos)
+ParseResult<std::vector<std::unique_ptr<Tree>>> parseTrees(const std::string& input, int start_pos)
 {
-    vector<Tree*> trees;
+    std::vector<std::unique_ptr<Tree>> trees;
 
     while(true)
     {
         if (auto check = parseTree(input, start_pos))
         {
             assert(check.value());
-            trees.push_back(check.value());
+            trees.push_back(std::unique_ptr<Tree>(check.value()));
             start_pos = check.next_pos();
         }
         else if (check.hard_failure())
@@ -428,7 +428,7 @@ ParseResult<std::vector<Tree*>> parseTrees(const std::string& input, int start_p
             break;
     }
 
-    return ParseSuccess(trees, start_pos);
+    return ParseSuccess(std::move(trees), start_pos);
 }
     
 // Tree -> SPACE<tree> Subtree ";"
