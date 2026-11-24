@@ -137,6 +137,7 @@ extern std::shared_ptr<RevLanguage::Environment> executionEnvironment;
 
 // Global call-back function for flex-generated code
 void rrinput(char* buf, int& result, size_t maxsize);
+void discardScannerInput();
 
 // Global command buffer string stream for rrinput
 extern std::stringstream rrcommand;

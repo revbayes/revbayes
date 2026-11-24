@@ -490,6 +490,7 @@ int RevLanguage::Parser::processCommand(std::string& command, const std::shared_
         }
         catch (RbException& rbException)
         {
+            discardScannerInput();
 
             // Catch a quit request in case it was not caught before
             if (rbException.getExceptionType() == RbException::QUIT)
@@ -660,7 +661,9 @@ ParserInfo Parser::checkCommand(std::string& command, const std::shared_ptr<Envi
         int result;
         try {
             result = parser.parse();
-        }        catch (RbException& rbException) {
+        }
+        catch (RbException& rbException) {
+            discardScannerInput();
             pi.message.append("Caught an exception calling yyparse\n\r");
             // Catch a quit request in case it was not caught before
             if (rbException.getExceptionType() == RbException::QUIT) {

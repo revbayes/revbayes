@@ -2355,3 +2355,9 @@ void yyfree (void * ptr )
 #line 267 "./lex.l"
 
 
+// A failed parse action can leave part of the abandoned command buffered in Flex.
+void discardScannerInput()
+{
+    YY_FLUSH_BUFFER;
+}
+

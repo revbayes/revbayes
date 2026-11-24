@@ -1,0 +1,13 @@
+## continue-on-error
+# Reusing a script's parser after a syntax error or an exception must preserve later statements.
+# The other parser tests cover valid input; this checks recovery through the script driver.
+print("before errors")
+x = )
+print("after syntax error")
+x = (1 |> _add(_, _))
+print("after pipe error")
+print(2 |> _mul(3, _))
+for (i in 1:2) {
+    print(i)
+}
+clear()
