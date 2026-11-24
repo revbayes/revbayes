@@ -57,14 +57,14 @@ namespace RevBayesCore {
     public:
                                                                 NclReader(void);                                                                //!< Default constructor
                                                                 NclReader(const NclReader& r);                                                  //!< Copy constructor
-        virtual                                                ~NclReader(void) { }                                                             //!< Destructor
+        virtual                                                ~NclReader(void);                                                                //!< Destructor
 
         void                                                    addWarning(std::string s) { warningsSummary.insert(s); }                        //!< Add a warning to the warnings vector
         void                                                    clearWarnings(void) { warningsSummary.clear(); }                                //!< Clear all of the warnings from the warnings vector
         size_t                                                  getNumWarnings(void) { return warningsSummary.size(); }                         //!< Return the number of warnings
         std::set<std::string>&                                  getWarnings(void) { return warningsSummary; }                                   //!< Get a reference to the warnings vector
         void                                                    getTranslateTables(std::vector<std::map<int,std::string> >& translateTables);
-        void                                                    clearContent(void) { nexusReader.ClearContent(); }                              //!< Clear the content of the NCL object
+        void                                                    clearContent(void);                                                             //!< Clear the content of the NCL object
         
         // file type methods
         bool                                                    isFastaFile(const path& fn, std::string& dType);                                //!< Checks if the file is in Fasta format

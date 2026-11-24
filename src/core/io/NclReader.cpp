@@ -60,6 +60,20 @@ NclReader::NclReader( const NclReader &r ) :
 }
 
 
+NclReader::~NclReader()
+{
+    nexusReader.DeleteBlocksFromFactories();
+}
+
+
+void NclReader::clearContent()
+{
+    // NCL forgets the parsed blocks on reset, so release them while it still tracks them.
+    nexusReader.DeleteBlocksFromFactories();
+    nexusReader.ClearContent();
+}
+
+
 //!< Check and change the indices of the trees to match
 void NclReader::checkTreeTaxonIndices( std::vector<Tree* >* trees )
 {
@@ -1441,7 +1455,7 @@ std::vector<AbstractCharacterData *> NclReader::readMatrices(const path &fn, con
         
         // read the file
         cmv = readMatrices( fn, ff, dt, il );
-        nexusReader.ClearContent();
+        clearContent();
     }
     
     return cmv;
@@ -1486,7 +1500,7 @@ std::vector<AbstractCharacterData *> NclReader::readMatrices(const std::map<path
             for (std::vector<AbstractCharacterData*>::iterator m = v.begin(); m != v.end(); m++)
                 cmv.push_back( (*m) );
         }
-        nexusReader.ClearContent();
+        clearContent();
     }
     
     return cmv;
@@ -1518,7 +1532,7 @@ std::vector<AbstractCharacterData*> NclReader::readMatrices(const std::vector<pa
             for (std::vector<AbstractCharacterData*>::iterator m = v.begin(); m != v.end(); m++)
                 cmv.push_back( (*m) );
         }
-        nexusReader.ClearContent();
+        clearContent();
     }
     
     return cmv;
@@ -1649,7 +1663,7 @@ std::vector<AbstractCharacterData*> NclReader::readMatrices(const path &file_nam
 std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &fn)
 {
     
-    nexusReader.ClearContent();
+    clearContent();
     
     // check that the file/path name has been correctly specified
     if ( fn.empty() )
