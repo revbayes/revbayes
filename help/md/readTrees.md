@@ -5,7 +5,8 @@ Function to read in trees.
 ## description
 Reads trees from a file containing trees (Nexus, Phylip or Newick accepted), or from a string containing Newick representations of trees.
 ## details
-Either a file name (with the file argument) or a string (with the text argument) must be provided as argument. If both are provided, trees will be read from both sources.
+Supply a path with `file` or a Newick string with `text`. To read a directory recursively, end its
+path with a slash, as in `readTrees("trees/")`. An empty directory yields an empty vector.
 ## authors
 Bastien Boussau
 ## see_also

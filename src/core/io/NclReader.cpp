@@ -4,6 +4,7 @@
 #include <exception>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <set>
 #include <utility>
 #include <vector>
@@ -1665,48 +1666,32 @@ std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &fn)
     
     clearContent();
     
-    // check that the file/path name has been correctly specified
-    if ( fn.empty() )
-    {
-        std::string errorStr = "";
-        formatError(fn, errorStr);
-        throw RbException()<<"Could not find file or path with name "<<fn;
-    }
-    
-    // are we reading a single file or are we reading the contents of a directory?
-    bool readingDirectory = false;
-    if ( fn.filename().empty() or fn.filename() == "." or fn.filename() == "..")
-    {
-        readingDirectory = true;
-    }
-    if (readingDirectory == true)
-    {
-        RBOUT( "Recursively reading the contents of a directory" );
-    }
-    else
-    {
-        RBOUT( "Attempting to read the contents of file \"" + fn.filename().string() + "\"" );
-    }
-    
-    // set up a vector of strings containing the name or names of the files to be read
+    clearWarnings();
     std::vector<path> vectorOffile_names;
-    if (readingDirectory == true)
+    // A trailing separator requests a recursive directory read.
+    const bool readingDirectory = !fn.has_filename();
+    const auto inputStatus = status(fn);
+    if (readingDirectory)
     {
+        if (!is_directory(inputStatus))
+            throw RbException() << "Expected a tree input directory at " << fn;
+        RBOUT( "Recursively reading the contents of a directory" );
         setStringWithNamesOfFilesInDirectory(fn, vectorOffile_names);
-    }
-    else
-    {
-        vectorOffile_names.push_back( fn );
-    }
-    if (readingDirectory == true)
-    {
         std::stringstream o1;
         o1 << "Found " << vectorOffile_names.size() << " files in directory";
         RBOUT( o1.str() );
+        if (vectorOffile_names.empty())
+            return new std::vector<Tree*>();
     }
-    
-    // clear warnings from its warnings buffer
-    clearWarnings();
+    else
+    {
+        if (!exists(inputStatus))
+            throw RbException() << "Tree input file " << fn << " does not exist";
+        if (is_directory(inputStatus))
+            throw RbException() << "Tree input path " << fn << " is a directory. Append a trailing slash to read it.";
+        RBOUT( "Attempting to read the contents of file \"" + fn.filename().string() + "\"" );
+        vectorOffile_names.push_back( fn );
+    }
     
     // Set up a map with the file name to be read as the key and the file type as the value. Note that we may not
     // read all of the files in the string called "vectorOffile_names" because some of them may not be in a format
@@ -1894,8 +1879,8 @@ std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &file_name, cons
 std::vector<Tree*>* NclReader::readTimeTrees( const path &treefile_name )
 {
     
+    std::unique_ptr<std::vector<Tree*>> m(readBranchLengthTrees(treefile_name));
     std::vector<Tree*>* trees = new std::vector<Tree*>();
-    std::vector<Tree*>* m = readBranchLengthTrees( treefile_name );
     
     if (m != NULL)
     {
