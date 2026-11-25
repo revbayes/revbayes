@@ -1,6 +1,7 @@
 #include "TypeUtilities.h"
 #include <cmath>
 #include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
@@ -140,12 +141,16 @@ Tree& Tree::operator=(Tree&& t)
         std::swap( taxon_bitset_map      , t.taxon_bitset_map      );
         std::swap( tree_comments         , t.tree_comments         );
 
-        // This loop is maybe a reason to NOT record a tree pointer on the nodes...
-        for(auto& node: nodes)
-            node->setTree(this);
+        // Each root owns its descendants. Walk each tree once, then check that the
+        // traversal reached every indexed node that changed owners in the swap.
+        for (Tree* tree : {this, &t})
+        {
+            if (tree->root)
+                tree->root->setTree(tree);
 
-        for(auto& node: t.nodes)
-            node->setTree(&t);
+            assert(std::all_of(tree->nodes.begin(), tree->nodes.end(),
+                               [tree](const TopologyNode* node) { return node && node->tree == tree; }));
+        }
     }
 
     return *this;
