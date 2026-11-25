@@ -61,8 +61,8 @@ Tree::Tree(const Tree& t) :
 }
 
 
-/* Copy constructor */
-Tree::Tree(Tree&& t)
+// Moving a source with listeners requires a copy. If it throws here, noexcept terminates.
+Tree::Tree(Tree&& t) noexcept
 {
     operator=( std::move(t) );
 }
@@ -107,11 +107,12 @@ Tree& Tree::operator=(const Tree &t)
         is_negative_constraint = t.is_negative_constraint;
         tree_comments          = t.tree_comments;
 
-        TopologyNode* newRoot = t.root->clone();
-
-        // set the root. This will also set the nodes vector
-        // do not reorder node indices when copying (WP)
-        setRoot(newRoot, false);
+        taxon_bitset_map.clear();
+        if (t.root)
+        {
+            // Rebuild the node vector with the source indices.
+            setRoot(t.root->clone(), false);
+        }
 
     }
 
@@ -120,11 +121,10 @@ Tree& Tree::operator=(const Tree &t)
 
 Tree& Tree::operator=(Tree&& t)
 {
-    // If there are listeners watching t, then maybe we shouldn't steal its nodes.
-    // (However, since t is a temporary variable, then it probably shouldn't have listeners.)
+    // Listeners stay with their tree and may refer to its nodes. Copy a watched source
+    // to preserve both.
     if (not t.changeEventHandler.getListeners().empty())
     {
-        // Use the copy constructor in this case.
         return operator=(t);
     }
 

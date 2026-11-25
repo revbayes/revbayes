@@ -44,7 +44,7 @@ namespace RevBayesCore {
     public:
         Tree(void) = default;                                                                                                                                   //!< Default constructor
         Tree(const Tree& t);                                                                                                                                    //!< Copy constructor
-        Tree(Tree&& t);                                                                                                                                         //!< Move constructor
+        Tree(Tree&& t) noexcept;                                                                                                                                 //!< Move constructor
 
         virtual                                            ~Tree(void);                                                                                         //!< Destructor
 
