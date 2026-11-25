@@ -170,7 +170,7 @@ namespace RevBayesCore {
 
 //    private:
 
-        void                                                fillNodesByPhylogeneticTraversal(TopologyNode* node);               //!< fill the nodes vector by a preorder traversal recursively starting with this node.
+        void                                                fillNodesByPhylogeneticTraversal(TopologyNode* node);               //!< Collect tips in reverse traversal order, then internal nodes in postorder.
         bool                                                recursivelyPruneTaxa(TopologyNode*, const RbBitSet&);
         void                                                reindexNodes();
 

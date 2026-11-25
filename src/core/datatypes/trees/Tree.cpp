@@ -599,27 +599,26 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
 
 }
 
-/* fill the nodes vector by a phylogenetic traversal recursively starting with this node.
- * The tips fill the slots 0,...,n-1 followed by the internal nodes and then the root.
- */
-void Tree::fillNodesByPhylogeneticTraversal(TopologyNode* node)
+// Visit children in their stored order and append each node to its group in postorder.
+static void collectNodes(TopologyNode* node, std::vector<TopologyNode*>& tips,
+                         std::vector<TopologyNode*>& internal_nodes)
 {
-    // now call this function recursively for all your children
-    for (size_t i=0; i<node->getNumberOfChildren(); i++)
-    {
-        fillNodesByPhylogeneticTraversal(&node->getChild(i));
-    }
+    for (auto* child : node->getChildren())
+        collectNodes(child, tips, internal_nodes);
 
     if (node->isTip())
-    {
-        // all the tips go to the beginning
-        nodes.insert(nodes.begin(), node);
-    }
+        tips.push_back(node);
     else
-    {
-        // this is phylogenetic ordering so the internal nodes come last
-        nodes.push_back(node);
-    }
+        internal_nodes.push_back(node);
+}
+
+// Prepending each tip during traversal gives them reverse visit order. Prepend the entire
+// group in that order so the internal nodes shift only once and retain their postorder.
+void Tree::fillNodesByPhylogeneticTraversal(TopologyNode* node)
+{
+    std::vector<TopologyNode*> tips;
+    collectNodes(node, tips, nodes);
+    nodes.insert(nodes.begin(), tips.rbegin(), tips.rend());
 }
 
 const std::vector<std::vector<double> > Tree::getAdjacencyMatrix(void) const
@@ -1780,7 +1779,6 @@ void Tree::reindexNodes()
 {
     nodes.clear();
 
-    // bootstrap all nodes from the root and add the in a pre-order traversal
     fillNodesByPhylogeneticTraversal(root);
     for (unsigned int i = 0; i < nodes.size(); ++i)
     {
@@ -2111,7 +2109,6 @@ void Tree::setRoot( TopologyNode* r, bool reindex )
 
     nodes.clear();
 
-    // bootstrap all nodes from the root and add the in a pre-order traversal
     fillNodesByPhylogeneticTraversal(r);
 
     if ( reindex == true )
