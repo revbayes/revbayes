@@ -1,4 +1,5 @@
 #include <map>
+#include <memory>
 #include <string>
 
 #include "AbstractHomologousDiscreteCharacterData.h"
@@ -1546,8 +1547,21 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool f
 		// possible alternative: use a different algorithm to make the newick string that
 		// correctly creates sampled ancestor nodes even when the branch has zero length
 
+		std::unique_ptr<Tree> tmp_tree( this->getValue().clone() );
+
+		// record indices before collapsing sampled ancestors renumbers the remaining nodes
+		std::map<const TopologyNode*, size_t> original_index;
+		std::map<const TopologyNode*, std::vector<size_t>> absorbed_tip_indices;
+		for (const TopologyNode* node : tmp_tree->getNodes())
+		{
+			original_index[node] = node->getIndex();
+			if ( node->isSampledAncestorTip() )
+			{
+				absorbed_tip_indices[&node->getParent()].push_back( node->getIndex() );
+			}
+		}
+
 		// collapse sampled ancestors
-		Tree* tmp_tree = this->getValue().clone();
 		tmp_tree->collapseSampledAncestors();
 
 		// get the newick string
@@ -1593,8 +1607,10 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool f
 		// make sure there's a closing semicolon
 		var += ";";
 
-		// set the tree
-		tp_ptr->setTree(var, dirty_nodes);
+		// one flag per surviving node in the collapsed tree string, in the new (post-collapse) index order
+		// TensorPhylo adds the origin node itself and does not take a flag for it
+		const std::vector<bool> collapsed_dirty = dirtyNodesMatchingCollapsedTree(*tmp_tree, dirty_nodes, original_index, absorbed_tip_indices);
+		tp_ptr->setTree(var, collapsed_dirty);
 
 		// mark tree as clean
 		tree_dirty = false;
