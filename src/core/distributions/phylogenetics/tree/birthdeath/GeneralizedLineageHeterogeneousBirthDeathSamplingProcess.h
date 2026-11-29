@@ -149,6 +149,7 @@ namespace RevBayesCore {
         std::vector< std::vector< std::vector<double> > >                 RbToStd(const RbVector< MatrixReal > &obj);
         std::vector< std::map< std::vector<unsigned>, double > >          RbToStd(const RbVector< CladogeneticProbabilityMatrix > &obj);
         void                                                              checkTimesAreAscending(const RbVector<double> &obj);
+        std::vector<bool>                                                 dirtyNodesMatchingCollapsedTree(const Tree& collapsed, const std::vector<bool>& source_dirty, const std::map<const TopologyNode*, size_t>& original_index, const std::map<const TopologyNode*, std::vector<size_t>>& absorbed_tip_indices);
 
         // taxa
         std::vector<Taxon> taxa;

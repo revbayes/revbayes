@@ -1,23 +1,25 @@
-#include "TimeInterval.h"
-#include "TypeUtilities.h"
-#include "DagNodeTypeUtilities.h"
+#include <map>
+#include <memory>
 #include <string>
 
-#include "RandomNumberFactory.h"
-#include "RandomNumberGenerator.h"
 #include "AbstractHomologousDiscreteCharacterData.h"
-#include "GeneralizedLineageHeterogeneousBirthDeathSamplingProcess.h"
-#include "RlAbstractHomologousDiscreteCharacterData.h"
-#include "RlString.h"
-#include "HomologousDiscreteCharacterData.h"
+#include "DagNodeTypeUtilities.h"
 #include "DiscreteCharacterState.h"
 #include "DiscreteTaxonData.h"
+#include "GeneralizedLineageHeterogeneousBirthDeathSamplingProcess.h"
+#include "HomologousDiscreteCharacterData.h"
 #include "NaturalNumbersState.h"
-#include "TopologyNode.h"
-#include "TreeUtilities.h"
-#include "Taxon.h"
-#include "Tree.h"
+#include "RandomNumberFactory.h"
+#include "RandomNumberGenerator.h"
+#include "RlAbstractHomologousDiscreteCharacterData.h"
+#include "RlString.h"
 #include "RlUserInterface.h"
+#include "Taxon.h"
+#include "TimeInterval.h"
+#include "TopologyNode.h"
+#include "Tree.h"
+#include "TreeUtilities.h"
+#include "TypeUtilities.h"
 
 
 using namespace RevBayesCore;
@@ -1508,6 +1510,31 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::checkTimesAreAsce
 
 }
 
+/**
+ * TensorPhylo applies dirtyNodes.at(index) using the index comments in the Newick string.
+ * collapseSampledAncestors() drops sampled-ancestor tips and then renumbers what remains,
+ * so those comments are the collapsed indices, not the indices stored in dirty_nodes.
+ * A removed tip's flag is kept by marking the parent that absorbed it.
+ */
+std::vector<bool> GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::dirtyNodesMatchingCollapsedTree(const Tree& collapsed, const std::vector<bool>& source_dirty, const std::map<const TopologyNode*, size_t>& original_index, const std::map<const TopologyNode*, std::vector<size_t>>& absorbed_tip_indices)
+{
+	std::vector<bool> sent(collapsed.getNumberOfNodes(), false);
+	for (const TopologyNode* node : collapsed.getNodes())
+	{
+		bool dirty = source_dirty[original_index.at(node)];
+		const auto absorbed = absorbed_tip_indices.find(node);
+		if (absorbed != absorbed_tip_indices.end())
+		{
+			for (size_t tip_index : absorbed->second)
+			{
+				dirty = dirty || source_dirty[tip_index];
+			}
+		}
+		sent[node->getIndex()] = dirty;
+	}
+	return sent;
+}
+
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool force)
 {
 	if ( force or tree_dirty )
@@ -1520,8 +1547,21 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool f
 		// possible alternative: use a different algorithm to make the newick string that
 		// correctly creates sampled ancestor nodes even when the branch has zero length
 
+		std::unique_ptr<Tree> tmp_tree( this->getValue().clone() );
+
+		// record indices before collapsing sampled ancestors renumbers the remaining nodes
+		std::map<const TopologyNode*, size_t> original_index;
+		std::map<const TopologyNode*, std::vector<size_t>> absorbed_tip_indices;
+		for (const TopologyNode* node : tmp_tree->getNodes())
+		{
+			original_index[node] = node->getIndex();
+			if ( node->isSampledAncestorTip() )
+			{
+				absorbed_tip_indices[&node->getParent()].push_back( node->getIndex() );
+			}
+		}
+
 		// collapse sampled ancestors
-		Tree* tmp_tree = this->getValue().clone();
 		tmp_tree->collapseSampledAncestors();
 
 		// get the newick string
@@ -1567,8 +1607,10 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool f
 		// make sure there's a closing semicolon
 		var += ";";
 
-		// set the tree
-		tp_ptr->setTree(var, dirty_nodes);
+		// one flag per surviving node in the collapsed tree string, in the new (post-collapse) index order
+		// TensorPhylo adds the origin node itself and does not take a flag for it
+		const std::vector<bool> collapsed_dirty = dirtyNodesMatchingCollapsedTree(*tmp_tree, dirty_nodes, original_index, absorbed_tip_indices);
+		tp_ptr->setTree(var, collapsed_dirty);
 
 		// mark tree as clean
 		tree_dirty = false;

@@ -1,0 +1,130 @@
+################################################################################
+#
+# RevBayes Test-Script: An FBD-HiSSE analysis that checks the ability
+#                       of dnGLHBDSP to handle trees with sampled ancestors
+#
+# authors: Bruno do Rosario Petrucci, David Cerny
+#
+################################################################################
+
+# Rev code and data below originally provided by Bruno do Rosario Petrucci
+# (see https://github.com/revbayes/revbayes/issues/1164)
+
+seed(69420)
+
+# load TensorPhylo plugin
+loadPlugin("TensorPhylo")
+
+#############
+# read data #
+#############
+
+# get the tree
+tree <- readTrees(file = "data/ssefbd_tree.nex")[1]
+
+# get origin age
+origin <- 89.4089069544377
+
+# get the taxa list
+taxa <- tree.taxa()
+
+# and get character data
+data <- readCharacterData(file = "data/ssefbd_trait.nex")
+
+# get the number of taxa
+num_taxa <- taxa.size()
+
+# set number of states
+num_states <- 2
+num_hidden <- 2
+num_rates <- num_states * num_hidden
+
+# expand the data
+data_exp <- data.expandCharacters(num_hidden)
+
+# create workspace objects for moves and monitors
+moves = VectorMoves()
+monitors = VectorMonitors()
+
+#################
+# set the model #
+#################
+
+# set a separate variable for each observed and hidden speciation, extinction, and fossil sampling rate
+for (i in 1:num_rates) {
+  # set loguniform priors for each of the rates
+  lambda[i] ~ dnExp(10)
+  mu[i] ~ dnExp(10)
+  phi[i] ~ dnExp(10)
+
+  # set value so it doesn't get stuck
+  lambda[i].setValue(0.1)
+  mu[i].setValue(0.1)
+  phi[i].setValue(0.1)
+
+  # append moves 
+  moves.append(mvScale(lambda[i], weight = 3.0))
+  moves.append(mvScale(mu[i], weight = 3.0))
+  moves.append(mvScale(phi[i], weight = 3.0))
+}
+
+# set transition rate prior mean to close to the true value 
+rate_pr <- 1/0.01
+
+# set the rate priors with mean above
+for (i in 1:num_states*(num_states - 1)) {
+  # set q with an exponential prior with mean equal to the true value
+  q_obs[i] ~ dnExp(rate_pr)
+  q_hidden[i] ~ dnExp(rate_pr)
+
+  # set values so it doesn't get stuck
+  q_obs[i].setValue(0.01)
+  q_hidden[i].setValue(0.01)
+
+  # append moves 
+  moves.append(mvScale(q_obs[i], weight = 3.0))
+  moves.append(mvScale(q_hidden[i], weight = 3.0))
+}
+
+# create the rate matrix
+Q := fnHiddenStateRateMatrix(q_obs, q_hidden, rescaled = false) 
+
+# set root state frequencies to a simple Dirichlet prior
+pi ~ dnDirichlet(rep(1, num_rates))
+moves.append(mvDirichletSimplex(pi, weight = 5.0))
+
+# sampling at present
+rho <- Probability(1)
+
+# root age
+root_age <- tree.rootAge()
+
+# set the bisse fbd tree
+timetree ~ dnGLHBDSP(originAge = origin, lambda = lambda, mu = mu, eta = Q, pi = pi, phi = phi, taxa = taxa, rho = rho, nStates = num_rates)
+
+# clamp it to the data
+timetree.clamp(tree)
+timetree.clampCharData(data_exp)
+
+# create our model object
+mymodel = model(timetree)
+
+####################################
+# set up monitors and run analysis #
+####################################
+
+# append monitor to log
+monitors.append(mnModel(filename = "output/hisse_fbd.log", printgen = 5))
+
+# stochastic mapping
+monitors.append(mnStochasticCharacterMap(glhbdsp = timetree, filename = "output/hisse_fbd_stmap.log", printgen = 5))
+
+# create mcmc object
+mymcmc = mcmc(mymodel, monitors, moves)
+
+# run mcmc
+mymcmc.run(generations = 50)
+
+# quit
+clear()
+q()
