@@ -131,6 +131,7 @@ MatrixReal& MatrixReal::operator=(const MatrixReal &m)
     return *this;
 }
 
+// Exchange the complete matrices, including their decomposition caches.
 MatrixReal& MatrixReal::operator=(MatrixReal &&m)
 {
     std::swap( elements, m.elements );
@@ -141,6 +142,15 @@ MatrixReal& MatrixReal::operator=(MatrixReal &&m)
     std::swap( cholesky_decomp, m.cholesky_decomp );
     std::swap( cholesky_needs_update, m.cholesky_needs_update );
     std::swap( use_cholesky_decomp, m.use_cholesky_decomp );
+
+    // Each cache reads its owning matrix again when entries are changed after the move.
+    for (auto* owner : {this, &m})
+    {
+        if (owner->eigensystem)
+            owner->eigensystem->setRateMatrixPtr(owner);
+        if (owner->cholesky_decomp)
+            owner->cholesky_decomp->setMatrixPtr(owner);
+    }
 
     return *this;
 }
