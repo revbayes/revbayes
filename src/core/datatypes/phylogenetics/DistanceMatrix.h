@@ -26,9 +26,11 @@ template <class valueType> class RbVector;
         DistanceMatrix(size_t n);
         DistanceMatrix(DistanceMatrixReader* tadr);
         DistanceMatrix(const DistanceMatrix& a);
-        DistanceMatrix(const MatrixReal& a, const std::vector<Taxon>& nam);
+        DistanceMatrix(DistanceMatrix&& a) noexcept;
+        DistanceMatrix(MatrixReal a, std::vector<Taxon> nam);
         
         DistanceMatrix&                                 operator=(const DistanceMatrix& a);
+        DistanceMatrix&                                 operator=(DistanceMatrix&& a) noexcept;
        
         bool                                            operator==(const DistanceMatrix &m) const { return this == &m; }
         bool                                            operator!=(const DistanceMatrix &m) const { return !operator==(m); }
