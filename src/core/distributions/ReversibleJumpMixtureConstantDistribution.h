@@ -1,6 +1,7 @@
 #ifndef ReversibleJumpMixtureConstantDistribution_H
 #define ReversibleJumpMixtureConstantDistribution_H
 
+#include "DagNodeTypeUtilities.h"
 #include "RbVector.h"
 #include "TypedDagNode.h"
 #include "TypedDistribution.h"
@@ -35,28 +36,32 @@ namespace RevBayesCore {
 
         
         // public member functions
-        ReversibleJumpMixtureConstantDistribution*                  clone(void) const;                                                                              //!< Create an independent clone
-        double                                                      computeLnProbability(void);
-        void                                                        executeMethod(const std::string &n, const std::vector<const DagNode*> &args, std::int64_t &rv) const;    //!< Map the member methods to internal function calls
+        ReversibleJumpMixtureConstantDistribution*                  clone(void) const override;                                                          //!< Create an independent clone
+        double                                                      computeLnProbability(void) override;
+        void                                                        executeMethod(const std::string &n, const std::vector<const DagNode*> &args, std::int64_t &rv) const override; //!< Map the member methods to internal function calls
         const TypedDistribution<mixtureType>&                       getBaseDistribution(void) const;
         TypedDistribution<mixtureType>&                             getBaseDistribution(void);
         const mixtureType&                                          getConstantValue(void) const;
         size_t                                                      getCurrentIndex(void) const;
         size_t                                                      getNumberOfCategories(void) const;
-        void                                                        redrawValue(void);
+        void                                                        redrawValue(void) override;
         void                                                        redrawValueByIndex(int i);
         void                                                        setCurrentIndex(size_t i);
-        void                                                        setValue(mixtureType *v, bool f=false);
+        void                                                        setValue(mixtureType *v, bool f=false) override;
         
         // special handling of state changes
-        void                                                        getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter);                          //!< get affected nodes
-        void                                                        keepSpecialization(const DagNode* affecter);
-        void                                                        restoreSpecialization(const DagNode *restorer);
-        void                                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        void                                                        getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter) override;    //!< Get affected nodes
+        void                                                        keepSpecialization(const DagNode* affecter) override;
+        void                                                        restoreSpecialization(const DagNode *restorer) override;
+        void                                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
+
+        // Clamping preparation remains the default no-op: components can disagree on constraints
+        // or precision. Sequential repair would impose a component order on the observation.
+        void                                                        repairCheckpointValue(mixtureType& v) override;
 
     protected:
         // Parameter management functions
-        void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
         
         
     private:
@@ -65,7 +70,7 @@ namespace RevBayesCore {
         
         // private members
         const TypedDagNode< mixtureType >*                          const_value;
-        TypedDistribution<mixtureType>*                                base_distribution;
+        TypedDistribution<mixtureType>*                             base_distribution;
         const TypedDagNode< double >*                               probability;
         
         size_t                                                      index;
@@ -367,11 +372,11 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::swapP
 {
     if (oldP == const_value)
     {
-        const_value = static_cast<const TypedDagNode< mixtureType >* >( newP );
+        replaceNodeReference(const_value, newP);
     }
     else if (oldP == probability)
     {
-        probability = static_cast<const TypedDagNode< double >* >( newP );
+        replaceNodeReference(probability, newP);
     }
     else
     {
@@ -432,6 +437,13 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::touch
         }
     }
     
+}
+
+// Only the continuous component delegates to a distribution; the constant value is exact.
+template<class mixtureType>
+void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::repairCheckpointValue(mixtureType& v)
+{
+    if (index != 0) base_distribution->repairCheckpointValue(v);
 }
 
 #endif

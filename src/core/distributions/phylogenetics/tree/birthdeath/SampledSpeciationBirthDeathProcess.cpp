@@ -1,3 +1,4 @@
+#include "DagNodeTypeUtilities.h"
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -13,6 +14,7 @@
 #include "RbConstants.h"
 #include "StochasticNode.h"
 #include "TopologyNode.h"
+#include "TreeUtilities.h"
 #include "SampledSpeciationBirthDeathProcess.h"
 #include "AbstractCharacterHistoryBirthDeathProcess.h"
 #include "BranchHistory.h"
@@ -166,6 +168,9 @@ SampledSpeciationBirthDeathProcess* SampledSpeciationBirthDeathProcess::clone( v
 /* Compute probability */
 double SampledSpeciationBirthDeathProcess::computeLnProbability( void )
 {
+    if (not TreeUtilities::nodeAgesWithinRanges(*value))
+        return RbConstants::Double::neginf;
+
     // for now
     totalScaling = 0;
     
@@ -878,19 +883,19 @@ void SampledSpeciationBirthDeathProcess::swapParameterInternal( const DagNode *o
 {
     if (oldP == root_age)
     {
-        root_age = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(root_age, newP);
     }
     else if (oldP == speciation)
     {
-        speciation = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(speciation, newP);
     }
     else if (oldP == extinction)
     {
-        extinction = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(extinction, newP);
     }
     else if (oldP == rho)
     {
-        rho = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(rho, newP);
     }
     
 }

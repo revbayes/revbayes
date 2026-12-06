@@ -1,3 +1,4 @@
+#include "DagNodeTypeUtilities.h"
 #include <cstddef>
 #include <algorithm>
 #include <cmath>
@@ -9,6 +10,7 @@
 #include "RbMathCombinatorialFunctions.h"
 #include "StochasticNode.h"
 #include "TopologyNode.h"
+#include "TreeUtilities.h"
 #include "UniformTimeTreeDistribution.h"
 #include "Taxon.h"
 #include "Tree.h"
@@ -132,6 +134,9 @@ UniformTimeTreeDistribution* UniformTimeTreeDistribution::clone( void ) const
 /* Compute probability */
 double UniformTimeTreeDistribution::computeLnProbability( void )
 {
+    if (not TreeUtilities::nodeAgesWithinRanges(*value))
+        return RbConstants::Double::neginf;
+
     
     // Variable declarations and initialization
     double lnProb = 0.0;
@@ -316,7 +321,7 @@ void UniformTimeTreeDistribution::swapParameterInternal( const DagNode *oldP, co
 {
     if (oldP == root_age)
     {
-        root_age = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(root_age, newP);
     }
     
 }

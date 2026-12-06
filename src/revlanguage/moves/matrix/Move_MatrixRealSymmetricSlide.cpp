@@ -6,6 +6,8 @@
 //  Copyright (c) 2014 revbayes team. All rights reserved.
 //
 
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include "Move_MatrixRealSymmetricSlide.h"
 
 #include <cstddef>
@@ -58,12 +60,12 @@ void Move_MatrixRealSymmetricSlide::constructInternalObject( void )
     delete value;
   
     // now allocate a new wishart simple move
-    double l = static_cast<const RealPos &>( delta->getRevObject() ).getValue();
-    double w = static_cast<const RealPos &>( weight->getRevObject() ).getValue();
-    RevBayesCore::TypedDagNode<RevBayesCore::MatrixReal>* tmp = static_cast<const MatrixRealSymmetric &>( mat->getRevObject() ).getDagNode();
-    RevBayesCore::StochasticNode<RevBayesCore::MatrixReal > *matrix = static_cast<RevBayesCore::StochasticNode<RevBayesCore::MatrixReal > *>( tmp );
-    bool t = static_cast<const RlBoolean &>( tune->getRevObject() ).getValue();
-    double tt = static_cast<const Probability &>( tuneTarget->getRevObject() ).getValue();
+    double l = valueForRevType<RealPos>(delta);
+    double w = valueForRevType<RealPos>(weight);
+    RevBayesCore::TypedDagNode<RevBayesCore::MatrixReal>* tmp = dagNodeForRevType<MatrixRealSymmetric>(mat);
+    RevBayesCore::StochasticNode<RevBayesCore::MatrixReal > *matrix = cast_to_derived<RevBayesCore::StochasticNode<RevBayesCore::MatrixReal > *>( tmp );
+    bool t = valueForRevType<RlBoolean>(tune);
+    double tt = valueForRevType<Probability>(tuneTarget);
     
     RevBayesCore::Proposal *p = new RevBayesCore::MatrixRealSymmetricSingleElementSlidingProposal(matrix, l);
     p->setTargetAcceptanceRate(tt);
@@ -118,7 +120,7 @@ const MemberRules& Move_MatrixRealSymmetricSlide::getParameterRules(void) const
     {
         
         move_member_rules.push_back( new ArgumentRule( "x"     , MatrixRealSymmetric::getClassTypeSpec(), "The matrix variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "delta", RealPos::getClassTypeSpec()            , "The sliding window size.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new Real(1.0) ) );
+        move_member_rules.push_back( new ArgumentRule( "delta", RealPos::getClassTypeSpec()            , "The sliding window size.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RealPos(1.0) ) );
         move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec()          , "Should we tune the move during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
         
         /* Inherit weight from Move, put it after variable */

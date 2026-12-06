@@ -1,3 +1,5 @@
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
 #include <string>
@@ -57,10 +59,10 @@ void Move_ShrinkExpandScale::constructInternalObject( void )
     delete value;
     
     // now allocate a new vector-scale move
-    double l = static_cast<const RealPos &>( lambda->getRevObject() ).getValue();
-    double w = static_cast<const RealPos &>( weight->getRevObject() ).getValue();
+    double l = valueForRevType<RealPos>(lambda);
+    double w = valueForRevType<RealPos>(weight);
     
-    RevBayesCore::TypedDagNode<RevBayesCore::RbVector<double> >* tmp = static_cast<const ModelVector<RealPos> &>( x->getRevObject() ).getDagNode();
+    RevBayesCore::TypedDagNode<RevBayesCore::RbVector<double> >* tmp = dagNodeForRevType<ModelVector<RealPos>>(x);
     std::vector<const RevBayesCore::DagNode*> p = tmp->getParents();
     std::vector< RevBayesCore::StochasticNode<double> *> n;
     for (std::vector<const RevBayesCore::DagNode*>::const_iterator it = p.begin(); it != p.end(); ++it)
@@ -80,13 +82,13 @@ void Move_ShrinkExpandScale::constructInternalObject( void )
     RevBayesCore::StochasticNode<double> *s = NULL;
     if ( sd != NULL && sd->getRevObject() != RevNullObject::getInstance() )
     {
-        RevBayesCore::TypedDagNode<double> *tmp = static_cast<const RealPos &>( sd->getRevObject() ).getDagNode();
-        s = static_cast<RevBayesCore::StochasticNode<double> *>( tmp );
+        RevBayesCore::TypedDagNode<double> *tmp = dagNodeForRevType<RealPos>(sd);
+        s = cast_to_derived<RevBayesCore::StochasticNode<double> *>( tmp );
     }
     
     // get the tuning
-    bool t = static_cast<const RlBoolean &>( tune->getRevObject() ).getValue();
-    double tt = static_cast<const Probability &>( tuneTarget->getRevObject() ).getValue();
+    bool t = valueForRevType<RlBoolean>(tune);
+    double tt = valueForRevType<Probability>(tuneTarget);
     
     RevBayesCore::Proposal *prop = new RevBayesCore::ShrinkExpandScaleProposal(n, s, l);
     prop->setTargetAcceptanceRate(tt);
@@ -141,7 +143,7 @@ const MemberRules& Move_ShrinkExpandScale::getParameterRules(void) const
         
         move_member_rules.push_back( new ArgumentRule( "x"     , ModelVector<RealPos>::getClassTypeSpec(), "The variable on which the move operates."        , ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
         move_member_rules.push_back( new ArgumentRule( "sd"    , RealPos::getClassTypeSpec()             , "The standard deviation parameter if available."  , ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, NULL ) );
-        move_member_rules.push_back( new ArgumentRule( "lambda", RealPos::getClassTypeSpec()             , "The scaling factor (strength) of the proposal."  , ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new Real(1.0) ) );
+        move_member_rules.push_back( new ArgumentRule( "lambda", RealPos::getClassTypeSpec()             , "The scaling factor (strength) of the proposal."  , ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new RealPos(1.0) ) );
         move_member_rules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec()           , "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new RlBoolean( true ) ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */

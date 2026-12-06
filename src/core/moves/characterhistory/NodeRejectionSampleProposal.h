@@ -1,6 +1,8 @@
 #ifndef NodeRejectionSampleProposal_H
 #define NodeRejectionSampleProposal_H
 
+#include "TypeUtilities.h"
+#include "DagNodeTypeUtilities.h"
 #include "AbstractRateMatrix.h"
 #include "BranchHistoryDiscrete.h"
 #include "CharacterEventDiscrete.h"
@@ -40,37 +42,38 @@ namespace RevBayesCore {
     public:
         NodeRejectionSampleProposal( StochasticNode<AbstractHomologousDiscreteCharacterData> *n, double l=1.0, double r=0.234);
         //!< Constructor
-        NodeRejectionSampleProposal( const NodeRejectionSampleProposal& p );                                                        //!< Constructor
-        virtual                                                    ~NodeRejectionSampleProposal(void);                              //!< Destructor
+        NodeRejectionSampleProposal( const NodeRejectionSampleProposal& p );                                                                 //!< Constructor
+        virtual                                                    ~NodeRejectionSampleProposal(void);                                       //!< Destructor
 
         NodeRejectionSampleProposal&                                operator=(const NodeRejectionSampleProposal& p);
 
         // Basic utility functions
         void                                                        assignNode(TopologyNode* nd);
         void                                                        assignSiteIndexSet(const std::set<size_t>& s);
-        NodeRejectionSampleProposal*                                clone(void) const;                                              //!< Clone object
-        void                                                        cleanProposal(void);
+        NodeRejectionSampleProposal*                                clone(void) const override;                                              //!< Clone object
+        void                                                        cleanProposal(void) override;
 //        virtual double                                              computeLnProposal();
-        double                                                      doProposal(void);                                               //!< Perform proposal
-        size_t                                                      getNodeStateIndex(TopologyNode* nd);                            // get the index of the node state of the first character                                    //!< Get the name of the proposal for summary printing
-        const std::string&                                          getProposalName(void) const;                                    //!< Get the name of the proposal for summary printing
-        double                                                      getProposalTuningParameter(void) const;
-        void                                                        printParameterSummary(std::ostream &o, bool name_only) const;                   //!< Print the parameter summary
-        void                                                        prepareProposal(void);                                          //!< Prepare the proposal
+        double                                                      doProposal(void) override;                                               //!< Perform proposal
+        size_t                                                      getNodeStateIndex(TopologyNode* nd);                                     //!< Get the index of the node state of the first character
+        const std::string&                                          getProposalName(void) const override;                                    //!< Get the name of the proposal for summary printing
+        bool                                                        allowClamped(void) const override { return true; }                       //!< Resamples the latent history of the clamped CTMC, not its observed tip states; ref #600
+        double                                                      getProposalTuningParameter(void) const override;
+        void                                                        printParameterSummary(std::ostream &o, bool name_only) const override;   //!< Print the parameter summary
+        void                                                        prepareProposal(void) override;                                          //!< Prepare the proposal
         std::set<size_t>                                            chooseCharactersToSample(double p);
         void                                                        setSampledCharacters(const std::set<size_t>& s);
-        void                                                        sampleNodeCharacters(void);                                     //!< Sample the characters at the node
-        void                                                        sampleRootCharacters(void);                                     //!< Sample the characters at the root
-        void                                                        sampleSubRootCharacters(void);                                  //!< Sample the characters at the origin
-        void                                                        setProposalTuningParameter(double tp);
-        void                                                        setRateGenerator(const TypedDagNode<RateGenerator> *d);         //!< Set the rate generator.
-        void                                                        setRateGenerator(const TypedDagNode<RateGeneratorSequence> *d); //!< Set the rate generator.
-        void                                                        tune(double r);                                                 //!< Tune the proposal to achieve a better acceptance/rejection ratio
-        void                                                        undoProposal(void);                                             //!< Reject the proposal
+        void                                                        sampleNodeCharacters(void);                                              //!< Sample the characters at the node
+        void                                                        sampleRootCharacters(void);                                              //!< Sample the characters at the root
+        void                                                        sampleSubRootCharacters(void);                                           //!< Sample the characters at the origin
+        void                                                        setProposalTuningParameter(double tp) override;
+        void                                                        setRateGenerator(const TypedDagNode<RateGenerator> *d);                  //!< Set the rate generator.
+        void                                                        setRateGenerator(const TypedDagNode<RateGeneratorSequence> *d);          //!< Set the rate generator.
+        void                                                        tune(double r) override;                                                 //!< Tune the proposal to achieve a better acceptance/rejection ratio
+        void                                                        undoProposal(void) override;                                             //!< Reject the proposal
 
     protected:
 
-        void                                                        swapNodeInternal(DagNode *oldN, DagNode *newN);                 //!< Swap the DAG nodes the Proposal is working on
+        void                                                        swapNodeInternal(DagNode *oldN, DagNode *newN) override;                 //!< Swap the DAG nodes the Proposal is working on
 
         // parameters
         StochasticNode<AbstractHomologousDiscreteCharacterData>*    ctmc;
@@ -369,7 +372,7 @@ size_t RevBayesCore::NodeRejectionSampleProposal<charType>::getNodeStateIndex(To
     TreeHistoryCtmc<charType>* p = dynamic_cast< TreeHistoryCtmc<charType>* >(&ctmc->getDistribution());
 
     const std::vector<CharacterEvent*>& nodeState = p->getHistory(*node).getChildCharacters();
-    size_t stateIndex = static_cast<CharacterEventDiscrete*>(nodeState[0])->getState();
+    size_t stateIndex = cast_to_derived<CharacterEventDiscrete*>(nodeState[0])->getState();
 
     return stateIndex;
 }
@@ -426,6 +429,15 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::prepareProposal( void 
 
     const double root_branch_length = p->getRootBranchLength();
 
+    // sample characters to be updated and pass to proposals before they store their own history
+    sampledCharacters = chooseCharactersToSample(lambda);
+    if ( not ( node->isRoot() && root_branch_length == 0 ) )
+    {
+        nodeProposal->setSampledCharacters(sampledCharacters);
+    }
+    leftProposal->setSampledCharacters(sampledCharacters);
+    rightProposal->setSampledCharacters(sampledCharacters);
+
     nodeProposal->assignNode(node);
     if ( not ( node->isRoot() && root_branch_length == 0 ) ) {
         nodeProposal->prepareProposal();
@@ -447,7 +459,7 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::prepareProposal( void 
     const std::vector<CharacterEvent*>& nodeState = p->getHistory(*node).getChildCharacters();
     for (size_t site_index = 0; site_index < num_sites; ++site_index)
     {
-        size_t s = static_cast<CharacterEventDiscrete*>(nodeState[site_index])->getState();
+        size_t s = cast_to_derived<CharacterEventDiscrete*>(nodeState[site_index])->getState();
         storedNodeState[site_index] = s;
     }
 
@@ -457,20 +469,10 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::prepareProposal( void 
         const std::vector<CharacterEvent*>& subrootState = p->getHistory(*node).getParentCharacters();
         for (size_t site_index = 0; site_index < num_sites; ++site_index)
         {
-            size_t s = static_cast<CharacterEventDiscrete*>(subrootState[site_index])->getState();
+            size_t s = cast_to_derived<CharacterEventDiscrete*>(subrootState[site_index])->getState();
             storedSubrootState[site_index] = s;
         }
     }
-
-
-    // sample characters to be updated and pass to proposals
-    sampledCharacters = chooseCharactersToSample(lambda);
-    if ( not ( node->isRoot() && root_branch_length == 0 ) )
-    {
-        nodeProposal->setSampledCharacters(sampledCharacters);
-    }
-    leftProposal->setSampledCharacters(sampledCharacters);
-    rightProposal->setSampledCharacters(sampledCharacters);
 }
 
 
@@ -553,9 +555,9 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::sampleNodeCharacters( 
     {
         size_t site_index = *it_s;
 
-        size_t ancS  = static_cast<CharacterEventDiscrete*>(nodeParentState[site_index])->getState();
-        size_t desS1 = static_cast<CharacterEventDiscrete*>(leftChildState[site_index])->getState();
-        size_t desS2 = static_cast<CharacterEventDiscrete*>(rightChildState[site_index])->getState();
+        size_t ancS  = cast_to_derived<CharacterEventDiscrete*>(nodeParentState[site_index])->getState();
+        size_t desS1 = cast_to_derived<CharacterEventDiscrete*>(leftChildState[site_index])->getState();
+        size_t desS2 = cast_to_derived<CharacterEventDiscrete*>(rightChildState[site_index])->getState();
 
         double u = GLOBAL_RNG->uniform01();
 
@@ -579,9 +581,9 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::sampleNodeCharacters( 
             ++s;
         }
 
-        static_cast<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
     }
 
 }
@@ -633,8 +635,8 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::sampleRootCharacters( 
     for (it_s = sampledCharacters.begin(); it_s != sampledCharacters.end(); it_s++)
     {
         size_t site_index = *it_s;
-        size_t desS1 = static_cast<CharacterEventDiscrete*>(leftChildState[site_index])->getState();
-        size_t desS2 = static_cast<CharacterEventDiscrete*>(rightChildState[site_index])->getState();
+        size_t desS1 = cast_to_derived<CharacterEventDiscrete*>(leftChildState[site_index])->getState();
+        size_t desS2 = cast_to_derived<CharacterEventDiscrete*>(rightChildState[site_index])->getState();
 
         double u = GLOBAL_RNG->uniform01();
 
@@ -658,9 +660,9 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::sampleRootCharacters( 
             ++s;
         }
 
-        static_cast<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
     }
 }
 
@@ -737,7 +739,7 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::sampleSubRootCharacter
             ++s;
         }
         //            std::cout << s;
-        static_cast<CharacterEventDiscrete*>(nodeParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(nodeParentState[site_index])->setState(s);
     }
 
     //  for (size_t site_index = 0; site_index < num_sites; ++site_index)
@@ -745,9 +747,9 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::sampleSubRootCharacter
     {
         size_t site_index = *it_s;
 
-        size_t ancS  = static_cast<CharacterEventDiscrete*>(nodeParentState[site_index])->getState();
-        size_t desS1 = static_cast<CharacterEventDiscrete*>(leftChildState[site_index])->getState();
-        size_t desS2 = static_cast<CharacterEventDiscrete*>(rightChildState[site_index])->getState();
+        size_t ancS  = cast_to_derived<CharacterEventDiscrete*>(nodeParentState[site_index])->getState();
+        size_t desS1 = cast_to_derived<CharacterEventDiscrete*>(leftChildState[site_index])->getState();
+        size_t desS2 = cast_to_derived<CharacterEventDiscrete*>(rightChildState[site_index])->getState();
 //
 
         double u = GLOBAL_RNG->uniform01();
@@ -771,9 +773,9 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::sampleSubRootCharacter
             }
             ++s;
         }
-        static_cast<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
     }
 }
 
@@ -855,15 +857,15 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::swapNodeInternal(DagNo
 
     if (oldN == ctmc)
     {
-        ctmc = static_cast<StochasticNode<AbstractHomologousDiscreteCharacterData>* >(newN) ;
+        replaceNodeReference(ctmc, newN) ;
     }
     else if (oldN == q_map_site)
     {
-        q_map_site = static_cast<DeterministicNode<RateGenerator>* >(newN);
+        replaceNodeReference(q_map_site, newN);
     }
     else if (oldN == q_map_sequence)
     {
-        q_map_sequence = static_cast<DeterministicNode<RateGeneratorSequence>* >(newN);
+        replaceNodeReference(q_map_sequence, newN);
     }
 
     nodeProposal->swapNode(oldN, newN);
@@ -927,9 +929,9 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::undoProposal( void )
     for (size_t site_index = 0; site_index < num_sites; ++site_index)
     {
         size_t s = storedNodeState[site_index];
-        static_cast<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
-        static_cast<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(nodeChildState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(leftParentState[site_index])->setState(s);
+        cast_to_derived<CharacterEventDiscrete*>(rightParentState[site_index])->setState(s);
     }
 
     // restore subroot state if needed
@@ -944,7 +946,7 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::undoProposal( void )
             {
                 size_t s = storedSubrootState[site_index];
                 //            std::cout << s;
-                static_cast<CharacterEventDiscrete*>(nodeParentState[site_index])->setState(s);
+                cast_to_derived<CharacterEventDiscrete*>(nodeParentState[site_index])->setState(s);
             }
             //        std::cout << "\n";
         }
@@ -952,7 +954,11 @@ void RevBayesCore::NodeRejectionSampleProposal<charType>::undoProposal( void )
 
 
     // restore path state
-    nodeProposal->undoProposal();
+    const double root_branch_length = p->getRootBranchLength();
+    if ( not ( node->isRoot() && root_branch_length == 0 ) )
+    {
+        nodeProposal->undoProposal();
+    }
     rightProposal->undoProposal();
     leftProposal->undoProposal();
 

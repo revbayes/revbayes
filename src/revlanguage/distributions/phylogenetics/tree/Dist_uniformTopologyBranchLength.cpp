@@ -1,3 +1,5 @@
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
 #include <iosfwd>
@@ -79,20 +81,20 @@ RevBayesCore::UniformTopologyBranchLengthDistribution* Dist_uniformTopologyBranc
 {
     
     // get the taxa to simulate either from a vector of rev taxon objects or a vector of names
-    std::vector<RevBayesCore::Taxon> t  = static_cast<const ModelVector<Taxon> &>( taxa->getRevObject() ).getValue();
+    std::vector<RevBayesCore::Taxon> t  = valueForRevType<ModelVector<Taxon>>(taxa);
     
     RevBayesCore::Clade og;
     if ( outgroup != NULL && outgroup->getRevObject() != RevNullObject::getInstance())
     {
-        og = static_cast<const Clade &>( outgroup->getRevObject() ).getValue();
+        og = valueForRevType<Clade>(outgroup);
     }
     
-    const Distribution& rlDistribution              = static_cast<const Distribution &>( branch_length_prior->getRevObject() );
-    RevBayesCore::TypedDistribution<double>* blp    = static_cast<RevBayesCore::TypedDistribution<double>* >( rlDistribution.createDistribution() );
+    const Distribution& rlDistribution              = objectForRevType<Distribution>(branch_length_prior);
+    RevBayesCore::TypedDistribution<double>* blp    = cast_to_derived<RevBayesCore::TypedDistribution<double>* >( rlDistribution.createDistribution() );
     
     
     bool r = false;
-//    r = static_cast<const RlBoolean &>( rooted->getRevObject() ).getValue();
+    r = valueForRevType<RlBoolean>(rooted);
     
     RevBayesCore::UniformTopologyBranchLengthDistribution* d = new RevBayesCore::UniformTopologyBranchLengthDistribution( t, og, blp, r);
     
@@ -162,7 +164,7 @@ const MemberRules& Dist_uniformTopologyBranchLength::getParameterRules(void) con
         member_rules.push_back( new ArgumentRule( "taxa"       , ModelVector<Taxon>::getClassTypeSpec(), "The vector of taxa that will be used for the tips.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         member_rules.push_back( new ArgumentRule( "outgroup"   , Clade::getClassTypeSpec(), "The clade (consisting of one or more taxa) used as an outgroup.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
         member_rules.push_back( new ArgumentRule( "branchLengthDistribution", TypedDistribution<RealPos>::getClassTypeSpec(), "The base distribution for the branch lengths.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-//        memberRules.push_back( new ArgumentRule( "rooted",         RlBoolean::getClassTypeSpec(), "Is the distribution over rooted topologies?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
+        member_rules.push_back( new ArgumentRule( "rooted",         RlBoolean::getClassTypeSpec(), "Is the distribution over rooted topologies?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
         
         rules_set = true;
     }

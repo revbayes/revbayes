@@ -1,6 +1,8 @@
 #ifndef PathRejectionSampleProposal_H
 #define PathRejectionSampleProposal_H
 
+#include "TypeUtilities.h"
+#include "DagNodeTypeUtilities.h"
 #include "BranchHistoryDiscrete.h"
 #include "CharacterEventDiscrete.h"
 #include "DeterministicNode.h"
@@ -48,30 +50,32 @@ namespace RevBayesCore {
     friend class FixedNodeheightPruneAndRegraftCharacterHistoryProposal;
 
     public:
-        PathRejectionSampleProposal( StochasticNode<AbstractHomologousDiscreteCharacterData> *n, double l=1.0, double r=0.234);   //!< Constructor
+        PathRejectionSampleProposal( StochasticNode<AbstractHomologousDiscreteCharacterData> *n, double l=1.0, double r=0.234);                     //!< Constructor
 
         // Basic utility functions
         void                                                        assignNode(TopologyNode* nd);
         virtual double                                              computeLnProposal(const TopologyNode& nd, const BranchHistory& bh);
-        void                                                        cleanProposal(void);
-        PathRejectionSampleProposal*                                clone(void) const;                                                              //!< Clone object
-        double                                                      doProposal(void);                                                               //!< Perform proposal
-        virtual const std::string&                                  getProposalName(void) const;                                                    //!< Get the name of the proposal for summary printing
-        double                                                      getProposalTuningParameter(void) const;
-        const double                                                getRootBranchLength(void);                                     //!< get the length of the root branch
-        void                                                        printParameterSummary(std::ostream &o, bool name_only) const;                                   //!< Print the parameter summary
-        void                                                        prepareProposal(void);                                                          //!< Prepare the proposal
+        void                                                        cleanProposal(void) override;
+        PathRejectionSampleProposal*                                clone(void) const override;                                                     //!< Clone object
+        double                                                      doProposal(void) override;                                                      //!< Perform proposal
+        virtual const std::string&                                  getProposalName(void) const override;                                           //!< Get the name of the proposal for summary printing
+        bool                                                        allowClamped(void) const override { return true; }                              //!< Resamples the latent history of the clamped CTMC, not its observed tip states; ref #600
+        double                                                      getProposalTuningParameter(void) const override;
+        const double                                                getRootBranchLength(void);                                                      //!< Get the length of the root branch
+        void                                                        printParameterSummary(std::ostream &o, bool name_only) const override;          //!< Print the parameter summary
+        void                                                        prepareProposal(void) override;                                                 //!< Prepare the proposal
         std::set<size_t>                                            sampleCharacters(double p);
         void                                                        setSampledCharacters(const std::set<size_t>& s);
         void                                                        setRateGenerator(const TypedDagNode<RateGenerator> *d);                         //!< Set the rate generator.
         void                                                        setRateGenerator(const TypedDagNode<RateGeneratorSequence> *d);                 //!< Set the rate generator.
-        void                                                        setProposalTuningParameter(double tp);
-        void                                                        tune(double r);                                                                 //!< Tune the proposal to achieve a better acceptance/rejection ratio
-        void                                                        undoProposal(void);                                                             //!< Reject the proposal
+        void                                                        setProposalTuningParameter(double tp) override;
+        void                                                        tune(double r) override;                                                        //!< Tune the proposal to achieve a better acceptance/rejection ratio
+        void                                                        undoProposal(void) override;                                                    //!< Reject the proposal
 
     protected:
 
-        void                                                        swapNodeInternal(DagNode *oldN, DagNode *newN);                                 //!< Swap the DAG nodes the Proposal is working on
+        void                                                        swapNodeInternal(DagNode *oldN, DagNode *newN) override;                        //!< Swap the DAG nodes the Proposal is working on
+        bool                                                        allCharactersSampled(void) const;                                               //!< Are all characters updated by this proposal?
         void                                                        fillStateCounts(std::vector<CharacterEvent*> s, std::vector<size_t> &counts);
         double                                                      getBranchRate(size_t index) const;
 
@@ -153,7 +157,7 @@ void RevBayesCore::PathRejectionSampleProposal<charType>::cleanProposal( void )
     std::vector<CharacterEvent*> events;
     for (it_h = stored_history.rbegin(); it_h != stored_history.rend(); ++it_h)
     {
-        if (lambda == 1.0)
+        if ( allCharactersSampled() )
         {
             events.push_back( *it_h );
         }
@@ -240,15 +244,16 @@ double RevBayesCore::PathRejectionSampleProposal<charType>::computeLnProposal(co
         dt = currAge - eventAge;
 
         // get the new transition rate
-        double tr = rm.getRate( static_cast<CharacterEventDiscrete*>(currState[ (*it_h)->getSiteIndex() ])->getState(), static_cast<CharacterEventDiscrete*>(*it_h)->getState(), currAge, branchRate);
-        double sr = rm.getSumOfRates(currState, counts, currAge, branchRate);
+        double tr = rm.getRate( cast_to_derived<CharacterEventDiscrete*>(currState[ (*it_h)->getSiteIndex() ])->getState(), cast_to_derived<CharacterEventDiscrete*>(*it_h)->getState(), currAge, branchRate);
+        // unmodified rates, which are used to simulate the path
+        double sr = rm.getSumOfUnmodifiedRates(counts, currAge, branchRate);
 
         // lnP for stepwise events for p(x->y)
         lnP += log(tr) - (sr * dt);
 
         // update counts
-        counts[ static_cast<CharacterEventDiscrete*>(currState[idx])->getState() ] -= 1;
-        counts[ static_cast<CharacterEventDiscrete*>(*it_h)->getState() ] += 1;
+        counts[ cast_to_derived<CharacterEventDiscrete*>(currState[idx])->getState() ] -= 1;
+        counts[ cast_to_derived<CharacterEventDiscrete*>(*it_h)->getState() ] += 1;
 
         // update state
         currState[idx] = *it_h;
@@ -257,7 +262,7 @@ double RevBayesCore::PathRejectionSampleProposal<charType>::computeLnProposal(co
     }
 
     // lnL for final non-event
-    double sr = rm.getSumOfRates(currState, counts, currAge, branchRate);
+    double sr = rm.getSumOfUnmodifiedRates(counts, currAge, branchRate);
     lnP -= sr * (currAge - endAge);
 
     return lnP;
@@ -317,8 +322,8 @@ double RevBayesCore::PathRejectionSampleProposal<charType>::doProposal( void )
     {
         size_t site_index = *it_s;
         std::set<CharacterEvent*,CharacterEventCompare> tmpHistory;
-        size_t currState = static_cast<CharacterEventDiscrete*>(parent_states[site_index])->getState();
-        size_t endState  = static_cast<CharacterEventDiscrete*>(child_states[site_index])->getState();
+        size_t currState = cast_to_derived<CharacterEventDiscrete*>(parent_states[site_index])->getState();
+        size_t endState  = cast_to_derived<CharacterEventDiscrete*>(child_states[site_index])->getState();
 
         do
         {
@@ -326,7 +331,7 @@ double RevBayesCore::PathRejectionSampleProposal<charType>::doProposal( void )
             tmpHistory.clear();
 
             // proceed with rejection sampling
-            currState = static_cast<CharacterEventDiscrete*>(parent_states[site_index])->getState();
+            currState = cast_to_derived<CharacterEventDiscrete*>(parent_states[site_index])->getState();
             double end_age = node->getAge();
             double age = end_age + branch_length;
 
@@ -387,7 +392,7 @@ double RevBayesCore::PathRejectionSampleProposal<charType>::doProposal( void )
     }
 
     // assign values back to model for likelihood
-    if (lambda == 1.0)
+    if ( allCharactersSampled() )
     {
         bh->setHistory(proposed_histories);
     }
@@ -404,12 +409,25 @@ double RevBayesCore::PathRejectionSampleProposal<charType>::doProposal( void )
 
 
 
+/**
+ * Check whether every character is updated by the current proposal.
+ *
+ * Used instead of checking lambda == 1.0, as the lambda we sample characters
+ * with might come from a parent proposal (e.g. NodeRejectionSampleProposal)
+ */
+template<class charType>
+bool RevBayesCore::PathRejectionSampleProposal<charType>::allCharactersSampled( void ) const
+{
+    return sampledCharacters.size() == numCharacters;
+}
+
+
 template<class charType>
 void RevBayesCore::PathRejectionSampleProposal<charType>::fillStateCounts(std::vector<CharacterEvent*> s, std::vector<size_t> &counts)
 {
     for (size_t i = 0; i < s.size(); ++i)
     {
-        counts[ static_cast<CharacterEventDiscrete*>(s[i])->getState() ] += 1;
+        counts[ cast_to_derived<CharacterEventDiscrete*>(s[i])->getState() ] += 1;
     }
 }
 
@@ -471,18 +489,12 @@ void RevBayesCore::PathRejectionSampleProposal<charType>::prepareProposal( void 
     }
 
     // make sure the stored history is properly cleaned (no memory leaks)
+    // stored_history only ever holds clones owned by this proposal, so all of them can be deleted
     std::multiset<CharacterEvent*,CharacterEventCompare>::reverse_iterator it_h;
     std::vector<CharacterEvent*> old_events;
     for (it_h = stored_history.rbegin(); it_h != stored_history.rend(); ++it_h)
     {
-        if (lambda == 1.0)
-        {
-            old_events.push_back( *it_h );
-        }
-        else if (sampledCharacters.find( (*it_h)->getSiteIndex() ) != sampledCharacters.end())
-        {
-            old_events.push_back( *it_h );
-        }
+        old_events.push_back( *it_h );
     }
     for ( size_t i=0; i<old_events.size(); ++i )
     {
@@ -516,13 +528,18 @@ void RevBayesCore::PathRejectionSampleProposal<charType>::prepareProposal( void 
         }
     }
 
+    // determine sampled characters
+    if (!sampled_characters_assigned)
+    {
+        sampledCharacters = sampleCharacters(lambda);
+    }
 
     BranchHistory* bh = &p->getHistory(*node);
     //    stored_history = history;
     const std::multiset<CharacterEvent*,CharacterEventCompare>& history = bh->getHistory();
     for (it_h = history.rbegin(); it_h != history.rend(); ++it_h)
     {
-        if (lambda == 1.0)
+        if ( allCharactersSampled() )
         {
             stored_history.insert( (*it_h)->clone() );
         }
@@ -530,13 +547,6 @@ void RevBayesCore::PathRejectionSampleProposal<charType>::prepareProposal( void 
         {
             stored_history.insert( (*it_h)->clone() );
         }
-    }
-
-
-    // determine sampled characters
-    if (!sampled_characters_assigned)
-    {
-        sampledCharacters = sampleCharacters(lambda);
     }
 
     // flag node as dirty
@@ -648,15 +658,15 @@ void RevBayesCore::PathRejectionSampleProposal<charType>::swapNodeInternal(DagNo
 {
     if (oldN == ctmc)
     {
-        ctmc = static_cast<StochasticNode<AbstractHomologousDiscreteCharacterData>* >(newN) ;
+        replaceNodeReference(ctmc, newN) ;
     }
     else if (oldN == q_map_site)
     {
-        q_map_site = static_cast<TypedDagNode<RateGenerator>* >(newN);
+        replaceNodeReference(q_map_site, newN);
     }
     else if (oldN == q_map_sequence)
     {
-        q_map_sequence = static_cast<TypedDagNode<RateGeneratorSequence>* >(newN);
+        replaceNodeReference(q_map_sequence, newN);
     }
 
 }
@@ -706,34 +716,37 @@ void RevBayesCore::PathRejectionSampleProposal<charType>::undoProposal( void )
         throw RbException("Failed cast.");
     }
 
-    // delete new events
     BranchHistory* bh = &p->getHistory(*node);
 
-    std::multiset<CharacterEvent*,CharacterEventCompare> proposed_history = bh->getHistory();
-    std::multiset<CharacterEvent*,CharacterEventCompare>::reverse_iterator it_h;
-    std::vector<CharacterEvent*> events;
-    for (it_h = proposed_history.rbegin(); it_h != proposed_history.rend(); ++it_h)
+    std::multiset<CharacterEvent*,CharacterEventCompare> proposed_history;
+
+    if ( allCharactersSampled() )
     {
-        if (lambda == 1.0)
+        // delete new events
+        proposed_history = bh->getHistory();
+        std::multiset<CharacterEvent*,CharacterEventCompare>::reverse_iterator it_h;
+        std::vector<CharacterEvent*> events;
+        for (it_h = proposed_history.rbegin(); it_h != proposed_history.rend(); ++it_h)
         {
             events.push_back( *it_h );
         }
-        else if (sampledCharacters.find( (*it_h)->getSiteIndex() ) != sampledCharacters.end())
+        for ( size_t i=0; i<events.size(); ++i )
         {
-            events.push_back( *it_h );
+            CharacterEvent* e = events[i];
+            delete e;
         }
+
+        // swap current value and stored value
+        bh->setHistory(stored_history);
     }
-    for ( size_t i=0; i<events.size(); ++i )
+    else
     {
-        CharacterEvent* e = events[i];
-        delete e;
+        // updateHistory erases and deletes the sampled sites' current events, then inserts the stored ones
+        bh->updateHistory(stored_history, sampledCharacters);
     }
 
     // flag node as dirty
     const_cast<TopologyNode*>(node)->fireTreeChangeEvent(RevBayesCore::TreeChangeEventMessage::CHARACTER_HISTORY);
-
-    // swap current value and stored value
-    bh->setHistory(stored_history);
 
     // clear old histories
     proposed_history.clear();

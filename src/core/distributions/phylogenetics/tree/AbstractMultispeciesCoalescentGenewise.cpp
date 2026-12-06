@@ -1,3 +1,4 @@
+#include "DagNodeTypeUtilities.h"
 #include <cstddef>
 #include <cmath>
 #include <iostream>
@@ -14,6 +15,7 @@
 #include "RbConstants.h"
 #include "RbMathCombinatorialFunctions.h"
 #include "TopologyNode.h"
+#include "TreeUtilities.h"
 #include "RbException.h"
 #include "Taxon.h"
 #include "Tree.h"
@@ -167,6 +169,12 @@ void AbstractMultispeciesCoalescentGenewise::buildRandomBinaryTree(std::vector< 
 
 double AbstractMultispeciesCoalescentGenewise::computeLnProbability( void )
 {
+    for (const auto& tree : *value)
+    {
+        if (not TreeUtilities::nodeAgesWithinRanges(tree))
+            return RbConstants::Double::neginf;
+    }
+
     resetTipAllocations();
 
     // variable declarations and initialization
@@ -593,7 +601,7 @@ void AbstractMultispeciesCoalescentGenewise::swapParameterInternal(const DagNode
 
     if ( oldP == species_tree )
     {
-        species_tree = static_cast<const TypedDagNode< Tree >* >( newP );
+        replaceNodeReference(species_tree, newP);
     }
 
     // if ( oldP == gene_trees )

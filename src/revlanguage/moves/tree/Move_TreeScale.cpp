@@ -1,3 +1,5 @@
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
 #include <string>
@@ -58,13 +60,13 @@ void Move_TreeScale::constructInternalObject( void )
     RevBayesCore::StochasticNode< RevBayesCore::RbVector<RevBayesCore::Tree> > *vec_t = NULL;
     if ( tree->getRevObject().isType( TimeTree::getClassTypeSpec() ) )
     {
-        RevBayesCore::TypedDagNode<RevBayesCore::Tree> *tmp = static_cast<const TimeTree &>( tree->getRevObject() ).getDagNode();
-        t = static_cast<RevBayesCore::StochasticNode<RevBayesCore::Tree> *>( tmp );
+        RevBayesCore::TypedDagNode<RevBayesCore::Tree> *tmp = dagNodeForRevType<TimeTree>(tree);
+        t = cast_to_derived<RevBayesCore::StochasticNode<RevBayesCore::Tree> *>( tmp );
     }
     else if ( tree->getRevObject().isType( ModelVector<TimeTree>::getClassTypeSpec() ) )
     {
-        RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::Tree> > *tmp = static_cast<const ModelVector<TimeTree> &>( tree->getRevObject() ).getDagNode();
-        vec_t = static_cast<RevBayesCore::StochasticNode< RevBayesCore::RbVector<RevBayesCore::Tree> > *>( tmp );
+        RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::Tree> > *tmp = dagNodeForRevType<ModelVector<TimeTree>>(tree);
+        vec_t = cast_to_derived<RevBayesCore::StochasticNode< RevBayesCore::RbVector<RevBayesCore::Tree> > *>( tmp );
     }
     else
     {
@@ -74,15 +76,22 @@ void Move_TreeScale::constructInternalObject( void )
     RevBayesCore::StochasticNode<double> *ra = NULL;
     if ( rootAge != NULL && rootAge->getRevObject() != RevNullObject::getInstance() )
     {
-        RevBayesCore::TypedDagNode<double> *tmp = static_cast<const RealPos &>( rootAge->getRevObject() ).getDagNode();
-        ra = static_cast<RevBayesCore::StochasticNode<double> *>( tmp );
+        RevBayesCore::TypedDagNode<double> *tmp = dagNodeForRevType<RealPos>(rootAge);
+        ra = cast_to_derived<RevBayesCore::StochasticNode<double> *>( tmp );
     }
-    double w = static_cast<const RealPos &>( weight->getRevObject() ).getValue();
-    double l = static_cast<const RealPos &>( delta->getRevObject() ).getValue();
-    bool tune = static_cast<const RlBoolean &>( tuning->getRevObject() ).getValue();
-    double tt = static_cast<const Probability &>( tuneTarget->getRevObject() ).getValue();
+    RevBayesCore::StochasticNode<double>* oa = NULL;
+    if (originAge != NULL and originAge->getRevObject() != RevNullObject::getInstance())
+    {
+        auto* tmp = dagNodeForRevType<RealPos>(originAge);
+        oa = cast_to_derived<RevBayesCore::StochasticNode<double>*>(tmp);
+    }
+    double w = valueForRevType<RealPos>(weight);
+    double l = valueForRevType<RealPos>(delta);
+    bool tune = valueForRevType<RlBoolean>(tuning);
+    double tt = valueForRevType<Probability>(tuneTarget);
 
-    RevBayesCore::Proposal *p = new RevBayesCore::TreeScaleProposal(t, vec_t, ra, l);
+
+    RevBayesCore::Proposal *p = new RevBayesCore::TreeScaleProposal(t, vec_t, ra, l, oa);
     p->setTargetAcceptanceRate(tt);
     
     value = new RevBayesCore::MetropolisHastingsMove(p, w, tune);
@@ -152,6 +161,11 @@ const MemberRules& Move_TreeScale::getParameterRules(void) const
         /* Provide our own default value for tuneTarget */
         move_member_rules.push_back( new ArgumentRule( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability( 0.234 ) ) );
 
+        // Append the new argument so existing positional arguments retain their meaning.
+        move_member_rules.push_back(new ArgumentRule("originAge", RealPos::getClassTypeSpec(),
+            "An independent origin age to scale with the tree; mutually exclusive with rootAge.",
+            ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, NULL));
+
         rules_set = true;
     }
 
@@ -197,6 +211,10 @@ void Move_TreeScale::setConstParameter(const std::string& name, const RevPtr<con
     else if ( name == "rootAge" )
     {
         rootAge = var;
+    }
+    else if ( name == "originAge" )
+    {
+        originAge = var;
     }
     else if ( name == "delta" )
     {

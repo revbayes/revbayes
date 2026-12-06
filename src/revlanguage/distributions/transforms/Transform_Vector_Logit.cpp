@@ -1,9 +1,11 @@
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include "Transform_Vector_Logit.h"
 
 #include "ArgumentRule.h"
 #include "ArgumentRules.h"
 #include "Real.h"
-#include "RlSimplex.h"
+#include "Probability.h"
 #include "StochasticNode.h"
 #include "TypedDistribution.h"
 #include "Transforms.h"
@@ -31,8 +33,8 @@ Core::TransformedVectorDistribution* RevLanguage::Transform_Vector_Logit::create
     using namespace Transforms;
 
     // get the parameters
-    const Distribution& rl_vp                      = static_cast<const Distribution &>( base_distribution->getRevObject() );
-    std::unique_ptr<Core::TypedDistribution<Core::RbVector<double>>> vp( static_cast<Core::TypedDistribution<Core::RbVector<double>>* >( rl_vp.createDistribution() ) );
+    const Distribution& rl_vp                      = objectForRevType<Distribution>(base_distribution);
+    std::unique_ptr<Core::TypedDistribution<Core::RbVector<double>>> vp( cast_to_derived<Core::TypedDistribution<Core::RbVector<double>>* >( rl_vp.createDistribution() ) );
 
     return new Core::TransformedVectorDistribution(vp, logit_transform, logit_inverse, log_logit_prime);
 }
@@ -81,7 +83,7 @@ const RevLanguage::MemberRules& RevLanguage::Transform_Vector_Logit::getParamete
     if ( rules_set == false )
     {
 	// Should we add 
-	std::vector<TypeSpec> distTypes = { TypedDistribution<ModelVector<Probability>>::getClassTypeSpec(), TypedDistribution<Simplex>::getClassTypeSpec() };
+	std::vector<TypeSpec> distTypes = { TypedDistribution<ModelVector<Probability>>::getClassTypeSpec() };
 
         dist_member_rules.push_back( new ArgumentRule( "baseDistribution", distTypes, "The distribution to be transformed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 

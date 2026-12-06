@@ -1,6 +1,7 @@
 #ifndef EmpiricalSampleDistribution_H
 #define EmpiricalSampleDistribution_H
 
+#include "TypeUtilities.h"
 #include "MemberObject.h"
 #include "Parallelizable.h"
 #include "RbVector.h"
@@ -35,26 +36,29 @@ namespace RevBayesCore {
         EmpiricalSampleDistribution&                        operator=(const EmpiricalSampleDistribution &d);
 
         // public member functions
-        EmpiricalSampleDistribution*                        clone(void) const;                                                                      //!< Create an independent clone
-        double                                              computeLnProbability(void);
-        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const;     //!< Map the member methods to internal function calls
-        RevLanguage::RevPtr<RevLanguage::RevVariable>       executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found);
-        void                                                redrawValue(void);
-        void                                                setValue(RbVector<valueType> *v, bool f=false);
+        EmpiricalSampleDistribution*                        clone(void) const override;                                                             //!< Create an independent clone
+        double                                              computeLnProbability(void) override;
+        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const override; //!< Map the member methods to internal function calls
+        RevLanguage::RevPtr<RevLanguage::RevVariable>       executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found) override;
+        void                                                redrawValue(void) override;
+        void                                                setValue(RbVector<valueType> *v, bool f=false) override;
+        
+        void                                                prepareForClamping(RbVector<valueType>& v) override;
+        void                                                repairCheckpointValue(RbVector<valueType>& v) override;
         
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);                        //!< Swap a parameter
-        virtual void                                        setActivePIDSpecialized(size_t i, size_t n);                                                          //!< Set the number of processes for this distribution.
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;               //!< Swap a parameter
+        virtual void                                        setActivePIDSpecialized(size_t i, size_t n) override;                                   //!< Set the number of processes for this distribution.
 
         
     private:
         // helper methods
         RbVector<valueType>*                                simulate();
-        virtual void                                        keepSpecialization(const DagNode* affecter);
-        virtual void                                        restoreSpecialization(const DagNode *restorer);
+        virtual void                                        keepSpecialization(const DagNode* affecter) override;
+        virtual void                                        restoreSpecialization(const DagNode *restorer) override;
         void                                                setInternalDistributions(void);
-        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
         
         // private members
         TypedDistribution<valueType>*                       base_distribution;
@@ -297,14 +301,23 @@ double RevBayesCore::EmpiricalSampleDistribution<valueType>::computeLnProbabilit
     {
 #endif
 
-        // now normalize
-        for (size_t i = 0; i < num_samples; ++i)
+        // An empirical average of zero densities is zero. Avoid -infinity - -infinity
+        // below, but still broadcast the result to the other MPI processes.
+        if (max == RbConstants::Double::neginf)
         {
-            probs[i] = exp( ln_probs[i] - max);
-            prob += probs[i];
+            ln_prob = max;
         }
+        else
+        {
+            // now normalize
+            for (size_t i = 0; i < num_samples; ++i)
+            {
+                probs[i] = exp( ln_probs[i] - max);
+                prob += probs[i];
+            }
         
-        ln_prob = std::log( prob ) + max - std::log( num_samples );
+            ln_prob = std::log( prob ) + max - std::log( num_samples );
+        }
         
 #ifdef RB_MPI
 
@@ -333,8 +346,8 @@ void RevBayesCore::EmpiricalSampleDistribution<mixtureType>::executeMethod(const
     
     if ( n == "getSampleProbabilities" )
     {
-        bool log_transorm = static_cast<const TypedDagNode<Boolean>* >( args[0] )->getValue();
-        bool normalize    = static_cast<const TypedDagNode<Boolean>* >( args[1] )->getValue();
+        bool log_transorm = cast_to_derived<const TypedDagNode<Boolean>* >( args[0] )->getValue();
+        bool normalize    = cast_to_derived<const TypedDagNode<Boolean>* >( args[1] )->getValue();
 
         rv.clear();
         rv.resize(num_samples);
@@ -554,6 +567,26 @@ void RevBayesCore::EmpiricalSampleDistribution<valueType>::restoreSpecialization
         
     }
     
+}
+
+// Repair restored elements, then refresh the copies used for empirical density evaluation.
+// A containing wrapper may pass an external value; it will install that value separately.
+template<class valueType>
+void RevBayesCore::EmpiricalSampleDistribution<valueType>::repairCheckpointValue(RbVector<valueType>& v)
+{
+    for (auto& element : v) base_distribution->repairCheckpointValue(element);
+    if (&v == this->value)
+    {
+        internal_value_copy = v;
+        setInternalDistributions();
+    }
+}
+
+// Prepare each observation before setValue installs it and builds any private distribution copies.
+template<class valueType>
+void RevBayesCore::EmpiricalSampleDistribution<valueType>::prepareForClamping(RbVector<valueType>& v)
+{
+    for (auto& element : v) base_distribution->prepareForClamping(element);
 }
 
 #endif

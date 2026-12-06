@@ -1,3 +1,4 @@
+#include "DagNodeTypeUtilities.h"
 #include "NarrowExchangeProposal.h"
 
 #include <cstddef>
@@ -146,10 +147,33 @@ double NarrowExchangeProposal::doProposal( void )
     double parent_age   = parent.getAge();
     double uncles_age   = uncle->getAge();
 
-    if (uncles_age >= parent_age)
+    // Ordinary tips and subtrees must fit below the parent. Sampled-ancestor tips instead
+    // require equality, checked below, so equal-age exchanges remain reversible.
+    if (not uncle->isSampledAncestorTip() and uncles_age >= parent_age)
     {
         failed = true;
         return RbConstants::Double::neginf;
+    }
+
+    // A sampled-ancestor tip must match its parent's age. This move preserves sampling
+    // ages, so reject an exchange that would require changing a tip's age, even if its
+    // taxon interval permits the change or no explicit sampling-age constraint was supplied.
+    //
+    // A possible generalization would move each exchanged sampled-ancestor tip to its new
+    // parent's age; the reverse exchange would restore its original age. Enabling this
+    // requires establishing when the model permits sampling ages to vary, enforcing age
+    // constraints in the distribution, and checking reversibility and the Hastings ratio.
+    for (TopologyNode* fossil : {node, uncle})
+    {
+        if (not fossil->isSampledAncestorTip())
+            continue;
+
+        double new_age = fossil == node ? grandparent.getAge() : parent_age;
+        if (new_age != fossil->getAge())
+        {
+            failed = true;
+            return RbConstants::Double::neginf;
+        }
     }
 
     failed = false;
@@ -165,13 +189,9 @@ double NarrowExchangeProposal::doProposal( void )
     parent.addChild( uncle );
     node->setParent( &grandparent );
     uncle->setParent( &parent );
-        
-    if (node->isSampledAncestorTip())
-        node->setAge( node->getParent().getAge());
 
-    if (uncle->isSampledAncestorTip())
-        uncle->setAge( uncle->getParent().getAge());
-
+    // Selecting the exchanged uncle reverses the swap; every node retains its age.
+    // Both selections have the same probability; internal ages and the eligible node count stay fixed.
     return 0.0;
 }
 
@@ -225,12 +245,6 @@ void NarrowExchangeProposal::undoProposal( void )
         parent.addChild( storedChosenNode );
         storedUncle->setParent( &grandparent );
         storedChosenNode->setParent( &parent );
-        
-        if (storedChosenNode->isSampledAncestorTip())
-            storedChosenNode->setAge( storedChosenNode->getParent().getAge());
-
-        if (storedUncle->isSampledAncestorTip())
-            storedUncle->setAge( storedUncle->getParent().getAge());
     }
     
 }
@@ -247,11 +261,11 @@ void NarrowExchangeProposal::swapNodeInternal(DagNode *oldN, DagNode *newN)
     
     if ( oldN == variable )
     {
-        variable = static_cast<StochasticNode<Tree>* >(newN);
+        replaceNodeReference(variable, newN);
     }
     else if ( oldN == vector_variable )
     {
-        vector_variable = static_cast<StochasticNode< RbVector<Tree> >* >( newN );
+        replaceNodeReference(vector_variable, newN);
     }
     
 }

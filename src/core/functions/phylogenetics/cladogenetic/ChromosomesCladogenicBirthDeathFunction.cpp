@@ -5,6 +5,7 @@
 //
 
 
+#include "DagNodeTypeUtilities.h"
 #include "ChromosomesCladogenicBirthDeathFunction.h"
 
 #include <utility>
@@ -174,7 +175,7 @@ ChromosomesCladogenicBirthDeathFunction* ChromosomesCladogenicBirthDeathFunction
 }
 
 
-double ChromosomesCladogenicBirthDeathFunction::computeDataAugmentedCladogeneticLnProbability(const std::vector<BranchHistory*>& histories,
+double ChromosomesCladogenicBirthDeathFunction::computeDataAugmentedCladogeneticLnProbability(const CharacterHistoryDiscrete& histories,
                                                                                               size_t node_index,
                                                                                               size_t left_index,
                                                                                               size_t right_index ) const
@@ -326,11 +327,11 @@ void ChromosomesCladogenicBirthDeathFunction::swapParameterInternal(const DagNod
     
     if (oldP == speciationRates)
     {
-        speciationRates = static_cast<const TypedDagNode< RbVector<double> >* >( newP );
+        replaceNodeReference(speciationRates, newP);
     }
     if (oldP == hiddenRateMultipliers)
     {
-        hiddenRateMultipliers = static_cast<const TypedDagNode< RbVector<double> >* >( newP );
+        replaceNodeReference(hiddenRateMultipliers, newP);
     }
     
 }

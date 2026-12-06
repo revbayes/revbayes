@@ -6,6 +6,7 @@
 //  Copyright © 2016 Michael Landis. All rights reserved.
 //
 
+#include "DagNodeTypeUtilities.h"
 #include "ConstantRateOutgroupBirthDeathProcess.h"
 
 #include <cmath>
@@ -398,8 +399,11 @@ void ConstantRateOutgroupBirthDeathProcess::simulateOutgroupTree( void )
         // create the i-th taxon
         TopologyNode* node = new TopologyNode( taxa_ingroup[i], i );
         
-        // set the age of this tip node
-        node->setAge( taxa_ingroup[i].getAge() );
+        // Initialize this tip at the lower bound of its age constraint.
+        // Unconstrained tips start at age zero.
+        const auto& ingroup_interval = taxa_ingroup[i].getAgeRange();
+        const double ingroup_interval_age = ingroup_interval ? ingroup_interval->getMin() : 0.0;
+        node->setAge( ingroup_interval_age );
         
         // add the new node to the list
         nodes_ingroup.push_back( node );
@@ -411,8 +415,11 @@ void ConstantRateOutgroupBirthDeathProcess::simulateOutgroupTree( void )
         // create the i-th taxon
         TopologyNode* node = new TopologyNode( taxa_outgroup[i], i );
         
-        // set the age of this tip node
-        node->setAge( taxa_outgroup[i].getAge() );
+        // Initialize this tip at the lower bound of its age constraint.
+        // Unconstrained tips start at age zero.
+        const auto& outgroup_interval = taxa_outgroup[i].getAgeRange();
+        const double outgroup_interval_age = outgroup_interval ? outgroup_interval->getMin() : 0.0;
+        node->setAge( outgroup_interval_age );
         
         // add the new node to the list
         nodes_outgroup.push_back( node );
@@ -469,19 +476,19 @@ void ConstantRateOutgroupBirthDeathProcess::swapParameterInternal(const DagNode 
 {
     if (oldP == lambda)
     {
-        lambda = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(lambda, newP);
     }
     else if (oldP == mu)
     {
-        mu = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(mu, newP);
     }
     else if (oldP == rho_ingroup)
     {
-        rho_ingroup = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(rho_ingroup, newP);
     }
     else if (oldP == rho_outgroup)
     {
-        rho_outgroup = static_cast<const TypedDagNode<double>* >( newP );
+        replaceNodeReference(rho_outgroup, newP);
     }
     else
     {

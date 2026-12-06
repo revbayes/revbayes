@@ -1,3 +1,4 @@
+#include "DagNodeTypeUtilities.h"
 #include <cstdlib>
 #include <cmath>
 #include <cstddef>
@@ -18,6 +19,7 @@
 #include "RbMathCombinatorialFunctions.h"
 #include "RbMathLogic.h"
 #include "TopologyNode.h"
+#include "TreeUtilities.h"
 #include "RateGenerator.h"
 #include "RbException.h"
 #include "RbVector.h"
@@ -153,6 +155,9 @@ MultispeciesCoalescentMigration* MultispeciesCoalescentMigration::clone( void ) 
 
 double MultispeciesCoalescentMigration::computeLnProbability( void )
 {
+    if (not TreeUtilities::nodeAgesWithinRanges(*value))
+        return RbConstants::Double::neginf;
+
     
     const Tree &sp = species_tree->getValue();
     const std::vector< TopologyNode* >& species_tree_nodes = sp.getNodes();
@@ -778,27 +783,27 @@ void MultispeciesCoalescentMigration::swapParameterInternal(const DagNode *oldP,
     
     if ( oldP == species_tree )
     {
-        species_tree = static_cast<const TypedDagNode< Tree >* >( newP );
+        replaceNodeReference(species_tree, newP);
     }
     
     if ( oldP == Nes )
     {
-        Nes = static_cast<const TypedDagNode< RbVector<double> >* >( newP );
+        replaceNodeReference(Nes, newP);
     }
     
     if ( oldP == Ne )
     {
-        Ne = static_cast<const TypedDagNode< double >* >( newP );
+        replaceNodeReference(Ne, newP);
     }
     
     if ( oldP == Q )
     {
-        Q = static_cast<const TypedDagNode< RateGenerator >* >( newP );
+        replaceNodeReference(Q, newP);
     }
     
     if ( oldP == delta )
     {
-        delta = static_cast<const TypedDagNode< double >* >( newP );
+        replaceNodeReference(delta, newP);
     }
     
 }

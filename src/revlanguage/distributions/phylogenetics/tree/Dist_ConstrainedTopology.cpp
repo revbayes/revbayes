@@ -1,3 +1,5 @@
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
 #include <iosfwd>
@@ -82,22 +84,22 @@ RevBayesCore::TopologyConstrainedTreeDistribution* Dist_ConstrainedTopology::cre
 
     // get the parameters
 
-    const RevBayesCore::RbVector<RevBayesCore::Clade>& c      = static_cast<const ModelVector<Clade> &>( constraints->getRevObject() ).getValue();
-    const Distribution& rlDistribution                        = static_cast<const Distribution &>( base_distribution->getRevObject() );
-    RevBayesCore::TypedDistribution<RevBayesCore::Tree>* base = static_cast<RevBayesCore::TypedDistribution<RevBayesCore::Tree>* >( rlDistribution.createDistribution() );
+    const RevBayesCore::RbVector<RevBayesCore::Clade>& c      = valueForRevType<ModelVector<Clade>>(constraints);
+    const Distribution& rlDistribution                        = objectForRevType<Distribution>(base_distribution);
+    RevBayesCore::TypedDistribution<RevBayesCore::Tree>* base = cast_to_derived<RevBayesCore::TypedDistribution<RevBayesCore::Tree>* >( rlDistribution.createDistribution() );
     
     // tree for initialization
     RevBayesCore::Tree* init = NULL;
     if ( initial_tree->getRevObject() != RevNullObject::getInstance() )
     {
-        init = static_cast<const TimeTree &>( initial_tree->getRevObject() ).getDagNode()->getValue().clone();
+        init = dagNodeForRevType<TimeTree>(initial_tree)->getValue().clone();
     }
     
     // number of decimal places to use when checking the initial tree against taxon ages
     std::int64_t pr = 0; // unset
     if ( age_check_precision != NULL )
     {
-        pr = static_cast<const Natural &>( age_check_precision->getRevObject() ).getValue();
+        pr = valueForRevType<Natural>(age_check_precision);
     }
     
     // create the internal distribution object
@@ -110,14 +112,14 @@ RevBayesCore::TopologyConstrainedTreeDistribution* Dist_ConstrainedTopology::cre
     else if ( backbone->getRevObject().isType( ModelVector<TimeTree>::getClassTypeSpec() ) )
     {
         RevBayesCore::TypedDagNode<RevBayesCore::RbVector<RevBayesCore::Tree> >* bb = NULL;
-        bb = static_cast<const ModelVector<TimeTree> &>( backbone->getRevObject() ).getDagNode();
+        bb = dagNodeForRevType<ModelVector<TimeTree>>(backbone);
         
         dist->setBackbone( NULL, bb );
     }
     else if ( backbone->getRevObject().isType( TimeTree::getClassTypeSpec() ) )
     {
         RevBayesCore::TypedDagNode<RevBayesCore::Tree>* bb = NULL;
-        bb = static_cast<const TimeTree&>( backbone->getRevObject() ).getDagNode();
+        bb = dagNodeForRevType<TimeTree>(backbone);
 
         dist->setBackbone( bb, NULL );
     }
@@ -200,7 +202,7 @@ const MemberRules& Dist_ConstrainedTopology::getParameterRules(void) const
         member_rules.push_back( new ArgumentRule( "treeDistribution", TypedDistribution<TimeTree>::getClassTypeSpec(), "The base distribution for the tree.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         member_rules.push_back( new ArgumentRule( "constraints",      ModelVector<Clade>::getClassTypeSpec(),          "The topological constraints.",          ArgumentRule::BY_VALUE, ArgumentRule::ANY, new ModelVector<Clade>() ) );
         member_rules.push_back( new ArgumentRule( "initialTree" ,     TimeTree::getClassTypeSpec() , "Instead of drawing a tree from the distribution, initialize distribution with this tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-        member_rules.push_back( new ArgumentRule( "ageCheckPrecision", Natural::getClassTypeSpec(), "If an initial tree is provided, how many decimal places should be used when checking its tip ages against a taxon file?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(4) ) );
+        member_rules.push_back( new ArgumentRule( "ageCheckPrecision", Natural::getClassTypeSpec(), "Decimal places used to check initial or clamped tree tip ages against taxon ranges; accepted discrepancies are repaired to the exact bounds.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(4) ) );
 
         std::vector<TypeSpec> backboneTypes;
         backboneTypes.push_back( TimeTree::getClassTypeSpec() );

@@ -1,3 +1,5 @@
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
 #include <string>
@@ -67,12 +69,12 @@ void Move_RandomGeometricWalk::constructInternalObject( void )
     delete value;
     
     // now allocate a new random-geometric-walk move
-    double w = static_cast<const RealPos &>( weight->getRevObject() ).getValue();
-    RevBayesCore::TypedDagNode<std::int64_t>* tmp = static_cast<const Integer &>( x->getRevObject() ).getDagNode();
-    RevBayesCore::StochasticNode<std::int64_t> *n = static_cast<RevBayesCore::StochasticNode<std::int64_t> *>( tmp );
-    double a = static_cast<const Probability &>( p->getRevObject() ).getValue();
-    bool t = static_cast<const RlBoolean &>( tune->getRevObject() ).getValue();
-    double tt = static_cast<const Probability &>( tuneTarget->getRevObject() ).getValue();
+    double w = valueForRevType<RealPos>(weight);
+    RevBayesCore::TypedDagNode<std::int64_t>* tmp = dagNodeForRevType<Integer>(x);
+    RevBayesCore::StochasticNode<std::int64_t> *n = cast_to_derived<RevBayesCore::StochasticNode<std::int64_t> *>( tmp );
+    double a = valueForRevType<Probability>(p);
+    bool t = valueForRevType<RlBoolean>(tune);
+    double tt = valueForRevType<Probability>(tuneTarget);
 
     // finally create the internal move object
     RevBayesCore::Proposal *prop = new RevBayesCore::RandomGeometricWalkProposal(n, a);
@@ -142,7 +144,7 @@ const MemberRules& Move_RandomGeometricWalk::getParameterRules(void) const
     if ( !rules_set ) 
     {
         move_member_rules.push_back( new ArgumentRule( "x"   , Integer::getClassTypeSpec()    ,  "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "alpha", Probability::getClassTypeSpec(), "The success probability of the geometric distribution.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new Real(0.5) ) );
+        move_member_rules.push_back( new ArgumentRule( "alpha", Probability::getClassTypeSpec(), "The success probability of the geometric distribution.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new Probability(0.5) ) );
         move_member_rules.push_back( new ArgumentRule( "tune", RlBoolean::getClassTypeSpec()  , "Should we tune the success probability during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
         
         /* Inherit weight from Move, put it after variable */

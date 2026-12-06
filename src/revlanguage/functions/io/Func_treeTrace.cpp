@@ -8,6 +8,7 @@
 
 
 
+#include "TypeUtilities.h"
 #include "Func_treeTrace.h"
 
 #include <cmath>
@@ -51,7 +52,8 @@ RevPtr<RevVariable> Func_treeTrace::execute( void )
     
     RevObject& ro = args[0].getVariable()->getRevObject();
 
-    const ModelVector<RevLanguage::Tree>& trees = static_cast<const ModelVector<RevLanguage::Tree>&>( ro );
+    // All accepted tree-vector wrappers share this core value type.
+    const auto& trees = cast_to_derived<const ModelObject<RevBayesCore::RbVector<RevBayesCore::Tree>>&>( ro ).getValue();
 
     if ( ro.isType( ModelVector<TimeTree>::getClassTypeSpec() ) )
     {
@@ -68,11 +70,11 @@ RevPtr<RevVariable> Func_treeTrace::execute( void )
     RevObject& b = args[1].getVariable()->getRevObject();
     if ( b.isType( Integer::getClassTypeSpec() ) )
     {
-        burnin = (int)static_cast<const Integer &>(b).getValue();
+        burnin = (int)cast_to_derived<const Integer &>(b).getValue();
     }
     else
     {
-        double burninFrac = static_cast<const Probability &>(b).getValue();
+        double burninFrac = cast_to_derived<const Probability &>(b).getValue();
         burnin = int( floor( trees.size()*burninFrac ) );
     }
 

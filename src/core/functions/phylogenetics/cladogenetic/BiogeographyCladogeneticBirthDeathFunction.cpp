@@ -6,6 +6,7 @@
 //  Copyright © 2018 Michael Landis. All rights reserved.
 //
 
+#include "DagNodeTypeUtilities.h"
 #include "BiogeographyCladogeneticBirthDeathFunction.h"
 
 #include <cmath>
@@ -745,7 +746,7 @@ BiogeographyCladogeneticBirthDeathFunction* BiogeographyCladogeneticBirthDeathFu
 }
 
 
-double BiogeographyCladogeneticBirthDeathFunction::computeDataAugmentedCladogeneticLnProbability(const std::vector<BranchHistory*>& histories,
+double BiogeographyCladogeneticBirthDeathFunction::computeDataAugmentedCladogeneticLnProbability(const CharacterHistoryDiscrete& histories,
                                                                                               size_t node_index,
                                                                                               size_t left_index,
                                                                                               size_t right_index ) const
@@ -902,19 +903,19 @@ void BiogeographyCladogeneticBirthDeathFunction::swapParameterInternal(const Dag
 {
     if (oldP == speciationRates)
     {
-        speciationRates = static_cast<const TypedDagNode< RbVector<double> >* >( newP );
+        replaceNodeReference(speciationRates, newP);
     }
     if (oldP == hiddenRateMultipliers)
     {
-        hiddenRateMultipliers = static_cast<const TypedDagNode< RbVector<double> >* >( newP );
+        replaceNodeReference(hiddenRateMultipliers, newP);
     }
     if (oldP == withinRegionFeatures)
     {
-        withinRegionFeatures = static_cast<const TypedDagNode<RbVector<double> >* >( newP );
+        replaceNodeReference(withinRegionFeatures, newP);
     }
     if (oldP == betweenRegionFeatures)
     {
-        betweenRegionFeatures = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+        replaceNodeReference(betweenRegionFeatures, newP);
     }
 }
 

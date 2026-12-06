@@ -1,3 +1,4 @@
+#include "DagNodeTypeUtilities.h"
 #include "ChromosomesCladogenicStateFunction.h"
 
 #include <utility>
@@ -163,7 +164,7 @@ ChromosomesCladogenicStateFunction* ChromosomesCladogenicStateFunction::clone( v
     return new ChromosomesCladogenicStateFunction( *this );
 }
 
-double ChromosomesCladogenicStateFunction::computeDataAugmentedCladogeneticLnProbability(const std::vector<BranchHistory*>& histories,
+double ChromosomesCladogenicStateFunction::computeDataAugmentedCladogeneticLnProbability(const CharacterHistoryDiscrete& histories,
                                                                                               size_t node_index,
                                                                                               size_t left_index,
                                                                                               size_t right_index ) const
@@ -264,7 +265,7 @@ void ChromosomesCladogenicStateFunction::swapParameterInternal(const DagNode *ol
     
     if (oldP == eventProbs)
     {
-        eventProbs = static_cast<const TypedDagNode< Simplex >* >( newP );
+        replaceNodeReference(eventProbs, newP);
     }
     
 }

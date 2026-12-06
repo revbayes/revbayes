@@ -1,3 +1,5 @@
+#include "TypeUtilities.h"
+#include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
 #include <string>
@@ -52,14 +54,14 @@ void Move_NodeTimeSlidePathTruncatedNormal::constructInternalObject( void )
     delete value;
     
     // now allocate a new move
-    RevBayesCore::TypedDagNode<RevBayesCore::Tree> *tmp = static_cast<const TimeTree &>( tree->getRevObject() ).getDagNode();
-    RevBayesCore::StochasticNode<RevBayesCore::Tree> *tau = static_cast<RevBayesCore::StochasticNode<RevBayesCore::Tree> *>( tmp );
+    RevBayesCore::TypedDagNode<RevBayesCore::Tree> *tmp = dagNodeForRevType<TimeTree>(tree);
+    RevBayesCore::StochasticNode<RevBayesCore::Tree> *tau = cast_to_derived<RevBayesCore::StochasticNode<RevBayesCore::Tree> *>( tmp );
 
-    double s = static_cast<const RealPos &>( sigma->getRevObject() ).getValue();
-    bool a = static_cast<const RlBoolean &>( scaleByAge->getRevObject() ).getValue();
-    double w = static_cast<const RealPos &>( weight->getRevObject() ).getValue();
-    bool t = static_cast<const RlBoolean &>( tune->getRevObject() ).getValue();
-    double tt = static_cast<const Probability &>( tuneTarget->getRevObject() ).getValue();
+    double s = valueForRevType<RealPos>(sigma);
+    bool a = valueForRevType<RlBoolean>(scaleByAge);
+    double w = valueForRevType<RealPos>(weight);
+    bool t = valueForRevType<RlBoolean>(tune);
+    double tt = valueForRevType<Probability>(tuneTarget);
 
     RevBayesCore::Proposal *p = new RevBayesCore::NodeTimeSlidePathTruncatedNormalProposal(tau, s, a);
     p->setTargetAcceptanceRate(tt);
@@ -112,7 +114,7 @@ const MemberRules& Move_NodeTimeSlidePathTruncatedNormal::getParameterRules(void
     {
         
         memberRules.push_back( new ArgumentRule( "tree", TimeTree::getClassTypeSpec(), "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        memberRules.push_back( new ArgumentRule( "sigma", TimeTree::getClassTypeSpec(), "The sd of the proposal.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, new RealPos( 1.0 )) );
+        memberRules.push_back( new ArgumentRule( "sigma", RealPos::getClassTypeSpec(), "The sd of the proposal.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos( 1.0 )) );
         memberRules.push_back( new ArgumentRule( "scaleByAge"  , RlBoolean::getClassTypeSpec(), "Should we additionally use age of node to adjust sd?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
         memberRules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune sigma during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
 

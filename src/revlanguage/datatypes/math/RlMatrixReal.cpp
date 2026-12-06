@@ -1,3 +1,4 @@
+#include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
 #include <string>
@@ -102,8 +103,7 @@ RevPtr<RevVariable> MatrixReal::executeMethod(std::string const &name, const std
     {
         found = true;
         
-        const Natural& index = static_cast<const Natural&>( args[0].getVariable()->getRevObject() );
-        int i = index.getValue() - 1;
+        int i = valueForRevType<Natural>(args[0].getVariable()) - 1;
         
         RevBayesCore::RbVector<double> m = this->dag_node->getValue().getColumn( i );
         return new RevVariable( new ModelVector<Real>( m ) );
@@ -177,10 +177,19 @@ const TypeSpec& MatrixReal::getClassTypeSpec(void)
 /** Get type spec */
 const TypeSpec& MatrixReal::getTypeSpec( void ) const
 {
-    
+
     static TypeSpec type_spec = getClassTypeSpec();
-    
+
     return type_spec;
+}
+
+
+/** Print the value of the matrix.
+    The 'user' flag is delibrately ignored, we always print in the user-facing format so that print and write produces the same output as auto-print
+**/
+void MatrixReal::printValue(std::ostream& o, bool user) const
+{
+    this->getDagNode()->printValue( o, ",", -1, true, true, true );
 }
 
 

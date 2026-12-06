@@ -1,6 +1,7 @@
 #ifndef IndependentPriorProposal_H
 #define IndependentPriorProposal_H
 
+#include "DagNodeTypeUtilities.h"
 #include <string>
 
 #include "Proposal.h"
@@ -16,7 +17,7 @@ namespace RevBayesCore {
      * Propose a new value from the prior distribution.
      *
      * @copyright Copyright 2009-
-     * @author The RevBayes Development Core Team (Will Pett)
+     * @author The RevBayes Development Core Team (June Walker)
      * @since 2012-07-12, version 1.0
      *
      */
@@ -154,7 +155,7 @@ template <class valueType>
 void RevBayesCore::IndependentPriorProposal<valueType>::swapNodeInternal(RevBayesCore::DagNode *oldN, RevBayesCore::DagNode *newN)
 {
 
-    variable = static_cast<StochasticNode<valueType>* >( newN );
+    replaceNodeReference(variable, newN);
 
 }
 

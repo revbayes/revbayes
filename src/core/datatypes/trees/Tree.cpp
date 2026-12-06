@@ -1,3 +1,4 @@
+#include "TypeUtilities.h"
 #include <cmath>
 #include <algorithm>
 #include <cstddef>
@@ -13,6 +14,7 @@
 #include "RbException.h"
 #include "Tree.h"
 #include "Taxon.h"
+#include "TimeInterval.h"
 #include "TopologyNode.h"
 #include "TypedDagNode.h"
 #include "TreeUtilities.h"
@@ -383,12 +385,12 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
     }
     else if ( n == "branchLength" )
     {
-        int index = (int)static_cast<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
+        int index = (int)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
         rv = getNode( index ).getBranchLength();
     }
     else if ( n == "nodeAge" )
     {
-        int index = (int)static_cast<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
+        int index = (int)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
         rv = getNode( index ).getAge();
     }
     else if ( n == "treeLength" )
@@ -401,15 +403,15 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
     }
     else if ( n == "meanInverseES" )
     {
-        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = static_cast<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
-        size_t state_index = (size_t)static_cast<const TypedDagNode<int> *>( args[1] )->getValue();
+        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = cast_to_derived<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
+        size_t state_index = (size_t)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[1] )->getValue();
         rv = RevBayesCore::TreeUtilities::getMeanInverseES( *this, c->getValue(), state_index );
     }
     else if ( n == "calculateMPD" )
     {
-        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = static_cast<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
-        size_t state_index = (size_t)static_cast<const TypedDagNode<int> *>( args[1] )->getValue();
-        size_t site_index = (size_t)static_cast<const TypedDagNode<int> *>( args[2] )->getValue() - 1;
+        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = cast_to_derived<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
+        size_t state_index = (size_t)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[1] )->getValue();
+        size_t site_index = (size_t)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[2] )->getValue() - 1;
         // why doesn't this work?
         //bool zscore = static_cast<const TypedDagNode<bool> *>( args[3] )->getValue();
         bool zscore = false;
@@ -422,14 +424,14 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
         {
             branch_lengths = true;
         }
-        size_t reps = (size_t)static_cast<const TypedDagNode<int> *>( args[5] )->getValue();
+        size_t reps = (size_t)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[5] )->getValue();
         rv = RevBayesCore::TreeUtilities::calculateMPD(*this, c->getValue(), site_index, state_index, zscore, branch_lengths, reps);
     }
     else if ( n == "calculateMNTD" )
     {
-        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = static_cast<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
-        size_t state_index = (size_t)static_cast<const TypedDagNode<int> *>( args[1] )->getValue();
-        size_t site_index = (size_t)static_cast<const TypedDagNode<int> *>( args[2] )->getValue() - 1;
+        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = cast_to_derived<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
+        size_t state_index = (size_t)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[1] )->getValue();
+        size_t site_index = (size_t)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[2] )->getValue() - 1;
         // why doesn't this work?
         //bool zscore = static_cast<const TypedDagNode<bool> *>( args[3] )->getValue();
         bool zscore = false;
@@ -442,7 +444,7 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
         {
             branch_lengths = true;
         }
-        size_t reps = (size_t)static_cast<const TypedDagNode<int> *>( args[5] )->getValue();
+        size_t reps = (size_t)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[5] )->getValue();
         rv = RevBayesCore::TreeUtilities::calculateMNTD(*this, c->getValue(), site_index, state_index, zscore, branch_lengths, reps);
     }
     else
@@ -458,7 +460,7 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
 
     if ( n == "parent" )
     {
-        std::int64_t index = static_cast<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
+        std::int64_t index = cast_to_derived<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
         if (getNode( index ).isRoot() == true)
         {
             throw RbException("Root has no parent.");
@@ -467,12 +469,12 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
     }
     else if ( n == "child" )
     {
-        int parent_index = static_cast<const TypedDagNode<int> *>( args[0] )->getValue()-1;
+        int parent_index = cast_to_derived<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
         if (parent_index < num_tips)
         {
             throw RbException("Tips have no children");
         }
-        int child_index = static_cast<const TypedDagNode<int> *>( args[1] )->getValue()-1;
+        int child_index = cast_to_derived<const TypedDagNode<std::int64_t> *>( args[1] )->getValue()-1;
         if (child_index < 0)
         {
             throw RbException("Child indices begin at 1.");
@@ -512,7 +514,7 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
     }
     else if ( n == "fitchScore" )
     {
-        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = static_cast<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
+        const TypedDagNode< AbstractHomologousDiscreteCharacterData >* c = cast_to_derived<const TypedDagNode< AbstractHomologousDiscreteCharacterData >* >( args[0] );
         rv = RevBayesCore::TreeUtilities::getFitchScore( *this, c->getValue() );
     }
     else
@@ -528,8 +530,8 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
 
     if ( n == "isContainedInClade" )
     {
-        int index = (int)static_cast<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
-        Clade clade = static_cast<const TypedDagNode<Clade> *>( args[1] )->getValue();
+        int index = (int)cast_to_derived<const TypedDagNode<std::int64_t> *>( args[0] )->getValue()-1;
+        Clade clade = cast_to_derived<const TypedDagNode<Clade> *>( args[1] )->getValue();
         clade.resetTaxonBitset( getTaxonBitSetMap() );
 
         if ( index < 0 || index >= nodes.size() )
@@ -577,7 +579,7 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
     }
     else if ( n == "containsClade" )
     {
-        Clade clade = static_cast<const TypedDagNode<Clade> *>( args[0] )->getValue();
+        Clade clade = cast_to_derived<const TypedDagNode<Clade> *>( args[0] )->getValue();
         clade.resetTaxonBitset( getTaxonBitSetMap() );
 
         bool contained = root->containsClade(clade, true);
@@ -586,7 +588,7 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
     }
     else if ( n == "hasSameTopology" )
     {
-        const Tree& t = static_cast<const TypedDagNode<Tree> *>( args[0] )->getValue();
+        const Tree& t = cast_to_derived<const TypedDagNode<Tree> *>( args[0] )->getValue();
 
         rv = Boolean( hasSameTopology(t) );
     }
@@ -962,7 +964,12 @@ std::vector<Taxon> Tree::getTaxa() const
         if (node->isTip() or node->getNumberOfChildren() == 1)
         {
             Taxon taxon = node->getTaxon();
-            taxon.setAge(node->getAge());
+            // Export the realized node age as a fixed interval on the copy. Preserving the
+            // original maximum would mix the current age with the taxon's age constraint.
+            // Compatibility: branch-length trees can have unspecified node ages. Export [0,0],
+            // the effective range formerly produced by NaN endpoints in TimeInterval.
+            const double age = std::isnan(node->getAge()) ? 0.0 : node->getAge();
+            taxon.setAgeRange(TimeInterval(age, age));
             taxa.push_back( taxon );
         }
     }
@@ -970,60 +977,6 @@ std::vector<Taxon> Tree::getTaxa() const
     return taxa;
 }
 
-
-/**
- * Check that all tip ages are within their specified taxon age ranges
- * If forceAdjust is true (default), will adjust misspecified ages, otherwise throws an exception
- */
-void RevBayesCore::Tree::checkTaxonAges(bool forceAdjust)
-{
-    for (auto& node : nodes)
-    {
-        if ( !node->isTip() ) continue;
-        Taxon taxon = node->getTaxon();
-        
-        if ( node->getAge() < taxon.getMinAge() )
-        {
-            if (forceAdjust)
-            {
-                node->setAge(taxon.getMinAge());
-                
-                // only notify the user if we are making a non-trivial adjustment
-                if ( taxon.getMinAge() - node->getAge() > 1e-06 * node->getAge() )
-                {
-                    std::stringstream msg;
-                    msg << "Age of taxon " << taxon.getName() << " was below the specified minimum and has been adjusted from ";
-                    msg << std::setprecision(6) << std::noshowpoint << node->getAge() << " to " << taxon.getMinAge() << ".";
-                    RBOUT( msg.str() );
-                }
-            }
-            else
-            {
-                throw RbException() << "Age of taxon " << taxon.getName() << " is below the specified minimum.";
-            }
-        }
-        if ( node->getAge() > taxon.getMaxAge() )
-        {
-            if (forceAdjust)
-            {
-                node->setAge(taxon.getMaxAge());
-                
-                // only notify the user if we are making a non-trivial adjustment
-                if ( node->getAge() - taxon.getMaxAge() > 1e-06 * node->getAge() )
-                {
-                    std::stringstream msg;
-                    msg << "Age of taxon " << taxon.getName() << " was above the specified maximum and has been adjusted from ";
-                    msg << std::setprecision(6) << std::noshowpoint << node->getAge() << " to " << taxon.getMaxAge() << ".";
-                    RBOUT( msg.str() );
-                }
-            }
-            else
-            {
-                throw RbException() << "Age of taxon " << taxon.getName() << " is above the specified maximum.";
-            }
-        }
-    }
-}
 
 
 /**

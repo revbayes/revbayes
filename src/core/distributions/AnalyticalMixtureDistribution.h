@@ -1,6 +1,9 @@
 #ifndef AnalyticalMixtureDistribution_H
 #define AnalyticalMixtureDistribution_H
 
+#include <algorithm>
+
+#include "DagNodeTypeUtilities.h"
 #include "MemberObject.h"
 #include "Simplex.h"
 #include "TypedDagNode.h"
@@ -31,22 +34,25 @@ namespace RevBayesCore {
         AnalyticalMixtureDistribution(const AnalyticalMixtureDistribution<mixtureType> &d);
         
         // public member functions
-        AnalyticalMixtureDistribution*                          clone(void) const;                                                                      //!< Create an independent clone
-        double                                                  computeLnProbability(void);
-        void                                                    executeMethod(const std::string &n, const std::vector<const DagNode*> &args, Simplex &rv) const;     //!< Map the member methods to internal function calls
-        void                                                    redrawValue(void);
-        void                                                    redrawValue(SimulationCondition c);
-        void                                                    setValue(mixtureType *v, bool f=false, bool o=true);
+        AnalyticalMixtureDistribution*                          clone(void) const override;                                                             //!< Create an independent clone
+        double                                                  computeLnProbability(void) override;
+        void                                                    executeMethod(const std::string &n, const std::vector<const DagNode*> &args, Simplex &rv) const override; //!< Map the member methods to internal function calls
+        void                                                    redrawValue(void) override;
+        //        void                                                    setValue(RbAnalytical<mixtureType> *v, bool f=false);
         
         // special handling of state changes
-        void                                                    getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter);                          //!< get affected nodes
-        void                                                    keepSpecialization(const DagNode* affecter);
-        void                                                    restoreSpecialization(const DagNode *restorer);
-        void                                                    touchSpecialization(const DagNode *toucher, bool touchAll);
+        void                                                    getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter) override;       //!< Get affected nodes
+        void                                                    keepSpecialization(const DagNode* affecter) override;
+        void                                                    restoreSpecialization(const DagNode *restorer) override;
+        void                                                    touchSpecialization(const DagNode *toucher, bool touchAll) override;
         
+        // Clamping preparation remains the default no-op: components can disagree on constraints
+        // or precision. Sequential repair would impose a component order on the observation.
+        void                                                    repairCheckpointValue(mixtureType& v) override;
+
     protected:
         // Parameter management functions
-        void                                                    swapParameterInternal(const DagNode *oldP, const DagNode *newP);                        //!< Swap a parameter
+        void                                                    swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;               //!< Swap a parameter
         
         
     private:
@@ -180,6 +186,10 @@ double RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::computeLnProbab
         }
     }
     
+    // If every component has zero density, the mixture does too. Subtracting -infinity
+    // from itself in the log-sum below would instead turn an impossible value into NaN.
+    if (max_prob == RbConstants::Double::neginf) return max_prob;
+
     // safe summation of exp-transformed values
     double sum_probs = 0.0;
     for (size_t i=0; i<base_distributions.size(); ++i)
@@ -331,7 +341,7 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::swapParameterInte
     if (old_p == probabilities)
     {
         found = true;
-        probabilities = static_cast<const TypedDagNode< Simplex >* >( new_p );
+        replaceNodeReference(probabilities, new_p);
     }
     else
     {
@@ -339,14 +349,12 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::swapParameterInte
         {
             
             TypedDistribution<mixtureType> *this_prior = base_distributions[j];
-            try {
-                this_prior->swapParameter(old_p,new_p);
-                // if the statement succeeded and didn't throw an error, then the distribution had this parameter
-                found = true;
-            }
-            catch (RbException &e)
+            // Skip absent parameters, but let errors from an actual replacement propagate.
+            const auto& parameters = this_prior->getParameters();
+            if (std::find(parameters.begin(), parameters.end(), old_p) != parameters.end())
             {
-                // do nothing because we actually do not know who had the parameter
+                this_prior->swapParameter(old_p,new_p);
+                found = true;
             }
             
         }
@@ -407,6 +415,13 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::touchSpecializati
         TypedDistribution<mixtureType>* this_prior = base_distributions[j];
         this_prior->touch(toucher, touch_all);
     }
+}
+
+// Propagate checkpoint-only repair to the component distributions on the restored value.
+template<class mixtureType>
+void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::repairCheckpointValue(mixtureType& v)
+{
+    for (auto* component : base_distributions) component->repairCheckpointValue(v);
 }
 
 #endif

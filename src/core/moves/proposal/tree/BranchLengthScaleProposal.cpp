@@ -1,3 +1,4 @@
+#include "DagNodeTypeUtilities.h"
 #include "BranchLengthScaleProposal.h"
 
 #include <cmath>
@@ -59,7 +60,7 @@ BranchLengthScaleProposal* BranchLengthScaleProposal::clone( void ) const
  */
 const std::string& BranchLengthScaleProposal::getProposalName( void ) const
 {
-    static std::string name = "TreeScale";
+    static std::string name = "BranchLengthScale";
     
     return name;
 }
@@ -178,7 +179,7 @@ void BranchLengthScaleProposal::swapNodeInternal(DagNode *oldN, DagNode *newN)
     
     if ( oldN == tree )
     {
-        tree = static_cast<StochasticNode<Tree>* >(newN);
+        replaceNodeReference(tree, newN);
     }
     
 }

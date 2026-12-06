@@ -1,3 +1,4 @@
+#include "RevTypeUtilities.h"
 #include "Dist_phyloCTMC.h"
 
 #include <cstddef>
@@ -7,6 +8,7 @@
 #include "PhyloCTMCSiteHomogeneous.h"
 #include "PhyloCTMCSiteHomogeneousBinary.h"
 #include "PhyloCTMCSiteHomogeneousNucleotide.h"
+#include "MultiOptionRule.h"
 #include "OptionRule.h"
 #include "Probability.h"
 #include "RevNullObject.h"
@@ -80,17 +82,17 @@ int Dist_phyloCTMC::computeNumberOfStates() const
     // we get the number of states from the rate matrix (we don't know, because PoMo is flexible about its rates)
     if ( q->getRevObject().isType( ModelVector<RateGenerator>::getClassTypeSpec() ) )
     {
-        RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::RateGenerator> >* rm = static_cast<const ModelVector<RateGenerator> &>( q->getRevObject() ).getDagNode();
+        RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::RateGenerator> >* rm = dagNodeForRevType<ModelVector<RateGenerator>>(q);
         return rm->getValue()[0].getNumberOfStates();
     }
     else if (q->getRevObject().isType( SiteMixtureModel::getClassTypeSpec() ) )
     {
-        RevBayesCore::TypedDagNode< RevBayesCore::SiteMixtureModel >* mm = static_cast<const SiteMixtureModel &>( q->getRevObject() ).getDagNode();
+        RevBayesCore::TypedDagNode< RevBayesCore::SiteMixtureModel >* mm = dagNodeForRevType<SiteMixtureModel>(q);
         return mm->getValue().getNumberOfStates();
     }
     else
     {
-        RevBayesCore::TypedDagNode<RevBayesCore::RateGenerator>* rm = static_cast<const RateGenerator &>( q->getRevObject() ).getDagNode();
+        RevBayesCore::TypedDagNode<RevBayesCore::RateGenerator>* rm = dagNodeForRevType<RateGenerator>(q);
         return rm->getValue().getNumberOfStates();
     }
 
@@ -100,22 +102,22 @@ int Dist_phyloCTMC::computeNumberOfStates() const
 template <typename Dist>
 RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharacterData >* Dist_phyloCTMC::setDistParameters(Dist* dist) const
 {
-    const std::string& dt = static_cast<const RlString &>( type->getRevObject() ).getValue();
+    const std::string& dt = valueForRevType<RlString>(type);
 
     // get the parameters
-    RevBayesCore::TypedDagNode<RevBayesCore::Tree>* tau = static_cast<const Tree &>( tree->getRevObject() ).getDagNode();
+    RevBayesCore::TypedDagNode<RevBayesCore::Tree>* tau = dagNodeForRevType<Tree>(tree);
     size_t nNodes = tau->getValue().getNumberOfNodes();
 
     RevBayesCore::TypedDagNode< RevBayesCore::RbVector<double> >* site_ratesNode = NULL;
     if ( site_rates != NULL && site_rates->getRevObject() != RevNullObject::getInstance() )
     {
-        site_ratesNode = static_cast<const ModelVector<RealPos> &>( site_rates->getRevObject() ).getDagNode();
+        site_ratesNode = dagNodeForRevType<ModelVector<RealPos>>(site_rates);
     }
     
     const RevBayesCore::TypedDagNode< RevBayesCore::Simplex > *site_rates_probsNode = NULL;
     if ( site_rates_probs->getRevObject() != RevNullObject::getInstance() )
     {
-        site_rates_probsNode = static_cast<const Simplex &>( site_rates_probs->getRevObject() ).getDagNode();
+        site_rates_probsNode = dagNodeForRevType<Simplex>(site_rates_probs);
     }
     if (site_rates_probsNode != NULL)
     {
@@ -132,14 +134,14 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     RevBayesCore::TypedDagNode< double >* p_invNode = NULL;
     if ( p_inv != NULL && p_inv->getRevObject() != RevNullObject::getInstance() )
     {
-        p_invNode = static_cast<const Probability &>( p_inv->getRevObject() ).getDagNode();
+        p_invNode = dagNodeForRevType<Probability>(p_inv);
     }
 
     RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharacterData > *d = NULL;
     const RevBayesCore::TypedDagNode< RevBayesCore::Simplex > *rf = NULL;
     if ( root_frequencies->getRevObject() != RevNullObject::getInstance() )
     {
-        rf = static_cast<const Simplex &>( root_frequencies->getRevObject() ).getDagNode();
+        rf = dagNodeForRevType<Simplex>(root_frequencies);
     }
 
     const RevBayesCore::TypedDagNode< RevBayesCore::Simplex > *sp = NULL;
@@ -150,11 +152,11 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     {
         use_site_matrices = true;
 
-        sp = static_cast<const Simplex &>( site_matrices->getRevObject() ).getDagNode();
+        sp = dagNodeForRevType<Simplex>(site_matrices);
 
         if ( q->getRevObject().isType( ModelVector<RateGenerator>::getClassTypeSpec() ) )
         {
-            RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::RateGenerator> >* rm = static_cast<const ModelVector<RateGenerator> &>( q->getRevObject() ).getDagNode();
+            RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::RateGenerator> >* rm = dagNodeForRevType<ModelVector<RateGenerator>>(q);
             // sanity check
             if ( sp->getValue().size() != rm->getValue().size())
             {
@@ -168,7 +170,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     }
     else if ( site_matrices->getRevObject().isType( RlBoolean::getClassTypeSpec() ) )
     {
-        use_site_matrices = static_cast<const RlBoolean &>( site_matrices->getRevObject() ).getDagNode()->getValue();
+        use_site_matrices = dagNodeForRevType<RlBoolean>(site_matrices)->getValue();
     }
 
     // set the root frequencies (by default these are NULL so this is OK)
@@ -180,7 +182,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     // set the clock rates
     if ( rate->getRevObject().isType( ModelVector<RealPos>::getClassTypeSpec() ) )
     {
-	RevBayesCore::TypedDagNode< RevBayesCore::RbVector<double> >* clockRates = static_cast<const ModelVector<RealPos> &>( rate->getRevObject() ).getDagNode();
+	RevBayesCore::TypedDagNode< RevBayesCore::RbVector<double> >* clockRates = dagNodeForRevType<ModelVector<RealPos>>(rate);
 
 	// sanity check
 	if ( (nNodes-1) != clockRates->getValue().size() )
@@ -192,7 +194,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     }
     else
     {
-	RevBayesCore::TypedDagNode<double>* clockRate = static_cast<const RealPos &>( rate->getRevObject() ).getDagNode();
+	RevBayesCore::TypedDagNode<double>* clockRate = dagNodeForRevType<RealPos>(rate);
 	dist->setClockRate( clockRate );
     }
     dist->setUseSiteMatrices(use_site_matrices, sp);
@@ -200,7 +202,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     // set the rate matrix
     if ( q->getRevObject().isType( ModelVector<RateGenerator>::getClassTypeSpec() ) )
     {
-	RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::RateGenerator> >* rm = static_cast<const ModelVector<RateGenerator> &>( q->getRevObject() ).getDagNode();
+	RevBayesCore::TypedDagNode< RevBayesCore::RbVector<RevBayesCore::RateGenerator> >* rm = dagNodeForRevType<ModelVector<RateGenerator>>(q);
 	if (use_site_matrices == false)
 	{
 	    // sanity check
@@ -219,7 +221,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     }
     else if (q->getRevObject().isType( SiteMixtureModel::getClassTypeSpec() ) )
     {
-	RevBayesCore::TypedDagNode< RevBayesCore::SiteMixtureModel >* mm = static_cast<const SiteMixtureModel &>( q->getRevObject() ).getDagNode();
+	RevBayesCore::TypedDagNode< RevBayesCore::SiteMixtureModel >* mm = dagNodeForRevType<SiteMixtureModel>(q);
 	dist->setMixtureModel( mm );
 
 	if ( root_frequencies and root_frequencies->getRevObject() != RevNullObject::getInstance() )
@@ -236,7 +238,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     }
     else
     {
-	RevBayesCore::TypedDagNode<RevBayesCore::RateGenerator>* rm = static_cast<const RateGenerator &>( q->getRevObject() ).getDagNode();
+	RevBayesCore::TypedDagNode<RevBayesCore::RateGenerator>* rm = dagNodeForRevType<RateGenerator>(q);
 	dist->setRateMatrix( rm );
     }
 
@@ -253,7 +255,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
     bool observation_error_prob_received = false;
     if (observation_error_probability->getRevObject() != RevNullObject::getInstance())
     {
-      RevBayesCore::TypedDagNode<double> *obs_error = static_cast<const Probability &>(observation_error_probability->getRevObject()).getDagNode();
+      RevBayesCore::TypedDagNode<double> *obs_error = dagNodeForRevType<Probability>(observation_error_probability);
 
       dist->setObservationErrorProbability(obs_error);
 
@@ -266,7 +268,7 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
         throw RbException("If you specify the observation error frequencies, then you also must specify the observation error probability!");
       }
 
-      RevBayesCore::TypedDagNode<RevBayesCore::Simplex> *obs_error = static_cast<const Simplex &>(observation_error_frequencies->getRevObject()).getDagNode();
+      RevBayesCore::TypedDagNode<RevBayesCore::Simplex> *obs_error = dagNodeForRevType<Simplex>(observation_error_frequencies);
       dist->setObservationErrorFrequencies(obs_error);
     }
 
@@ -275,17 +277,22 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
 
 RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharacterData >* Dist_phyloCTMC::createDistribution( void ) const
 {
-    const std::string& dt = static_cast<const RlString &>( type->getRevObject() ).getValue();
+    const std::string& dt = valueForRevType<RlString>(type);
 
     // get the parameters
-    RevBayesCore::TypedDagNode<RevBayesCore::Tree>* tau = static_cast<const Tree &>( tree->getRevObject() ).getDagNode();
-    size_t n = size_t( static_cast<const Natural &>( nSites->getRevObject() ).getValue() );
-    bool ambig = static_cast<const RlBoolean &>( treatAmbiguousAsGap->getRevObject() ).getValue();
-    const std::string& code = static_cast<const RlString &>( coding->getRevObject() ).getValue();
-    bool internal = static_cast<const RlBoolean &>( storeInternalNodes->getRevObject() ).getValue();
-    bool gapmatch = static_cast<const RlBoolean &>( gapMatchClamped->getRevObject() ).getValue();
+    RevBayesCore::TypedDagNode<RevBayesCore::Tree>* tau = dagNodeForRevType<Tree>(tree);
+    size_t n = size_t( valueForRevType<Natural>(nSites) );
+    bool ambig = valueForRevType<RlBoolean>(treatAmbiguousAsGap);
+    const RevBayesCore::RbVector<std::string>& codings = valueForRevType<ModelVector<RlString>>(coding);
+    bool internal = valueForRevType<RlBoolean>(storeInternalNodes);
+    bool gapmatch = valueForRevType<RlBoolean>(gapMatchClamped);
 
-    if ( !(dt == "Binary" || dt == "Restriction" || dt == "Standard") && code != "all")
+    if ( codings.size() > 1 && !(dt == "Binary" || dt == "Restriction") )
+    {
+        throw RbException( "Codings can only be combined for Binary/Restriction datatypes" );
+    }
+
+    if ( !(dt == "Binary" || dt == "Restriction" || dt == "Standard") && codings[0] != "all")
     {
         throw RbException( "Ascertainment bias correction only supported with Standard and Binary/Restriction datatypes" );
     }
@@ -336,18 +343,18 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
 
         int cd = RevBayesCore::AscertainmentBias::ALL;
         // split the coding option on "|"
-        if (code == "informative")
+        if (codings[0] == "informative")
         {
             cd = RevBayesCore::AscertainmentBias::INFORMATIVE;
         }
-        else if (code == "variable")
+        else if (codings[0] == "variable")
         {
             cd = RevBayesCore::AscertainmentBias::VARIABLE;
         }
-        else if (code != "all")
+        else if (codings[0] != "all")
         {
             std::stringstream ss;
-            ss << "Invalid coding option \"" << code << "\"\n";
+            ss << "Invalid coding option \"" << codings[0] << "\"\n";
             ss << "\tAvailable Standard state codings: all, informative, variable\n";
             ss << "\tDefault: all.\n";
             throw RbException(ss.str());
@@ -385,54 +392,42 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
             throw RbException( "Only binary characters allowed for type=Binary/Restriction" );
         }
 
-        // split the coding option on "|"
-        std::string s = code;
-        std::vector<std::string> tokens;
-
-        size_t pos = 0;
-        while ((pos = s.find("|")) != std::string::npos)
-        {
-            tokens.push_back(s.substr(0, pos));
-            s.erase(0, pos + 1);
-        }
-        tokens.push_back(s);
-
-        // set the flags for each token
+        // set the flags for each coding
         int cd = RevBayesCore::AscertainmentBias::ALL;
-        for (size_t i = 0; i < tokens.size(); i++)
+        for (size_t i = 0; i < codings.size(); i++)
         {
-            if (tokens[i] == "noabsencesites")
+            if (codings[i] == "noabsencesites")
             {
                 cd |= RevBayesCore::BinaryAscertainmentBias::NOABSENCESITES;
             }
-            else if (tokens[i] == "nopresencesites")
+            else if (codings[i] == "nopresencesites")
             {
                 cd |= RevBayesCore::BinaryAscertainmentBias::NOPRESENCESITES;
             }
-            else if (tokens[i] == "informative")
+            else if (codings[i] == "informative")
             {
                 cd |= RevBayesCore::AscertainmentBias::INFORMATIVE;
             }
-            else if (tokens[i] == "variable")
+            else if (codings[i] == "variable")
             {
                 cd |= RevBayesCore::AscertainmentBias::VARIABLE;
             }
-            else if (tokens[i] == "nosingletonpresence")
+            else if (codings[i] == "nosingletonpresence")
             {
                 cd |= RevBayesCore::BinaryAscertainmentBias::NOSINGLETONPRESENCE;
             }
-            else if (tokens[i] == "nosingletonabsence")
+            else if (codings[i] == "nosingletonabsence")
             {
                 cd |= RevBayesCore::BinaryAscertainmentBias::NOSINGLETONABSENCE;
             }
-            else if (tokens[i] == "nosingletons")
+            else if (codings[i] == "nosingletons")
             {
                 cd |= RevBayesCore::BinaryAscertainmentBias::NOSINGLETONS;
             }
-            else if (tokens[i] != "all")
+            else if (codings[i] != "all")
             {
                 std::stringstream ss;
-                ss << "Invalid coding option \"" << tokens[i] << "\"\n";
+                ss << "Invalid coding option \"" << codings[i] << "\"\n";
                 ss << "\tAvailable Binary state codings: all, noabsencesites, nopresencesites, informative, variable, nosingletonpresence, nosingletonabsence, nosingletons\n";
                 ss << "\tDefault: all. Codings are combined using the vertical bar \'|\'\n";
                 throw RbException(ss.str());
@@ -569,7 +564,7 @@ const MemberRules& Dist_phyloCTMC::getParameterRules(void) const
         dist_member_rules.push_back( new ArgumentRule( "treatAmbiguousAsGap", RlBoolean::getClassTypeSpec(), "Should we treat ambiguous characters as gaps/missing?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
 
         std::vector<std::string> codingOptions = {"all", "noabsencesites", "nopresencesites", "informative", "variable", "nosingletonpresence", "nosingletonabsence", "nosingletons"};
-        dist_member_rules.push_back(new OptionRule("coding", new RlString("all"), codingOptions, "What character patterns have been sampled?"));
+        dist_member_rules.push_back(new MultiOptionRule("coding", new RlString("all"), codingOptions, "|", "What character patterns have been sampled?"));
 
         dist_member_rules.push_back( new ArgumentRule( "storeInternalNodes", RlBoolean::getClassTypeSpec(), "Should we store internal node states in the character matrix?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
         

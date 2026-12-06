@@ -6,6 +6,7 @@
 //  Copyright © 2016 Michael Landis. All rights reserved.
 //
 
+#include "RevTypeUtilities.h"
 #include <iosfwd>
 #include <string>
 #include <vector>
@@ -71,26 +72,26 @@ RevBayesCore::ConstantRateOutgroupBirthDeathProcess* Dist_outgroupBirthDeath::cr
     // get the parameters
     
     // the start age
-    RevBayesCore::TypedDagNode<double>* ra      = static_cast<const RealPos &>( start_age->getRevObject() ).getDagNode();
+    RevBayesCore::TypedDagNode<double>* ra      = dagNodeForRevType<RealPos>(start_age);
     // speciation rate
-    RevBayesCore::TypedDagNode<double>* s       = static_cast<const RealPos &>( lambda->getRevObject() ).getDagNode();
+    RevBayesCore::TypedDagNode<double>* s       = dagNodeForRevType<RealPos>(lambda);
     // extinction rate
-    RevBayesCore::TypedDagNode<double>* e       = static_cast<const RealPos &>( mu->getRevObject() ).getDagNode();
+    RevBayesCore::TypedDagNode<double>* e       = dagNodeForRevType<RealPos>(mu);
     // sampling probability (ingroup)
-    RevBayesCore::TypedDagNode<double>* ri      = static_cast<const Probability &>( rhoIngroup->getRevObject() ).getDagNode();
+    RevBayesCore::TypedDagNode<double>* ri      = dagNodeForRevType<Probability>(rhoIngroup);
     // sampling probability (outgroup)
-    RevBayesCore::TypedDagNode<double>* ro      = static_cast<const Probability &>( rhoOutgroup->getRevObject() ).getDagNode();
+    RevBayesCore::TypedDagNode<double>* ro      = dagNodeForRevType<Probability>(rhoOutgroup);
     // sampling strategy (ingroup)
-    const std::string& ssi                      = static_cast<const RlString &>( samplingStrategyIngroup->getRevObject() ).getValue();
+    const std::string& ssi                      = valueForRevType<RlString>(samplingStrategyIngroup);
     // strategy (outgroup)
-    const std::string& sso                      = static_cast<const RlString &>( samplingStrategyOutgroup->getRevObject() ).getValue();
+    const std::string& sso                      = valueForRevType<RlString>(samplingStrategyOutgroup);
     
     // condition
-    const std::string& cdt                     = static_cast<const RlString &>( condition->getRevObject() ).getValue();
+    const std::string& cdt                     = valueForRevType<RlString>(condition);
 
     // get the taxa to simulate either from a vector of rev taxon objects or a vector of names
-    std::vector<RevBayesCore::Taxon> t         = static_cast<const ModelVector<Taxon> &>( taxa->getRevObject() ).getValue();
-    std::vector<RevBayesCore::Taxon> t_out     = static_cast<const ModelVector<Taxon> &>( taxaOutgroup->getRevObject() ).getValue();
+    std::vector<RevBayesCore::Taxon> t         = valueForRevType<ModelVector<Taxon>>(taxa);
+    std::vector<RevBayesCore::Taxon> t_out     = valueForRevType<ModelVector<Taxon>>(taxaOutgroup);
     
     // create the internal distribution object
     RevBayesCore::ConstantRateOutgroupBirthDeathProcess* d;
@@ -181,9 +182,9 @@ const MemberRules& Dist_outgroupBirthDeath::getParameterRules(void) const
         
         dist_member_rules.push_back( new ArgumentRule( "lambda",          RealPos::getClassTypeSpec(), "The constant speciation rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         dist_member_rules.push_back( new ArgumentRule( "mu",              RealPos::getClassTypeSpec(), "The constant extinction rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(0.0) ) );
-        dist_member_rules.push_back( new ArgumentRule( "rhoIngroup",             Probability::getClassTypeSpec(), "The ingroup sampling probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(1.0) ) );
+        dist_member_rules.push_back( new ArgumentRule( "rhoIngroup",             Probability::getClassTypeSpec(), "The ingroup sampling probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Probability(1.0) ) );
         
-        dist_member_rules.push_back( new ArgumentRule( "rhoOutgroup",     Probability::getClassTypeSpec(), "The outgroup sampling probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(1.0) ) );
+        dist_member_rules.push_back( new ArgumentRule( "rhoOutgroup",     Probability::getClassTypeSpec(), "The outgroup sampling probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Probability(1.0) ) );
         dist_member_rules.push_back( new ArgumentRule( "taxaOutgroup",    ModelVector<Taxon>::getClassTypeSpec(), "The taxa used for initialization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         std::vector<std::string> optionsStrategy;
         optionsStrategy.push_back( "uniform" );

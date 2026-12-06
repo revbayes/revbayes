@@ -1,3 +1,6 @@
+#include "TimeInterval.h"
+#include "TypeUtilities.h"
+#include "DagNodeTypeUtilities.h"
 #include <string>
 
 #include "RandomNumberFactory.h"
@@ -11,6 +14,7 @@
 #include "DiscreteTaxonData.h"
 #include "NaturalNumbersState.h"
 #include "TopologyNode.h"
+#include "TreeUtilities.h"
 #include "Taxon.h"
 #include "Tree.h"
 #include "RlUserInterface.h"
@@ -34,8 +38,10 @@ GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::GeneralizedLineageHete
     double                                                          rel_tol_,
 	size_t                                                          n_dense_steps_
 ) : TypedDistribution<Tree>( new TreeDiscreteCharacterData() ),
-	n_proc(n_proc_),
 	n_dense_steps(n_dense_steps_),
+    n_proc(n_proc_),
+    absolute_tolerance(abs_tol_),
+    relative_tolerance(rel_tol_),
 	taxa(taxa_),
 	age(age_),
 	condition_type(condition_type_),
@@ -45,28 +51,7 @@ GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::GeneralizedLineageHete
 	root_frequency(root_frequency_),
 	dirty_nodes( std::vector<bool>(2 * taxa.size() - 1, true) )
 {
-	try {
-		// create the pointer
-		tp_ptr = Plugin::loader().createTensorPhyloLik();
-
-		// set the random number generator
-		RandomNumberGenerator* rng = GLOBAL_RNG;
-		unsigned int seed = rng->getSeed();
-		tp_ptr->setSeed( size_t(seed) );
-
-	} catch (...) {
-		throw RbException("TensorPhylo is not loaded (use loadPlugin(...)).");
-	}
-	
-	// turn on/off debug
-	tp_ptr->setConditionalProbCompatibilityMode(false);
-	tp_ptr->setNumberOfThreads(n_proc);
-	tp_ptr->setAbsoluteTolerance(abs_tol_);
-	tp_ptr->setRelativeTolerance(rel_tol_);
-	tp_ptr->setMaxNumDenseSteps(n_dense_steps);
-//	tp_ptr->setLikelihoodApproximator(TensorPhylo::Interface::approximatorVersion_t::PARALLEL_BRANCHWISE);
-//	tp_ptr->setLikelihoodApproximator(TensorPhylo::Interface::approximatorVersion_t::SEQUENTIAL_BRANCHWISE);
-//	tp_ptr->setDebugMode(TensorPhylo::Interface::debugMode_t::DBG_FILE, "test.out");
+    createTensorPhyloEngine();
 
 	// add the parameters
 	addParameter(age);
@@ -83,58 +68,146 @@ GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::GeneralizedLineageHete
 
     // update the kernel
     updateRootFrequency(true);
+}
 
+/**
+* Copy constructor.
+*
+* The parameter pointers are copied as-is. Cloning a model retargets them afterwards.
+* The TensorPhylo engine is not copied: all chains of an analysis with multiple runs
+* would otherwise score proposals on one shared likelihood object. Dirty flags keep
+* their in-class defaults, so the next likelihood evaluation uploads this object's
+* parameters. Character data is the exception. updateData() runs only when forced.
+*/
+GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::GeneralizedLineageHeterogeneousBirthDeathSamplingProcess(const GeneralizedLineageHeterogeneousBirthDeathSamplingProcess& src) :
+    TypedDistribution<Tree>(src),
+    n_dense_steps(src.n_dense_steps),
+    n_proc(src.n_proc),
+    absolute_tolerance(src.absolute_tolerance),
+    relative_tolerance(src.relative_tolerance),
+    taxa(src.taxa),
+    age(src.age),
+    condition_type(src.condition_type),
+    num_states(src.num_states),
+    use_origin(src.use_origin),
+    zero_indexed(src.zero_indexed),
+    root_frequency(src.root_frequency),
+    lambda_const(src.lambda_const),
+    lambda_var(src.lambda_var),
+    lambda_times(src.lambda_times),
+    mu_const(src.mu_const),
+    mu_var(src.mu_var),
+    mu_times(src.mu_times),
+    phi_const(src.phi_const),
+    phi_var(src.phi_var),
+    phi_times(src.phi_times),
+    delta_const(src.delta_const),
+    delta_var(src.delta_var),
+    delta_times(src.delta_times),
+    upsilon(src.upsilon),
+    upsilon_times(src.upsilon_times),
+    gamma(src.gamma),
+    gamma_times(src.gamma_times),
+    rho_simple(src.rho_simple),
+    rho(src.rho),
+    rho_times(src.rho_times),
+    xi(src.xi),
+    xi_times(src.xi_times),
+    eta_simple(src.eta_simple),
+    eta_const(src.eta_const),
+    eta_var(src.eta_var),
+    eta_times(src.eta_times),
+    omega_const(src.omega_const),
+    omega_var(src.omega_var),
+    omega_times(src.omega_times),
+    zeta(src.zeta),
+    dirty_nodes(src.dirty_nodes.size(), true)
+{
+    createTensorPhyloEngine();
+    
+    if ( static_cast<const TreeDiscreteCharacterData&>( this->getValue() ).hasCharacterData() )
+    {
+        updateData(true);
+    }
+}
+
+void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::createTensorPhyloEngine(void)
+{
+    try
+    {
+        // create the pointer
+        tp_ptr = Plugin::loader().createTensorPhyloLik();
+        
+        // set the random number generator
+        RandomNumberGenerator* rng = GLOBAL_RNG;
+        tp_ptr->setSeed( size_t(rng->getSeed()) );
+    }
+    catch (...)
+    {
+        throw RbException("TensorPhylo is not loaded (use loadPlugin(...)).");
+    }
+    
     // turn on/off debug
-	// tp_ptr->setApplyTreeLikCorrection(false);
-
+    tp_ptr->setConditionalProbCompatibilityMode(false);
+    tp_ptr->setNumberOfThreads(n_proc);
+    tp_ptr->setAbsoluteTolerance(absolute_tolerance);
+    tp_ptr->setRelativeTolerance(relative_tolerance);
+    tp_ptr->setMaxNumDenseSteps(n_dense_steps);
+//  tp_ptr->setLikelihoodApproximator(TensorPhylo::Interface::approximatorVersion_t::PARALLEL_BRANCHWISE);
+//  tp_ptr->setLikelihoodApproximator(TensorPhylo::Interface::approximatorVersion_t::SEQUENTIAL_BRANCHWISE);
+//  tp_ptr->setDebugMode(TensorPhylo::Interface::debugMode_t::DBG_FILE, "test.out");
+    
+    // turn on/off debug
+    // tp_ptr->setApplyTreeLikCorrection(false);
+    
     // set the condition type
     tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::TIME);
+    
     if ( condition_type != "time" )
     {
         if ( use_origin )
         {
-        	if ( condition_type == "survival" or condition_type == "sampledExtant" )
-        	{
-        		tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_SURVIVAL);
-        	}
-        	else if ( condition_type == "sampled" )
-        	{
-        		tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_ONE_SAMPLE);
-        	}
-        	else if ( condition_type == "tree" )
-        	{
-        		tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_TWO_SAMPLES);
-        	}
-        	else if ( condition_type == "treeExtant" )
-        	{
-        		tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_TWO_EXT_SAMPLES);
-        	}
-        	else
-        	{
-        		throw RbException("Invalid condition selected.");
-        	}
+            if ( condition_type == "survival" or condition_type == "sampledExtant" )
+            {
+                tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_SURVIVAL);
+            }
+            else if ( condition_type == "sampled" )
+            {
+                tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_ONE_SAMPLE);
+            }
+            else if ( condition_type == "tree" )
+            {
+                tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_TWO_SAMPLES);
+            }
+            else if ( condition_type == "treeExtant" )
+            {
+                tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::STEM_TWO_EXT_SAMPLES);
+            }
+            else
+            {
+                throw RbException("Invalid condition selected.");
+            }
         }
         else
         {
-        	if ( condition_type == "survival" or condition_type == "sampledExtant" )
-        	{
-        		tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::ROOT_MRCA);
-        	}
-        	else if ( condition_type == "sampled" )
-        	{
-        		tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::ROOT_SAMPLING);
-        	}
-        	else if ( condition_type == "sampledMRCA" )
-        	{
-        		tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::ROOT_SAMPLING_AND_MRCA);
-        	}
-        	else
-        	{
-        		throw RbException("Invalid condition selected.");
-        	}
+            if ( condition_type == "survival" or condition_type == "sampledExtant" )
+            {
+                tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::ROOT_MRCA);
+            }
+            else if ( condition_type == "sampled" )
+            {
+                tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::ROOT_SAMPLING);
+            }
+            else if ( condition_type == "sampledMRCA" )
+            {
+                tp_ptr->setConditionalProbabilityType(TensorPhylo::Interface::ROOT_SAMPLING_AND_MRCA);
+            }
+            else
+            {
+                throw RbException("Invalid condition selected.");
+            }
         }
     }
-
 }
 
 /**
@@ -237,6 +310,10 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::buildSerialSample
 
 double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbability(void)
 {
+	// Check before returning a cached density: changing taxon metadata need not dirty that cache.
+	if (not TreeUtilities::nodeAgesWithinRanges(*value))
+		return RbConstants::Double::neginf;
+
 
 	// make sure we need to recompute
 	if ( probability_dirty == false )
@@ -251,26 +328,26 @@ double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbab
 	}
 
 	// store the old likelihood
-    old_ln_prob = current_ln_prob;
+	old_ln_prob = current_ln_prob;
 
-    // calculate a likelihood!
-    // tp_ptr->writeStateToFile("params.dat");
+	// calculate a likelihood!
+	// tp_ptr->writeStateToFile("params.dat");
 	// tp_ptr->loadStateFromFile("state.dat");
-    current_ln_prob = tp_ptr->computeLogLikelihood();
+	current_ln_prob = tp_ptr->computeLogLikelihood();
 
-    // we are now able to reset tp approximator
-    tp_can_reset = true;
+	// we are now able to reset tp approximator
+	tp_can_reset = true;
 
-    // flag the likelihood as up-to-date
-    probability_dirty = false;
+	// flag the likelihood as up-to-date
+	probability_dirty = false;
 
-    // NOTE: this likelihood differs from the one computed in other revbayes
-    // distributions because we include the probability density of the root node.
-    // for lineage-homogeneous (state-independent) models, that probability density
-    // drops out if we condition on survival, in which case this likelihood
-    // will be equivalent to a likelihood from other revbayes birth-death models
+	// NOTE: this likelihood differs from the one computed in other revbayes
+	// distributions because we include the probability density of the root node.
+	// for lineage-homogeneous (state-independent) models, that probability density
+	// drops out if we condition on survival, in which case this likelihood
+	// will be equivalent to a likelihood from other revbayes birth-death models
 
-    return current_ln_prob;
+	return current_ln_prob;
 }
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::dumpModel(std::string file_name)
@@ -322,7 +399,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::recursivelyFlagNo
 
 const RevBayesCore::AbstractHomologousDiscreteCharacterData& GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::getCharacterData() const
 {
-    return static_cast<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+    return cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
 }
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::redrawValue(void)
@@ -769,7 +846,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::setValue(Tree *v,
     value->getTreeChangeEventHandler().removeListener( this );
 
     // set the tree
-    static_cast<TreeDiscreteCharacterData *>(this->value)->setTree( *v );
+    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *v );
 
     // clear memory
 //    delete v; // MRM 1/31/2024: why are we deleting this? we should never be responsible for deleting a pointer from outside
@@ -940,7 +1017,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::initializeEmptyCh
     }
 
     // store the new value for the discrete data
-    static_cast<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
 
     // update the kernel
     updateData(true);
@@ -1129,7 +1206,10 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
         const std::string& name = taxa[i].getName();
         node->setName(name);
         node->setSpeciesName(taxa[i].getSpeciesName());
-        node->setAge(taxa[i].getAge());
+        // Unconstrained tips start at age zero.
+        const auto& interval = taxa[i].getAgeRange();
+        const double interval_age = interval ? interval->getMin() : 0.0;
+        node->setAge(interval_age);
         node->setTaxon(taxa[i]);
 
         // add to tips
@@ -1185,8 +1265,11 @@ std::vector<double> GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::si
 
     for(size_t i = 0; i < num_ages; ++i)
     {
-    	// get the age of the tip
-    	double a = taxa[i + 1].getAge();
+        // Use the same lower-bound age as tip initialization.
+        // Unconstrained tips start at age zero.
+        const auto& interval = taxa[i + 1].getAgeRange();
+        const double interval_age = interval ? interval->getMin() : 0.0;
+        double a = interval_age;
 
     	// simulate the age of a node
     	double new_age = a + rng->uniform01() * (max_age - a);
@@ -1946,156 +2029,156 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::swapParameterInte
 {
 	if ( oldP == age )
 	{
-		age = static_cast<const TypedDagNode<double>* >( newP );
+		replaceNodeReference(age, newP);
 	}
 	if ( oldP == root_frequency )
 	{
-		root_frequency = static_cast<const TypedDagNode<Simplex>* >( newP );
+		replaceNodeReference(root_frequency, newP);
 		root_frequency_dirty = true;
 	}
 	if ( oldP == lambda_const )
 	{
-		lambda_const = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(lambda_const, newP);
 		lambda_dirty = true;
 	}
 	if ( oldP == lambda_var )
 	{
-		lambda_var = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(lambda_var, newP);
 		lambda_dirty = true;
 	}
 	if ( oldP == lambda_times )
 	{
-		lambda_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(lambda_times, newP);
 		lambda_dirty = true;
 	}
 	if ( oldP == mu_const )
 	{
-		mu_const = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(mu_const, newP);
 		mu_dirty = true;
 	}
 	if ( oldP == mu_var )
 	{
-		mu_var = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(mu_var, newP);
 		mu_dirty = true;
 	}
 	if ( oldP == mu_times )
 	{
-		mu_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(mu_times, newP);
 		mu_dirty = true;
 	}
 	if ( oldP == phi_const )
 	{
-		phi_const = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(phi_const, newP);
 		phi_dirty = true;
 	}
 	if ( oldP == phi_var )
 	{
-		phi_var = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(phi_var, newP);
 		phi_dirty = true;
 	}
 	if ( oldP == phi_times )
 	{
-		phi_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(phi_times, newP);
 		phi_dirty = true;
 	}
 	if ( oldP == delta_const )
 	{
-		delta_const = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(delta_const, newP);
 		delta_dirty = true;
 	}
 	if ( oldP == delta_var )
 	{
-		delta_var = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(delta_var, newP);
 		delta_dirty = true;
 	}
 	if ( oldP == delta_times )
 	{
-		delta_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(delta_times, newP);
 		delta_dirty = true;
 	}
 	if ( oldP == upsilon )
 	{
-		upsilon = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(upsilon, newP);
 		upsilon_dirty = true;
 	}
 	if ( oldP == upsilon_times )
 	{
-		upsilon_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(upsilon_times, newP);
 		upsilon_dirty = true;
 	}
 	if ( oldP == gamma )
 	{
-		gamma = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(gamma, newP);
 		gamma_dirty = true;
 	}
 	if ( oldP == gamma_times )
 	{
-		gamma_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(gamma_times, newP);
 		gamma_dirty = true;
 	}
 	if ( oldP == rho_simple )
 	{
-		rho_simple = static_cast<const TypedDagNode<double>* >( newP );
+		replaceNodeReference(rho_simple, newP);
 		rho_dirty = true;
 	}
 	if ( oldP == rho )
 	{
-		rho = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(rho, newP);
 		rho_dirty = true;
 	}
 	if ( oldP == rho_times )
 	{
-		rho_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(rho_times, newP);
 		rho_dirty = true;
 	}
 	if ( oldP == xi )
 	{
-		xi = static_cast<const TypedDagNode<RbVector<RbVector<double> > >* >( newP );
+		replaceNodeReference(xi, newP);
 		xi_dirty = true;
 	}
 	if ( oldP == xi_times )
 	{
-		xi_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(xi_times, newP);
 		xi_dirty = true;
 	}
 	if ( oldP == eta_const )
 	{
-		eta_const = static_cast<const TypedDagNode<RateGenerator >* >( newP );
+		replaceNodeReference(eta_const, newP);
 		eta_dirty = true;
 	}
 	if ( oldP == eta_simple )
 	{
-		eta_simple = static_cast<const TypedDagNode<double>* >( newP );
+		replaceNodeReference(eta_simple, newP);
 		eta_dirty = true;
 	}
 	if ( oldP == eta_var )
 	{
-		eta_var = static_cast<const TypedDagNode<RbVector<RateGenerator > >* >( newP );
+		replaceNodeReference(eta_var, newP);
 		eta_dirty = true;
 	}
 	if ( oldP == eta_times )
 	{
-		eta_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(eta_times, newP);
 		eta_dirty = true;
 	}
 	if ( oldP == omega_const )
 	{
-		omega_const = static_cast<const TypedDagNode<CladogeneticProbabilityMatrix >* >( newP );
+		replaceNodeReference(omega_const, newP);
 		omega_dirty = true;
 	}
 	if ( oldP == omega_var )
 	{
-		omega_var = static_cast<const TypedDagNode<RbVector<CladogeneticProbabilityMatrix > >* >( newP );
+		replaceNodeReference(omega_var, newP);
 		omega_dirty = true;
 	}
 	if ( oldP == omega_times )
 	{
-		omega_times = static_cast<const TypedDagNode<RbVector<double>  >* >( newP );
+		replaceNodeReference(omega_times, newP);
 		omega_dirty = true;
 	}
 	if ( oldP == zeta )
 	{
-		zeta = static_cast<const TypedDagNode<RbVector<MatrixReal > >* >( newP );
+		replaceNodeReference(zeta, newP);
 		zeta_dirty = true;
 	}
 }
@@ -2113,7 +2196,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> GeneralizedLineageHeterogeneousBir
         found = true;
 
     	// get the incoming data
-        const AbstractHomologousDiscreteCharacterData& v = static_cast<const TypedDagNode<AbstractHomologousDiscreteCharacterData > *>( args[0] )->getValue();
+        const AbstractHomologousDiscreteCharacterData& v = cast_to_derived<const TypedDagNode<AbstractHomologousDiscreteCharacterData > *>( args[0] )->getValue();
 
         // check the number of states
         if(v.getNumberOfStates() != num_states)
@@ -2150,7 +2233,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> GeneralizedLineageHeterogeneousBir
         }
 
         // copy the input data
-        static_cast<TreeDiscreteCharacterData*>(this->value)->setCharacterData( v.clone() );
+        cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData( v.clone() );
 
         // update the kernel
         updateData(true);
