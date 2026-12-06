@@ -99,6 +99,9 @@ RevPtr<RevVariable> Func_readTreeTrace::execute( void )
     bool                nexus    = valueForRevType<RlBoolean>(args[arg_index_nexus].getVariable());
     std::int64_t                nruns    = valueForRevType<Natural>(args[arg_index_nruns].getVariable());
 
+    if (thin < 1)
+        throw RbException("thinning must be at least 1");
+
     std::vector<RevBayesCore::path> vectorOfFileNames;
     
     if ( args[0].getVariable()->getRevObject().isType( ModelVector<RlString>::getClassTypeSpec() ) )
