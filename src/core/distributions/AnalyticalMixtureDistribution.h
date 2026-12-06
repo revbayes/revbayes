@@ -38,7 +38,8 @@ namespace RevBayesCore {
         double                                                  computeLnProbability(void) override;
         void                                                    executeMethod(const std::string &n, const std::vector<const DagNode*> &args, Simplex &rv) const override; //!< Map the member methods to internal function calls
         void                                                    redrawValue(void) override;
-        //        void                                                    setValue(RbAnalytical<mixtureType> *v, bool f=false);
+        void                                                    redrawValue(SimulationCondition c) override;
+        void                                                    setValue(mixtureType *v, bool f=false) override;                                        //!< Set the current value, e.g. attach an observation (clamp)
         
         // special handling of state changes
         void                                                    getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter) override;       //!< Get affected nodes
@@ -387,17 +388,18 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::restoreSpecializa
 
 
 template <class mixtureType>
-void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::setValue( mixtureType *v, bool force, bool owns )
+void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::setValue( mixtureType *v, bool force )
 {
     
-    // delegate to base class
-    TypedDistribution<mixtureType>::setValue(v, force, owns);
+    // the base class frees the old value and stores the new one
+    TypedDistribution<mixtureType>::setValue(v, force);
     
-    // also delegate to different base distributions
-    for (int j = 0; j < base_distributions.size(); ++j)
+    // The components do not own the value, so each of them is pointed at the
+    // value the mixture now holds. Without the force flag, a component would
+    // copy into its old pointer, which the base class has just freed.
+    for (size_t j = 0; j < base_distributions.size(); ++j)
     {
-        TypedDistribution<mixtureType>* this_prior = base_distributions[j];
-        this_prior->setValue(v, force, false);
+        base_distributions[j]->setValue( this->value, true );
     }
     
 }
