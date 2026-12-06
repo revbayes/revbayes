@@ -44,14 +44,14 @@ namespace RevBayesCore {
         void                                        getAges(const TopologyNode& n, std::vector<double>& ages, bool internals_only=true);                    //!< fill vector with node ages
         AverageDistanceMatrix                       getAverageDistanceMatrix(const RbVector<DistanceMatrix>& matvect, const RbVector<double>* weights);     //!< calculate the (possibly weighted) average of multiple distance matrices
         int                                         getCollessMetric(const TopologyNode&, int& size);                                                       //!< calculate the Colless metric
-        DistanceMatrix*                             getDistanceMatrix(const Tree& tree);                                                                    //!< get matrix of all distances
+        DistanceMatrix                              getDistanceMatrix(const Tree& tree);                                                                    //!< get matrix of all distances
         int                                         getFitchScore(const Tree& t, const AbstractHomologousDiscreteCharacterData &c);                         //!< calculate the parsimony score
         double                                      getGammaStatistic(const Tree& t);                                                                       //!< calculate the Gamma statistic
         std::vector<double>                         getInverseES(const Tree& t);                                                                            //!< calculate the inverse Equal Splits measure
         double                                      getMeanInverseES(const Tree &t, const AbstractHomologousDiscreteCharacterData &c, size_t state_index);  //!< calculate the mean inverse Equal Splits measure
         size_t                                      getMrcaIndex(const TopologyNode& l, const TopologyNode& r);                                             //!< get index of MRCA
         int                                         getNodalDistance(const TopologyNode& l, const TopologyNode& r);                                         //!< get nodal distance between two nodes
-        DistanceMatrix*                             getNodalDistanceMatrix(const Tree& tree);                                                               //!< get matrix of nodal distances between all tips
+        DistanceMatrix                              getNodalDistanceMatrix(const Tree& tree);                                                               //!< get matrix of nodal distances between all tips
         double                                      getOldestTipAge(const TopologyNode& n);                                                                 //!< get the age of the oldest tip below specified node
         std::vector<double>                         getPSSP(const Tree& t, const AbstractHomologousDiscreteCharacterData& c, size_t state_index);           //!< calculate the Parsimoniously Same State Paths
         std::string                                 getSmallestTipName(const TopologyNode* node);                                                           //!< get the lexicographically smallest tip descended from a given node

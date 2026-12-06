@@ -161,7 +161,7 @@ void HostSwitchRateModifier::setTree(const RevBayesCore::Tree &t)
 {
     tau = t;
     num_branches = tau.getNumberOfNodes() - 1;
-    distance = *RevBayesCore::TreeUtilities::getDistanceMatrix ( tau );
+    distance = TreeUtilities::getDistanceMatrix(tau);
     
     double max_distance = 2 * tau.getRoot().getAge();
     double sum_distance = 0.0;
