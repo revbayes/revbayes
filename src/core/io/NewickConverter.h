@@ -164,15 +164,15 @@ namespace RevBayesCore {
     std::vector<std::unique_ptr<Tree>> readNewicks(const std::string& input);
 
     ParseResult<std::vector<std::unique_ptr<Tree>>> parseTrees(const std::string& input, int start_pos);
-    ParseResult<Tree*> parseTree(const std::string& input, int start_pos);
-    ParseResult<TopologyNode*> parseSubTree(const std::string& input, int start_pos);
+    ParseResult<std::unique_ptr<Tree>> parseTree(const std::string& input, int start_pos);
+    ParseResult<std::unique_ptr<TopologyNode>> parseSubTree(const std::string& input, int start_pos);
     ParseResult<char> checkChar(const std::string& input, int start_pos, char c);
     ParseResult<char> parseChar(const std::string& input, int start_pos);
     ParseResult<char> parseQuotedChar(const std::string& input, int start_pos);
     ParseResult<std::pair<std::optional<double>,std::vector<std::string>>> parseBranch(const std::string& input, int start_pos);
     ParseResult<std::string> parseQuotedName(const std::string& input, int start_pos);
     ParseResult<std::string> parseUnquotedName(const std::string& input, int start_pos);
-    ParseResult<std::vector<TopologyNode*>> parseDescendants(const std::string& input, int start_pos);
+    ParseResult<std::vector<std::unique_ptr<TopologyNode>>> parseDescendants(const std::string& input, int start_pos);
     ParseResult<std::string> parseName(const std::string& input, int start_pos);
     ParseResult<char> parseUnquotedChar(const std::string& input, int start_pos);
 }
