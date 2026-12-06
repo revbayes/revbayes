@@ -4,3 +4,9 @@ trees_from_text.size()
 trees_from_text[1]
 trees_from_text[2]
 
+# Single-file reads cannot catch missing or repeated directory entries. Check every tree
+# in file order until a shared recursive reader covers this behavior for mixed formats.
+trees = readTrees("data/tree_reader_directory/")
+for (tree in trees) {
+    print(tree.treeLength())
+}

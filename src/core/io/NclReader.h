@@ -108,6 +108,7 @@ namespace RevBayesCore {
         std::vector<std::unique_ptr<Tree>>                      convertTreesFromNcl(void);                                                       //!< Converts trees stored by NCL into RevBayes formatted trees
         std::unique_ptr<Tree>                                   translateNclSimpleTreeToBranchLengthTree(NxsSimpleTree &nTree,const NxsTaxaBlock *tb, bool rooted);  //!< Translate a single NCL tree into a RevBayes tree
         
+        std::vector<std::map<int, std::string>>                 earlierFileTables;
         MultiFormatReader                                       nexusReader;                                                                     //!< The NCL object that reads the files
         std::set<std::string>                                   warningsSummary;                                                                 //!< A vector that contains the warnings that acumulate
     };

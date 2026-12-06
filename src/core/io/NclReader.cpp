@@ -72,6 +72,7 @@ void NclReader::clearContent()
     // NCL forgets the parsed blocks on reset, so release them while it still tracks them.
     nexusReader.DeleteBlocksFromFactories();
     nexusReader.ClearContent();
+    earlierFileTables.clear();
 }
 
 
@@ -964,8 +965,10 @@ HomologousDiscreteCharacterData<StandardState>* NclReader::createStandardMatrix(
 }
 
 
+// Append translation tables in file order, including the blocks still held by NCL.
 void NclReader::getTranslateTables(std::vector<std::map<int,std::string> >& translateTables)
 {
+    translateTables.insert(translateTables.end(), earlierFileTables.begin(), earlierFileTables.end());
 
     const unsigned nTaxaBlocks = nexusReader.GetNumTaxaBlocks();
     for (unsigned t=0; t<nTaxaBlocks; t++)
@@ -973,7 +976,7 @@ void NclReader::getTranslateTables(std::vector<std::map<int,std::string> >& tran
         const NxsTaxaBlock* tb = nexusReader.GetTaxaBlock(t);
         const unsigned nTreesBlocks = nexusReader.GetNumTreesBlocks(tb);
         if (nTreesBlocks == 0)
-            return;
+            continue;
         
         std::map<int,std::string> newTable;
         for (unsigned i=0; i<tb->GetNTax(); i++)
@@ -1691,18 +1694,20 @@ std::vector<std::unique_ptr<Tree>> NclReader::readBranchLengthTrees(const path &
     }
     
     std::vector<std::unique_ptr<Tree>> trees;
+    size_t filesWithoutTrees = 0;
+    std::vector<std::map<int, std::string>> completedTables;
     for (const auto& file : vectorOffile_names)
     {
-        trees = readBranchLengthTrees(file, "nexus");
-        if (trees.empty())
-            trees = readBranchLengthTrees(file, "newick");
+        auto fileTrees = readBranchLengthTrees(file, "nexus");
+        if (fileTrees.empty())
+            fileTrees = readBranchLengthTrees(file, "newick");
 
-        if (trees.empty())
+        if (fileTrees.empty())
         {
             // Newick accepted an empty collection. Keep it if the PHYLIP reader rejects the file.
             try
             {
-                trees = readBranchLengthTrees(file, "phylip");
+                fileTrees = readBranchLengthTrees(file, "phylip");
             }
             catch (const RbException&)
             {
@@ -1710,7 +1715,19 @@ std::vector<std::unique_ptr<Tree>> NclReader::readBranchLengthTrees(const path &
                     throw;
             }
         }
+        if (fileTrees.empty())
+            ++filesWithoutTrees;
+        for (auto& tree : fileTrees)
+            trees.push_back(std::move(tree));
+
+        // NCL enumerates all retained blocks. Save this file's labels before reading the next.
+        if (file != vectorOffile_names.back())
+        {
+            getTranslateTables(completedTables);
+            clearContent();
+        }
     }
+    earlierFileTables = std::move(completedTables);
 
 // We cannot reset the tip node indices in case the tree topology changed during ancestral state monitoring.
 // Instead see Tree::getTaxonBitSetMap()
@@ -1719,33 +1736,30 @@ std::vector<std::unique_ptr<Tree>> NclReader::readBranchLengthTrees(const path &
     if (readingDirectory == true)
     {
         std::stringstream o2;
-        std::size_t size = 0;
         if (trees.empty())
         {
             o2 << "Failed to read any tree";
         }
         else if ( trees.size() == 1 )
         {
-            size = trees.size();
             o2 << "Successfully read one tree";
         }
         else
         {
-            size = trees.size();
             o2 << "Successfully read " << trees.size() << " trees";
         }
         RBOUT( o2.str() );
         std::set<std::string> myWarnings = getWarnings();
-        if ( vectorOffile_names.size() - size > 0 && myWarnings.size() > 0 )
+        if ( filesWithoutTrees > 0 && myWarnings.size() > 0 )
         {
             std::stringstream o3;
-            if (vectorOffile_names.size() - size == 1)
+            if (filesWithoutTrees == 1)
             {
                 o3 << "Did not read a file for the following ";
             }
             else
             {
-                o3 << "Did not read " << vectorOffile_names.size() - size << " files for the following ";
+                o3 << "Did not read " << filesWithoutTrees << " files for the following ";
             }
             if (myWarnings.size() == 1)
             {
