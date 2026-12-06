@@ -1,6 +1,7 @@
 #include "RbGTKGui.h"
 
 #include "Parser.h"
+#include "RbException.h"
 #include "RlUserInterface.h"
 #include "StringUtilities.h"
 #include "Workspace.h"
@@ -123,7 +124,18 @@ void RbGTKGui::executeRevCommand(const std::string &next_command, bool append)
             command += ";" + current_command;
         }
         
-        command_result = RevLanguage::Parser::getParser().processCommand(command, RevLanguage::Workspace::userWorkspacePtr());
+        try
+        {
+            command_result = RevLanguage::Parser::getParser().processCommand(command, RevLanguage::Workspace::userWorkspacePtr());
+        }
+        catch (const RbException& e)
+        {
+            if (e.getExceptionType() != RbException::QUIT)
+                throw;
+
+            gtk_main_quit();
+            return;
+        }
         
         const std::string &output = rev_output->getOutputString();
         if ( output != "" )

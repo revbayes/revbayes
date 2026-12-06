@@ -26,7 +26,6 @@
 #include "RevObject.h"
 #include "RlFunction.h"
 #include "SyntaxFormal.h" // IWYU pragma: keep
-#include "RevClient.h"    // for RevClient::shutdown()
 
 #ifdef RB_MPI
 #include <mpi.h>
@@ -156,7 +155,6 @@ RevLanguage::ParserInfo RevLanguage::Parser::breakIntoLines(const std::string& c
 /**
  * This function causes recursive execution of a syntax tree by calling the root to get its value.
  * The completed tree is owned for the duration of execution, including checking and error paths.
- * A quit request releases it explicitly because exit() does not unwind local owners.
  */
 int RevLanguage::Parser::execute(std::unique_ptr<SyntaxElement> root, const std::shared_ptr<Environment>& env) const
 {
@@ -178,17 +176,8 @@ int RevLanguage::Parser::execute(std::unique_ptr<SyntaxElement> root, const std:
     catch (RbException& rbException)
     {
 
-        std::ostringstream msg;
-
-        // Catch a quit request
         if (rbException.getExceptionType() == RbException::QUIT)
-        {
-            root.reset();
-            
-            RevClient::shutdown();
-
-            exit(0);
-        }
+            throw;
 
         // Catch a missing variable exception that might be interpreted as a request for
         // usage help on a function
@@ -218,6 +207,7 @@ int RevLanguage::Parser::execute(std::unique_ptr<SyntaxElement> root, const std:
         }
 
         // All other exceptions
+        std::ostringstream msg;
         rbException.print(msg);
         RBOUT(msg.str());
 
@@ -492,12 +482,9 @@ int RevLanguage::Parser::processCommand(std::string& command, const std::shared_
         {
             discardScannerInput();
 
-            // Catch a quit request in case it was not caught before
             if (rbException.getExceptionType() == RbException::QUIT)
-            {
-                RevClient::shutdown();
-                exit(0);
-            }
+                throw;
+
             // All other uncaught exceptions
             
             rbException.print(std::cerr);

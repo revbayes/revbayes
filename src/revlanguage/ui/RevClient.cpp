@@ -441,9 +441,6 @@ void startInterpreter()
 
     while (true)
     {
-        
-        char *line = NULL;
-        
         // set prompt
         if (result == 0 || result == 2)
         {
@@ -458,7 +455,7 @@ void startInterpreter()
         // process command line
         if ( pid == 0 )
         {
-            line = linenoise(prompt);
+            char* line = linenoise(prompt);
             
             if (!line) 
             {
@@ -475,6 +472,7 @@ void startInterpreter()
                 linenoiseHistorySave("history.txt");    /* Save the history on disk. */
            
                 cmd = line;
+                free(line); // linenoise returns a malloc-allocated string.
                 boost::trim(cmd);
 
                 if (cmd == "clr" || cmd == "clear")
@@ -503,14 +501,6 @@ void startInterpreter()
             commandLine.clear();
         }
 
-/* The typed string is returned as a malloc() allocated string by
-         * linenoise, so the user needs to free() it. */
-        
-        if ( pid == 0 )
-        {
-            free(line);
-        }
-        
     }
     
     

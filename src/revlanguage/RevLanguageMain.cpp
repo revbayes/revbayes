@@ -113,6 +113,9 @@ int RevLanguageMain::startRevLanguageEnvironment(const std::vector<std::string> 
     }
     catch (const RbException& e)
     {
+        if (e.getExceptionType() == RbException::QUIT)
+            throw;
+
         // Try to give the same error messages as in RevLanguage::Parser::Execute( ) in revlanguage/parser/Parser.cpp
         if (rank == 0)
         {

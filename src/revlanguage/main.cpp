@@ -285,23 +285,34 @@ int main(int argc, char* argv[])
     CommandLineOutputStream *rev_output = new CommandLineOutputStream();
     RevLanguage::UserInterface::userInterface().setOutputStream( rev_output );
 
-    /* Any script or expressions from `-e expr` are executed here. */
-    int result = rl.startRevLanguageEnvironment(cmd_line.expressions, cmd_line.filename, cmd_line.args);
-
-    /* Don't do anything if we encountered an error and aren't interactive */
-    if (result != 0 and not cmd_line.force_interactive)
-        ;
-    /* Interactive or jupyter commands are executed here. */
-    else if ( cmd_line.jupyter )
+    int result;
+    try
     {
-        RevClient::startJupyterInterpreter();
+        /* Any script or expressions from `-e expr` are executed here. */
+        result = rl.startRevLanguageEnvironment(cmd_line.expressions, cmd_line.filename, cmd_line.args);
+
+        /* Don't do anything if we encountered an error and aren't interactive */
+        if (result != 0 and not cmd_line.force_interactive)
+            ;
+        /* Interactive or jupyter commands are executed here. */
+        else if ( cmd_line.jupyter )
+        {
+            RevClient::startJupyterInterpreter();
+        }
+        /* Start the interactive loop or there's no script or we are told to do so */
+        else if ( not cmd_line.script_or_expr() or cmd_line.force_interactive )
+        {
+            enableTermAnsi();
+
+            RevClient::startInterpreter();
+        }
     }
-    /* Start the interactive loop or there's no script or we are told to do so */
-    else if ( not cmd_line.script_or_expr() or cmd_line.force_interactive )
+    catch (const RbException& e)
     {
-        enableTermAnsi();
+        if (e.getExceptionType() != RbException::QUIT)
+            throw;
 
-        RevClient::startInterpreter();
+        result = 0;
     }
 
     // MPI finalize is called here.
