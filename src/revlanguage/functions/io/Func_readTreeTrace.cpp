@@ -519,11 +519,11 @@ WorkspaceVector<TraceTree>* Func_readTreeTrace::readTreesNexus(const std::vector
         RevBayesCore::NclReader reader = RevBayesCore::NclReader();
 
         auto trees = clock ? reader.readTimeTrees(fn) : reader.readBranchLengthTrees(fn);
-        int nsamples = 0;
+        std::int64_t nsamples = 0;
         for (auto& slot : trees)
         {
             auto tree = std::move(slot);
-            if ( (nsamples-offset) % thin == 0)
+            if (nsamples >= offset && (nsamples - offset) % thin == 0)
             {
                 if (unroot_nonclock)
                 {

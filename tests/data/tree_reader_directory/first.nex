@@ -1,0 +1,8 @@
+#NEXUS
+begin trees;
+    tree t1 = (a:1,b:1);
+    tree t2 = (a:2,b:2);
+    tree t3 = (a:3,b:3);
+    tree t4 = (a:4,b:4);
+    tree t5 = (a:5,b:5);
+end;
