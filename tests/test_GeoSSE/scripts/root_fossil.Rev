@@ -1,0 +1,15 @@
+# The extant-only chains cannot detect lost fossil observations or an incorrect tree correction.
+# A homogeneous GLHBDSP on this root fossil must reduce to the ordinary FBD in either taxon order.
+loadPlugin("TensorPhylo")
+tree <- readTrees("data/glhbdsp_root_fossil.tre")[1]
+taxa <- tree.taxa()
+fbd ~ dnFBDP(originAge=3, lambda=0.8, mu=0.2, psi=0.3, rho=1, taxa=taxa, condition="time")
+fbd.clamp(tree)
+for (order in 1:2) {
+    seed(121)
+    x ~ dnGLHBDSP(originAge=3, lambda=[0.8,0.8], mu=[0.2,0.2], phi=[0.3,0.3],
+                  eta=0.1, pi=simplex(1,1), rho=1, taxa=taxa, condition="time")
+    x.clamp(tree)
+    write("Matches FBD:", abs(x.lnProbability() - fbd.lnProbability()) < 1e-5)
+    taxa <- v(taxa[3], taxa[2], taxa[1])
+}
