@@ -86,19 +86,32 @@ bool Loader::loadTensorPhylo(const fs::path &pluginPath) {
         return false;
     }
 
-    // try to load TensorPhylo
+    boost::dll::shared_library candidate;
     try {
-        pluginTensorPhylo.load(tensorPhyloPath, boost::dll::load_mode::append_decorations);
+        candidate.load(tensorPhyloPath, boost::dll::load_mode::append_decorations);
     } catch(const std::exception& e) {
         throw RbException("TensorPhylo failed to load.");
         return false;
     }
 
+    // Legacy plugins have incompatible virtual method layouts. Check the library before
+    // creating a handler or calling any method on it.
+    constexpr unsigned required_version = 2;
+    const char* symbol = "tensorPhyloInterfaceVersion";
+    if (!candidate.has(symbol))
+        throw RbException() << tensorPhyloPath << " is a legacy TensorPhylo plugin. "
+                            << "Load a plugin with interface version 2 using loadPlugin(\"TensorPhylo\", path=...).";
+    const unsigned version = candidate.get<unsigned()>(symbol)();
+    if (version != required_version)
+        throw RbException() << tensorPhyloPath << " provides TensorPhylo interface " << version
+                            << ". Load a plugin with interface version 2 using loadPlugin(\"TensorPhylo\", path=...).";
+    pluginTensorPhylo = std::move(candidate);
     return true;
 }
 
 TensorPhylo::DistributionHandlerSharedPtr Loader::createTensorPhyloLik() const {
-    assert(pluginTensorPhylo.is_loaded() && "TensorPhylo must be loaded properly before trying to create a DistributionHandler (lik approximator).");
+    if (!pluginTensorPhylo.is_loaded())
+        throw RbException("TensorPhylo is not loaded (use loadPlugin(...)).");
 
     typedef std::shared_ptr<TensorPhylo::Interface::DistributionHandler> (TensorDistributionHandler_create_t)();
     std::function<TensorDistributionHandler_create_t> creator;
