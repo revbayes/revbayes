@@ -880,124 +880,111 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::setValue(Tree *v,
 
 }
 
-void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, bool use_simmap_default)
+namespace {
+
+// Folding a sampled ancestor removes its zero-length tip. TensorPhylo starts the continuing
+// child in the state at the sampling event, so the same draw also supplies the fossil state.
+void addSampledAncestorTips(const Tree& tree, TensorPhylo::Interface::mapHistories_t& histories)
 {
-
-	// prepare parameters for the pointer
-	prepareParameters(false);
-
-	// draw the stochastic map
-	TensorPhylo::Interface::mapHistories_t history = tp_ptr->drawHistory();
-
-	// translate the map to a vector of strings
-	size_t node_index = 0;
-	for(TensorPhylo::Interface::mapHistories_t::iterator it = history.begin(); it != history.end(); ++it)
-	{
-		// get the history for the branch
-		std::vector< std::pair<double, size_t> > this_history = it->second;
-        size_t n_events = this_history.size();
-
-		// create the string
-        std::string simmap_string = "{";
-        
-        if (use_simmap_default == true)
-        {
-            std::vector< std::pair<double, size_t> >::reverse_iterator first_event = this_history.rend();
-            //first_event--; // apparently, this isn't for the reverse_iterator; uncomment to verify for yourself
-            int event_idx = 0;
-            for(std::vector< std::pair<double, size_t> >::reverse_iterator jt = this_history.rbegin(); jt != this_history.rend(); ++jt)
-            {
-                simmap_string = simmap_string + StringUtilities::toString(jt->second) + "," + StringUtilities::toString(jt->first);
-                if ( jt != first_event && event_idx != (n_events - 1))
-                {
-                    simmap_string = simmap_string + ":";
-                }
-                event_idx++;
-            }
-        }
-        else
-        {
-            std::vector< std::pair<double, size_t> >::iterator first_event = this_history.begin();
-            for(std::vector< std::pair<double, size_t> >::iterator jt = this_history.begin(); jt != this_history.end(); ++jt)
-            {
-                if ( jt != first_event)
-                {
-                    simmap_string = simmap_string + ":";
-                }
-                simmap_string = simmap_string + StringUtilities::toString(jt->second) + "," + StringUtilities::toString(jt->first);
-            }
-        }
-        simmap_string = simmap_string + "}";
-
-        // add the string to the character histories
-        character_histories[it->first - 1] = simmap_string;
-	}
-    
+    for (const auto* tip : tree.getNodes())
+    {
+        if (!tip->isSampledAncestorTip())
+            continue;
+        const auto& parent = tip->getParent();
+        const auto& child = parent.getChild(&parent.getChild(0) == tip ? 1 : 0);
+        const auto& branch = histories.at(child.getIndex() + 1);
+        if (branch.empty())
+            throw RbException("TensorPhylo returned an empty history at sampled ancestor " + tip->getName() + ".");
+        histories[tip->getIndex() + 1] = {{0.0, branch.front().second}};
+    }
 }
 
-void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, std::vector<double>& branch_lambda, std::vector<double>& branch_mu, std::vector<double>& branch_phi, std::vector<double>& branch_delta, std::vector<std::int64_t>& num_events_)
+// TensorPhylo gives segments in parent-to-child order. The default SIMMAP convention
+// prints them from the child end. Both formats use the expanded RevBayes node slots.
+void formatCharacterHistories(const Tree& tree, const TensorPhylo::Interface::mapHistories_t& histories,
+                              std::vector<std::string>& result, bool use_simmap_default)
 {
-        // Convert from long to std::int64_t for TensorPhylo
-        std::vector<long> num_events;
-        for(auto n: num_events_)
-            num_events.push_back(n);
-
-	// prepare parameters for the pointer
-	prepareParameters(false);
-
-
-        // draw the stochastic map
-	TensorPhylo::Interface::mapHistories_t history = tp_ptr->drawHistoryAndComputeRates(branch_lambda, branch_mu, branch_phi, branch_delta, num_events);
-
-	// translate the map to a vector of strings
-	for(TensorPhylo::Interface::mapHistories_t::iterator it = history.begin(); it != history.end(); ++it)
-	{
-		// get the history for the branch
-		std::vector< std::pair<double, size_t> > this_history = it->second;
-
-		// create the string
-        std::string simmap_string = "{";
-        std::vector< std::pair<double, size_t> >::reverse_iterator first_event = this_history.rend();
-        //first_event--; // apparently, this isn't for the reverse_iterator; uncomment to verify for yourself
-        for(std::vector< std::pair<double, size_t> >::reverse_iterator jt = this_history.rbegin(); jt != this_history.rend(); ++jt)
+    result.resize(tree.getNumberOfNodes());
+    for (const auto* node : tree.getNodes())
+    {
+        const size_t index = node->getIndex();
+        const auto& branch = histories.at(index + 1);
+        std::ostringstream out;
+        out << "{";
+        for (size_t i = 0; i < branch.size(); ++i)
         {
-            simmap_string = simmap_string + StringUtilities::toString(jt->second) + "," + StringUtilities::toString(jt->first);
-            if ( jt != first_event )
-            {
-                simmap_string = simmap_string + ":";
-            }
+            const auto& [duration, state] = branch[use_simmap_default ? branch.size() - 1 - i : i];
+            if (i > 0)
+                out << ":";
+            out << state << "," << duration;
         }
-        simmap_string = simmap_string + "}";
+        out << "}";
+        result[index] = out.str();
+    }
+}
 
-        // add the string to the character histories
-        character_histories[it->first - 1] = simmap_string;
+}
 
-	}
+// Draw and format a history on the original, expanded tree.
+void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, bool use_simmap_default)
+{
+    prepareParameters(false);
+    auto histories = tp_ptr->drawHistory();
+    addSampledAncestorTips(getValue(), histories);
+    formatCharacterHistories(getValue(), histories, character_histories, use_simmap_default);
+}
 
+// TensorPhylo packs rates for the surviving non-root IDs. Expand these to all non-root
+// RevBayes branches; the omitted fossil tips have zero shifts and undefined mean rates.
+void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, std::vector<double>& branch_lambda, std::vector<double>& branch_mu, std::vector<double>& branch_phi, std::vector<double>& branch_delta, std::vector<std::int64_t>& num_events)
+{
+    prepareParameters(false);
+    std::vector<double> lambda, mu, phi, delta;
+    std::vector<long> changes;
+    auto histories = tp_ptr->drawHistoryAndComputeRates(lambda, mu, phi, delta, changes);
+
+    const Tree& tree = getValue();
+    const size_t root = tree.getRoot().getIndex() + 1;
+    const size_t branches = tree.getNumberOfNodes() - 1;
+    const double missing = std::numeric_limits<double>::quiet_NaN();
+    branch_lambda.assign(branches, missing);
+    branch_mu.assign(branches, missing);
+    branch_phi.assign(branches, missing);
+    branch_delta.assign(branches, missing);
+    num_events.assign(branches, 0);
+
+    size_t packed = 0;
+    for (const auto& entry : histories)
+    {
+        const size_t id = entry.first;
+        if (id == root)
+            continue;
+        const size_t branch = id < root ? id - 1 : id - 2;
+        branch_lambda.at(branch) = lambda.at(packed);
+        branch_mu.at(branch) = mu.at(packed);
+        branch_phi.at(branch) = phi.at(packed);
+        branch_delta.at(branch) = delta.at(packed);
+        num_events.at(branch) = changes.at(packed);
+        ++packed;
+    }
+
+    addSampledAncestorTips(tree, histories);
+    formatCharacterHistories(tree, histories, character_histories, true);
 }
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawJointConditionalAncestralStates(std::vector<size_t>& startStates, std::vector<size_t>& endStates)
 {
-
-	// prepare parameters for the pointer
-	prepareParameters(false);
-
-	// draw the ancestral states
-	TensorPhylo::Interface::mapHistories_t history = tp_ptr->drawAncestralStates();
-
-	// translate the ancestral states to revbayes format
-	for(TensorPhylo::Interface::mapHistories_t::iterator it = history.begin(); it != history.end(); ++it)
-	{
-		// get the history for the branch
-		std::vector< std::pair<double, size_t> > this_history = it->second;
-
-        // add the states
-		startStates[it->first - 1] = this_history[0].second;
-		endStates[it->first - 1]   = this_history[1].second;
-	}
-
+    prepareParameters(false);
+    auto histories = tp_ptr->drawAncestralStates();
+    addSampledAncestorTips(getValue(), histories);
+    for (const auto* node : getValue().getNodes())
+    {
+        const size_t index = node->getIndex();
+        const auto& branch = histories.at(index + 1);
+        startStates.at(index) = branch.front().second;
+        endStates.at(index) = branch.back().second;
+    }
 }
-
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter)
 {
