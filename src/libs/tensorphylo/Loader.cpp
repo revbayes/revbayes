@@ -113,18 +113,9 @@ TensorPhylo::DistributionHandlerSharedPtr Loader::createTensorPhyloLik() const {
     if (!pluginTensorPhylo.is_loaded())
         throw RbException("TensorPhylo is not loaded (use loadPlugin(...)).");
 
-    typedef std::shared_ptr<TensorPhylo::Interface::DistributionHandler> (TensorDistributionHandler_create_t)();
-    std::function<TensorDistributionHandler_create_t> creator;
+    using Factory = TensorPhylo::DistributionHandlerSharedPtr();
+    return boost::dll::import_alias<Factory>(pluginTensorPhylo, "createTensorPhyloDistributionHandler")();
 
-    try {
-        creator = boost::dll::import_alias<TensorDistributionHandler_create_t>(pluginTensorPhylo, "createTensorPhyloDistributionHandler");
-    } catch(const std::exception& e) {
-        std::cerr << "Something unexpected happened while trying to create a TensorPhylo likelihood: " << e.what() << std::endl;
-    }
-
-    std::shared_ptr<TensorPhylo::Interface::DistributionHandler> tpHandler = creator();
-
-    return tpHandler;
 }
 
 

@@ -136,20 +136,9 @@ GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::GeneralizedLineageHete
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::createTensorPhyloEngine(void)
 {
-    try
-    {
-        // create the pointer
-        tp_ptr = Plugin::loader().createTensorPhyloLik();
-        
-        // set the random number generator
-        RandomNumberGenerator* rng = GLOBAL_RNG;
-        tp_ptr->setSeed( size_t(rng->getSeed()) );
-    }
-    catch (...)
-    {
-        throw RbException("TensorPhylo is not loaded (use loadPlugin(...)).");
-    }
-    
+    tp_ptr = Plugin::loader().createTensorPhyloLik();
+    tp_ptr->setSeed(size_t(GLOBAL_RNG->getSeed()));
+
     // turn on/off debug
     tp_ptr->setConditionalProbCompatibilityMode(false);
     tp_ptr->setNumberOfThreads(n_proc);
