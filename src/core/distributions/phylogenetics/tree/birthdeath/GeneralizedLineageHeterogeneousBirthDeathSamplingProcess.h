@@ -53,6 +53,7 @@ namespace RevBayesCore {
         virtual GeneralizedLineageHeterogeneousBirthDeathSamplingProcess* clone(void) const;
         virtual                                                           ~GeneralizedLineageHeterogeneousBirthDeathSamplingProcess(void);                                                              //!< Virtual destructor
         
+        bool                                                              allowsSA() override { return true; }
         double                                                            computeLnProbability(void);
         void                                                              fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want to know which part.
         const AbstractHomologousDiscreteCharacterData&                    getCharacterData() const;

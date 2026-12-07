@@ -9,6 +9,8 @@ for (order in 1:2) {
     seed(121)
     x ~ dnGLHBDSP(originAge=3, lambda=[0.8,0.8], mu=[0.2,0.2], phi=[0.3,0.3],
                   eta=0.1, pi=simplex(1,1), rho=1, taxa=taxa, condition="time")
+    # Check move construction while x is free. Clamped densities alone cannot exercise allowsSA().
+    fossil_move = mvCollapseExpandFossilBranch(x, origin=3)
     x.clamp(tree)
     write("Matches FBD:", abs(x.lnProbability() - fbd.lnProbability()) < 1e-5)
     taxa <- v(taxa[3], taxa[2], taxa[1])
