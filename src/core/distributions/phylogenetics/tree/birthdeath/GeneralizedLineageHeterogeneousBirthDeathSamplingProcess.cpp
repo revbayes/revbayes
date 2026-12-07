@@ -271,7 +271,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::buildSerialSample
 		size_t num_extinct = extinct_nodes.size();
 		for(int j = num_extinct - 1; j >= 0; --j)
 		{
-			if ( extinct_nodes.at(j)->getAge() < current_time )
+			if ( extinct_nodes.at(j)->getAge() <= current_time )
 			{
 				// add the extinct node to the active nodes list, remove it from the extinct nodes list
 				active_nodes.push_back( extinct_nodes.at(j) );
@@ -279,14 +279,17 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::buildSerialSample
 			}
 		}
 
-		// randomly draw one child (arbitrarily called left) node from the list of active nodes
+		// A tip entering at the merge time is available for a zero-length branch.
+		assert(active_nodes.size() >= 2);
+
+        // randomly draw one child (arbitrarily called left) node from the list of active nodes
 		size_t left = static_cast<size_t>( floor( rng->uniform01() * active_nodes.size() ) );
 		TopologyNode* leftChild = active_nodes.at(left);
 
 		// remove the randomly drawn node from the list
 		active_nodes.erase( active_nodes.begin() + std::int64_t(left) );
 
-		// randomly draw one child (arbitrarily called left) node from the list of active nodes
+		// Draw the other child from the remaining lineages.
 		size_t right = static_cast<size_t>( floor( rng->uniform01() * active_nodes.size() ) );
 		TopologyNode* rightChild = active_nodes.at(right);
 
@@ -1201,6 +1204,8 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
     // Get the rng
     RandomNumberGenerator* rng = GLOBAL_RNG;
 
+    const std::vector<double> ages = simulateCoalescentAges();
+
     // Create the time tree object (topology + times)
     Tree *psi = new TreeDiscreteCharacterData();
 
@@ -1231,9 +1236,6 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
         nodes.push_back(node);
     }
 
-    // get times for simulation
-    std::vector<double> ages = simulateCoalescentAges();
-
     // recursively build the tree
     buildSerialSampledRandomBinaryTree(psi, nodes, ages);
 
@@ -1257,47 +1259,35 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
 
 std::vector<double> GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateCoalescentAges() const
 {
-    // Get the rng
-    RandomNumberGenerator* rng = GLOBAL_RNG;
+    if (taxa.size() < 2)
+        throw RbException("dnGLHBDSP needs at least two taxa to construct a binary starting tree.");
 
-    // create the container for the ages
+    const double start = age->getValue();
+    std::vector<double> sampling_ages;
+    for (const Taxon& taxon : taxa)
+    {
+        const auto& interval = taxon.getAgeRange();
+        const double tip_age = interval ? interval->getMin() : 0.0;
+        if (tip_age > start)
+            throw RbException() << "Cannot initialize dnGLHBDSP: taxon " << taxon.getName()
+                                << " has minimum age " << tip_age << " older than start age " << start << ".";
+        sampling_ages.push_back(tip_age);
+    }
+    std::sort(sampling_ages.begin(), sampling_ages.end());
+
+    // At merge k (counting from 1), k-1 lineages have been consumed, so at least k+1 tips
+    // must have entered. Each draw is bounded below by that tip's age. Sorting the draws
+    // preserves these ordered lower bounds. Equal-age tips enter before the merge.
     std::vector<double> ages;
-
-    // for each tip, simulate an age between max age and tip age
-    double max_age = age->getValue();
-    size_t num_taxa = taxa.size();
-    size_t num_ages;
-    if ( use_origin == false )
+    for (size_t k = 1; k < taxa.size(); ++k)
     {
-    	// root age provided
-    	ages.push_back(max_age);
-    	num_ages = num_taxa - 2;
+        const double lower = sampling_ages[k];
+        if (!use_origin && k == taxa.size() - 1)
+            ages.push_back(start);
+        else
+            ages.push_back(lower + GLOBAL_RNG->uniform01() * (start - lower));
     }
-    else
-    {
-    	// stem age provided
-    	num_ages = num_taxa - 1;
-    }
-
-    for(size_t i = 0; i < num_ages; ++i)
-    {
-        // Use the same lower-bound age as tip initialization.
-        // Unconstrained tips start at age zero.
-        const auto& interval = taxa[i + 1].getAgeRange();
-        const double interval_age = interval ? interval->getMin() : 0.0;
-        double a = interval_age;
-
-    	// simulate the age of a node
-    	double new_age = a + rng->uniform01() * (max_age - a);
-
-    	//add the age to the vector of ages
-    	ages.push_back(new_age);
-    }
-
-    // sort the ages (from youngest to oldest)
     std::sort(ages.begin(), ages.end(), std::greater<double>());
-
-    // return the ages
     return ages;
 }
 
