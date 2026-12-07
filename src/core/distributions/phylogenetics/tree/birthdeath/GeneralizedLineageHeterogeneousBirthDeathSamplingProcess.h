@@ -90,7 +90,7 @@ namespace RevBayesCore {
         double                                                            current_ln_prob = 0.0;
         double                                                            old_ln_prob = 0.0;
         bool                                                              probability_dirty = true;
-        bool                                                              tp_can_reset = true;
+        bool                                                              tp_can_reset = false;
 
         // tensorphylo interface
         size_t                                                            n_dense_steps;
@@ -107,6 +107,7 @@ namespace RevBayesCore {
         void                                                              simulateSSETree(void);
         void                                                              buildSerialSampledRandomBinaryTree(Tree *psi, std::vector<TopologyNode*> &nodes, const std::vector<double> &ages);
         std::vector<double>                                               simulateCoalescentAges() const;
+        bool                                                              rootIsInSupport() const;
         void                                                              initializeEmptyCharData();
 
         // virtual methods that may be overwritten, but then the derived class should call this methods

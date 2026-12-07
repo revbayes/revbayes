@@ -416,7 +416,7 @@ const MemberRules& Dist_GLHBDSP::getParameterRules(void) const
     	std::vector<std::string> age_types;
         age_types.push_back("rootAge");
         age_types.push_back("originAge");
-        dist_member_rules.push_back( new ArgumentRule( age_types, RealPos::getClassTypeSpec(), "The start time of the process.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( new ArgumentRule( age_types, RealPos::getClassTypeSpec(), "The start time. rootAge requires a bifurcation. originAge allows a sampled ancestor at the root when the stem has positive length. Sampling exactly at the origin is not implemented.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         // the root frequency
         dist_member_rules.push_back( new ArgumentRule( "pi",     Simplex::getClassTypeSpec(),                                     "Frequencies of each state at the beginning of the process.",                                 ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );

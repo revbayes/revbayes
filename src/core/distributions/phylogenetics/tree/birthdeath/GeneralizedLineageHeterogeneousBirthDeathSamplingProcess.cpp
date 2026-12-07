@@ -308,6 +308,20 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::buildSerialSample
 
 }
 
+// A crown start represents a speciation. An origin start supplies the stem above the oldest
+// observed event. TensorPhylo cannot score sampling at a unary root without a positive stem.
+bool GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::rootIsInSupport() const
+{
+    const TopologyNode& root = value->getRoot();
+    if (!use_origin)
+        return !root.isSampledAncestorParent();
+
+    const double origin = age->getValue();
+    if (origin == root.getAge() && root.isSampledAncestorParent())
+        throw RbException("dnGLHBDSP does not implement a sampled ancestor exactly at originAge.");
+    return origin >= root.getAge();
+}
+
 double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbability(void)
 {
 	// Check before returning a cached density: changing taxon metadata need not dirty that cache.
@@ -320,15 +334,15 @@ double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbab
 	{
 		return current_ln_prob;
 	}
-	else
-	{
-		// make sure all parameters are up-to-date
-		// on the tensorphylo side
-		prepareParameters(false);
-	}
+    old_ln_prob = current_ln_prob;
+    if (!rootIsInSupport())
+    {
+        current_ln_prob = RbConstants::Double::neginf;
+        probability_dirty = false;
+        return current_ln_prob;
+    }
 
-	// store the old likelihood
-	old_ln_prob = current_ln_prob;
+    prepareParameters(false);
 
 	// calculate a likelihood!
 	// tp_ptr->writeStateToFile("params.dat");
@@ -865,8 +879,9 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::setValue(Tree *v,
     // add this object to the tree change event handler
     value->getTreeChangeEventHandler().addListener( this );
 
-    // update the kernel
-    updateTree(true);
+    // Upload lazily so clamping and proposals can install a tree outside the support.
+    tree_dirty = true;
+    resizeVectors(value->getNumberOfNodes());
 
     // mark the likelihood dirty
     probability_dirty = true;
@@ -1231,8 +1246,9 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
     value = psi;
     value->getTreeChangeEventHandler().addListener( this );
 
-    // update the kernel
-    updateTree(true);
+    // Upload lazily so clamping and proposals can install a tree outside the support.
+    tree_dirty = true;
+    resizeVectors(value->getNumberOfNodes());
 
     // set tip states to missing
     initializeEmptyCharData();
@@ -1512,6 +1528,9 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool f
 {
 	if ( force or tree_dirty )
 	{
+
+        if (!rootIsInSupport())
+            throw RbException("Cannot use TensorPhylo on a tree outside the support of dnGLHBDSP.");
 
 		// MRM/BP 7/26/23: Bruno and I made a change here to collapse zero-length branches
 		// into sampled ancestors before getting the newick string. This solves a problem
