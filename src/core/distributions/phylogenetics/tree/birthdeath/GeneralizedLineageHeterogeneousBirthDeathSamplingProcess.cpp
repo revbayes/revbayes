@@ -1037,10 +1037,12 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::initializeEmptyCh
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::keepSpecialization(const DagNode* affecter)
 {
 
-    if ( affecter == age )
+    if ( affecter == age || touched_parameters.contains(age) )
     {
         dag_node->keepAffected();
     }
+
+    touched_parameters.clear();
 
     // A monitor may upload the tree without evaluating its density. Only a computed
     // density can be kept, and a pending tree upload still needs its dirty-node mask.
@@ -1085,7 +1087,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::restoreSpecializa
         (*it) = false;
     }
 
-    if ( restorer == age )
+    if ( restorer == age || touched_parameters.contains(age) )
     {
         if ( use_origin == false)
         {
@@ -1099,57 +1101,11 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::restoreSpecializa
 
     }
 
-    if ( restorer != this->dag_node )
-    {
-    	if ( restorer == root_frequency )
-    	{
-    		root_frequency_dirty = true;
-    	}
-    	else if ( restorer == lambda_const || restorer == lambda_var || restorer == lambda_times  )
-    	{
-    		lambda_dirty = true;
-    	}
-    	else if ( restorer == mu_const || restorer == mu_var || restorer == mu_times  )
-    	{
-    		mu_dirty = true;
-    	}
-    	else if ( restorer == phi_const || restorer == phi_var || restorer == phi_times  )
-    	{
-    		phi_dirty = true;
-    	}
-    	else if ( restorer == delta_const || restorer == delta_var || restorer == delta_times )
-    	{
-    		delta_dirty = true;
-    	}
-    	else if ( restorer == upsilon || restorer == upsilon_times  )
-    	{
-    		upsilon_dirty = true;
-    	}
-    	else if ( restorer == gamma || restorer == gamma_times )
-    	{
-    		gamma_dirty = true;
-    	}
-    	else if ( restorer == rho_simple || restorer == rho || restorer == rho_times  )
-    	{
-    		rho_dirty = true;
-    	}
-    	else if ( restorer == xi || restorer == xi_times  )
-    	{
-    		xi_dirty = true;
-    	}
-    	else if ( restorer == eta_simple || restorer == eta_const || restorer == eta_var || restorer == eta_times  )
-    	{
-    		eta_dirty = true;
-    	}
-    	else if ( restorer == omega_const || restorer == omega_var || restorer == omega_times  )
-    	{
-    		omega_dirty = true;
-    	}
-    	else if ( restorer == zeta  )
-    	{
-    		zeta_dirty = true;
-    	}
-    }
+    // A joint proposal can touch several parents. Only the first restore calls this
+    // distribution, so mark every touched input for upload on the next plugin call.
+    for (const DagNode* parameter : touched_parameters)
+        flagParameterDirty(parameter);
+    touched_parameters.clear();
 
     // A mapping draw can have installed the proposed tree even without a density call.
     tp_ptr->resetSchedulerAndApproximator();
@@ -1268,6 +1224,9 @@ std::vector<double> GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::si
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::touchSpecialization(const DagNode *affecter, bool touchAll)
 {
 
+    if (affecter != this->dag_node)
+        touched_parameters.insert(affecter);
+
     if ( affecter == age )
     {
         if ( use_origin == false)
@@ -1308,69 +1267,39 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::touchSpecializati
             (*it) = true;
         }
 
-        // mark the affecting parameter as dirty
-        if ( affecter == root_frequency )
-		{
-			root_frequency_dirty = true;
-			probability_dirty = true;
-		}
-        else if ( affecter == lambda_const || affecter == lambda_var || affecter == lambda_times  )
-    	{
-    		lambda_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == mu_const || affecter == mu_var || affecter == mu_times  )
-    	{
-    		mu_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == phi_const || affecter == phi_var || affecter == phi_times  )
-    	{
-    		phi_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == delta_const || affecter == delta_var || affecter == delta_times )
-    	{
-    		delta_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == upsilon || affecter == upsilon_times  )
-    	{
-    		upsilon_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == gamma || affecter == gamma_times )
-    	{
-    		gamma_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == rho_simple || affecter == rho || affecter == rho_times  )
-    	{
-    		rho_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == xi || affecter == xi_times  )
-    	{
-    		xi_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == eta_simple || affecter == eta_const || affecter == eta_var || affecter == eta_times  )
-    	{
-    		eta_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == omega_const || affecter == omega_var || affecter == omega_times  )
-    	{
-    		omega_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == zeta  )
-    	{
-    		zeta_dirty = true;
-    		probability_dirty = true;
-    	}
+        flagParameterDirty(affecter);
+        probability_dirty = true;
     }
+}
 
+// Mark each plugin input that reads this DAG node for upload. A shared parameter or set of
+// epoch times can supply several rates, so each match is independent.
+void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::flagParameterDirty(const DagNode* parameter)
+{
+    if (parameter == root_frequency)
+        root_frequency_dirty = true;
+    if (parameter == lambda_const || parameter == lambda_var || parameter == lambda_times)
+        lambda_dirty = true;
+    if (parameter == mu_const || parameter == mu_var || parameter == mu_times)
+        mu_dirty = true;
+    if (parameter == phi_const || parameter == phi_var || parameter == phi_times)
+        phi_dirty = true;
+    if (parameter == delta_const || parameter == delta_var || parameter == delta_times)
+        delta_dirty = true;
+    if (parameter == upsilon || parameter == upsilon_times)
+        upsilon_dirty = true;
+    if (parameter == gamma || parameter == gamma_times)
+        gamma_dirty = true;
+    if (parameter == rho_simple || parameter == rho || parameter == rho_times)
+        rho_dirty = true;
+    if (parameter == xi || parameter == xi_times)
+        xi_dirty = true;
+    if (parameter == eta_simple || parameter == eta_const || parameter == eta_var || parameter == eta_times)
+        eta_dirty = true;
+    if (parameter == omega_const || parameter == omega_var || parameter == omega_times)
+        omega_dirty = true;
+    if (parameter == zeta)
+        zeta_dirty = true;
 }
 
 std::vector<double> GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::RbToStd(const Simplex &obj)

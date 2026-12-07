@@ -19,6 +19,7 @@
 #include "Loader.h"
 
 #include <optional>
+#include <set>
 #include <vector>
 
 namespace RevBayesCore {
@@ -91,6 +92,9 @@ namespace RevBayesCore {
         double                                                            current_ln_prob = 0.0;
         std::optional<double>                                             accepted_ln_prob;
         bool                                                              probability_dirty = true;
+
+        std::set<const DagNode*>                                          touched_parameters;
+        void                                                              flagParameterDirty(const DagNode* parameter);
 
         // tensorphylo interface
         size_t                                                            n_dense_steps;
