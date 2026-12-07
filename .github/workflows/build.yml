@@ -312,7 +312,9 @@ jobs:
         if [ "${{ matrix.name }}" = "windows" ] ; then
             meson_args=--cross-file=win64-cross.txt
         fi
-        git clone https://bredelings@bitbucket.org/mrmay/tensorphylo.git
+        # Use the companion branch until mrmay/tensorphylo PR #12 is merged.
+        git clone --branch glhbdsp-sampled-ancestors https://bredelings@bitbucket.org/mrmay/tensorphylo.git
+        git -C tensorphylo rev-parse HEAD
         meson setup tpbuild tensorphylo --prefix=$HOME/local ${meson_args}
         meson install -C tpbuild
         if [ "${{ matrix.name }}" = "windows" ] ; then
