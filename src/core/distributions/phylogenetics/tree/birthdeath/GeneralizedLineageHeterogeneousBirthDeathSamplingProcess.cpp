@@ -1,6 +1,9 @@
 #include "TimeInterval.h"
 #include "TypeUtilities.h"
 #include "DagNodeTypeUtilities.h"
+#include <iomanip>
+#include <memory>
+#include <sstream>
 #include <string>
 
 #include "RandomNumberFactory.h"
@@ -1522,62 +1525,18 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool f
         if (!rootIsInSupport())
             throw RbException("Cannot use TensorPhylo on a tree outside the support of dnGLHBDSP.");
 
-		// MRM/BP 7/26/23: Bruno and I made a change here to collapse zero-length branches
-		// into sampled ancestors before getting the newick string. This solves a problem
-		// but may create a new one: might be expensive to traverse entire tree and collapse
-		// ancestors every time we change the tree?
-		// possible alternative: use a different algorithm to make the newick string that
-		// correctly creates sampled ancestor nodes even when the branch has zero length
+        // TensorPhylo uses one-based RevBayes IDs to address dirty flags and branch histories.
+        // Only the temporary subtree loses the fossil tips. Its surviving nodes retain their IDs.
+        const Tree& tree = getValue();
+        std::unique_ptr<TopologyNode> root(tree.getRoot().clone());
+        root->collapseSampledAncestors();
+        root->setBranchLength(use_origin ? age->getValue() - root->getAge() : 0.0, false);
 
-		// collapse sampled ancestors
-		Tree* tmp_tree = this->getValue().clone();
-		tmp_tree->collapseSampledAncestors();
-
-		// get the newick string
-		std::string var = tmp_tree->getNewickRepresentation();
-		size_t num_chars = var.size();
-
-		if ( use_origin )
-		{
-			// strip out trailing zeros
-			char pattern = ':';
-            size_t i;
- 			for(i = num_chars - 1; i >= 0; --i) {
- 				if (var[i] == pattern) {
-					break;
-				}
-			}
-			var = var.substr(0, i + 1);
-
-			// now add the tail
-			double origin_age  = age->getValue();
-			double root_age    = this->getValue().getRoot().getAge();
-			double tail_length = origin_age - root_age;
-			var += std::to_string(tail_length);
-		}
-		else
-		{
-
-			// strip off the tail
-			// strip out trailing zeros
-			char pattern = ':';
-			size_t i;
-			for(i = num_chars - 1; i >= 0; --i) {
-				if (var[i] == pattern) {
-					break;
-				}
-			}
-			var = var.substr(0, i + 1);
-
-			// now add the trailing zeros
-			var += "0.00000";
-		}
-
-		// make sure there's a closing semicolon
-		var += ";";
-
-		// set the tree
-		tp_ptr->setTree(var, dirty_nodes);
+        std::ostringstream newick;
+        newick << std::setprecision(std::numeric_limits<double>::max_digits10);
+        tree.writeNewickTreeComments(newick);
+        root->buildNewick(newick, false, true);
+        tp_ptr->setTree(newick.str(), dirty_nodes);
 
 		// mark tree as clean
 		tree_dirty = false;

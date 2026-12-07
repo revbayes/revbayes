@@ -96,6 +96,8 @@ namespace RevBayesCore {
         void                                        clearParameters(void);                                                              //!< Clear the node and branch parameters
         void                                        clearBranchParameters(void);
         void                                        clearNodeParameters(void);
+        void                                        collapseSampledAncestors();
+        std::ostream&                               buildNewick(std::ostream&, bool simmap, bool printNodeIndices);
         virtual std::string                         computeNewick(bool round = true);                                                   //!< Compute the newick string for this clade
         std::string                                 computePlainNewick(void) const;                                                     //!< Compute the newick string for this clade as a plain string without branch length
         std::string                                 computeSimmapNewick(bool round = true);                                             //!< Compute the newick string compatible with SIMMAP and phytools
@@ -199,7 +201,6 @@ namespace RevBayesCore {
         bool serial_speciation = false;
 
         // helper methods
-        std::ostream&                               buildNewick(std::ostream&, bool simmap);                                            //!< compute the newick string for a tree rooting at this node
         std::ostream&                               buildNewickSimmap(std::ostream&, const CharacterHistory& h) const;                  //!< compute the newick string for a tree rooting at this node
         std::string                                 buildNewickString(bool simmap, bool round);                                         //!< compute the newick string for a tree rooting at this node
 
