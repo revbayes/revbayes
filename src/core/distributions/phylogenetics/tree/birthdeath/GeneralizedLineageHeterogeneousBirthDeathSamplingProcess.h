@@ -18,6 +18,7 @@
 #include "RlString.h"
 #include "Loader.h"
 
+#include <optional>
 #include <vector>
 
 namespace RevBayesCore {
@@ -88,9 +89,8 @@ namespace RevBayesCore {
 
         // likelihoods
         double                                                            current_ln_prob = 0.0;
-        double                                                            old_ln_prob = 0.0;
+        std::optional<double>                                             accepted_ln_prob;
         bool                                                              probability_dirty = true;
-        bool                                                              tp_can_reset = false;
 
         // tensorphylo interface
         size_t                                                            n_dense_steps;

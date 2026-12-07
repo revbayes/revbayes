@@ -1,6 +1,7 @@
 #include "TimeInterval.h"
 #include "TypeUtilities.h"
 #include "DagNodeTypeUtilities.h"
+#include <algorithm>
 #include <iomanip>
 #include <memory>
 #include <sstream>
@@ -329,7 +330,6 @@ double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbab
 	{
 		return current_ln_prob;
 	}
-    old_ln_prob = current_ln_prob;
     if (!rootIsInSupport())
     {
         current_ln_prob = RbConstants::Double::neginf;
@@ -343,9 +343,6 @@ double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbab
 	// tp_ptr->writeStateToFile("params.dat");
 	// tp_ptr->loadStateFromFile("state.dat");
 	current_ln_prob = tp_ptr->computeLogLikelihood();
-
-	// we are now able to reset tp approximator
-	tp_can_reset = true;
 
 	// flag the likelihood as up-to-date
 	probability_dirty = false;
@@ -1045,33 +1042,16 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::keepSpecializatio
         dag_node->keepAffected();
     }
 
-    // clear all flags
-    for (std::vector<bool>::iterator it = this->dirty_nodes.begin(); it != this->dirty_nodes.end(); ++it)
-    {
-        (*it) = false;
-    }
+    // A monitor may upload the tree without evaluating its density. Only a computed
+    // density can be kept, and a pending tree upload still needs its dirty-node mask.
+    if (probability_dirty)
+        accepted_ln_prob.reset();
+    else
+        accepted_ln_prob = current_ln_prob;
+    if (!tree_dirty)
+        std::fill(dirty_nodes.begin(), dirty_nodes.end(), false);
 
-    probability_dirty    = false;
-    tree_dirty           = false;
-    root_frequency_dirty = false;
-    lambda_dirty         = false;
-    mu_dirty             = false;
-    phi_dirty            = false;
-    delta_dirty          = false;
-    upsilon_dirty        = false;
-    gamma_dirty          = false;
-    rho_dirty            = false;
-    xi_dirty             = false;
-    eta_dirty            = false;
-    omega_dirty          = false;
-    zeta_dirty           = false;
-    old_ln_prob          = current_ln_prob; // make sure we don't accidently restore the outdated likelihood
-
-    // tell tp to keep the approximator
-    if (tp_can_reset) {
-    	tp_ptr->keepSchedulerAndApproximator();
-    	tp_can_reset = false;
-    }
+    tp_ptr->keepSchedulerAndApproximator();
 
 }
 
@@ -1171,15 +1151,17 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::restoreSpecializa
     	}
     }
 
-    // reset scheduler and approximator on tp side
-    if ( tp_can_reset ) {
-    	tp_ptr->resetSchedulerAndApproximator();
-    	tp_can_reset = false;
+    // A mapping draw can have installed the proposed tree even without a density call.
+    tp_ptr->resetSchedulerAndApproximator();
+    probability_dirty = !accepted_ln_prob.has_value();
+    if (accepted_ln_prob)
+        current_ln_prob = *accepted_ln_prob;
+    else
+    {
+        // The kept tree may never have been uploaded (for example, with ignored data).
+        tree_dirty = true;
+        std::fill(dirty_nodes.begin(), dirty_nodes.end(), true);
     }
-
-    // clean the likelihood
-    probability_dirty = false;
-    current_ln_prob   = old_ln_prob;
 
 }
 
