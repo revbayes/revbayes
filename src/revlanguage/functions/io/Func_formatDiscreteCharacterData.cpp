@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 //
 //  Func_formatDiscreteCharacterData.cpp
 //  revbayes-proj
@@ -88,8 +90,8 @@ RevPtr<RevVariable> Func_formatDiscreteCharacterData::execute( void )
         RevBayesCore::HomologousDiscreteCharacterData<RevBayesCore::NaturalNumbersState>* formattedData = bcdc->convertData();
 
         // return new converted object
-        AbstractHomologousDiscreteCharacterData *rlData = new AbstractHomologousDiscreteCharacterData( formattedData );
-        return new RevVariable( rlData );
+        auto rlData = std::make_unique<AbstractHomologousDiscreteCharacterData>(formattedData);
+        return new RevVariable( std::move(rlData) );
     }
 
     return NULL;

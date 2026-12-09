@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <iosfwd>
 #include <vector>
@@ -68,7 +69,7 @@ RevPtr<RevVariable> Func_simStartingTree::execute( void )
     // the time tree object (topology + times)
     RevBayesCore::Tree *my_tree = simulator.simulateTree( taxa, constr );
     
-    return new RevVariable( new TimeTree( my_tree ) );
+    return new RevVariable( std::make_unique<TimeTree>(my_tree) );
 }
 
 

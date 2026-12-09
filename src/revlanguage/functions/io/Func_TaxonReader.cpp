@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_TaxonReader.h"
 
@@ -58,7 +59,7 @@ RevPtr<RevVariable> Func_TaxonReader::execute( void )
     RevBayesCore::TaxonReader tr = RevBayesCore::TaxonReader(fn.getValue(), del);
     const std::vector<RevBayesCore::Taxon>& taxa = tr.getTaxa();
     
-    return new RevVariable( new ModelVector<Taxon>( taxa ) );
+    return new RevVariable( std::make_unique<ModelVector<Taxon>>(taxa) );
 }
 
 

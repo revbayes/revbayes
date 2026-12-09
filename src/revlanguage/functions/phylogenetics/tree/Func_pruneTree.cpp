@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_pruneTree.h"
 
@@ -86,14 +87,14 @@ RevPtr<RevVariable> Func_pruneTree::execute( void )
     RevObject& ro = args[0].getVariable()->getRevObject();
     if ( ro.isType( TimeTree::getClassTypeSpec() ) )
     {
-        return new RevVariable( new TimeTree(rv) );
+        return new RevVariable( std::make_unique<TimeTree>(rv) );
     }
     else if ( ro.isType( BranchLengthTree::getClassTypeSpec() ) )
     {
-        return new RevVariable( new BranchLengthTree(rv) );
+        return new RevVariable( std::make_unique<BranchLengthTree>(rv) );
     }
 
-    return new RevVariable( new Tree(rv) );
+    return new RevVariable( std::make_unique<Tree>(rv) );
 }
 
 

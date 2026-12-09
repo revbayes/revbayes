@@ -1,3 +1,4 @@
+#include <memory>
 #include "RlAbstractNonHomologousDiscreteCharacterData.h"
 
 #include <cstddef>
@@ -87,7 +88,7 @@ RevPtr<RevVariable> AbstractNonHomologousDiscreteCharacterData::executeMethod(st
         
         bool ih = this->dag_node->getValue().isHomologyEstablished();
         
-        return new RevVariable( new RlBoolean(ih) );
+        return new RevVariable( std::make_unique<RlBoolean>(ih) );
     }
     
     return ModelObject<RevBayesCore::AbstractNonHomologousDiscreteCharacterData>::executeMethod( name, args, found );

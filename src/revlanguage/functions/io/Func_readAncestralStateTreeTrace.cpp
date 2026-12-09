@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Func_readAncestralStateTreeTrace.h"
@@ -78,14 +80,14 @@ RevPtr<RevVariable> Func_readAncestralStateTreeTrace::execute( void )
         vectorOfFileNames.push_back( fn );
     }
     
-    TraceTree *rv;
+    std::unique_ptr<TraceTree> rv;
     if ( treetype == "clock" )
     {
-        rv = readTimeTrees(vectorOfFileNames, sep);
+        rv.reset(readTimeTrees(vectorOfFileNames, sep));
     }
     else if ( treetype == "non-clock" )
     {
-        rv = readBranchLengthTrees(vectorOfFileNames, sep);
+        rv.reset(readBranchLengthTrees(vectorOfFileNames, sep));
     }
     else
     {
@@ -107,7 +109,7 @@ RevPtr<RevVariable> Func_readAncestralStateTreeTrace::execute( void )
 
     rv->getValue().setBurnin(burnin);
 
-    return new RevVariable( rv );
+    return new RevVariable( std::move(rv) );
 }
 
 

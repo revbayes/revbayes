@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_readRegionalFeatures.cpp
 //  rb
@@ -293,7 +294,7 @@ RevPtr<RevVariable> Func_readRegionalFeatures::execute( void )
     // create backend core function object
     RevBayesCore::RegionalFeatures* rf = new RevBayesCore::RegionalFeatures(within_categorical, within_quantitative, between_categorical, between_quantitative);
     
-    return new RevVariable( new RlRegionalFeatures(rf) );
+    return new RevVariable( std::make_unique<RlRegionalFeatures>(rf) );
 }
 
 

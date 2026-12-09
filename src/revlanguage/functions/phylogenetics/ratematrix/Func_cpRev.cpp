@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <iosfwd>
 
 #include "Func_cpRev.h"
@@ -38,9 +40,9 @@ RevPtr<RevVariable> Func_cpRev::execute()
     
     
     RevBayesCore::RateMatrix_CpRev *rmj = new RevBayesCore::RateMatrix_CpRev();
-    RateMatrix* value = new RateMatrix( rmj );
+    auto value = std::make_unique<RateMatrix>(rmj);
     
-    return new RevVariable( value );
+    return new RevVariable( std::move(value) );
 }
 
 

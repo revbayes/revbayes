@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_readDistanceMatrix.h"
 
@@ -44,7 +45,7 @@ RevPtr<RevVariable> Func_readDistanceMatrix::execute( void )
 	RevBayesCore::DistanceMatrixReader* dmr = new RevBayesCore::DistanceMatrixReader( fn.getValue(), del );
 	RevBayesCore::DistanceMatrix* dm = new RevBayesCore::DistanceMatrix(dmr);
 		
-	return new RevVariable( new DistanceMatrix(dm) );
+	return new RevVariable( std::make_unique<DistanceMatrix>(dm) );
 }
 
 

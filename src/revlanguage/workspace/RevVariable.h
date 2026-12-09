@@ -5,6 +5,7 @@
 #include "RevPtr.h"
 #include "TypeSpec.h"
 
+#include <memory>
 #include <string>
 #include <set>
 #include <boost/optional.hpp>
@@ -41,7 +42,7 @@ namespace RevLanguage {
     class RevVariable {
     public:
         RevVariable(const TypeSpec& ts, const std::string& n="");                       //!< Constructor of empty variable with a type specification
-        RevVariable(RevObject *revObj, const std::string &n = "");                      //!< Constructor of filled variable
+        RevVariable(std::unique_ptr<RevObject> revObj, const std::string &n = "");                      //!< Constructor taking ownership of the object
         RevVariable(const RevPtr<RevVariable>& refVar, const std::string &n = "");      //!< Constructor of reference variable
         RevVariable(const RevVariable &v);                                              //!< Copy constructor
         
@@ -70,7 +71,7 @@ namespace RevLanguage {
         void                    setToVectorVariable();                                  //!< Set (or unset) vector variable status
         void                    setWorkspaceVariableState(bool flag = true);            //!< Set (or unset) control variable status
         void                    setName(const std::string &n);                          //!< Set the name of this variable
-        void                    replaceRevObject(RevObject *newObj);                    //!< Replace the Rev object of this variable
+        void                    replaceRevObject(std::unique_ptr<RevObject> newObj);                    //!< Replace the Rev object of this variable
         void                    setRequiredTypeSpec(const TypeSpec& ts);                //!< set the required Rev object type spec
         
         // Smart pointer functions
@@ -91,7 +92,7 @@ namespace RevLanguage {
         std::string             name;                                                   //!< Name of variable
         mutable size_t          ref_count = 0;                                          //!< Reference count used by RevPtr
         RevPtr<RevVariable>     referenced_variable = nullptr;                          //!< Smart pointer to referenced variable
-        RevObject*              rev_object = nullptr;                                   //!< Pointer to the Rev object inside the variable
+        std::unique_ptr<RevObject> rev_object;                                   //!< Exclusively owned wrapper; empty for reference variables
         TypeSpec                required_type_spec;                                     //!< Required type of the object
     };
     

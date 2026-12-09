@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -85,10 +87,10 @@ RevPtr<RevVariable> Func_readContinuousCharacterData::execute( void )
     RevBayesCore::NclReader reader = RevBayesCore::NclReader();
     
     // the vector of matrices;
-    ModelVector<ContinuousCharacterData> *m = new ModelVector<ContinuousCharacterData>();
+    auto m = std::make_unique<ModelVector<ContinuousCharacterData>>();
     
     // the return value
-    RevObject* ret_val = NULL;
+    std::unique_ptr<RevObject> ret_val;
     
     // Set up a map with the file name to be read as the key and the file type as the value. Note that we may not
     // read all of the files in the string called "vectorOfFileNames" because some of them may not be in a format
@@ -186,19 +188,19 @@ RevPtr<RevVariable> Func_readContinuousCharacterData::execute( void )
             if ( m->size() == 1 )
             {
                 o2 << "Successfully read one file with one character matrix from directory " << fn;
-                ret_val = new ContinuousCharacterData( (*m)[0] );
-                delete m;
+                ret_val = std::make_unique<ContinuousCharacterData>((*m)[0]);
+                m.reset();
             }
             else
             {
                 o2 << "Successfully read one file with " << m->size() << " character matrices from directory " << fn;
-                ret_val = m;
+                ret_val = std::move(m);
             }
         }
         else
         {
             o2 << "Successfully read " << num_files_read << " files with " << m->size() << " character matrices from directory " << fn;
-            ret_val = m;
+            ret_val = std::move(m);
         }
         RBOUT(o2.str());
         std::set<std::string> my_warnings = reader.getWarnings();
@@ -239,12 +241,12 @@ RevPtr<RevVariable> Func_readContinuousCharacterData::execute( void )
             // set the return value
             if ( return_as_vector == false )
             {
-                ret_val = new ContinuousCharacterData( (*m)[0] );
-                delete m;
+                ret_val = std::make_unique<ContinuousCharacterData>((*m)[0]);
+                m.reset();
             }
             else
             {
-                ret_val = m;
+                ret_val = std::move(m);
             }
         }
         else if (m->size() > 1)
@@ -254,7 +256,7 @@ RevPtr<RevVariable> Func_readContinuousCharacterData::execute( void )
             RBOUT(o3.str());
             
             // set the return value
-            ret_val = m;
+            ret_val = std::move(m);
         }
         else
         {
@@ -273,7 +275,7 @@ RevPtr<RevVariable> Func_readContinuousCharacterData::execute( void )
         }
     }
     
-    return new RevVariable( ret_val );
+    return new RevVariable( std::move(ret_val) );
 }
 
 

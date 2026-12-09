@@ -1,3 +1,4 @@
+#include <memory>
 #include "RlRateMatrix.h"
 
 #include <string>
@@ -73,7 +74,7 @@ RevPtr<RevVariable> RateMatrix::executeMethod(std::string const &name, const std
         found = true;
 
         std::int64_t n = this->dag_node->getValue().getNumberOfStates();
-        return new RevVariable( new Natural(n) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
 
     return RateGenerator::executeMethod( name, args, found );

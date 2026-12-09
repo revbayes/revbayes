@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  RlCladogeneticSpeciationRateMatrix.cpp
 //
@@ -74,13 +75,13 @@ RevPtr<RevVariable> CladogeneticSpeciationRateMatrix::executeMethod(std::string 
     {
         found = true;
         std::vector<double> v = this->dag_node->getValue().getSpeciationRateSumPerState();
-        return new RevVariable( new ModelVector<RealPos>( v ) );
+        return new RevVariable( std::make_unique<ModelVector<RealPos>>(v) );
     }
     else if (name == "getCladogeneticProbabilityMatrix")
     {
         found = true;
         RevBayesCore::CladogeneticProbabilityMatrix p = this->dag_node->getValue().getCladogeneticProbabilityMatrix();
-        return new RevVariable( new CladogeneticProbabilityMatrix( p ) );
+        return new RevVariable( std::make_unique<CladogeneticProbabilityMatrix>(p) );
     }
     else if (name == "getRate")
     {
@@ -104,7 +105,7 @@ RevPtr<RevVariable> CladogeneticSpeciationRateMatrix::executeMethod(std::string 
             v = it->second;
         }
 
-        return new RevVariable( new RealPos( v ) );
+        return new RevVariable( std::make_unique<RealPos>(v) );
     }
     
     return ModelObject<RevBayesCore::CladogeneticSpeciationRateMatrix>::executeMethod( name, args, found );

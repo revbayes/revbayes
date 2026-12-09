@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  RlSiteMixtureModel.cpp
 //  revbayes-proj
@@ -82,21 +83,21 @@ RevPtr<RevVariable> SiteMixtureModel::executeMethod(std::string const &name, con
         found = true;
 
         int s = dag_node->getValue().getNumberOfComponents();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "nStates")
     {
         found = true;
 
         int s = dag_node->getValue().getNumberOfStates();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "weights")
     {
         found = true;
 
         auto weights = dag_node->getValue().componentProbs();
-        return new RevVariable( new Simplex( weights ) );
+        return new RevVariable( std::make_unique<Simplex>(weights) );
     }
     else if (name == "rootFrequencies")
     {
@@ -105,7 +106,7 @@ RevPtr<RevVariable> SiteMixtureModel::executeMethod(std::string const &name, con
         int i = valueForRevType<Natural>(args[0].getVariable()) - 1;
         
         auto weights = dag_node->getValue().getComponent(i).getRootFrequencies();
-        return new RevVariable( new Simplex( weights ) );
+        return new RevVariable( std::make_unique<Simplex>(weights) );
     }
 
     ; // do nothing for now

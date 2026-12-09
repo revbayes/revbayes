@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_time.h"
 
@@ -71,7 +72,7 @@ RevPtr<RevVariable> Func_time::execute( void )
         time = duration.total_milliseconds();
     }
 
-    return RevPtr<RevVariable>( new RevVariable( new Natural( time ) ) );
+    return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(time) ) );
 }
 
 

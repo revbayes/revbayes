@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "RlAbstractHomologousDiscreteCharacterData.h"
@@ -160,7 +162,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         const RevBayesCore::AbstractDiscreteTaxonData& element = dag_node->getValue().getTaxonData(size_t(index.getValue()) - 1);
 
-        return new RevVariable( new AbstractDiscreteTaxonData( element.clone() ) );
+        return new RevVariable( std::make_unique<AbstractDiscreteTaxonData>(element.clone()) );
     }
     else if (name == "applyMissingSitesMask")
     {
@@ -184,7 +186,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         double lnl = this->dag_node->getValue().computeMultinomialProfileLikelihood();
 
-        return new RevVariable( new Real(lnl) );
+        return new RevVariable( std::make_unique<Real>(lnl) );
     }
     else if (name == "computeSiteFrequencySpectrum")
     {
@@ -209,7 +211,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         std::vector<std::int64_t> sfs = this->dag_node->getValue().computeSiteFrequencySpectrum(folded, ambig_treat);
 
-        return new RevVariable( new ModelVector<Natural>(sfs) );
+        return new RevVariable( std::make_unique<ModelVector<Natural>>(sfs) );
     }
     else if (name == "computeStateFrequencies")
     {
@@ -217,7 +219,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         RevBayesCore::MatrixReal sf = this->dag_node->getValue().computeStateFrequencies();
 
-        return new RevVariable( new MatrixReal(sf) );
+        return new RevVariable( std::make_unique<MatrixReal>(sf) );
     }
     else if ( name == "expandCharacters" )
     {
@@ -227,7 +229,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         RevBayesCore::AbstractHomologousDiscreteCharacterData *trans_data = this->dag_node->getValue().expandCharacters( n );
 
-        return new RevVariable( new AbstractHomologousDiscreteCharacterData(trans_data) );
+        return new RevVariable( std::make_unique<AbstractHomologousDiscreteCharacterData>(trans_data) );
     }
     else if (name == "getEmpiricalBaseFrequencies")
     {
@@ -235,7 +237,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         std::vector<double> ebf = this->dag_node->getValue().getEmpiricalBaseFrequencies();
 
-        return new RevVariable( new Simplex(ebf) );
+        return new RevVariable( std::make_unique<Simplex>(ebf) );
     }
     else if (name == "getInvariantSiteIndices")
     {
@@ -246,7 +248,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
         std::vector<size_t> tmp = this->dag_node->getValue().getInvariantSiteIndices( excl );
         std::vector<std::int64_t> inv_vect(begin(tmp), end(tmp));
 
-        return new RevVariable( new ModelVector<Natural>(inv_vect) );
+        return new RevVariable( std::make_unique<ModelVector<Natural>>(inv_vect) );
     }
     else if (name == "getNumInvariantSites")
     {
@@ -256,7 +258,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         size_t n = this->dag_node->getValue().getNumberOfInvariantSites( excl );
 
-        return new RevVariable( new Natural(n) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if ( name == "getStateDescriptions" )
     {
@@ -286,7 +288,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
             }
         }
 
-        return new RevVariable( new ModelVector<RlString>(descriptions) );
+        return new RevVariable( std::make_unique<ModelVector<RlString>>(descriptions) );
     }
     else if (name == "isHomologous")
     {
@@ -294,7 +296,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         bool ih = this->dag_node->getValue().isHomologyEstablished();
 
-        return new RevVariable( new RlBoolean(ih) );
+        return new RevVariable( std::make_unique<RlBoolean>(ih) );
     }
     else if ( name == "maxGcContent" )
     {
@@ -304,7 +306,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         double max_gc = this->dag_node->getValue().maxGcContent( excl );
 
-        return new RevVariable( new Probability(max_gc) );
+        return new RevVariable( std::make_unique<Probability>(max_gc) );
     }
     else if ( name == "maxInvariableBlockLength" )
     {
@@ -314,7 +316,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         size_t max_inv = this->dag_node->getValue().maxInvariableBlockLength( excl );
 
-        return new RevVariable( new Natural(max_inv) );
+        return new RevVariable( std::make_unique<Natural>(max_inv) );
     }
     else if ( name == "maxPairwiseDifference" )
     {
@@ -324,7 +326,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         size_t max_pd = this->dag_node->getValue().getMaxPairwiseSequenceDifference( excl );
 
-        return new RevVariable( new Natural(max_pd) );
+        return new RevVariable( std::make_unique<Natural>(max_pd) );
     }
     else if (name == "maxStates")
     {
@@ -364,7 +366,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
                 }
             }
         }
-        return new RevVariable( new Natural(max) );
+        return new RevVariable( std::make_unique<Natural>(max) );
     }
     else if ( name == "maxVariableBlockLength" )
     {
@@ -374,7 +376,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         size_t max_var = this->dag_node->getValue().maxVariableBlockLength( excl );
 
-        return new RevVariable( new Natural(max_var) );
+        return new RevVariable( std::make_unique<Natural>(max_var) );
     }
     else if ( name == "meanGcContent" )
     {
@@ -384,7 +386,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         double mean_gc = this->dag_node->getValue().meanGcContent( excl );
 
-        return new RevVariable( new Probability(mean_gc) );
+        return new RevVariable( std::make_unique<Probability>(mean_gc) );
     }
     else if ( name == "meanGcContentByCodonPosition" )
     {
@@ -396,7 +398,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         double mean_gc = this->dag_node->getValue().meanGcContentByCodon( n, excl );
 
-        return new RevVariable( new Probability(mean_gc) );
+        return new RevVariable( std::make_unique<Probability>(mean_gc) );
     }
     else if ( name == "minGcContent" )
     {
@@ -406,7 +408,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         double min_gc = this->dag_node->getValue().minGcContent( excl );
 
-        return new RevVariable( new Probability(min_gc) );
+        return new RevVariable( std::make_unique<Probability>(min_gc) );
     }
     else if ( name == "minPairwiseDifference" )
     {
@@ -416,7 +418,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         size_t min_pd = this->dag_node->getValue().getMinPairwiseSequenceDifference( excl );
 
-        return new RevVariable( new Natural(min_pd) );
+        return new RevVariable( std::make_unique<Natural>(min_pd) );
     }
     else if ( name == "getPairwiseDifference" )
     {
@@ -426,7 +428,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         RevBayesCore::DistanceMatrix pd = this->dag_node->getValue().getPairwiseSequenceDifference( excl );
 
-        return new RevVariable( new DistanceMatrix(pd) );
+        return new RevVariable( std::make_unique<DistanceMatrix>(pd) );
     }
     else if ( name == "numInvariableBlocks" )
     {
@@ -436,7 +438,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         size_t num_blocks = this->dag_node->getValue().numInvariableSiteBlocks( excl );
 
-        return new RevVariable( new Natural(num_blocks) );
+        return new RevVariable( std::make_unique<Natural>(num_blocks) );
     }
     else if ( name == "numTaxaMissingSequence" )
     {
@@ -446,7 +448,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         size_t num_taxa = this->dag_node->getValue().numberTaxaMissingSequence( percentage );
 
-        return new RevVariable( new Natural(num_taxa) );
+        return new RevVariable( std::make_unique<Natural>(num_taxa) );
     }
     else if (name == "removeExcludedCharacters")
     {
@@ -715,14 +717,14 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
             RBOUT(ss.str());
         }
 
-        ModelVector<AbstractHomologousDiscreteCharacterData>* partition = new ModelVector<AbstractHomologousDiscreteCharacterData>();
+        auto partition = std::make_unique<ModelVector<AbstractHomologousDiscreteCharacterData>>();
 
         for( size_t i = 0; i < matVec.size(); i++ )
         {
             partition->push_back(AbstractHomologousDiscreteCharacterData(matVec[i]));
         }
 
-        return new RevVariable (partition);
+        return new RevVariable ( std::move(partition) );
     }
     else if ( name == "translateCharacters" )
     {
@@ -732,7 +734,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         RevBayesCore::AbstractHomologousDiscreteCharacterData *trans_data = this->dag_node->getValue().translateCharacters( type );
 
-        return new RevVariable( new AbstractHomologousDiscreteCharacterData(trans_data) );
+        return new RevVariable( std::make_unique<AbstractHomologousDiscreteCharacterData>(trans_data) );
     }
     else if ( name == "varGcContent" )
     {
@@ -742,7 +744,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         double var_gc = this->dag_node->getValue().varGcContent( excl );
 
-        return new RevVariable( new Probability(var_gc) );
+        return new RevVariable( std::make_unique<Probability>(var_gc) );
     }
     else if ( name == "varGcContentByCodonPosition" )
     {
@@ -754,7 +756,7 @@ RevPtr<RevVariable> AbstractHomologousDiscreteCharacterData::executeMethod(std::
 
         double var_gc = this->dag_node->getValue().varGcContentByCodon( n, excl );
 
-        return new RevVariable( new Probability(var_gc) );
+        return new RevVariable( std::make_unique<Probability>(var_gc) );
     }
 
     return ModelObject<RevBayesCore::AbstractHomologousDiscreteCharacterData>::executeMethod( name, args, found );

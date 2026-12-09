@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <iostream>
 #include <set>
@@ -88,7 +89,7 @@ RevPtr<RevVariable> SyntaxVariable::evaluateContent( const std::shared_ptr<Envir
         // Check whether we have a control variable and make a clone in that case
         if ( the_var->isWorkspaceVariable() )
         {
-            the_var = new RevVariable( the_var->getRevObject().clone() );
+            the_var = new RevVariable( std::unique_ptr<RevObject>(the_var->getRevObject().clone()) );
             the_var->setWorkspaceVariableState( true );
         }
         
@@ -118,7 +119,7 @@ RevPtr<RevVariable> SyntaxVariable::evaluateLHSContent( const std::shared_ptr<En
     }
     else    // add it
     {
-        theVar = new RevVariable( NULL, identifier );
+        theVar = new RevVariable( std::unique_ptr<RevObject>{} , identifier );
         env->addVariable( identifier, theVar );
     }
     

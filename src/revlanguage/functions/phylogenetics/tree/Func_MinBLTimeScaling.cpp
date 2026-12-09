@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <string>
 #include <iosfwd>
@@ -57,7 +58,7 @@ RevPtr<RevVariable> Func_MinBLTimeScaling::execute( void )
     
     RevBayesCore::Tree *my_tree = RevBayesCore::TreeUtilities::minBLTimeScaling( *treeToScale, taxonVector, minBranchLength );
     
-    return new RevVariable( new TimeTree( my_tree ) );
+    return new RevVariable( std::make_unique<TimeTree>(my_tree) );
 }
 
 

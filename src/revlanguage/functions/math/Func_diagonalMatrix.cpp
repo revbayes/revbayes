@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_diagonalMatrix.h"
 
@@ -48,7 +49,7 @@ RevPtr<RevVariable> Func_diagonalMatrix::execute( void )
         (*m)[i][i] = 1.0;
     }
     
-    return new RevVariable( new MatrixRealSymmetric( m ) );
+    return new RevVariable( std::make_unique<MatrixRealSymmetric>(m) );
 }
 
 

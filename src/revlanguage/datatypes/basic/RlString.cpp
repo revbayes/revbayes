@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -118,7 +119,7 @@ RevPtr<RevVariable> RlString::executeMethod( std::string const &name, const std:
         found = true;
         
         // return a new RevVariable with the size of this container
-        return RevPtr<RevVariable>( new RevVariable( new Natural( getValue().size() ), "" ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(getValue().size()) , "" ) );
     }
     else if ( name == "charAt" )
     {
@@ -127,7 +128,7 @@ RevPtr<RevVariable> RlString::executeMethod( std::string const &name, const std:
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         const std::string &str = getValue();
         std::string letter(1,str[index]);
-        return RevPtr<RevVariable>( new RevVariable( new RlString( letter ) ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlString>(letter) ) );
     }
     else if ( name == "substr" )
     {
@@ -138,7 +139,7 @@ RevPtr<RevVariable> RlString::executeMethod( std::string const &name, const std:
         std::int64_t end = valueForRevType<Natural>(args[arg_idx++].getVariable()) - 1;
         const std::string &str = getValue();
         std::string substr = str.substr(begin,end-begin+1);
-        return RevPtr<RevVariable>( new RevVariable( new RlString( substr ) ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlString>(substr) ) );
     }
     else if ( name == "indexOf" || name == "find" )
     {
@@ -149,7 +150,7 @@ RevPtr<RevVariable> RlString::executeMethod( std::string const &name, const std:
 
         std::string val = getValue();
         size_t index = val.find( substr ) + 1;
-        return RevPtr<RevVariable>( new RevVariable( new Natural( index ) ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(index) ) );
     }
     else if ( name == "[]" )
     {
@@ -158,7 +159,7 @@ RevPtr<RevVariable> RlString::executeMethod( std::string const &name, const std:
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         const std::string &str = getValue();
         std::string letter(1,str[index]);
-        return RevPtr<RevVariable>( new RevVariable( new RlString( letter ) ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlString>(letter) ) );
     }
     
     return ModelObject<std::string>::executeMethod( name, args, found );

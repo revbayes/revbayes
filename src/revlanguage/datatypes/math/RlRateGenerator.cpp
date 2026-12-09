@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  RlRateGenerator.cpp
 //  revbayes-proj
@@ -84,7 +85,7 @@ RevPtr<RevVariable> RateGenerator::executeMethod(std::string const &name, const 
         for (size_t i = 0; i < v.size(); i++) {
             n.push_back(RlString(v[i]));
         }
-        return new RevVariable( new WorkspaceVector<RlString>(n) );
+        return new RevVariable( std::make_unique<WorkspaceVector<RlString>>(n) );
     }
     
     return ModelObject<RevBayesCore::RateGenerator>::executeMethod( name, args, found );

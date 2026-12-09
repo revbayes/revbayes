@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #ifndef Func_workspaceVector_H
 #define Func_workspaceVector_H
 
@@ -80,9 +82,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> RevLanguage::Func_workspaceVector<
         params.push_back( val );
     }
     
-    WorkspaceVector<valType> *theVector = new WorkspaceVector<valType>( params );
-    
-    return new RevVariable( theVector );
+    return new RevVariable( std::make_unique<WorkspaceVector<valType>>(params) );
 }
 
 

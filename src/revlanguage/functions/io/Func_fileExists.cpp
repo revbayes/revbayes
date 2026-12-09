@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -40,7 +41,7 @@ RevPtr<RevVariable> Func_fileExists::execute( void )
     size_t arg_index = 0;
     RevBayesCore::path fn   = valueForRevType<RlString>(args[arg_index++].getVariable());
     
-    return new RevVariable( new RlBoolean( RevBayesCore::exists(fn) ) );
+    return new RevVariable( std::make_unique<RlBoolean>(RevBayesCore::exists(fn)) );
 }
 
 

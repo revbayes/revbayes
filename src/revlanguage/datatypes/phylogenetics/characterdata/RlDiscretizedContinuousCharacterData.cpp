@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlDiscretizedContinuousCharacterData.h"
 
@@ -148,7 +149,7 @@ RevPtr<RevVariable> DiscretizedContinuousCharacterData::executeMethod(std::strin
 
         const RevBayesCore::AbstractDiscreteTaxonData& element = dag_node->getValue().getTaxonData(size_t(index.getValue()) - 1);
 
-        return new RevVariable( new AbstractDiscreteTaxonData( element.clone() ) );
+        return new RevVariable( std::make_unique<AbstractDiscreteTaxonData>(element.clone()) );
     }
     else if (name == "getDx")
     {
@@ -158,14 +159,14 @@ RevPtr<RevVariable> DiscretizedContinuousCharacterData::executeMethod(std::strin
         {
             // if the argument is null, return the whole vector
         	std::vector<double> dx = dag_node->getValue().getDeltaX();
-        	return new RevVariable( new ModelVector<RealPos>(dx) );
+        	return new RevVariable( std::make_unique<ModelVector<RealPos>>(dx) );
         }
         else
         {
     		// get the member with given index
             size_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
             double dx = dag_node->getValue().getDeltaXForCharacter(index);
-            return new RevVariable( new RealPos(dx) );
+            return new RevVariable( std::make_unique<RealPos>(dx) );
         }
 
     }
@@ -176,7 +177,7 @@ RevPtr<RevVariable> DiscretizedContinuousCharacterData::executeMethod(std::strin
 		// get the member with given index
         size_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         std::vector<double> pts = dag_node->getValue().getPointsForCharacter(index);
-        return new RevVariable( new ModelVector<Real>(pts) );
+        return new RevVariable( std::make_unique<ModelVector<Real>>(pts) );
     }
 
 

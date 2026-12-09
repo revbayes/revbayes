@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <vector>
@@ -52,9 +54,9 @@ RevPtr<RevVariable> Func_readPoMoCountFile::execute( void )
 
 	RevBayesCore::HomologousDiscreteCharacterData<RevBayesCore::PoMoState> *pomoAln = new RevBayesCore::HomologousDiscreteCharacterData<RevBayesCore::PoMoState>( *(pcfr->getMatrix() ) );
 
-	AbstractHomologousDiscreteCharacterData *rlPoMoAln = new AbstractHomologousDiscreteCharacterData( pomoAln );
+	auto rlPoMoAln = std::make_unique<AbstractHomologousDiscreteCharacterData>(pomoAln);
 
-	return new RevVariable( rlPoMoAln );
+	return new RevVariable( std::move(rlPoMoAln) );
 }
 
 

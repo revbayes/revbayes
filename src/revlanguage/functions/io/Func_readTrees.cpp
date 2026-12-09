@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -68,7 +70,7 @@ RevPtr<RevVariable> Func_readTrees::execute( void )
 
         if ( treetype == "clock" )
         {
-            ModelVector<TimeTree> *trees = new ModelVector<TimeTree>();
+            auto trees = std::make_unique<ModelVector<TimeTree>>();
             
             std::vector<RevBayesCore::Tree*>* tmp = reader.readTimeTrees( fn );
             for (std::vector<RevBayesCore::Tree*>::iterator t = tmp->begin(); t != tmp->end(); ++t)
@@ -77,11 +79,11 @@ RevPtr<RevVariable> Func_readTrees::execute( void )
             }
             delete tmp;
             
-            return new RevVariable( trees );
+            return new RevVariable( std::move(trees) );
         }
         else if ( treetype == "non-clock" )
         {
-            ModelVector<BranchLengthTree> *trees = new ModelVector<BranchLengthTree>();
+            auto trees = std::make_unique<ModelVector<BranchLengthTree>>();
             
             std::vector<RevBayesCore::Tree*>* tmp_trees = reader.readBranchLengthTrees( fn );
             // FIXME - this can be NULL for branch-length trees, but not for time trees!  Bad.
@@ -103,7 +105,7 @@ RevPtr<RevVariable> Func_readTrees::execute( void )
                 }
                 delete tmp_trees;
             }
-            return new RevVariable( trees );
+            return new RevVariable( std::move(trees) );
         }
         
     }
@@ -117,7 +119,7 @@ RevPtr<RevVariable> Func_readTrees::execute( void )
         
         if ( treetype == "clock" )
         {
-            ModelVector<TimeTree> *trees = new ModelVector<TimeTree>();
+            auto trees = std::make_unique<ModelVector<TimeTree>>();
             while (RevBayesCore::safeGetline(iss, aux))
             {
                 if (aux.length() == 0)
@@ -130,11 +132,11 @@ RevPtr<RevVariable> Func_readTrees::execute( void )
 
                 delete blTree;
             }
-            return new RevVariable( trees );
+            return new RevVariable( std::move(trees) );
         }
         else if ( treetype == "non-clock" )
         {
-            ModelVector<BranchLengthTree> *trees = new ModelVector<BranchLengthTree>();
+            auto trees = std::make_unique<ModelVector<BranchLengthTree>>();
             while (RevBayesCore::safeGetline(iss, aux))
             {
                 if (aux.length() == 0)
@@ -158,7 +160,7 @@ RevPtr<RevVariable> Func_readTrees::execute( void )
 
                 delete blTree;
             }
-            return new RevVariable( trees );
+            return new RevVariable( std::move(trees) );
         }
 
     }

@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -102,10 +104,10 @@ RevPtr<RevVariable> Func_readDiscreteCharacterData::execute( void )
     RevBayesCore::NclReader reader = RevBayesCore::NclReader();
     
     // the vector of matrices;
-    ModelVector<AbstractHomologousDiscreteCharacterData> *m = new ModelVector<AbstractHomologousDiscreteCharacterData>();
+    auto m = std::make_unique<ModelVector<AbstractHomologousDiscreteCharacterData>>();
     
     // the return value
-    RevObject* retVal = NULL;
+    std::unique_ptr<RevObject> retVal;
     
     // Set up a map with the file name to be read as the key and the file type as the value. Note that we may not
     // read all of the files in the string called "file_names" because some of them may not be in a format
@@ -292,7 +294,7 @@ RevPtr<RevVariable> Func_readDiscreteCharacterData::execute( void )
         }
 
         // set the return value
-        retVal = m;
+        retVal = std::move(m);
     }
     else
     {
@@ -303,12 +305,12 @@ RevPtr<RevVariable> Func_readDiscreteCharacterData::execute( void )
             // set the return value
             if ( return_as_vector == false )
             {
-                retVal = new AbstractHomologousDiscreteCharacterData( (*m)[0] );
-                delete m;
+                retVal = std::make_unique<AbstractHomologousDiscreteCharacterData>((*m)[0]);
+                m.reset();
             }
             else
             {
-                retVal = m;
+                retVal = std::move(m);
             }
         }
         else if (m->size() > 1)
@@ -318,7 +320,7 @@ RevPtr<RevVariable> Func_readDiscreteCharacterData::execute( void )
             RBOUT(o3.str());
             
             // set the return value
-            retVal = m;
+            retVal = std::move(m);
         }
         else
         {
@@ -339,7 +341,7 @@ RevPtr<RevVariable> Func_readDiscreteCharacterData::execute( void )
         }
     }
     
-    return new RevVariable( retVal );
+    return new RevVariable( std::move(retVal) );
 }
 
 

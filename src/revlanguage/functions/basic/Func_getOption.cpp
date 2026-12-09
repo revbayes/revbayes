@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <fstream>
 #include <vector>
@@ -47,7 +48,7 @@ RevPtr<RevVariable> Func_getOption::execute( void )
     RbSettings& s = RbSettings::userSettings();
     std::string value = s.getOption( key );
     
-    return RevPtr<RevVariable>( new RevVariable( new RlString( value ) ) );
+    return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlString>(value) ) );
 }
 
 

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <cmath>
@@ -133,19 +134,19 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Taxon::executeMethod(std::string c
         found = true;
         
         std::string n = this->dag_node->getValue().getName();
-        return RevPtr<RevVariable>( new RevVariable( new RlString( n ) ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlString>(n) ) );
     }
     else if (name == "getSpeciesName")
     {
         found = true;
         
         std::string n = this->dag_node->getValue().getSpeciesName();
-        return RevPtr<RevVariable>( new RevVariable( new RlString( n ) ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<RlString>(n) ) );
     }
     if (name == "hasAgeRange")
     {
         found = true;
-        return new RevVariable(new RlBoolean(dag_node->getValue().getAgeRange().has_value()));
+        return new RevVariable( std::make_unique<RlBoolean>(dag_node->getValue().getAgeRange().has_value()) );
     }
     if (name == "getAge" or name == "getMinAge" or name == "getMaxAge")
     {
@@ -157,7 +158,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Taxon::executeMethod(std::string c
 
         // Rev's getAge() remains an alias for the minimum of the age range.
         double a = name == "getMaxAge" ? interval->getMax() : interval->getMin();
-        return RevPtr<RevVariable>(new RevVariable(new RealPos(a)));
+        return RevPtr<RevVariable>(new RevVariable( std::make_unique<RealPos>(a) ));
     }
     if (name == "setMinAge")
     {

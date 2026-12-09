@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Func_readStochasticVariableTrace.h"
@@ -54,7 +56,7 @@ RevPtr<RevVariable> Func_readStochasticVariableTrace::execute( void )
     RevBayesCore::TraceReader reader;
     std::vector<RevBayesCore::ModelTrace> data = reader.readStochasticVariableTrace(fn, delimiter);
     
-    WorkspaceVector<ModelTrace> *rv = new WorkspaceVector<ModelTrace>();
+    auto rv = std::make_unique<WorkspaceVector<ModelTrace>>();
     for (std::vector<RevBayesCore::ModelTrace>::iterator it = data.begin(); it != data.end(); ++it)
     {
         int burnin = 0;
@@ -75,7 +77,7 @@ RevPtr<RevVariable> Func_readStochasticVariableTrace::execute( void )
     }
     
     // return the vector of traces
-    return new RevVariable( rv );
+    return new RevVariable( std::move(rv) );
 }
 
 

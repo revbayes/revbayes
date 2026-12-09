@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "RlTrace.h"
@@ -98,7 +100,7 @@ RevPtr<RevVariable> Trace::executeMethod(std::string const &name, const std::vec
 
         int n = (int)this->value->size(post);
 
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if ( name == "getBurnin" )
     {
@@ -106,7 +108,7 @@ RevPtr<RevVariable> Trace::executeMethod(std::string const &name, const std::vec
 
         int n = this->value->getBurnin();
 
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "summarize")
     {
@@ -152,13 +154,11 @@ RevPtr<RevVariable> Trace::executeMethod(std::string const &name, const std::vec
         }
         if ( positive == true )
         {
-            ModelVector<RealPos> *rl_vals = new ModelVector<RealPos>( vals );
-            return new RevVariable( rl_vals );
+            return new RevVariable( std::make_unique<ModelVector<RealPos>>(vals) );
         }
         else
         {
-            ModelVector<Real> *rl_vals = new ModelVector<Real>( vals );
-            return new RevVariable( rl_vals );
+            return new RevVariable( std::make_unique<ModelVector<Real>>(vals) );
         }
         
     }

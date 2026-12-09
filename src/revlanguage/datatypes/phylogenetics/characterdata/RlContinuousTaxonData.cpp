@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -74,8 +76,7 @@ RevPtr<RevLanguage::RevVariable> ContinuousTaxonData::executeMethod(std::string 
             throw RbException("Index out of bounds in []");
         }
         
-        RevObject* element = new Real( this->dag_node->getValue().getCharacter( size_t(index.getValue()) - 1) );
-        return new RevVariable( element );
+        return new RevVariable( std::make_unique<Real>(this->dag_node->getValue().getCharacter( size_t(index.getValue()) - 1)) );
             
     }
     

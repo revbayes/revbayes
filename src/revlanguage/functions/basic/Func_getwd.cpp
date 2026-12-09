@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <fstream>
 #include <vector>
 #include <filesystem>
@@ -44,9 +46,7 @@ RevPtr<RevVariable> Func_getwd::execute( void )
     RbSettings& s = RbSettings::userSettings();
     std::string wd = fs::current_path().make_preferred().string();
     
-    RlString* type = new RlString( wd, false );
-    
-    return new RevVariable( type );
+    return new RevVariable( std::make_unique<RlString>(wd, false) );
 }
 
 

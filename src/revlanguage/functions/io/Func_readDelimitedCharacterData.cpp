@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_readDelimitedCharacterData.h"
 
@@ -127,9 +129,9 @@ RevPtr<RevVariable> Func_readDelimitedCharacterData::execute()
         
         // put coreNaturalNumbers matrix into rev language level matrix
 //        HomologousDiscreteCharacterData<RevLanguage::NaturalNumbersState> *rlCoreStates = new HomologousDiscreteCharacterData<RevLanguage::NaturalNumbersState>( coreStates );
-        AbstractHomologousDiscreteCharacterData *rlCoreStates = new AbstractHomologousDiscreteCharacterData( coreStates );
+        auto rlCoreStates = std::make_unique<AbstractHomologousDiscreteCharacterData>(coreStates);
         
-        return new RevVariable( rlCoreStates );
+        return new RevVariable( std::move(rlCoreStates) );
         
     }
     else if (dt == "Bitset")
@@ -169,9 +171,9 @@ RevPtr<RevVariable> Func_readDelimitedCharacterData::execute()
         
         // put coreNaturalNumbers matrix into rev language level matrix
 //        HomologousDiscreteCharacterData<RevLanguage::NaturalNumbersState> *rlCoreStates = new HomologousDiscreteCharacterData<RevLanguage::NaturalNumbersState>( coreStates );
-        AbstractHomologousDiscreteCharacterData *rlCoreStates = new AbstractHomologousDiscreteCharacterData( coreStates );
+        auto rlCoreStates = std::make_unique<AbstractHomologousDiscreteCharacterData>(coreStates);
         
-        return new RevVariable( rlCoreStates );
+        return new RevVariable( std::move(rlCoreStates) );
         
     }
     else if (dt == "Standard")
@@ -208,9 +210,9 @@ RevPtr<RevVariable> Func_readDelimitedCharacterData::execute()
         
         // put coreNaturalNumbers matrix into rev language level matrix
 //        HomologousDiscreteCharacterData<RevLanguage::StandardState> *rlCoreStates = new HomologousDiscreteCharacterData<RevLanguage::StandardState>( coreStates );
-        AbstractHomologousDiscreteCharacterData *rlCoreStates = new AbstractHomologousDiscreteCharacterData( coreStates );
+        auto rlCoreStates = std::make_unique<AbstractHomologousDiscreteCharacterData>(coreStates);
         
-        return new RevVariable( rlCoreStates );
+        return new RevVariable( std::move(rlCoreStates) );
         
     }
     else if (dt == "Continuous")
@@ -246,9 +248,9 @@ RevPtr<RevVariable> Func_readDelimitedCharacterData::execute()
         }
 
         // put coreNaturalNumbers matrix into rev language level matrix
-        ContinuousCharacterData *rlCoreStates = new ContinuousCharacterData( coreStates );
+        auto rlCoreStates = std::make_unique<ContinuousCharacterData>(coreStates);
         
-        return new RevVariable( rlCoreStates );
+        return new RevVariable( std::move(rlCoreStates) );
         
     }
     else if (dt == "Taxa")
@@ -288,9 +290,9 @@ RevPtr<RevVariable> Func_readDelimitedCharacterData::execute()
 
         // put coreNaturalNumbers matrix into rev language level matrix
 //        HomologousDiscreteCharacterData<RevLanguage::StandardState> *rlCoreStates = new HomologousDiscreteCharacterData<RevLanguage::StandardState>( coreStates );
-        AbstractHomologousDiscreteCharacterData *rlCoreStates = new AbstractHomologousDiscreteCharacterData( coreStates );
+        auto rlCoreStates = std::make_unique<AbstractHomologousDiscreteCharacterData>(coreStates);
 
-        return new RevVariable( rlCoreStates );
+        return new RevVariable( std::move(rlCoreStates) );
 
     }
     else

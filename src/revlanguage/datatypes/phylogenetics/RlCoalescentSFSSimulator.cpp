@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "CoalescentSFSSimulator.h"
 
@@ -113,7 +114,7 @@ RevPtr<RevVariable> CoalescentSFSSimulator::executeMethod(std::string const &nam
 
         RevBayesCore::RbVector<std::int64_t>* m = value->simulateSFS(mu, sample_size, reps);
         
-        return new RevVariable( new ModelVector<Natural>( *m ) );
+        return new RevVariable( std::make_unique<ModelVector<Natural>>(*m) );
     }
     else if (name == "simulateCoalescent")
     {

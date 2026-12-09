@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration of TypedFunction, which is
@@ -89,7 +90,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> RevLanguage::TypedFunction<valueTy
     RevBayesCore::DeterministicNode<typename valueType::valueType>* rv;
     rv = new DeterministicNode<typename valueType::valueType>("", d, this->clone());
     
-    return new RevVariable( new valueType(rv) );
+    return new RevVariable( std::make_unique<valueType>(rv) );
 }
 
 

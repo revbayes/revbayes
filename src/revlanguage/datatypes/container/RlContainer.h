@@ -5,6 +5,7 @@
 #include "TypeSpec.h"
 
 #include <iostream>
+#include <memory>
 #include <vector>
 
 namespace RevLanguage {
@@ -33,7 +34,8 @@ namespace RevLanguage {
         
         // Container functions you have to override
         virtual void                                push_back(const RevObject &x) = 0;                                  //!< Append element to end
-        virtual RevObject*                          getElement(size_t idx) const = 0;                                   //!< Get element variable (vector of indices)
+        // Create an owned Rev wrapper for an element, using the element type's copying semantics.
+        virtual std::unique_ptr<RevObject>           copyElement(size_t idx) const = 0;
         virtual size_t                              size(void) const = 0;                                               //!< Get number of elements in container
         
         virtual bool                                allowsModificationToCompositeContainer(void) const { return true;}  //!< Does an object of this type allow transformation into a composite container?

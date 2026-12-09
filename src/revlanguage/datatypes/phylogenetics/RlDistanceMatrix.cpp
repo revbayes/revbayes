@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <vector>
@@ -164,13 +166,13 @@ RevPtr<RevVariable> DistanceMatrix::executeMethod(std::string const &name, const
     {
         found = true;
 
-        return new RevVariable(new MatrixReal((RevBayesCore::MatrixReal) (this->dag_node->getValue().getMatrix() ) ) ) ;
+        return new RevVariable( std::make_unique<MatrixReal>((RevBayesCore::MatrixReal) (this->dag_node->getValue().getMatrix() )) ) ;
     }
     else if (name == "symmetricMatrix")
     {
         found = true;
         //TODO: make sure the matrix really is symmetric
-        return new RevVariable(new MatrixRealSymmetric((RevBayesCore::MatrixReal) (this->dag_node->getValue().getMatrix() ) ) ) ;
+        return new RevVariable( std::make_unique<MatrixRealSymmetric>((RevBayesCore::MatrixReal) (this->dag_node->getValue().getMatrix() )) ) ;
 
     }
     else if (name == "names")
@@ -178,19 +180,19 @@ RevPtr<RevVariable> DistanceMatrix::executeMethod(std::string const &name, const
         found = true;
 		
         std::vector<RevBayesCore::Taxon> names = this->dag_node->getValue().getTaxa();
-        ModelVector<RlString> *n = new ModelVector<RlString>();
+        auto n = std::make_unique<ModelVector<RlString>>();
         for (size_t i = 0; i < names.size(); ++i)
         {
             n->push_back( names[i].getName() );
         }
-        return new RevVariable( n );
+        return new RevVariable( std::move(n) );
     }
 	else if ( name == "size" )
 	{
 		found = true;
 		
 		// return a new RevVariable with the size of this container
-		return RevPtr<RevVariable>( new RevVariable( new Natural( size() ), "" ) );
+		return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(size()) , "" ) );
 	}
 	else if ( name == "getElement" )
 	{
@@ -213,7 +215,7 @@ RevPtr<RevVariable> DistanceMatrix::executeMethod(std::string const &name, const
 
 			double element = this->dag_node->getValue().getElement(size_t(i.getValue()) - 1, size_t(j.getValue()) - 1);
 			
-			return new RevVariable( new Real( element ) );
+			return new RevVariable( std::make_unique<Real>(element) );
 
 		}
 

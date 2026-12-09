@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <iosfwd>
 
 #include "Func_mtRev.h"
@@ -38,9 +40,9 @@ RevPtr<RevVariable> Func_mtRev::execute()
     
     
     RevBayesCore::RateMatrix_MtRev24 *rmj = new RevBayesCore::RateMatrix_MtRev24();
-    RateMatrix* value = new RateMatrix( rmj );
+    auto value = std::make_unique<RateMatrix>(rmj);
     
-    return new RevVariable( value );
+    return new RevVariable( std::move(value) );
 }
 
 

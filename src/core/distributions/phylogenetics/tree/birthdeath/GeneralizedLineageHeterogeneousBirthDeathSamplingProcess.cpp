@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TimeInterval.h"
 #include "TypeUtilities.h"
 #include "DagNodeTypeUtilities.h"
@@ -2247,8 +2249,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> GeneralizedLineageHeterogeneousBir
     if (name == "getCharData")
     {
         found = true;
-        RevLanguage::AbstractHomologousDiscreteCharacterData *tip_states = new RevLanguage::AbstractHomologousDiscreteCharacterData( getCharacterData() );
-        return new RevLanguage::RevVariable( tip_states );
+        return new RevLanguage::RevVariable( std::make_unique<RevLanguage::AbstractHomologousDiscreteCharacterData>(getCharacterData()) );
     }
 
     if (name == "dumpModel")

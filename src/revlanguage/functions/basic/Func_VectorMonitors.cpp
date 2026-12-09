@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <iosfwd>
 
 #include "Func_VectorMonitors.h"
@@ -38,11 +40,7 @@ Func_VectorMonitors* Func_VectorMonitors::clone( void ) const
 /** Execute function: Construct an empty VectorMonitors. */
 RevPtr<RevVariable> Func_VectorMonitors::execute( void )
 {
-    
-    WorkspaceVector<Monitor> *vec = new WorkspaceVector<Monitor>;
-    RevVariable *var = new RevVariable(vec);
-    
-    return RevPtr<RevVariable>( var );
+    return new RevVariable( std::make_unique<WorkspaceVector<Monitor>>() );
 }
 
 

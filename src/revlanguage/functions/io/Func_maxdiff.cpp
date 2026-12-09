@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -44,7 +45,7 @@ RevPtr<RevVariable> Func_maxdiff::execute( void )
 
     RevBayesCore::TreeSummary summary( vec, tt.front().getValue().isClock() );
 
-    return new RevVariable( new Real( summary.maxdiff(true) ) );
+    return new RevVariable( std::make_unique<Real>(summary.maxdiff(true)) );
 }
 
 

@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -126,7 +127,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> TimeTree::executeMethod(std::strin
         found = true;
         
         std::vector<RevBayesCore::Taxon> t = this->dag_node->getValue().getFossilTaxa();
-        return new RevVariable( new ModelVector<Taxon>( t ) );
+        return new RevVariable( std::make_unique<ModelVector<Taxon>>(t) );
     }
     else if (name == "isRoot")
     {
@@ -135,7 +136,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> TimeTree::executeMethod(std::strin
         int index = (int)valueForRevType<Natural>(args[0].getVariable()) - 1;
         
         bool tf = this->dag_node->getValue().getNode((size_t)index).isRoot();
-        return new RevVariable( new RlBoolean( tf ) );
+        return new RevVariable( std::make_unique<RlBoolean>(tf) );
     }
     else if (name == "numSampledAncestors")
     {
@@ -148,7 +149,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> TimeTree::executeMethod(std::strin
             RevBayesCore::TopologyNode &node = this->dag_node->getValue().getNode(i);
             num += node.isSampledAncestorTip();
         }
-        return new RevVariable( new Natural( num ) );
+        return new RevVariable( std::make_unique<Natural>(num) );
     }
     else if (name == "setAge")
     {
@@ -177,7 +178,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> TimeTree::executeMethod(std::strin
         // now unroot the tree
         unrooted->unroot();
         
-        return new RevVariable( new BranchLengthTree( unrooted ) );
+        return new RevVariable( std::make_unique<BranchLengthTree>(unrooted) );
     }
     
     return Tree::executeMethod( name, args, found );

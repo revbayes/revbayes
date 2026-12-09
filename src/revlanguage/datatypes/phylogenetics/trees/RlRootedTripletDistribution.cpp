@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -177,28 +178,28 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> RootedTripletDistribution::execute
         found = true;
         
         size_t n = this->dag_node->getValue().getNumberOfTriplets();
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "nTrees")
     {
         found = true;
         
         size_t n = this->dag_node->getValue().getNumberOfTrees();
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "species")
     {
         found = true;
         
         const std::vector<std::string>& n = this->dag_node->getValue().getSpecies();
-        return new RevVariable( new ModelVector<RlString>( n ) );
+        return new RevVariable( std::make_unique<ModelVector<RlString>>(n) );
     }
     else if (name == "taxa")
     {
         found = true;
         
         const std::vector<RevBayesCore::Taxon>& n = this->dag_node->getValue().getTaxa();
-        return new RevVariable( new ModelVector<Taxon>( n ) );
+        return new RevVariable( std::make_unique<ModelVector<Taxon>>(n) );
     }
     else if (name == "setTaxa")
     {

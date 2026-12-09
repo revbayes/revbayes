@@ -1,3 +1,4 @@
+#include <memory>
 #include "RlRateGeneratorSequence.h"
 
 #include "MemberProcedure.h"
@@ -69,14 +70,14 @@ RevPtr<RevVariable> RateGeneratorSequence::executeMethod(std::string const &name
         found = true;
         
         int n = (int)this->dag_node->getValue().getNumberOfCharacters();
-        return new RevVariable( new Natural(n) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "nStates")
     {
         found = true;
         
         int n = (int)this->dag_node->getValue().getNumberOfStates();
-        return new RevVariable( new Natural(n) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
 
     return ModelObject<RevBayesCore::RateGeneratorSequence>::executeMethod( name, args, found );

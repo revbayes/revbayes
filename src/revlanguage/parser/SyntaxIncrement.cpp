@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <iostream>
 #include <set>
@@ -101,7 +102,7 @@ RevPtr<RevVariable> SyntaxIncrement::evaluateContent( const std::shared_ptr<Envi
     
     if ( postIncrement )
     {
-        retVar = new RevVariable( lhs_value.clone() );
+        retVar = new RevVariable( std::unique_ptr<RevObject>(lhs_value.clone()) );
     }
     
     // Increment the lhs value. This will not change the control variable status.
@@ -109,7 +110,7 @@ RevPtr<RevVariable> SyntaxIncrement::evaluateContent( const std::shared_ptr<Envi
     
     if ( !postIncrement )
     {
-        retVar = new RevVariable( lhs_value.clone() );
+        retVar = new RevVariable( std::unique_ptr<RevObject>(lhs_value.clone()) );
     }
         
     // No further assignment with this type of statement

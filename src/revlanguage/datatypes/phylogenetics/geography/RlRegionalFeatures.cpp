@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <vector>
@@ -110,12 +111,12 @@ RevPtr<RevVariable> RlRegionalFeatures::executeMethod(std::string const &name, c
         x.push_back( val["within"]["quantitative"] );
         x.push_back( val["between"]["categorical"] );
         x.push_back( val["between"]["quantitative"] );
-        return new RevVariable( new ModelVector<Natural>(x) );
+        return new RevVariable( std::make_unique<ModelVector<Natural>>(x) );
     }
     if (name == "numTimeslices") {
         found = true;
         int val = (int)this->dag_node->getValue().getNumTimeslices();
-        return new RevVariable( new Natural(val) );
+        return new RevVariable( std::make_unique<Natural>(val) );
     }
     if (name == "normalize") {
         found = true;
@@ -149,7 +150,7 @@ RevPtr<RevVariable> RlRegionalFeatures::executeMethod(std::string const &name, c
             ;
         }
         const std::vector<RevBayesCore::RegionalFeatureLayer>& y = this->dag_node->getValue().getLayers(relationship, type, time_index);
-        return new RevVariable( new ModelVector<RlRegionalFeatureLayer>( y ) );
+        return new RevVariable( std::make_unique<ModelVector<RlRegionalFeatureLayer>>(y) );
         
     }
     

@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TimeInterval.h"
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -155,8 +157,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
     {
         found = true;
         std::vector<double> edr = RevBayesCore::TreeUtilities::calculateEDR( dag_node->getValue() );
-        ModelVector<RealPos> *n = new ModelVector<RealPos>( edr );
-        return new RevVariable( n );
+        return new RevVariable( std::make_unique<ModelVector<RealPos>>(edr) );
     }
     else if (name == "dropTip")
     {
@@ -195,7 +196,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
         
         tmp.resetTaxonBitset( this->dag_node->getValue().getTaxonBitSetMap() );
         RevBayesCore::Clade c = this->dag_node->getValue().getMrca( tmp ).getClade();
-        return new RevVariable( new Clade( c ) );
+        return new RevVariable( std::make_unique<Clade>(c) );
     }
     else if ( name == "getDescendantTaxa" )
     {
@@ -203,22 +204,20 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         RevBayesCore::Tree &tree = dag_node->getValue();
         std::vector<RevBayesCore::Taxon> t = tree.getNode(index).getClade().getTaxa();
-        return new RevVariable( new ModelVector<Taxon>( t ) );
+        return new RevVariable( std::make_unique<ModelVector<Taxon>>(t) );
     }
     else if ( name == "getIndices" )
     {
         found = true;
         RevBayesCore::Tree &tree = dag_node->getValue();
         std::vector<std::int64_t> indices = tree.getNodeIndices();
-        ModelVector<Natural> *n = new ModelVector<Natural>( indices );
-        return new RevVariable( n );
+        return new RevVariable( std::make_unique<ModelVector<Natural>>(indices) );
     }
     else if ( name == "getInverseES" )
     {
         found = true;
         std::vector<double> es = RevBayesCore::TreeUtilities::getInverseES( dag_node->getValue() );
-        ModelVector<RealPos> *n = new ModelVector<RealPos>( es );
-        return new RevVariable( n );
+        return new RevVariable( std::make_unique<ModelVector<RealPos>>(es) );
     }
     else if (name == "getNodeIndex")
     {
@@ -228,7 +227,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
         
         tmp.resetTaxonBitset( this->dag_node->getValue().getTaxonBitSetMap() );
         
-        return new RevVariable( new Natural( this->dag_node->getValue().getMrca( tmp ).getIndex() + 1 ) );
+        return new RevVariable( std::make_unique<Natural>(this->dag_node->getValue().getMrca( tmp ).getIndex() + 1) );
     }
     else if ( name == "getPSSP" )
     {
@@ -237,22 +236,21 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
         size_t state_index = valueForRevType<Natural>(args[1].getVariable());
 
         std::vector<double> bl = RevBayesCore::TreeUtilities::getPSSP( dag_node->getValue(), c.getValue(), state_index );
-        ModelVector<RealPos> *n = new ModelVector<RealPos>( bl );
-        return new RevVariable( n );
+        return new RevVariable( std::make_unique<ModelVector<RealPos>>(bl) );
     }
     else if (name == "getRootIndex")
     {
         found = true;
         RevBayesCore::Tree &tree = dag_node->getValue();
         std::int64_t n = tree.getRoot().getIndex() + 1;
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if (name == "isBinary")
     {
         found = true;
 
         bool tf = this->dag_node->getValue().isBinary();
-        return new RevVariable( new RlBoolean( tf ) );
+        return new RevVariable( std::make_unique<RlBoolean>(tf) );
     }
     else if (name == "isInternal")
     {
@@ -261,21 +259,21 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
 
         bool tf = this->dag_node->getValue().getNode((size_t)index).isInternal();
-        return new RevVariable( new RlBoolean( tf ) );
+        return new RevVariable( std::make_unique<RlBoolean>(tf) );
     }
     else if (name == "isRooted")
     {
         found = true;
         
         bool tf = this->dag_node->getValue().isRooted();
-        return new RevVariable( new RlBoolean( tf ) );
+        return new RevVariable( std::make_unique<RlBoolean>(tf) );
     }
     else if (name == "names" || name == "taxa")
     {
         found = true;
 
         std::vector<RevBayesCore::Taxon> t = this->dag_node->getValue().getTaxa();
-        return new RevVariable( new ModelVector<Taxon>( t ) );
+        return new RevVariable( std::make_unique<ModelVector<Taxon>>(t) );
     }
     else if (name == "nodeName")
     {
@@ -283,7 +281,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
 
         std::int64_t index = valueForRevType<Natural>(args[0].getVariable()) - 1;
         const std::string& n = this->dag_node->getValue().getNode((size_t)index).getName();
-        return new RevVariable( new RlString( n ) );
+        return new RevVariable( std::make_unique<RlString>(n) );
     }
     else if (name == "offset")
     {
@@ -427,7 +425,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> Tree::executeMethod(std::string co
             tip_name = valueForRevType<Taxon>(args[0].getVariable()).getSpeciesName();
         }
         std::int64_t index = this->dag_node->getValue().getTipNodeWithName( tip_name ).getIndex() + 1;
-        return new RevVariable( new Natural( index ) );
+        return new RevVariable( std::make_unique<Natural>(index) );
     }
 
     return ModelObject<RevBayesCore::Tree>::executeMethod( name, args, found );

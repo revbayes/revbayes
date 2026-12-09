@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_readDelimitedDataFile.h"
 
@@ -201,7 +202,7 @@ RevPtr<RevVariable> Func_readDelimitedDataFile::execute( void )
                 }
             }
 
-            return new RevVariable( new MatrixRealPos(m) );
+            return new RevVariable( std::make_unique<MatrixRealPos>(m) );
         }
         else if (matrix_type == REAL)
         {
@@ -227,7 +228,7 @@ RevPtr<RevVariable> Func_readDelimitedDataFile::execute( void )
 
             }
 
-            return new RevVariable( new MatrixReal(m) );
+            return new RevVariable( std::make_unique<MatrixReal>(m) );
         }
         else if (matrix_type == NATURAL)
         {
@@ -241,7 +242,7 @@ RevPtr<RevVariable> Func_readDelimitedDataFile::execute( void )
                 }
                 m.push_back(r);
             }
-            return new RevVariable( new ModelVector<ModelVector<Natural> >(m) );
+            return new RevVariable( std::make_unique<ModelVector<ModelVector<Natural> >>(m) );
         }
         else if (matrix_type == INTEGER)
         {
@@ -255,7 +256,7 @@ RevPtr<RevVariable> Func_readDelimitedDataFile::execute( void )
                 }
                 m.push_back(r);
             }
-            return new RevVariable( new ModelVector<ModelVector<Integer> >(m) );
+            return new RevVariable( std::make_unique<ModelVector<ModelVector<Integer> >>(m) );
         }
         else if (matrix_type == STRING)
         {
@@ -269,11 +270,11 @@ RevPtr<RevVariable> Func_readDelimitedDataFile::execute( void )
                 }
                 m.push_back(r);
             }
-            return new RevVariable( new ModelVector<ModelVector<RlString> >(m) );
+            return new RevVariable( std::make_unique<ModelVector<ModelVector<RlString> >>(m) );
         }
     }
 
-    return new RevVariable( new WorkspaceVector<WorkspaceVector<AbstractModelObject> >(matrix) );
+    return new RevVariable( std::make_unique<WorkspaceVector<WorkspaceVector<AbstractModelObject> >>(matrix) );
 }
 
 
