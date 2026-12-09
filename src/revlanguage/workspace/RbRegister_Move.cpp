@@ -23,6 +23,8 @@
  * to add your objects in the code.
  */
 
+#include <memory>
+
 #include <sstream>
 #include <vector>
 #include <cstdio>
@@ -371,9 +373,15 @@ void RevLanguage::Workspace::initializeMoveGlobalWorkspace(void)
         addType( new Move_HomeologPhase() );
 
         /* Moves on mixtures (in folder "datatypes/inference/moves/mixture") */
-        addType( new Move_DPPTableValueUpdate<Real>(    new RevBayesCore::SlideProposal( NULL, 1.0 ) ) );        // mvDPPValueSliding
-        addType( new Move_DPPTableValueUpdate<RealPos>( new RevBayesCore::ScaleProposal( NULL, 1.0 ) ) );        // mvDPPValueScaling
-        addType( new Move_DPPTableValueUpdate<Simplex>( new RevBayesCore::BetaSimplexProposal( NULL, 10.0 ) ) ); // mvDPPValueBetaSimplex
+        // mvDPPValueSliding
+        addType( new Move_DPPTableValueUpdate<Real>(
+            std::make_shared<RevBayesCore::SlideProposal>( nullptr, 1.0 ) ) );
+        // mvDPPValueScaling
+        addType( new Move_DPPTableValueUpdate<RealPos>(
+            std::make_shared<RevBayesCore::ScaleProposal>( nullptr, 1.0 ) ) );
+        // mvDPPValueBetaSimplex
+        addType( new Move_DPPTableValueUpdate<Simplex>(
+            std::make_shared<RevBayesCore::BetaSimplexProposal>( nullptr, 10.0 ) ) );
 
 //        addType("mvDPPScaleCatVals",                new Move_DPPScaleCatValsMove() );
 //        addType("mvDPPScaleCatAllocateAux",         new Move_DPPScaleCatAllocateAux() );
