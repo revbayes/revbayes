@@ -847,11 +847,12 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::setValue(Tree *v,
     // swap the listener
     value->getTreeChangeEventHandler().removeListener( this );
 
-    // set the tree
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
-
-    // clear memory
-//    delete v; // MRM 1/31/2024: why are we deleting this? we should never be responsible for deleting a pointer from outside
+    // Checkpoint restore writes into the installed tree and then calls setValue() on that same pointer.
+    // setTree() deletes its root before cloning v, so it cannot copy the tree onto itself.
+    if ( v != value.get() )
+    {
+        cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
+    }
 
     // set the taxon data
     for(size_t i = 0; i < num_taxa; ++i)

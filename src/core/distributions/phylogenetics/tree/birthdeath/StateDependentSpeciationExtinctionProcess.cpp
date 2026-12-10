@@ -2090,14 +2090,19 @@ void StateDependentSpeciationExtinctionProcess::setValue(Tree *v, bool f )
 
     value->getTreeChangeEventHandler().removeListener( this );
 
-    // delegate to super class
-    //    TypedDistribution<Tree>::setValue(v, f);
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
+    // Checkpoint restore writes into the installed tree and then calls setValue() on that same pointer.
+    // setTree() deletes its root before cloning v, and the following delete would free the installed tree.
+    if ( v != value.get() )
+    {
+        cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
+    }
 
     resizeVectors(v->getNumberOfNodes());
-    
-    // clear memory
-    delete v;
+
+    if ( v != value.get() )
+    {
+        delete v;
+    }
     
     value->getTreeChangeEventHandler().addListener( this );
     
