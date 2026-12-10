@@ -38,6 +38,7 @@ namespace RevBayesCore {
         double                                                  computeLnProbability(void) override;
         void                                                    executeMethod(const std::string &n, const std::vector<const DagNode*> &args, Simplex &rv) const override; //!< Map the member methods to internal function calls
         void                                                    redrawValue(void) override;
+        void                                                    redrawValue(SimulationCondition c) override;
         //        void                                                    setValue(RbAnalytical<mixtureType> *v, bool f=false);
         
         // special handling of state changes
@@ -271,6 +272,36 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::redrawValue( void
     }
     else
 	(*this->value) = selected_base_dist->getValue();
+}
+
+
+template <class mixtureType>
+void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::redrawValue( SimulationCondition c )
+{
+
+    const Simplex &probs = probabilities->getValue();
+
+    RandomNumberGenerator *rng = GLOBAL_RNG;
+    double u = rng->uniform01();
+    size_t index = 0;
+    while ( u > probs[index] )
+    {
+        u -= probs[index];
+        ++index;
+    }
+
+    TypedDistribution<mixtureType> *selected_base_dist = base_distributions[index];
+    selected_base_dist->redrawValue( c );
+
+    if constexpr (std::is_base_of_v<Cloneable, mixtureType>)
+    {
+	    delete this->value;
+	    this->value = selected_base_dist->getValue().clone();
+    }
+    else
+    {
+	    (*this->value) = selected_base_dist->getValue();
+    }
 }
 
 
