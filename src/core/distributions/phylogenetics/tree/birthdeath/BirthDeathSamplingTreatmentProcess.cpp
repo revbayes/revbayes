@@ -178,8 +178,6 @@ BirthDeathSamplingTreatmentProcess::BirthDeathSamplingTreatmentProcess(const Typ
     prepareTimeline();
     prepareProbComputation();
     
-    delete value;
-
     if ( starting_tree == NULL )
     {
         RbVector<Clade> constr;

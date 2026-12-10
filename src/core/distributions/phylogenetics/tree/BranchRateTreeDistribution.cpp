@@ -454,8 +454,6 @@ void BranchRateTreeDistribution::setValue(RevBayesCore::Tree *v, bool force)
 
 void BranchRateTreeDistribution::simulateTree( void )
 {
-    delete value;
-
     // make our own copy of this time tree
     // our strategy is to loop through all nodes of the time tree, update
     // the branch times with new branch lengths, and then finally unroot

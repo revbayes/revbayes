@@ -118,8 +118,6 @@ sample_block_size( num_samples )
         }
     }
     
-    delete this->value;
-    
     RbVector<valueType>* new_value = simulate();
     this->setValue( new_value );
     
@@ -384,7 +382,6 @@ template <class valueType>
 void RevBayesCore::WeightedSampleDistribution<valueType>::redrawValue( void )
 {
     
-    delete this->value;
     RbVector<valueType> *new_value = simulate();
     this->setValue( new_value );
 }

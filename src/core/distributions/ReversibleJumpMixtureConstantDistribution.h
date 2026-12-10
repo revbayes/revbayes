@@ -293,8 +293,6 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::redra
 template <class mixtureType>
 void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::redrawValueByIndex( int i )
 {
-    delete this->value;
-    
     if (i == 0)
     {
         index = 0;
@@ -385,8 +383,6 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::swapP
 template <class mixtureType>
 void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::setValue(mixtureType *v, bool force)
 {
-    
-    if(v != this->value) delete this->value;
     
     if ( force == false )
     {
