@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "HomologousDiscreteCharacterData.h"
 #include "ArgumentRule.h"
@@ -50,19 +52,19 @@ RevPtr<RevVariable> Func_readVCF::execute( void )
 
     RevBayesCore::VCFReader vcf_reader = RevBayesCore::VCFReader( fn.getValue() );
     
-    AbstractHomologousDiscreteCharacterData *rl_aln = NULL;
+    std::unique_ptr<AbstractHomologousDiscreteCharacterData> rl_aln;
     
     if ( type == "DNA" )
     {
         RevBayesCore::HomologousDiscreteCharacterData<RevBayesCore::DnaState> *aln = vcf_reader.readDNAMatrix();
-        rl_aln = new AbstractHomologousDiscreteCharacterData( aln );
+        rl_aln = std::make_unique<AbstractHomologousDiscreteCharacterData>(aln);
     }
     else if ( type == "binary")
     {
         RevBayesCore::HomologousDiscreteCharacterData<RevBayesCore::StandardState> *aln = vcf_reader.readBinaryMatrix();
-        rl_aln = new AbstractHomologousDiscreteCharacterData( aln );
+        rl_aln = std::make_unique<AbstractHomologousDiscreteCharacterData>(aln);
     }
-    return new RevVariable( rl_aln );
+    return new RevVariable( std::move(rl_aln) );
 }
 
 

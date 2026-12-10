@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <string>
@@ -44,7 +45,7 @@ RevPtr<RevVariable> Proc_StringToInt::execute( void )
     
     int int_val = StringUtilities::asIntegerNumber( string_val );
     
-    return new RevVariable( new Integer( int_val ) );
+    return new RevVariable( std::make_unique<Integer>(int_val) );
 }
 
 

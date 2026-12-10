@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 /**
  * @file
  * This file contains the implementation of Func_range, which is
@@ -78,7 +80,7 @@ RevPtr<RevVariable> Func_range::execute( void )
     if ( f >= 0 && l >= 0 )
     {
 
-        ModelVector<Natural> *range = new ModelVector<Natural>( RevBayesCore::RbVector<std::int64_t>() );
+        auto range = std::make_unique<ModelVector<Natural>>(RevBayesCore::RbVector<std::int64_t>());
         if (f < l)
         {
             for ( std::int64_t i = f; i <= l; i++ )
@@ -94,13 +96,13 @@ RevPtr<RevVariable> Func_range::execute( void )
             }
         }
         
-        return new RevVariable( range );
+        return new RevVariable( std::move(range) );
 
     }
     else
     {
 
-        ModelVector<Integer> *range = new ModelVector<Integer>( RevBayesCore::RbVector<std::int64_t>() );
+        auto range = std::make_unique<ModelVector<Integer>>(RevBayesCore::RbVector<std::int64_t>());
         if (f < l)
         {
             for ( std::int64_t i = f; i <= l; i++ )
@@ -116,7 +118,7 @@ RevPtr<RevVariable> Func_range::execute( void )
             }
         }
     
-        return new RevVariable( range );
+        return new RevVariable( std::move(range) );
         
     }
     

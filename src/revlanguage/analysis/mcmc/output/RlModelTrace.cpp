@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "RlModelTrace.h"
@@ -81,7 +82,7 @@ RevPtr<RevVariable> ModelTrace::executeMethod(std::string const &name, const std
 
         int n = (int)this->value->size(post);
 
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     else if ( name == "getBurnin" )
     {
@@ -89,7 +90,7 @@ RevPtr<RevVariable> ModelTrace::executeMethod(std::string const &name, const std
 
         int n = this->value->getBurnin();
 
-        return new RevVariable( new Natural( n ) );
+        return new RevVariable( std::make_unique<Natural>(n) );
     }
     
     return RevObject::executeMethod( name, args, found );

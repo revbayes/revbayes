@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <sstream>
 #include <string>
 
@@ -59,13 +61,13 @@ void SyntaxConstantAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVariab
     
     // TODO: This needs to be cleaned up because it is not used properly anymore! (Sebastian)
     // Perform type conversion if needed, otherwise just clone the value object
-    RevObject* new_value;
+    std::unique_ptr<RevObject> new_value;
     if ( value.getTypeSpec().isDerivedOf( lhs->getRequiredTypeSpec() ) == false )
     {
         // We are not of a derived type (or the same type) so we need to cast
         if (value.isConvertibleTo( lhs->getRequiredTypeSpec(), true ) )
         {
-            new_value = value.convertTo( lhs->getRequiredTypeSpec() );
+            new_value.reset(value.convertTo( lhs->getRequiredTypeSpec() ));
         }
         else
         {
@@ -77,12 +79,12 @@ void SyntaxConstantAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVariab
     }
     else
     {
-        new_value = value.clone();
+        new_value.reset(value.clone());
         new_value->makeConstantValue();  // We cannot trust evaluateContent to return a constant variable
     }
     
     // Fill the slot with newValue
-    lhs->replaceRevObject( new_value );
+    lhs->replaceRevObject( std::move(new_value) );
         
 }
 

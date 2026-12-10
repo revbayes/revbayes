@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <vector>
@@ -54,14 +56,14 @@ RevPtr<RevVariable> Func_readBranchLengthTrees::execute( void )
     // get the global instance of the NCL reader and clear warnings from its warnings buffer
     RevBayesCore::NclReader reader = RevBayesCore::NclReader();
     
-    ModelVector<BranchLengthTree> *trees = new ModelVector<BranchLengthTree>();
+    auto trees = std::make_unique<ModelVector<BranchLengthTree>>();
     std::vector<RevBayesCore::Tree*> tmp = *(reader.readBranchLengthTrees( fn.getValue() ));
     for (std::vector<RevBayesCore::Tree*>::iterator t = tmp.begin(); t != tmp.end(); ++t)
     {
         trees->push_back( BranchLengthTree(*t) );
     }
     
-    return new RevVariable( trees );
+    return new RevVariable( std::move(trees) );
 }
 
 

@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <sstream> // IWYU pragma: keep
 
 #include "RbException.h"
@@ -49,13 +51,13 @@ void SyntaxWorkspaceVariableAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<
     
     // TODO: This needs to be cleaned up because it is not used properly anymore! (Sebastian)
     // Perform type conversion if needed, otherwise just clone the value object
-    RevObject* newValue;
+    std::unique_ptr<RevObject> newValue;
     if ( !value.getTypeSpec().isDerivedOf( lhs->getRequiredTypeSpec() ) )
     {
         // We are not of a derived type (or the same type) so we need to cast
         if (value.isConvertibleTo( lhs->getRequiredTypeSpec(), true ) )
         {
-            newValue = value.convertTo( lhs->getRequiredTypeSpec() );
+            newValue.reset(value.convertTo( lhs->getRequiredTypeSpec() ));
         }
         else
         {
@@ -67,14 +69,14 @@ void SyntaxWorkspaceVariableAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<
     }
     else
     {
-        newValue = value.clone();
+        newValue.reset(value.clone());
         newValue->makeConstantValue();  // We cannot trust evaluateContent to return a constant variable
     }
     
     // Fill the slot with newValue. The variable itself will be
     // passed on as the semantic value of the statement and can
     // be used in further assignments.
-    lhs->replaceRevObject( newValue );
+    lhs->replaceRevObject( std::move(newValue) );
     lhs->setWorkspaceVariableState( true );
     
 }

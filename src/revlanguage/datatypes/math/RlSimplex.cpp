@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlSimplex.h"
 
@@ -183,7 +184,7 @@ RevPtr<RevVariable> Simplex::executeMethod( std::string const &name, const std::
         found = true;
         
         // return a new RevVariable with the size of this container
-        return RevPtr<RevVariable>( new RevVariable( new Natural( size() ), "" ) );
+        return RevPtr<RevVariable>( new RevVariable( std::make_unique<Natural>(size()) , "" ) );
     }
     
     return ModelObject<RevBayesCore::Simplex>::executeMethod( name, args, found );
@@ -268,9 +269,9 @@ const TypeSpec& Simplex::getTypeSpec(void) const
 }
 
 
-Probability* Simplex::getElement(size_t idx) const
+std::unique_ptr<RevObject> Simplex::copyElement(size_t idx) const
 {
-    return new Probability( this->getValue()[ idx ] );
+    return std::make_unique<Probability>( this->getValue()[ idx ] );
 }
 
 

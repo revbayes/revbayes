@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -122,34 +124,34 @@ RevPtr<RevVariable> MatrixBoolean::executeMethod(std::string const &name, const 
         size_t i = valueForRevType<Natural>(args[0].getVariable()) - 1;
         
         RevBayesCore::RbVector<RevBayesCore::Boolean> m = this->dag_node->getValue().getColumn( i );
-        ModelVector< RlBoolean > *bl_vect = new ModelVector< RlBoolean >;
+        auto bl_vect = std::make_unique<ModelVector< RlBoolean >>();
         for(size_t j = 0; j < m.size(); ++j)
         {
             bl_vect->push_back( RlBoolean(m[j]) );
         }
         
-        return new RevVariable( bl_vect );
+        return new RevVariable( std::move(bl_vect) );
     }
     else if (name == "ncolumns")
     {
         found = true;
         
         size_t s = this->dag_node->getValue().getNumberOfColumns();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "nrows")
     {
         found = true;
         
         size_t s = this->dag_node->getValue().getNumberOfRows();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     else if (name == "size")
     {
         found = true;
         
         size_t s = this->dag_node->getValue().size();
-        return new RevVariable( new Natural( s ) );
+        return new RevVariable( std::make_unique<Natural>(s) );
     }
     
     return ModelObject<RevBayesCore::MatrixBoolean>::executeMethod( name, args, found );

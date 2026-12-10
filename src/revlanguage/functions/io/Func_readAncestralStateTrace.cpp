@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 /**
  * @file
  * This file contains the implementation of Func_readAncestralStateTrace.
@@ -81,10 +83,8 @@ RevPtr<RevVariable> Func_readAncestralStateTrace::execute( void ) {
 			traceVector.push_back( AncestralStateTrace( ancestral_states[i] ) );			
 		}
 		
-		WorkspaceVector<AncestralStateTrace> *theVector = new WorkspaceVector<AncestralStateTrace>( traceVector );
-		
 		// return a vector of traces, 1 trace for each node
-		return new RevVariable( theVector );
+		return new RevVariable( std::make_unique<WorkspaceVector<AncestralStateTrace>>(traceVector) );
 	}
 }
 

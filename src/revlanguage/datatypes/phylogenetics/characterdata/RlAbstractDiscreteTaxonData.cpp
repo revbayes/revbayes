@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlAbstractDiscreteTaxonData.h"
 
@@ -100,8 +102,7 @@ RevPtr<RevVariable> AbstractDiscreteTaxonData::executeMethod(std::string const &
             throw RbException("Index out of bounds in []");
         }
         
-        RevObject* element = new DiscreteCharacterState( this->dag_node->getValue().getCharacter( size_t(index.getValue()) - 1) );
-        return new RevVariable( element );
+        return new RevVariable( std::make_unique<DiscreteCharacterState>(this->dag_node->getValue().getCharacter( size_t(index.getValue()) - 1)) );
     }
     else if ( name == "nchar")
     {
@@ -110,8 +111,7 @@ RevPtr<RevVariable> AbstractDiscreteTaxonData::executeMethod(std::string const &
         // get the member with give index
         size_t n_char = this->dag_node->getValue().getNumberOfCharacters();
             
-        Natural* element = new Natural( n_char );
-        return new RevVariable( element );
+        return new RevVariable( std::make_unique<Natural>(n_char) );
     }
     
     return ModelObject<RevBayesCore::AbstractDiscreteTaxonData >::executeMethod( name, args, found );

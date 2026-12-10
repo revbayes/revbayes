@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include <iostream>
 #include <list>
@@ -134,9 +136,9 @@ RevPtr<RevVariable> SyntaxVariableDecl::evaluateContent( const std::shared_ptr<E
     }
     
     // We ask the user workspace for the new objects
-    RevObject* newObject;
+    std::unique_ptr<RevObject> newObject;
     if ( lengths.size() == 0 )
-        newObject = Workspace::userWorkspace().makeNewDefaultObject( elementTypeName );
+        newObject.reset(Workspace::userWorkspace().makeNewDefaultObject( elementTypeName ));
     else
     {
         throw RbException("This needs replacements!!!");
@@ -145,7 +147,7 @@ RevPtr<RevVariable> SyntaxVariableDecl::evaluateContent( const std::shared_ptr<E
     }
 
     // Add the new RevVariable
-    env->addVariable( variableName, new RevVariable( newObject ) );
+    env->addVariable( variableName, new RevVariable( std::move(newObject) ) );
     
     return NULL;
 }

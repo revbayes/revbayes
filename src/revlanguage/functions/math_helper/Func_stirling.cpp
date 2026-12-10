@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_stirling.h"
 
@@ -47,24 +49,20 @@ RevPtr<RevVariable> Func_stirling::execute()
 	if (kind == "lnFirst")
     {
 		double sN = RevBayesCore::RbMath::lnStirlingFirst(n, k);
-		Real* value = new Real( sN );
-		return new RevVariable( value );
+		return new RevVariable( std::make_unique<Real>(sN) );
 	}
 	else if (kind == "first")
     {
 		std::uint64_t sN = RevBayesCore::RbMath::stirlingFirst(n, k);
-		Natural* value = new Natural( sN );
-		return new RevVariable( value );
+		return new RevVariable( std::make_unique<Natural>(sN) );
 	}
 	else if (kind == "second")
     {
 		int sN = RevBayesCore::RbMath::stirlingSecond(n, k);
-		Integer* value = new Integer( sN );
-		return new RevVariable( value );
+		return new RevVariable( std::make_unique<Integer>(sN) );
 	}
 	
-	RlString* nv = new RlString("Incorrect arguments provided.");
-	return new RevVariable( nv );
+	return new RevVariable( std::make_unique<RlString>("Incorrect arguments provided.") );
 }
 
 

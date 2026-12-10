@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "RlSteppingStoneSampler.h"
 
@@ -82,7 +83,7 @@ RevPtr<RevVariable> SteppingStoneSampler::executeMethod(std::string const &name,
         
         double ml = value->marginalLikelihood();
         
-        return new RevVariable( new Real( ml ) );
+        return new RevVariable( std::make_unique<Real>(ml) );
     }
     else if (name == "stdError")
     {
@@ -104,7 +105,7 @@ RevPtr<RevVariable> SteppingStoneSampler::executeMethod(std::string const &name,
             se = value->standardError();
         }
         
-        return new RevVariable( new RealPos( se ) );
+        return new RevVariable( std::make_unique<RealPos>(se) );
     }
     
     return RevObject::executeMethod( name, args, found );

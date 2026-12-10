@@ -7,8 +7,10 @@
 #include "SimpleProposal.h"
 #include "TypedDagNode.h"
 
+#include <memory>
 #include <ostream>
 #include <string>
+#include <utility>
 
 namespace RevLanguage {
     
@@ -26,7 +28,7 @@ namespace RevLanguage {
         
     public:
         
-        Move_DPPTableValueUpdate(RevBayesCore::SimpleProposal<typename valType::valueType>* tmp);                                                                                                         //!< Default constructor
+        Move_DPPTableValueUpdate(std::shared_ptr<const RevBayesCore::SimpleProposal<typename valType::valueType>> tmp);
         
         // Basic utility functions
         virtual Move_DPPTableValueUpdate*           clone(void) const;                                                                              //!< Clone the object
@@ -43,7 +45,8 @@ namespace RevLanguage {
         void                                        setConstParameter(const std::string& name, const RevPtr<const RevVariable> &var);               //!< Set member variable
         
         RevPtr<const RevVariable>                   x;                                                                                              //!< The variable holding the real valued vector.
-        RevBayesCore::SimpleProposal<typename valType::valueType>*  template_proposal;
+        // Wrapper copies share this read-only prototype; each working move clones its own proposal.
+        std::shared_ptr<const RevBayesCore::SimpleProposal<typename valType::valueType>> template_proposal;
     };
     
 }
@@ -65,8 +68,9 @@ namespace RevLanguage {
 using namespace RevLanguage;
 
 template <class valType>
-Move_DPPTableValueUpdate<valType>::Move_DPPTableValueUpdate( RevBayesCore::SimpleProposal<typename valType::valueType>* tmp) : Move(),
-    template_proposal( tmp )
+Move_DPPTableValueUpdate<valType>::Move_DPPTableValueUpdate(
+    std::shared_ptr<const RevBayesCore::SimpleProposal<typename valType::valueType>> tmp) : Move(),
+    template_proposal( std::move(tmp) )
 {
     
 }
@@ -89,17 +93,17 @@ Move_DPPTableValueUpdate<valType>* Move_DPPTableValueUpdate<valType>::clone(void
 template <class valType>
 void Move_DPPTableValueUpdate<valType>::constructInternalObject( void )
 {
-    // we free the memory first
-    delete value;
-    
-    // now allocate a new vector-scale move
+    // Construct the replacement before deleting the old move, in case construction throws.
     double w = valueForRevType<RealPos>(weight);
     RevBayesCore::TypedDagNode< RevBayesCore::RbVector<typename valType::valueType> >* tmp = dagNodeForRevType<ModelVector<valType>>(x);
     RevBayesCore::StochasticNode< RevBayesCore::RbVector<typename valType::valueType> > *sn = cast_to_derived<RevBayesCore::StochasticNode< RevBayesCore::RbVector<typename valType::valueType> > *>( tmp );
     
-    RevBayesCore::SimpleProposal<typename valType::valueType> *p = template_proposal->clone();
-    
-    value = new RevBayesCore::DPPTableValueUpdate<typename valType::valueType>(sn, p, w);
+    std::unique_ptr<RevBayesCore::SimpleProposal<typename valType::valueType>> p(template_proposal->clone());
+    auto replacement = std::make_unique<RevBayesCore::DPPTableValueUpdate<typename valType::valueType>>(
+        sn, std::move(p), w);
+
+    delete value;
+    value = replacement.release();
 }
 
 

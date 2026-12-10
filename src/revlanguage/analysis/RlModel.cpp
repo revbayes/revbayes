@@ -1,3 +1,4 @@
+#include <memory>
 
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -173,7 +174,7 @@ RevPtr<RevVariable> Model::executeMethod(std::string const &name, const std::vec
             throw RbException() << "Node '" << nodeName << "' is not in the model.";
         }
 
-        return new RevVariable( new Real( modelNode->getLnProbability() ) );
+        return new RevVariable( std::make_unique<Real>( modelNode->getLnProbability() ) );
     }
     
     return RevObject::executeMethod( name, args, found );

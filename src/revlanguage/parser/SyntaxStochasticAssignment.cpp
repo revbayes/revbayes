@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RbException.h"
 #include "RlDistribution.h"
 #include "SyntaxStochasticAssignment.h"
@@ -48,10 +50,10 @@ void SyntaxStochasticAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVari
     const Distribution &dist = dynamic_cast<const Distribution &>( exprValue );
         
     // Create new stochastic variable
-    RevObject* rv = dist.createRandomVariable();
+    std::unique_ptr<RevObject> rv(dist.createRandomVariable());
     
     // Fill the slot with the new stochastic variable
-    lhs->replaceRevObject( rv );
+    lhs->replaceRevObject( std::move(rv) );
     
     // make sure all the implicitly created variables got a correct name
     RevBayesCore::DagNode* the_node = lhs->getRevObject().getDagNode();

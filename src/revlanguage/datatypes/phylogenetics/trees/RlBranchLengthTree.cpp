@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <sstream>
 #include <string>
@@ -79,7 +80,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> BranchLengthTree::executeMethod(st
         RevBayesCore::Tree *tree = dag_node->getValue().clone();
         RevBayesCore::TreeUtilities::makeUltrametric(*tree);
         
-        return new RevVariable( new TimeTree( tree ) );
+        return new RevVariable( std::make_unique<TimeTree>(tree) );
     }
     else if (name == "unroot")
     {

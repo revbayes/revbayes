@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_readMatrix.h"
 
@@ -43,9 +45,7 @@ RevPtr<RevVariable> Func_readMatrix::execute( void )
 
     RevBayesCore::MatrixReader* mr = new RevBayesCore::MatrixReader( fn.getValue(), del );
     RevBayesCore::MatrixReal    m  = mr->getMatrix();
-    MatrixReal*                 rm = new MatrixReal( m );
-
-    return new RevVariable( rm );
+    return new RevVariable( std::make_unique<MatrixReal>(m) );
     
 }
 

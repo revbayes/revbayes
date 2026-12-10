@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "Environment.h"
 
@@ -143,7 +144,7 @@ bool Environment::addFunction( Function* func )
 void Environment::addNullVariable( const std::string& name )
 {
     // Create a new RevVariable object
-    RevPtr<RevVariable> var = RevPtr<RevVariable>( new RevVariable( NULL ) );
+    RevPtr<RevVariable> var = RevPtr<RevVariable>( new RevVariable( std::unique_ptr<RevObject>{} ) );
     
     // Add the variable to the table
     addVariable( name, var );
@@ -205,7 +206,7 @@ void Environment::addVariable( const std::string& name, const RevPtr<RevVariable
 void Environment::addVariable(const std::string& name, RevObject* obj)
 {
     // Create a new RevVariable object
-    RevPtr<RevVariable> var = new RevVariable( obj ) ;
+    RevPtr<RevVariable> var = new RevVariable( std::unique_ptr<RevObject>(obj) ) ;
 
     // Add the variable to the table
     addVariable( name, var );

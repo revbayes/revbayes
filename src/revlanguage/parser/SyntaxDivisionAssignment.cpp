@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <cstddef>
 
 #include "RbException.h"
@@ -82,10 +84,10 @@ void SyntaxDivisionAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVariab
     const RevObject& rhs_value = rhs->getRevObject();
     
     // Generate result of the multiplication
-    RevObject *newValue = lhs_value.divide( rhs_value );
+    std::unique_ptr<RevObject> newValue(lhs_value.divide( rhs_value ));
     
     // Fill the slot with the new RevVariable
-    lhs->replaceRevObject( newValue );
+    lhs->replaceRevObject( std::move(newValue) );
     
     // Reset it as control variable, if it was a control variable before the assignment.
     // When we fill the slot, the control variable property is reset to false by default.

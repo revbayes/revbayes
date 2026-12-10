@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -47,7 +49,7 @@ RevPtr<RevVariable> Func_concatenate::execute( void )
     const AbstractHomologousDiscreteCharacterData& b = objectForRevType<AbstractHomologousDiscreteCharacterData>(args[1].getVariable());
     const std::string& type = valueForRevType<RlString>(args[2].getVariable());
 
-    AbstractHomologousDiscreteCharacterData *d = a.clone();
+    std::unique_ptr<AbstractHomologousDiscreteCharacterData> d(a.clone());
     d->concatenate( b, type );
     for (size_t i = 3; i < args.size(); ++i)
     {
@@ -55,7 +57,7 @@ RevPtr<RevVariable> Func_concatenate::execute( void )
         d->concatenate( c, type );
     }
     
-    return new RevVariable( d );
+    return new RevVariable( std::move(d) );
 }
 
 

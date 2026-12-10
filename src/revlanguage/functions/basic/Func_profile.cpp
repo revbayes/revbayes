@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_profile.h"
 
@@ -56,7 +57,7 @@ RevPtr<RevVariable> Func_profile::execute( void )
         duration = Utils::Profiling::UniqueProfiler::getInstance()->reportEventAvgPerCallDuration(event);
     }
 
-    return new RevVariable( new Real( duration ) );
+    return new RevVariable( std::make_unique<Real>(duration) );
 }
 
 

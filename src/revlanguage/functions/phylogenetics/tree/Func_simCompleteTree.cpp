@@ -1,3 +1,4 @@
+#include <memory>
 #include "TimeInterval.h"
 #include "RevTypeUtilities.h"
 #include <cmath>       /* log2 */
@@ -126,7 +127,7 @@ RevPtr<RevVariable> Func_simCompleteTree::execute( void )
     // initialize the topology by setting the root
     psi->setRoot(root, true);
     
-    return new RevVariable( new TimeTree( psi ) );
+    return new RevVariable( std::make_unique<TimeTree>(psi) );
 }
 
 

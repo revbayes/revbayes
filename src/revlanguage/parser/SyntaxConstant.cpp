@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 
 #include "RevObject.h"
@@ -61,9 +62,9 @@ RevPtr<RevVariable> SyntaxConstant::evaluateContent( const std::shared_ptr<Envir
 {
     // We return a clone in case this function is called repeatedly.
     if ( value == NULL )
-        return RevPtr<RevVariable>( new RevVariable( NULL ) );
+        return RevPtr<RevVariable>( new RevVariable( std::unique_ptr<RevObject>{} ) );
     else 
-        return RevPtr<RevVariable>( new RevVariable( value->clone() ) );
+        return RevPtr<RevVariable>( new RevVariable( std::unique_ptr<RevObject>(value->clone()) ) );
 }
 
 

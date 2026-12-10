@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Argument.h"
 #include "ArgumentRule.h"
@@ -44,7 +45,7 @@ RevPtr<RevVariable> Func_UPGMA::execute( void )
     RevBayesCore::UPGMA upgma;
     RevBayesCore::Tree* upgma_tree = upgma.constructTree( dist_matrix );
     
-    return new RevVariable( new TimeTree( upgma_tree ) );
+    return new RevVariable( std::make_unique<TimeTree>(upgma_tree) );
 }
 
 

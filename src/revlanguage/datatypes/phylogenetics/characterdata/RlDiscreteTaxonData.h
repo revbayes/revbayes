@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #ifndef RlDiscreteTaxonData_H
 #define RlDiscreteTaxonData_H
 
@@ -93,8 +95,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> RevLanguage::DiscreteTaxonData<rlT
             throw RbException("Index out of bounds in []");
         }
             
-        RevObject* element = new rlType( this->dag_node->getValue().getCharacter( size_t(index.getValue()) - 1) );
-        return new RevVariable( element );
+        return new RevVariable( std::make_unique<rlType>(this->dag_node->getValue().getCharacter( size_t(index.getValue()) - 1)) );
     } 
     
     return ModelObject<RevBayesCore::DiscreteTaxonData<typename rlType::valueType> >::executeMethod( name, args, found );

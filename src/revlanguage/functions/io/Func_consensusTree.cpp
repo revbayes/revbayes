@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -102,14 +104,14 @@ RevPtr<RevVariable> Func_consensusTree::execute(void)
         
     }
     
-    Tree* t;
+    std::unique_ptr<Tree> t;
     if ( summary->isClock() )
     {
-        t = new TimeTree( tree );
+        t = std::make_unique<TimeTree>(tree);
     }
     else
     {
-        t = new BranchLengthTree( tree );
+        t = std::make_unique<BranchLengthTree>(tree);
     }
 
     if ( b.isType( TraceTree::getClassTypeSpec() ) == false )
@@ -117,7 +119,7 @@ RevPtr<RevVariable> Func_consensusTree::execute(void)
         delete summary;
     }
 
-    return new RevVariable( t );
+    return new RevVariable( std::move(t) );
 }
 
 

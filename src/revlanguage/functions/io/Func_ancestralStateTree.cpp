@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -159,7 +160,7 @@ RevPtr<RevVariable> Func_ancestralStateTree::execute( void )
         
     }
     
-    return new RevVariable( new Tree( tree ) );
+    return new RevVariable( std::make_unique<Tree>(tree) );
 }
 
 

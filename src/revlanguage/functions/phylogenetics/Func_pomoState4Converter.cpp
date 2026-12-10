@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_pomoState4Converter.h"
 
@@ -67,7 +68,7 @@ RevPtr<RevVariable> Func_pomoState4Converter::execute() {
     
     AbstractHomologousDiscreteCharacterData PoMoAln = c->convertData( aln->getValue(), (int)n->getValue(), gene2species ) ;
         
-    return new RevVariable( new AbstractHomologousDiscreteCharacterData( PoMoAln ) );
+    return new RevVariable( std::make_unique<AbstractHomologousDiscreteCharacterData>(PoMoAln) );
 }
 
 

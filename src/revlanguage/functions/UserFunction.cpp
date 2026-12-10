@@ -1,3 +1,4 @@
+#include <utility>
 #include <cstddef>
 #include <sstream>
 #include <list>
@@ -45,18 +46,18 @@ RevPtr<RevVariable> UserFunction::execute( void )
     // If the return type object has a DAG node inside it, we return an appropriate model/container/factor object
     // with a deterministic node inside it. Otherwise we return a "flat" RevObject without a dag node inside it.
 
-    RevObject* retVal = Workspace::userWorkspace().makeNewDefaultObject( getReturnType().getType() );
+    std::unique_ptr<RevObject> retVal(Workspace::userWorkspace().makeNewDefaultObject( getReturnType().getType() ));
 
     if ( retVal->isModelObject() )
     {
         retVal->makeUserFunctionValue( this->clone() );
 
-        return new RevVariable( retVal );
+        return new RevVariable( std::move(retVal) );
     }
     else
     {
         // "Flat" call: Simply execute and return the variable
-        delete retVal;  // We don't need this
+        retVal.reset();  // We don't need this
 
         return executeCode();
     }
@@ -114,7 +115,7 @@ RevPtr<RevVariable> UserFunction::executeCode( void )
                 if ( ret_var->getRevObject().isConvertibleTo(getReturnType(),true) >= 0 )
                 {
                     //convert the return value
-                    ret_var = new RevVariable( ret_var->getRevObject().convertTo(getReturnType()) );
+                    ret_var = new RevVariable( std::unique_ptr<RevObject>(ret_var->getRevObject().convertTo(getReturnType())) );
                 }
                 // incompatible return value?
                 else

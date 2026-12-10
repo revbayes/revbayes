@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <iosfwd>
 #include <vector>
@@ -45,7 +46,7 @@ RevPtr<RevVariable> Func_exists::execute( void )
     
     bool exists = Workspace::userWorkspace().existsVariable( name );
     
-    return new RevVariable( new RlBoolean( exists ) );
+    return new RevVariable( std::make_unique<RlBoolean>(exists) );
 }
 
 

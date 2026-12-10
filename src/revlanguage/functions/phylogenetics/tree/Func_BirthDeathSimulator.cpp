@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -292,7 +293,7 @@ RevPtr<RevVariable> Func_BirthDeathSimulator::execute( void )
     // the time tree object (topology + times)
     RevBayesCore::Tree *my_tree = simulator.simulateTreeConditionTime( time, cdt );
 
-    return new RevVariable( new TimeTree( my_tree ) );
+    return new RevVariable( std::make_unique<TimeTree>(my_tree) );
 }
 
 

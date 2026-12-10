@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include <cstddef>
 #include <cassert>
 #include <sstream>
@@ -105,10 +107,10 @@ const std::string& SyntaxForLoop::getIndexVarName( void ) const
 void SyntaxForLoop::getNextLoopState( void )
 {
     // Get the next value from the container
-    RevObject* elm = stateSpace->getElement( nextIndex-1 )->clone();
+    auto elm = stateSpace->copyElement( nextIndex-1 );
 
     // Set the loop variable to the next value using a control variable assignment
-    loopVariable->replaceRevObject( elm );
+    loopVariable->replaceRevObject( std::move(elm) );
     loopVariable->setWorkspaceVariableState( true );
 
     // Increment the element index
@@ -141,7 +143,7 @@ void SyntaxForLoop::initializeLoop( const std::shared_ptr<Environment>& env )
     // Add the loop variable to the environment, if it is not already there
     if ( env->existsVariable( varName ) == false )
     {
-        env->addVariable( varName, new RevVariable( NULL) );
+        env->addVariable( varName, new RevVariable( std::unique_ptr<RevObject>{} ) );
     }
     
     // Set the local smart pointer to the loop variable

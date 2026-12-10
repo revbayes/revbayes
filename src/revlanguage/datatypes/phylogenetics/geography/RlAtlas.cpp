@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <vector>
@@ -150,32 +152,31 @@ RevPtr<RevVariable> RlAtlas::executeMethod(std::string const &name, const std::v
     {
         found = true;
         
-        return new RevVariable(new Natural((int)this->dag_node->getValue().getNumAreas())) ;
+        return new RevVariable( std::make_unique<Natural>((int)this->dag_node->getValue().getNumAreas()) ) ;
     }
     else if (name == "nEpochs")
     {
         found = true;
         
-        return new RevVariable(new Natural((int)this->dag_node->getValue().getNumEpochs())) ;
+        return new RevVariable( std::make_unique<Natural>((int)this->dag_node->getValue().getNumEpochs()) ) ;
     }
     else if (name == "names")
     {
         found = true;
         
-        ModelVector<RlString> *n = new ModelVector<RlString>();
+        auto n = std::make_unique<ModelVector<RlString>>();
         const std::vector<std::vector<RevBayesCore::GeographicArea*> >& areas = this->dag_node->getValue().getAreas();
         for (size_t i = 0; i < areas[0].size(); ++i)
         {
             std::string name = areas[0][i]->getName();
             n->push_back( name );
         }
-        return new RevVariable( n );
+        return new RevVariable( std::move(n) );
     }
     else if (name == "epochTimes")
     {
         found = true;
-        ModelVector<RealPos> *n = new ModelVector<RealPos>( this->dag_node->getValue().getEpochs() );
-        return new RevVariable( n );
+        return new RevVariable( std::make_unique<ModelVector<RealPos>>(this->dag_node->getValue().getEpochs()) );
     }
     else if (name == "getValues")
     {
@@ -184,7 +185,7 @@ RevPtr<RevVariable> RlAtlas::executeMethod(std::string const &name, const std::v
         // get the member with give index
         std::string value = valueForRevType<RlString>(args[0].getVariable());
         std::vector<std::vector<RevBayesCore::GeographicArea*> > areas = this->dag_node->getValue().getAreas();        
-        ModelVector<ModelVector<ModelVector<Real > > > *f = new ModelVector<ModelVector<ModelVector<Real > > >();
+        auto f = std::make_unique<ModelVector<ModelVector<ModelVector<Real > > >>();
         for (size_t i = 0; i < areas.size(); i++)
         {
             RevBayesCore::RbVector<RevBayesCore::RbVector<double> > v;
@@ -205,7 +206,7 @@ RevPtr<RevVariable> RlAtlas::executeMethod(std::string const &name, const std::v
             }
             f->push_back( ModelVector<ModelVector<Real> >(v) );
         }
-        return new RevVariable(f);
+        return new RevVariable( std::move(f) );
     }
     
     return ModelObject<RevBayesCore::TimeAtlas>::executeMethod( name, args, found );

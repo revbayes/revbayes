@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -46,7 +48,7 @@ RevPtr<RevVariable> Func_concatenateContinuousCharacterData::execute( void )
     const ContinuousCharacterData& b = objectForRevType<ContinuousCharacterData>(args[1].getVariable());
     const std::string& type = valueForRevType<RlString>(args[2].getVariable());
     
-    ContinuousCharacterData *d = a.clone();
+    std::unique_ptr<ContinuousCharacterData> d(a.clone());
     d->concatenate( b, type );
     for (size_t i = 3; i < args.size(); ++i)
     {
@@ -54,7 +56,7 @@ RevPtr<RevVariable> Func_concatenateContinuousCharacterData::execute( void )
         d->concatenate( c, type );
     }
     
-    return new RevVariable( d );
+    return new RevVariable( std::move(d) );
 }
 
 

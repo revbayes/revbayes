@@ -1,3 +1,4 @@
+#include <memory>
 #include "Func_getNumProcesses.h"
 
 #include "Natural.h"
@@ -44,7 +45,7 @@ RevPtr<RevVariable> Func_getNumProcesses::execute( void )
     MPI_Comm_size(MPI_COMM_WORLD, &num_processes);
 #endif
 
-    return new RevVariable( new Natural( num_processes ) );
+    return new RevVariable( std::make_unique<Natural>(num_processes) );
 }
 
 

@@ -73,7 +73,7 @@ void PosteriorPredictiveSimulation::constructInternalObject( void )
     const WorkspaceVector<ModelTrace> &      tmp_pt     = objectForRevType<WorkspaceVector<ModelTrace>>(trace);
     for ( size_t i=0; i<tmp_pt.size(); ++i)
     {
-        const RevBayesCore::ModelTrace &tr = tmp_pt.getElement( i )->getValue();
+        const RevBayesCore::ModelTrace &tr = tmp_pt[i].getValue();
         pt.push_back( tr );
     }
     

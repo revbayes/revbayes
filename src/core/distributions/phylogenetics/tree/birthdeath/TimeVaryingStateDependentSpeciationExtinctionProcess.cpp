@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "DagNodeTypeUtilities.h"
 #include <boost/assign/list_of.hpp>
@@ -1569,13 +1570,12 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> TimeVaryingStateDependentSpeciatio
     if (name == "getCharData")
     {
         found = true;
-        RevLanguage::AbstractHomologousDiscreteCharacterData *tip_states = new RevLanguage::AbstractHomologousDiscreteCharacterData( getCharacterData() );
-        return new RevLanguage::RevVariable( tip_states );
+        return new RevLanguage::RevVariable( std::make_unique<RevLanguage::AbstractHomologousDiscreteCharacterData>(getCharacterData()) );
     }
     if ( name == "getCharHistory" )
     {
         found = true;
-        return new RevLanguage::RevVariable( new RlString( simmap ) );
+        return new RevLanguage::RevVariable( std::make_unique<RlString>(simmap) );
     }
     return TypedDistribution<Tree>::executeProcedure( name, args, found );
 }

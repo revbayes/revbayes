@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 /**
  * @file
  * This file contains the declaration of ConstructorFunction, which is used
@@ -157,7 +159,7 @@ RevLanguage::RevPtr<RevVariable> RevLanguage::DistributionFunctionRv<valueType>:
     }
     
     int n = (int)valueForRevType<Natural>(this->args[0].getVariable());
-    ModelVector<valueType> *values = new ModelVector<valueType>();
+    auto values = std::make_unique<ModelVector<valueType>>();
     for (int i = 0;  i < n; ++i)
     {
         valueType* value = copyObject->createRandomVariable();
@@ -168,7 +170,7 @@ RevLanguage::RevPtr<RevVariable> RevLanguage::DistributionFunctionRv<valueType>:
     
     delete copyObject;
     
-    return new RevVariable( values );
+    return new RevVariable( std::move(values) );
 }
 
 
