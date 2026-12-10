@@ -32,13 +32,12 @@ using namespace RevBayesCore;
  * \param[in]    tn        Taxon names used during initialization.
  * \param[in]    c         Clade constraints.
  */
-NodeOrderWeightedConstrainedTreeDistribution::NodeOrderWeightedConstrainedTreeDistribution(TypedDistribution<Tree> *base_dist, const RelativeNodeAgeWeightedConstraints &c, const TypedDagNode<double> &betaValue) : TypedDistribution<Tree>( new Tree() ),
+NodeOrderWeightedConstrainedTreeDistribution::NodeOrderWeightedConstrainedTreeDistribution(TypedDistribution<Tree> *base_dist, const RelativeNodeAgeWeightedConstraints &c, const TypedDagNode<double> &betaValue) : TypedDistribution<Tree>( NULL ),
     base_distribution( base_dist ),
     constraints( c ),
     constrainedNodes(),
     nodeAges(),
-    beta( betaValue.getValue() ),
-    owns_tree( false )
+    beta( betaValue.getValue() )
 {
     // add the parameters to our set (in the base class)
     // in that way other class can easily access the set of our parameters
@@ -51,15 +50,9 @@ NodeOrderWeightedConstrainedTreeDistribution::NodeOrderWeightedConstrainedTreeDi
         this->addParameter( *it );
     }
 
-    // if we own the tree, then we initialize our value with a true clone of the value of the base distribution
-    if ( owns_tree == true )
-    {
-        value = base_distribution->getValue().clone();
-    }
-    else // otherwise we just set our pointer to the same pointer to the value of the base distribution
-    {
-        value = &base_distribution->getValue();
-    }
+    // hold the base distribution's tree; later replacements made through the base
+    // show up when this class next uses 'value'
+    useValueOf( *base_distribution );
 
     updateSetOfConstrainedNodes();
 }
@@ -70,26 +63,12 @@ NodeOrderWeightedConstrainedTreeDistribution::NodeOrderWeightedConstrainedTreeDi
     constraints( d.constraints ),
     constrainedNodes( d.constrainedNodes ),
     nodeAges( d.nodeAges ),
-    beta( d.beta ),
-    owns_tree( d.owns_tree )
+    beta( d.beta )
 {
     // the copy constructor of the TypedDistribution creates a new copy of the value
-    // however, here we want to hold exactly the same value as the base-distribution
-    // thus, we delete the newly created value
-    delete value;
-
-
-    // and then set it to the value of the base distribution
-    if ( owns_tree == true )
-    {
-        // if we own the tree, then we set it to a true copy
-        value = base_distribution->getValue().clone();
-    }
-    else
-    {
-        // otherwise we simply use the same pointer
-        value = &base_distribution->getValue();
-    }
+    // however, here we want to hold exactly the same value as the base distribution
+    // the cloned base may already be listening to its own copy, so we give ours up
+    useValueOf( *base_distribution );
     
     // add the parameters of the base distribution
     const std::vector<const DagNode*>& pars = base_distribution->getParameters();
@@ -106,15 +85,7 @@ NodeOrderWeightedConstrainedTreeDistribution::~NodeOrderWeightedConstrainedTreeD
 {
 
     delete base_distribution;
-
-    // DO NOT DELETE THE VALUE
-    // the base distribution is the actual owner of the value!!!
-    // we simply avoid the deletion of the value by setting its pointer to NULL
-    // our base class, the TypedDistribution thinks that it owns the value and thus deletes it
-    if ( owns_tree == false )
-    {
-        value = NULL;
-    }
+    // The shared tree is freed when the last distribution holding it is destroyed.
 
 }
 
@@ -135,11 +106,6 @@ double NodeOrderWeightedConstrainedTreeDistribution::computeLnProbability( void 
 
     // since we and the base distribution own the same value,
     // we do not need to set the value of the base distribution
-    if ( owns_tree == true )
-    {
-        base_distribution->setValue( value->clone() );
-    }
-
     double lnProb = base_distribution->computeLnProbability() + computeConstraintScore();
 
     return lnProb;
@@ -199,27 +165,14 @@ void NodeOrderWeightedConstrainedTreeDistribution::updateMapOfNodeAges()
 }
 
 
-
 /**
  * Redraw the current value. We delegate this to the simulate method.
  */
 void NodeOrderWeightedConstrainedTreeDistribution::redrawValue( void )
 {
 
+    // redrawing through the base replaces the shared tree
     base_distribution->redrawValue();
-    // if we own the tree, then we need to free the memory before we create a new random variable
-    if ( owns_tree == true )
-    {
-        delete value;
-        value = base_distribution->getValue().clone();
-    }
-    else
-    {
-        // if we don't own the tree, then we just replace the current pointer with the pointer
-        // to the new value of the base distribution
-        value = &base_distribution->getValue();
-    }
-
 
 }
 
@@ -247,23 +200,8 @@ void NodeOrderWeightedConstrainedTreeDistribution::setStochasticNode( Stochastic
 void NodeOrderWeightedConstrainedTreeDistribution::setValue(Tree *v, bool f )
 {
 
-    if ( owns_tree == true )
-    {
-        TypedDistribution<Tree>::setValue(v, f);
-
-        // if we own the tree then we simply initialize the base distribution with a clone
-        base_distribution->setValue(v->clone(), f);
-    }
-    else
-    {
-        // otherwise we set our value to the same value as the base distribution
-        // but first we need to make sure that our base class doesn't delete the value
-        value = NULL;
-
-        // and the we can set it for both ourselves and the base distribution
-        TypedDistribution<Tree>::setValue(v, f);
-        base_distribution->setValue(v, f);
-    }
+    // installing v on the base updates the shared value
+    base_distribution->setValue(v, f);
 
     updateSetOfConstrainedNodes();
 
