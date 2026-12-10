@@ -635,8 +635,6 @@ void UltrametricTreeDistribution::redrawValue( void )
 void UltrametricTreeDistribution::simulateTree( void )
 {
 
-    delete value;
-
     // Get the rng
     RandomNumberGenerator* rng = GLOBAL_RNG;
 
