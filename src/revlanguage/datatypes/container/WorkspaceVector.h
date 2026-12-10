@@ -40,35 +40,35 @@ namespace RevLanguage {
         // STL-like vector functions provided here
         rlType&                                     operator[](size_t index);                                           //!< Subscript operator
         const rlType&                               operator[](size_t index) const;                                     //!< Subscript operator (const)
-        RevBayesCore::RbConstIterator<rlType>       end(void) const { /* NEEDS IMPLEMENATION!!! */ return RevBayesCore::RbConstIterator<rlType>(); }                                                    //!< Iterator to end
-        void                                        erase(RevBayesCore::RbConstIterator<rlType> p) { /* NEEDS IMPLEMENATION!!! */ }                     //!< Erase an element
-        RevBayesCore::RbConstIterator<rlType>       find(const rlType &x) const { /* NEEDS IMPLEMENATION!!! */ return RevBayesCore::RbConstIterator<rlType>(); }                                        //!< Find an element
+        RevBayesCore::RbConstIterator<rlType>       end(void) const { /* NEEDS IMPLEMENATION!!! */ return RevBayesCore::RbConstIterator<rlType>(); } //!< Iterator to end
+        void                                        erase(RevBayesCore::RbConstIterator<rlType> p) { /* NEEDS IMPLEMENATION!!! */ } //!< Erase an element
+        RevBayesCore::RbConstIterator<rlType>       find(const rlType &x) const { /* NEEDS IMPLEMENATION!!! */ return RevBayesCore::RbConstIterator<rlType>(); } //!< Find an element
         rlType&                                     pop_back(void);                                                     //!< Drop element at back
         rlType&                                     pop_front(void);                                                    //!< Drop element from front
-        void                                        push_back(const RevObject &x);                                      //!< Append element to front
+        void                                        push_back(const RevObject &x) override;                             //!< Append element to front
         void                                        push_front(const rlType &x);                                        //!< Append element to end
-        size_t                                      size(void) const;                                                   //!< The size of the vector
+        size_t                                      size(void) const override;                                          //!< The size of the vector
 
         // Basic utility functions you have to override
-        virtual WorkspaceVector<rlType>*            clone(void) const;                                                  //!< Clone object
+        virtual WorkspaceVector<rlType>*            clone(void) const override;                                         //!< Clone object
         static const std::string&                   getClassType(void);                                                 //!< Get Rev type
         static const TypeSpec&                      getClassTypeSpec(void);                                             //!< Get class type spec
-        virtual const TypeSpec&                     getTypeSpec(void) const;                                            //!< Get the object type spec of the instance
-        virtual RevPtr<RevVariable>                 executeMethod(std::string const &name, const std::vector<Argument> &args, bool &found); //!< Map member methods to internal methods
+        virtual const TypeSpec&                     getTypeSpec(void) const override;                                   //!< Get the object type spec of the instance
+        virtual RevPtr<RevVariable>                 executeMethod(std::string const &name, const std::vector<Argument> &args, bool &found) override; //!< Map member methods to internal methods
 
         // Type conversion functions
-        RevObject*                                  convertTo(const TypeSpec& type) const;                              //!< Convert to requested type
-        virtual double                              isConvertibleTo(const TypeSpec& type, bool convert_by_value) const;             //!< Is this object convertible to the requested type?
+        RevObject*                                  convertTo(const TypeSpec& type) const override;                     //!< Convert to requested type
+        virtual double                              isConvertibleTo(const TypeSpec& type, bool convert_by_value) const override; //!< Is this object convertible to the requested type?
 
         // Container functions provided here
         std::unique_ptr<RevObject>                  copyElement(size_t idx) const override;
 
         // WorkspaceVector functions
-        void                                        printValue(std::ostream& o, bool) const;                       //!< Print value for user
+        void                                        printValue(std::ostream& o, bool) const override;                   //!< Print value for user
 
         
     private:
-        void                                        initMethods(void);  //!< Initialize member methods.
+        void                                        initMethods(void);                                                  //!< Initialize member methods.
 
     };
 

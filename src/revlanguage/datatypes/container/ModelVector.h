@@ -33,36 +33,36 @@ namespace RevLanguage {
         // STL-like vector functions provided here
         const elementType&                                      operator[](size_t index) const;                             //!< Subscript operator to internal value of Rev element, not allowing assignment
         void                                                    push_back(const rlType& x);                                 //!< Push Rev object element onto back
-        void                                                    push_back(const RevObject &x);                              //!< Append element to end
+        void                                                    push_back(const RevObject &x) override;                     //!< Append element to end
         void                                                    push_back(const elementType& x);                            //!< Push internal value of Rev object element onto back
         
         // Basic utility functions you have to override
-        virtual ModelVector<rlType>*                            clone(void) const;                                          //!< Clone object
+        virtual ModelVector<rlType>*                            clone(void) const override;                                 //!< Clone object
         static const std::string&                               getClassType(void);                                         //!< Get Rev type
         static const TypeSpec&                                  getClassTypeSpec(void);                                     //!< Get class type spec
-        virtual const TypeSpec&                                 getTypeSpec(void) const;                                    //!< Get the object type spec of the instance
+        virtual const TypeSpec&                                 getTypeSpec(void) const override;                           //!< Get the object type spec of the instance
         
  
         // Type conversion functions
-        RevObject*                                              convertTo(const TypeSpec& type) const;                      //!< Convert to requested type
-        virtual double                                          isConvertibleTo(const TypeSpec& type, bool convert_by_value) const;     //!< Is this object convertible to the requested type?
+        RevObject*                                              convertTo(const TypeSpec& type) const override;             //!< Convert to requested type
+        virtual double                                          isConvertibleTo(const TypeSpec& type, bool convert_by_value) const override; //!< Is this object convertible to the requested type?
 
         // Member object functions
-        virtual RevPtr<RevVariable>                             executeMethod(std::string const &name, const std::vector<Argument> &args, bool &found); //!< Map member methods to internal methods
+        virtual RevPtr<RevVariable>                             executeMethod(std::string const &name, const std::vector<Argument> &args, bool &found) override; //!< Map member methods to internal methods
         
         // Container functions provided here
         std::unique_ptr<RevObject>                              copyElement(size_t idx) const override;
 
         // ModelVector functions: override if you do not want to support these in-place algorithms
         virtual void                                            clear(void);                                                //!< Clear the vector
-        virtual size_t                                          size(void) const;                                           //!< Size of the vector
+        virtual size_t                                          size(void) const override;                                  //!< Size of the vector
         virtual void                                            sort(void);                                                 //!< Sort vector
         virtual void                                            unique(void);                                               //!< Remove consecutive duplicates
-        void                                                    printValue(std::ostream& o, bool user) const;               //!< Print value for user
+        void                                                    printValue(std::ostream& o, bool user) const override;      //!< Print value for user
 
-        std::string                                             getGuiName(void) { return "Vector"; }
-        std::string                                             getGuiUnicodeSymbol(void) { return "v"; }
-        std::string                                             getGuiInfo(void) { return ""; }
+        std::string                                             getGuiName(void) override { return "Vector"; }
+        std::string                                             getGuiUnicodeSymbol(void) override { return "v"; }
+        std::string                                             getGuiInfo(void) override { return ""; }
 
     private:
         void                                                    initMethods(void);
