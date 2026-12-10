@@ -47,34 +47,34 @@ class TypeSpec;
         virtual                                    ~Simplex(void);                                                      //!< Destructor        
 
         // Basic utility functions you have to override
-        virtual RevObject*                          convertTo(const TypeSpec& type) const;                                  //!< Convert to type
-        virtual Simplex*                            clone(void) const;                                                  //!< Clone object
-        void                                        constructInternalObject(void);                                          //!< We construct the a new internal MCMC object.
-        RevPtr<RevVariable>                         executeMethod( std::string const &name, const std::vector<Argument> &args, bool &found );
+        virtual RevObject*                          convertTo(const TypeSpec& type) const override;                     //!< Convert to type
+        virtual Simplex*                            clone(void) const override;                                         //!< Clone object
+        void                                        constructInternalObject(void) override;                             //!< We construct the a new internal MCMC object.
+        RevPtr<RevVariable>                         executeMethod( std::string const &name, const std::vector<Argument> &args, bool &found ) override;
         static const std::string&                   getClassType(void);                                                 //!< Get Rev type
         static const TypeSpec&                      getClassTypeSpec(void);                                             //!< Get class type spec
-        std::string                                 getConstructorFunctionName(void) const;                             //!< Get the name used for the constructor function in Rev.
-        std::vector<std::string>                    getConstructorFunctionAliases(void) const;                          //!< Get the aliases used for the constructor function in Rev.
+        std::string                                 getConstructorFunctionName(void) const override;                    //!< Get the name used for the constructor function in Rev.
+        std::vector<std::string>                    getConstructorFunctionAliases(void) const override;                 //!< Get the aliases used for the constructor function in Rev.
 
-        const MemberRules&                          getParameterRules(void) const;                                      //!< Get member rules (const)
-        virtual const TypeSpec&                     getTypeSpec(void) const;                                            //!< Get language type of the object
-        std::unique_ptr<RevObject>                   copyElement(size_t idx) const override;
-        double                                      isConvertibleTo( const TypeSpec& type, bool convert_by_value ) const;
+        const MemberRules&                          getParameterRules(void) const override;                             //!< Get member rules (const)
+        virtual const TypeSpec&                     getTypeSpec(void) const override;                                   //!< Get language type of the object
+        std::unique_ptr<RevObject>                  copyElement(size_t idx) const override;
+        double                                      isConvertibleTo( const TypeSpec& type, bool convert_by_value ) const override;
         void                                        initMethods(void);
-        void                                        printValue( std::ostream& o, bool user ) const;
+        void                                        printValue( std::ostream& o, bool user ) const override;
         virtual void                                push_back(const double &x);                                         //!< Append element to end
         virtual void                                push_back(const Probability &x);                                    //!< Append element to end
-        virtual void                                push_back(const RevObject &x);                                      //!< Append element to end
-        virtual size_t                              size(void) const;                                                   //!< Get number of elements in container
+        virtual void                                push_back(const RevObject &x) override;                             //!< Append element to end
+        virtual size_t                              size(void) const override;                                          //!< Get number of elements in container
 
         // ModelVector functions that we override here to stop inappropriate actions
         void                                        sort(void);                                                         //!< Sort vector
         void                                        unique(void);                                                       //!< Remove consecutive duplicates
         
-        virtual bool                                allowsModificationToCompositeContainer(void) const { return false;} //!< Does an object of this type allow transformation into a composite container?
+        virtual bool                                allowsModificationToCompositeContainer(void) const override { return false;} //!< Does an object of this type allow transformation into a composite container?
         
     protected:
-        void                                        setConstParameter(const std::string& name, const RevPtr<const RevVariable> &var);   //!< Set member variable
+        void                                        setConstParameter(const std::string& name, const RevPtr<const RevVariable> &var) override; //!< Set member variable
 
         std::vector<RevPtr<const RevVariable> >     args;
         
