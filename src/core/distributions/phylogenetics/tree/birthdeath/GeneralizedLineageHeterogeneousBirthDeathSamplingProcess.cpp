@@ -3,6 +3,10 @@
 #include "TimeInterval.h"
 #include "TypeUtilities.h"
 #include "DagNodeTypeUtilities.h"
+#include <algorithm>
+#include <iomanip>
+#include <memory>
+#include <sstream>
 #include <string>
 
 #include "RandomNumberFactory.h"
@@ -135,20 +139,9 @@ GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::GeneralizedLineageHete
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::createTensorPhyloEngine(void)
 {
-    try
-    {
-        // create the pointer
-        tp_ptr = Plugin::loader().createTensorPhyloLik();
-        
-        // set the random number generator
-        RandomNumberGenerator* rng = GLOBAL_RNG;
-        tp_ptr->setSeed( size_t(rng->getSeed()) );
-    }
-    catch (...)
-    {
-        throw RbException("TensorPhylo is not loaded (use loadPlugin(...)).");
-    }
-    
+    tp_ptr = Plugin::loader().createTensorPhyloLik();
+    tp_ptr->setSeed(size_t(GLOBAL_RNG->getSeed()));
+
     // turn on/off debug
     tp_ptr->setConditionalProbCompatibilityMode(false);
     tp_ptr->setNumberOfThreads(n_proc);
@@ -273,7 +266,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::buildSerialSample
 		size_t num_extinct = extinct_nodes.size();
 		for(int j = num_extinct - 1; j >= 0; --j)
 		{
-			if ( extinct_nodes.at(j)->getAge() < current_time )
+			if ( extinct_nodes.at(j)->getAge() <= current_time )
 			{
 				// add the extinct node to the active nodes list, remove it from the extinct nodes list
 				active_nodes.push_back( extinct_nodes.at(j) );
@@ -281,14 +274,17 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::buildSerialSample
 			}
 		}
 
-		// randomly draw one child (arbitrarily called left) node from the list of active nodes
+		// A tip entering at the merge time is available for a zero-length branch.
+		assert(active_nodes.size() >= 2);
+
+        // randomly draw one child (arbitrarily called left) node from the list of active nodes
 		size_t left = static_cast<size_t>( floor( rng->uniform01() * active_nodes.size() ) );
 		TopologyNode* leftChild = active_nodes.at(left);
 
 		// remove the randomly drawn node from the list
 		active_nodes.erase( active_nodes.begin() + std::int64_t(left) );
 
-		// randomly draw one child (arbitrarily called left) node from the list of active nodes
+		// Draw the other child from the remaining lineages.
 		size_t right = static_cast<size_t>( floor( rng->uniform01() * active_nodes.size() ) );
 		TopologyNode* rightChild = active_nodes.at(right);
 
@@ -310,6 +306,20 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::buildSerialSample
 
 }
 
+// A crown start represents a speciation. An origin start supplies the stem above the oldest
+// observed event. TensorPhylo cannot score sampling at a unary root without a positive stem.
+bool GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::rootIsInSupport() const
+{
+    const TopologyNode& root = value->getRoot();
+    if (!use_origin)
+        return !root.isSampledAncestorParent();
+
+    const double origin = age->getValue();
+    if (origin == root.getAge() && root.isSampledAncestorParent())
+        throw RbException("dnGLHBDSP does not implement a sampled ancestor exactly at originAge.");
+    return origin >= root.getAge();
+}
+
 double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbability(void)
 {
 	// Check before returning a cached density: changing taxon metadata need not dirty that cache.
@@ -322,23 +332,19 @@ double GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::computeLnProbab
 	{
 		return current_ln_prob;
 	}
-	else
-	{
-		// make sure all parameters are up-to-date
-		// on the tensorphylo side
-		prepareParameters(false);
-	}
+    if (!rootIsInSupport())
+    {
+        current_ln_prob = RbConstants::Double::neginf;
+        probability_dirty = false;
+        return current_ln_prob;
+    }
 
-	// store the old likelihood
-	old_ln_prob = current_ln_prob;
+    prepareParameters(false);
 
 	// calculate a likelihood!
 	// tp_ptr->writeStateToFile("params.dat");
 	// tp_ptr->loadStateFromFile("state.dat");
 	current_ln_prob = tp_ptr->computeLogLikelihood();
-
-	// we are now able to reset tp approximator
-	tp_can_reset = true;
 
 	// flag the likelihood as up-to-date
 	probability_dirty = false;
@@ -867,132 +873,120 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::setValue(Tree *v,
     // add this object to the tree change event handler
     value->getTreeChangeEventHandler().addListener( this );
 
-    // update the kernel
-    updateTree(true);
+    // Upload lazily so clamping and proposals can install a tree outside the support.
+    tree_dirty = true;
+    resizeVectors(value->getNumberOfNodes());
 
     // mark the likelihood dirty
     probability_dirty = true;
 
 }
 
-void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, bool use_simmap_default)
+namespace {
+
+// Folding a sampled ancestor removes its zero-length tip. TensorPhylo starts the continuing
+// child in the state at the sampling event, so the same draw also supplies the fossil state.
+void addSampledAncestorTips(const Tree& tree, TensorPhylo::Interface::mapHistories_t& histories)
 {
-
-	// prepare parameters for the pointer
-	prepareParameters(false);
-
-	// draw the stochastic map
-	TensorPhylo::Interface::mapHistories_t history = tp_ptr->drawHistory();
-
-	// translate the map to a vector of strings
-	size_t node_index = 0;
-	for(TensorPhylo::Interface::mapHistories_t::iterator it = history.begin(); it != history.end(); ++it)
-	{
-		// get the history for the branch
-		std::vector< std::pair<double, size_t> > this_history = it->second;
-        size_t n_events = this_history.size();
-
-		// create the string
-        std::string simmap_string = "{";
-        
-        if (use_simmap_default == true)
-        {
-            std::vector< std::pair<double, size_t> >::reverse_iterator first_event = this_history.rend();
-            //first_event--; // apparently, this isn't for the reverse_iterator; uncomment to verify for yourself
-            int event_idx = 0;
-            for(std::vector< std::pair<double, size_t> >::reverse_iterator jt = this_history.rbegin(); jt != this_history.rend(); ++jt)
-            {
-                simmap_string = simmap_string + StringUtilities::toString(jt->second) + "," + StringUtilities::toString(jt->first);
-                if ( jt != first_event && event_idx != (n_events - 1))
-                {
-                    simmap_string = simmap_string + ":";
-                }
-                event_idx++;
-            }
-        }
-        else
-        {
-            std::vector< std::pair<double, size_t> >::iterator first_event = this_history.begin();
-            for(std::vector< std::pair<double, size_t> >::iterator jt = this_history.begin(); jt != this_history.end(); ++jt)
-            {
-                if ( jt != first_event)
-                {
-                    simmap_string = simmap_string + ":";
-                }
-                simmap_string = simmap_string + StringUtilities::toString(jt->second) + "," + StringUtilities::toString(jt->first);
-            }
-        }
-        simmap_string = simmap_string + "}";
-
-        // add the string to the character histories
-        character_histories[it->first - 1] = simmap_string;
-	}
-    
+    for (const auto* tip : tree.getNodes())
+    {
+        if (!tip->isSampledAncestorTip())
+            continue;
+        const auto& parent = tip->getParent();
+        const auto& child = parent.getChild(&parent.getChild(0) == tip ? 1 : 0);
+        const auto& branch = histories.at(child.getIndex() + 1);
+        if (branch.empty())
+            throw RbException("TensorPhylo returned an empty history at sampled ancestor " + tip->getName() + ".");
+        histories[tip->getIndex() + 1] = {{0.0, branch.front().second}};
+    }
 }
 
-void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, std::vector<double>& branch_lambda, std::vector<double>& branch_mu, std::vector<double>& branch_phi, std::vector<double>& branch_delta, std::vector<std::int64_t>& num_events_)
+// TensorPhylo gives segments in parent-to-child order. The default SIMMAP convention
+// prints them from the child end. Both formats use the expanded RevBayes node slots.
+void formatCharacterHistories(const Tree& tree, const TensorPhylo::Interface::mapHistories_t& histories,
+                              std::vector<std::string>& result, bool use_simmap_default)
 {
-        // Convert from long to std::int64_t for TensorPhylo
-        std::vector<long> num_events;
-        for(auto n: num_events_)
-            num_events.push_back(n);
-
-	// prepare parameters for the pointer
-	prepareParameters(false);
-
-
-        // draw the stochastic map
-	TensorPhylo::Interface::mapHistories_t history = tp_ptr->drawHistoryAndComputeRates(branch_lambda, branch_mu, branch_phi, branch_delta, num_events);
-
-	// translate the map to a vector of strings
-	for(TensorPhylo::Interface::mapHistories_t::iterator it = history.begin(); it != history.end(); ++it)
-	{
-		// get the history for the branch
-		std::vector< std::pair<double, size_t> > this_history = it->second;
-
-		// create the string
-        std::string simmap_string = "{";
-        std::vector< std::pair<double, size_t> >::reverse_iterator first_event = this_history.rend();
-        //first_event--; // apparently, this isn't for the reverse_iterator; uncomment to verify for yourself
-        for(std::vector< std::pair<double, size_t> >::reverse_iterator jt = this_history.rbegin(); jt != this_history.rend(); ++jt)
+    result.resize(tree.getNumberOfNodes());
+    for (const auto* node : tree.getNodes())
+    {
+        const size_t index = node->getIndex();
+        const auto& branch = histories.at(index + 1);
+        std::ostringstream out;
+        out << "{";
+        for (size_t i = 0; i < branch.size(); ++i)
         {
-            simmap_string = simmap_string + StringUtilities::toString(jt->second) + "," + StringUtilities::toString(jt->first);
-            if ( jt != first_event )
-            {
-                simmap_string = simmap_string + ":";
-            }
+            const auto& [duration, state] = branch[use_simmap_default ? branch.size() - 1 - i : i];
+            if (i > 0)
+                out << ":";
+            out << state << "," << duration;
         }
-        simmap_string = simmap_string + "}";
+        out << "}";
+        result[index] = out.str();
+    }
+}
 
-        // add the string to the character histories
-        character_histories[it->first - 1] = simmap_string;
+}
 
-	}
+// Draw and format a history on the original, expanded tree.
+void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, bool use_simmap_default)
+{
+    prepareParameters(false);
+    auto histories = tp_ptr->drawHistory();
+    addSampledAncestorTips(getValue(), histories);
+    formatCharacterHistories(getValue(), histories, character_histories, use_simmap_default);
+}
 
+// TensorPhylo packs rates for the surviving non-root IDs. Expand these to all non-root
+// RevBayes branches; the omitted fossil tips have zero shifts and undefined mean rates.
+void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawStochasticCharacterMap(std::vector<std::string>& character_histories, std::vector<double>& branch_lambda, std::vector<double>& branch_mu, std::vector<double>& branch_phi, std::vector<double>& branch_delta, std::vector<std::int64_t>& num_events)
+{
+    prepareParameters(false);
+    std::vector<double> lambda, mu, phi, delta;
+    std::vector<long> changes;
+    auto histories = tp_ptr->drawHistoryAndComputeRates(lambda, mu, phi, delta, changes);
+
+    const Tree& tree = getValue();
+    const size_t root = tree.getRoot().getIndex() + 1;
+    const size_t branches = tree.getNumberOfNodes() - 1;
+    const double missing = std::numeric_limits<double>::quiet_NaN();
+    branch_lambda.assign(branches, missing);
+    branch_mu.assign(branches, missing);
+    branch_phi.assign(branches, missing);
+    branch_delta.assign(branches, missing);
+    num_events.assign(branches, 0);
+
+    size_t packed = 0;
+    for (const auto& entry : histories)
+    {
+        const size_t id = entry.first;
+        if (id == root)
+            continue;
+        const size_t branch = id < root ? id - 1 : id - 2;
+        branch_lambda.at(branch) = lambda.at(packed);
+        branch_mu.at(branch) = mu.at(packed);
+        branch_phi.at(branch) = phi.at(packed);
+        branch_delta.at(branch) = delta.at(packed);
+        num_events.at(branch) = changes.at(packed);
+        ++packed;
+    }
+
+    addSampledAncestorTips(tree, histories);
+    formatCharacterHistories(tree, histories, character_histories, true);
 }
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::drawJointConditionalAncestralStates(std::vector<size_t>& startStates, std::vector<size_t>& endStates)
 {
-
-	// prepare parameters for the pointer
-	prepareParameters(false);
-
-	// draw the ancestral states
-	TensorPhylo::Interface::mapHistories_t history = tp_ptr->drawAncestralStates();
-
-	// translate the ancestral states to revbayes format
-	for(TensorPhylo::Interface::mapHistories_t::iterator it = history.begin(); it != history.end(); ++it)
-	{
-		// get the history for the branch
-		std::vector< std::pair<double, size_t> > this_history = it->second;
-
-        // add the states
-		startStates[it->first - 1] = this_history[0].second;
-		endStates[it->first - 1]   = this_history[1].second;
-	}
-
+    prepareParameters(false);
+    auto histories = tp_ptr->drawAncestralStates();
+    addSampledAncestorTips(getValue(), histories);
+    for (const auto* node : getValue().getNodes())
+    {
+        const size_t index = node->getIndex();
+        const auto& branch = histories.at(index + 1);
+        startStates.at(index) = branch.front().second;
+        endStates.at(index) = branch.back().second;
+    }
 }
-
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter)
 {
@@ -1032,38 +1026,23 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::initializeEmptyCh
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::keepSpecialization(const DagNode* affecter)
 {
 
-    if ( affecter == age )
+    if ( affecter == age || touched_parameters.contains(age) )
     {
         dag_node->keepAffected();
     }
 
-    // clear all flags
-    for (std::vector<bool>::iterator it = this->dirty_nodes.begin(); it != this->dirty_nodes.end(); ++it)
-    {
-        (*it) = false;
-    }
+    touched_parameters.clear();
 
-    probability_dirty    = false;
-    tree_dirty           = false;
-    root_frequency_dirty = false;
-    lambda_dirty         = false;
-    mu_dirty             = false;
-    phi_dirty            = false;
-    delta_dirty          = false;
-    upsilon_dirty        = false;
-    gamma_dirty          = false;
-    rho_dirty            = false;
-    xi_dirty             = false;
-    eta_dirty            = false;
-    omega_dirty          = false;
-    zeta_dirty           = false;
-    old_ln_prob          = current_ln_prob; // make sure we don't accidently restore the outdated likelihood
+    // A monitor may upload the tree without evaluating its density. Only a computed
+    // density can be kept, and a pending tree upload still needs its dirty-node mask.
+    if (probability_dirty)
+        accepted_ln_prob.reset();
+    else
+        accepted_ln_prob = current_ln_prob;
+    if (!tree_dirty)
+        std::fill(dirty_nodes.begin(), dirty_nodes.end(), false);
 
-    // tell tp to keep the approximator
-    if (tp_can_reset) {
-    	tp_ptr->keepSchedulerAndApproximator();
-    	tp_can_reset = false;
-    }
+    tp_ptr->keepSchedulerAndApproximator();
 
 }
 
@@ -1097,7 +1076,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::restoreSpecializa
         (*it) = false;
     }
 
-    if ( restorer == age )
+    if ( restorer == age || touched_parameters.contains(age) )
     {
         if ( use_origin == false)
         {
@@ -1111,67 +1090,23 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::restoreSpecializa
 
     }
 
-    if ( restorer != this->dag_node )
+    // A joint proposal can touch several parents. Only the first restore calls this
+    // distribution, so mark every touched input for upload on the next plugin call.
+    for (const DagNode* parameter : touched_parameters)
+        flagParameterDirty(parameter);
+    touched_parameters.clear();
+
+    // A mapping draw can have installed the proposed tree even without a density call.
+    tp_ptr->resetSchedulerAndApproximator();
+    probability_dirty = !accepted_ln_prob.has_value();
+    if (accepted_ln_prob)
+        current_ln_prob = *accepted_ln_prob;
+    else
     {
-    	if ( restorer == root_frequency )
-    	{
-    		root_frequency_dirty = true;
-    	}
-    	else if ( restorer == lambda_const || restorer == lambda_var || restorer == lambda_times  )
-    	{
-    		lambda_dirty = true;
-    	}
-    	else if ( restorer == mu_const || restorer == mu_var || restorer == mu_times  )
-    	{
-    		mu_dirty = true;
-    	}
-    	else if ( restorer == phi_const || restorer == phi_var || restorer == phi_times  )
-    	{
-    		phi_dirty = true;
-    	}
-    	else if ( restorer == delta_const || restorer == delta_var || restorer == delta_times )
-    	{
-    		delta_dirty = true;
-    	}
-    	else if ( restorer == upsilon || restorer == upsilon_times  )
-    	{
-    		upsilon_dirty = true;
-    	}
-    	else if ( restorer == gamma || restorer == gamma_times )
-    	{
-    		gamma_dirty = true;
-    	}
-    	else if ( restorer == rho_simple || restorer == rho || restorer == rho_times  )
-    	{
-    		rho_dirty = true;
-    	}
-    	else if ( restorer == xi || restorer == xi_times  )
-    	{
-    		xi_dirty = true;
-    	}
-    	else if ( restorer == eta_simple || restorer == eta_const || restorer == eta_var || restorer == eta_times  )
-    	{
-    		eta_dirty = true;
-    	}
-    	else if ( restorer == omega_const || restorer == omega_var || restorer == omega_times  )
-    	{
-    		omega_dirty = true;
-    	}
-    	else if ( restorer == zeta  )
-    	{
-    		zeta_dirty = true;
-    	}
+        // The kept tree may never have been uploaded (for example, with ignored data).
+        tree_dirty = true;
+        std::fill(dirty_nodes.begin(), dirty_nodes.end(), true);
     }
-
-    // reset scheduler and approximator on tp side
-    if ( tp_can_reset ) {
-    	tp_ptr->resetSchedulerAndApproximator();
-    	tp_can_reset = false;
-    }
-
-    // clean the likelihood
-    probability_dirty = false;
-    current_ln_prob   = old_ln_prob;
 
 }
 
@@ -1187,6 +1122,8 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
 
     // Get the rng
     RandomNumberGenerator* rng = GLOBAL_RNG;
+
+    const std::vector<double> ages = simulateCoalescentAges();
 
     // Create the time tree object (topology + times)
     Tree *psi = new TreeDiscreteCharacterData();
@@ -1218,9 +1155,6 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
         nodes.push_back(node);
     }
 
-    // get times for simulation
-    std::vector<double> ages = simulateCoalescentAges();
-
     // recursively build the tree
     buildSerialSampledRandomBinaryTree(psi, nodes, ages);
 
@@ -1233,8 +1167,9 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
     value = psi;
     value->getTreeChangeEventHandler().addListener( this );
 
-    // update the kernel
-    updateTree(true);
+    // Upload lazily so clamping and proposals can install a tree outside the support.
+    tree_dirty = true;
+    resizeVectors(value->getNumberOfNodes());
 
     // set tip states to missing
     initializeEmptyCharData();
@@ -1243,52 +1178,43 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
 
 std::vector<double> GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateCoalescentAges() const
 {
-    // Get the rng
-    RandomNumberGenerator* rng = GLOBAL_RNG;
+    if (taxa.size() < 2)
+        throw RbException("dnGLHBDSP needs at least two taxa to construct a binary starting tree.");
 
-    // create the container for the ages
+    const double start = age->getValue();
+    std::vector<double> sampling_ages;
+    for (const Taxon& taxon : taxa)
+    {
+        const auto& interval = taxon.getAgeRange();
+        const double tip_age = interval ? interval->getMin() : 0.0;
+        if (tip_age > start)
+            throw RbException() << "Cannot initialize dnGLHBDSP: taxon " << taxon.getName()
+                                << " has minimum age " << tip_age << " older than start age " << start << ".";
+        sampling_ages.push_back(tip_age);
+    }
+    std::sort(sampling_ages.begin(), sampling_ages.end());
+
+    // At merge k (counting from 1), k-1 lineages have been consumed, so at least k+1 tips
+    // must have entered. Each draw is bounded below by that tip's age. Sorting the draws
+    // preserves these ordered lower bounds. Equal-age tips enter before the merge.
     std::vector<double> ages;
-
-    // for each tip, simulate an age between max age and tip age
-    double max_age = age->getValue();
-    size_t num_taxa = taxa.size();
-    size_t num_ages;
-    if ( use_origin == false )
+    for (size_t k = 1; k < taxa.size(); ++k)
     {
-    	// root age provided
-    	ages.push_back(max_age);
-    	num_ages = num_taxa - 2;
+        const double lower = sampling_ages[k];
+        if (!use_origin && k == taxa.size() - 1)
+            ages.push_back(start);
+        else
+            ages.push_back(lower + GLOBAL_RNG->uniform01() * (start - lower));
     }
-    else
-    {
-    	// stem age provided
-    	num_ages = num_taxa - 1;
-    }
-
-    for(size_t i = 0; i < num_ages; ++i)
-    {
-        // Use the same lower-bound age as tip initialization.
-        // Unconstrained tips start at age zero.
-        const auto& interval = taxa[i + 1].getAgeRange();
-        const double interval_age = interval ? interval->getMin() : 0.0;
-        double a = interval_age;
-
-    	// simulate the age of a node
-    	double new_age = a + rng->uniform01() * (max_age - a);
-
-    	//add the age to the vector of ages
-    	ages.push_back(new_age);
-    }
-
-    // sort the ages (from youngest to oldest)
     std::sort(ages.begin(), ages.end(), std::greater<double>());
-
-    // return the ages
     return ages;
 }
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::touchSpecialization(const DagNode *affecter, bool touchAll)
 {
+
+    if (affecter != this->dag_node)
+        touched_parameters.insert(affecter);
 
     if ( affecter == age )
     {
@@ -1330,69 +1256,39 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::touchSpecializati
             (*it) = true;
         }
 
-        // mark the affecting parameter as dirty
-        if ( affecter == root_frequency )
-		{
-			root_frequency_dirty = true;
-			probability_dirty = true;
-		}
-        else if ( affecter == lambda_const || affecter == lambda_var || affecter == lambda_times  )
-    	{
-    		lambda_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == mu_const || affecter == mu_var || affecter == mu_times  )
-    	{
-    		mu_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == phi_const || affecter == phi_var || affecter == phi_times  )
-    	{
-    		phi_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == delta_const || affecter == delta_var || affecter == delta_times )
-    	{
-    		delta_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == upsilon || affecter == upsilon_times  )
-    	{
-    		upsilon_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == gamma || affecter == gamma_times )
-    	{
-    		gamma_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == rho_simple || affecter == rho || affecter == rho_times  )
-    	{
-    		rho_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == xi || affecter == xi_times  )
-    	{
-    		xi_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == eta_simple || affecter == eta_const || affecter == eta_var || affecter == eta_times  )
-    	{
-    		eta_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == omega_const || affecter == omega_var || affecter == omega_times  )
-    	{
-    		omega_dirty = true;
-    		probability_dirty = true;
-    	}
-    	else if ( affecter == zeta  )
-    	{
-    		zeta_dirty = true;
-    		probability_dirty = true;
-    	}
+        flagParameterDirty(affecter);
+        probability_dirty = true;
     }
+}
 
+// Mark each plugin input that reads this DAG node for upload. A shared parameter or set of
+// epoch times can supply several rates, so each match is independent.
+void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::flagParameterDirty(const DagNode* parameter)
+{
+    if (parameter == root_frequency)
+        root_frequency_dirty = true;
+    if (parameter == lambda_const || parameter == lambda_var || parameter == lambda_times)
+        lambda_dirty = true;
+    if (parameter == mu_const || parameter == mu_var || parameter == mu_times)
+        mu_dirty = true;
+    if (parameter == phi_const || parameter == phi_var || parameter == phi_times)
+        phi_dirty = true;
+    if (parameter == delta_const || parameter == delta_var || parameter == delta_times)
+        delta_dirty = true;
+    if (parameter == upsilon || parameter == upsilon_times)
+        upsilon_dirty = true;
+    if (parameter == gamma || parameter == gamma_times)
+        gamma_dirty = true;
+    if (parameter == rho_simple || parameter == rho || parameter == rho_times)
+        rho_dirty = true;
+    if (parameter == xi || parameter == xi_times)
+        xi_dirty = true;
+    if (parameter == eta_simple || parameter == eta_const || parameter == eta_var || parameter == eta_times)
+        eta_dirty = true;
+    if (parameter == omega_const || parameter == omega_var || parameter == omega_times)
+        omega_dirty = true;
+    if (parameter == zeta)
+        zeta_dirty = true;
 }
 
 std::vector<double> GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::RbToStd(const Simplex &obj)
@@ -1515,62 +1411,21 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::updateTree(bool f
 	if ( force or tree_dirty )
 	{
 
-		// MRM/BP 7/26/23: Bruno and I made a change here to collapse zero-length branches
-		// into sampled ancestors before getting the newick string. This solves a problem
-		// but may create a new one: might be expensive to traverse entire tree and collapse
-		// ancestors every time we change the tree?
-		// possible alternative: use a different algorithm to make the newick string that
-		// correctly creates sampled ancestor nodes even when the branch has zero length
+        if (!rootIsInSupport())
+            throw RbException("Cannot use TensorPhylo on a tree outside the support of dnGLHBDSP.");
 
-		// collapse sampled ancestors
-		Tree* tmp_tree = this->getValue().clone();
-		tmp_tree->collapseSampledAncestors();
+        // TensorPhylo uses one-based RevBayes IDs to address dirty flags and branch histories.
+        // Only the temporary subtree loses the fossil tips. Its surviving nodes retain their IDs.
+        const Tree& tree = getValue();
+        std::unique_ptr<TopologyNode> root(tree.getRoot().clone());
+        root->collapseSampledAncestors();
+        root->setBranchLength(use_origin ? age->getValue() - root->getAge() : 0.0, false);
 
-		// get the newick string
-		std::string var = tmp_tree->getNewickRepresentation();
-		size_t num_chars = var.size();
-
-		if ( use_origin )
-		{
-			// strip out trailing zeros
-			char pattern = ':';
-            size_t i;
- 			for(i = num_chars - 1; i >= 0; --i) {
- 				if (var[i] == pattern) {
-					break;
-				}
-			}
-			var = var.substr(0, i + 1);
-
-			// now add the tail
-			double origin_age  = age->getValue();
-			double root_age    = this->getValue().getRoot().getAge();
-			double tail_length = origin_age - root_age;
-			var += std::to_string(tail_length);
-		}
-		else
-		{
-
-			// strip off the tail
-			// strip out trailing zeros
-			char pattern = ':';
-			size_t i;
-			for(i = num_chars - 1; i >= 0; --i) {
-				if (var[i] == pattern) {
-					break;
-				}
-			}
-			var = var.substr(0, i + 1);
-
-			// now add the trailing zeros
-			var += "0.00000";
-		}
-
-		// make sure there's a closing semicolon
-		var += ";";
-
-		// set the tree
-		tp_ptr->setTree(var, dirty_nodes);
+        std::ostringstream newick;
+        newick << std::setprecision(std::numeric_limits<double>::max_digits10);
+        tree.writeNewickTreeComments(newick);
+        root->buildNewick(newick, false, true);
+        tp_ptr->setTree(newick.str(), dirty_nodes);
 
 		// mark tree as clean
 		tree_dirty = false;

@@ -11,6 +11,7 @@
 #include "RlTimeTree.h"
 #include "RlString.h"
 #include "StateDependentSpeciationExtinctionProcess.h"
+#include "GeneralizedLineageHeterogeneousBirthDeathSamplingProcess.h"
 #include "TypeSpec.h"
 #include "ArgumentRules.h"
 #include "Monitor.h"
@@ -58,24 +59,28 @@ void Mntr_StochasticBranchRate::constructInternalObject( void )
     
     RevBayesCore::StochasticBranchRateMonitor *m;
 
-    if ( objectForRevType<RevLanguage::Tree>(cdbdp).isModelObject() )
+    if ( cdbdp->getRevObject().isModelObject() )
     {
         RevBayesCore::TypedDagNode<RevBayesCore::Tree>* cdbdp_tdn = dagNodeForRevType<RevLanguage::Tree>(cdbdp);
         RevBayesCore::StochasticNode<RevBayesCore::Tree>* cdbdp_sn  = cast_to_derived<RevBayesCore::StochasticNode<RevBayesCore::Tree>* >( cdbdp_tdn );
 
         RevBayesCore::StateDependentSpeciationExtinctionProcess *sse_process = NULL;
         sse_process = dynamic_cast<RevBayesCore::StateDependentSpeciationExtinctionProcess*>( &cdbdp_sn->getDistribution() );
+        if (!sse_process)
+            throw RbException("The cdbdp argument must have a dnCDBDP distribution.");
         sse_process->setSampleCharacterHistory( true );
 
         m = new RevBayesCore::StochasticBranchRateMonitor( cdbdp_sn, (std::uint64_t)print_gen, file_name, sep );
         m->setAppend( app );
         m->setPrintVersion( wv );
     }
-    else if ( objectForRevType<RevLanguage::Tree>(glhbdsp).isModelObject() )
+    else if ( glhbdsp->getRevObject().isModelObject() )
     {
         RevBayesCore::TypedDagNode<RevBayesCore::Tree>* glhbdsp_tdn = dagNodeForRevType<RevLanguage::Tree>(glhbdsp);
         RevBayesCore::StochasticNode<RevBayesCore::Tree>* glhbdsp_sn  = cast_to_derived<RevBayesCore::StochasticNode<RevBayesCore::Tree>* >( glhbdsp_tdn );
 
+        if (!dynamic_cast<RevBayesCore::GeneralizedLineageHeterogeneousBirthDeathSamplingProcess*>(&glhbdsp_sn->getDistribution()))
+            throw RbException("The glhbdsp argument must have a dnGLHBDSP distribution.");
         m = new RevBayesCore::StochasticBranchRateMonitor( glhbdsp_sn, (std::uint64_t)print_gen, file_name, sep );
         m->setAppend( app );
         m->setPrintVersion( wv );

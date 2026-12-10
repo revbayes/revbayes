@@ -1,0 +1,15 @@
+   Attempting to read the contents of file "glhbdsp_root_fossil.tre"
+   Successfully read file
+   Warning: simulating tree under uniform model.
+   Warning: simulating tree under uniform model.
+Matches FBD:	TRUE
+   Warning: simulating tree under uniform model.
+   Warning: simulating tree under uniform model.
+Matches FBD:	TRUE
+   Warning: simulating tree under uniform model.
+   Warning: simulating tree under uniform model.
+   
+   Running MCMC simulation
+   This simulation runs 1 independent replicate.
+   The simulator uses 1 different moves in a random move schedule with 1 moves per iteration
+   

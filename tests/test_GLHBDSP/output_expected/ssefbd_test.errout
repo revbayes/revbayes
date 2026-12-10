@@ -1,0 +1,10 @@
+   Attempting to read the contents of file "ssefbd_tree.nex"
+   Successfully read file
+   Successfully read one character matrix from file 'data/ssefbd_trait.nex'
+   Warning: simulating tree under uniform model.
+   Warning: simulating tree under uniform model.
+   
+   Running MCMC simulation
+   This simulation runs 1 independent replicate.
+   The simulator uses 17 different moves in a random move schedule with 53 moves per iteration
+   

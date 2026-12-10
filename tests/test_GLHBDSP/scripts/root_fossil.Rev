@@ -1,0 +1,34 @@
+# The extant-only chains cannot detect lost fossil observations or an incorrect tree correction.
+# A homogeneous GLHBDSP on this root fossil must reduce to the ordinary FBD in either taxon order.
+loadPlugin("TensorPhylo")
+tree <- readTrees("data/glhbdsp_root_fossil.tre")[1]
+taxa <- tree.taxa()
+fbd ~ dnFBDP(originAge=3, lambda=0.8, mu=0.2, psi=0.3, rho=1, taxa=taxa, condition="time")
+fbd.clamp(tree)
+for (order in 1:2) {
+    seed(121)
+    x ~ dnGLHBDSP(originAge=3, lambda=[0.8,0.8], mu=[0.2,0.2], phi=[0.3,0.3],
+                  eta=0.1, pi=simplex(1,1), rho=1, taxa=taxa, condition="time")
+    # Check move construction while x is free. Clamped densities alone cannot exercise allowsSA().
+    fossil_move = mvCollapseExpandFossilBranch(x, origin=3)
+    x.clamp(tree)
+    write("Matches FBD:", abs(x.lnProbability() - fbd.lnProbability()) < 1e-5)
+    taxa <- v(taxa[3], taxa[2], taxa[1])
+}
+
+# Follow the same fossil column through expansion and collapse. The fixed nonzero state makes
+# missing fossil states visible, and the branch lengths and rates can be checked by hand.
+seed(123)
+origin <- 3.0
+history ~ dnGLHBDSP(originAge=origin, taxa=tree.taxa(), lambda=[[0.8,0.8],[0.4,0.4]], lambdaTimes=[0.75],
+                    mu=[0.2,0.2], phi=[0.3,0.3], eta=0.0, rho=1, pi=simplex(0,1), condition="time")
+history.setValue(tree)
+moves = VectorMoves()
+moves.append(mvCollapseExpandFossilBranch(history, origin=origin))
+monitors = VectorMonitors()
+monitors.append(mnStochasticBranchRate(glhbdsp=history, printgen=1, filename="output/fossil_rates.tsv"))
+monitors.append(mnStochasticCharacterMap(glhbdsp=history, printgen=1, filename="output/fossil_maps.tsv"))
+monitors.append(mnJointConditionalAncestralState(glhbdsp=history, tree=history, type="NaturalNumbers",
+                withTips=true, withStartStates=true, printgen=1, filename="output/fossil_states.tsv"))
+analysis = mcmc(model(history), monitors, moves)
+analysis.run(generations=10)

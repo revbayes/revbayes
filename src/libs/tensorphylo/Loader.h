@@ -13,12 +13,12 @@
 #include "DistributionHandler.h"
 
 #include <string>
-#include <memory>
+#include <boost/shared_ptr.hpp>
 #include <boost/dll/shared_library.hpp>
 #include <filesystem>
 
 namespace TensorPhylo {
-	typedef std::shared_ptr<TensorPhylo::Interface::DistributionHandler> DistributionHandlerSharedPtr ;
+	typedef boost::shared_ptr<TensorPhylo::Interface::DistributionHandler> DistributionHandlerSharedPtr ;
 }
 
 namespace Plugin {

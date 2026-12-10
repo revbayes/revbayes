@@ -18,6 +18,8 @@
 #include "RlString.h"
 #include "Loader.h"
 
+#include <optional>
+#include <set>
 #include <vector>
 
 namespace RevBayesCore {
@@ -51,6 +53,7 @@ namespace RevBayesCore {
         virtual GeneralizedLineageHeterogeneousBirthDeathSamplingProcess* clone(void) const;
         virtual                                                           ~GeneralizedLineageHeterogeneousBirthDeathSamplingProcess(void);                                                              //!< Virtual destructor
         
+        bool                                                              allowsSA() override { return true; }
         double                                                            computeLnProbability(void);
         void                                                              fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want to know which part.
         const AbstractHomologousDiscreteCharacterData&                    getCharacterData() const;
@@ -88,9 +91,11 @@ namespace RevBayesCore {
 
         // likelihoods
         double                                                            current_ln_prob = 0.0;
-        double                                                            old_ln_prob = 0.0;
+        std::optional<double>                                             accepted_ln_prob;
         bool                                                              probability_dirty = true;
-        bool                                                              tp_can_reset = true;
+
+        std::set<const DagNode*>                                          touched_parameters;
+        void                                                              flagParameterDirty(const DagNode* parameter);
 
         // tensorphylo interface
         size_t                                                            n_dense_steps;
@@ -107,6 +112,7 @@ namespace RevBayesCore {
         void                                                              simulateSSETree(void);
         void                                                              buildSerialSampledRandomBinaryTree(Tree *psi, std::vector<TopologyNode*> &nodes, const std::vector<double> &ages);
         std::vector<double>                                               simulateCoalescentAges() const;
+        bool                                                              rootIsInSupport() const;
         void                                                              initializeEmptyCharData();
 
         // virtual methods that may be overwritten, but then the derived class should call this methods

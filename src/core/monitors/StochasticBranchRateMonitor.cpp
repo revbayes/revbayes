@@ -1,6 +1,7 @@
 #include "DagNodeTypeUtilities.h"
 #include "StochasticBranchRateMonitor.h"
 
+#include <cmath>
 #include <cstddef>
 #include <ostream>
 #include <vector>
@@ -96,34 +97,20 @@ void StochasticBranchRateMonitor::monitorVariables(std::uint64_t gen)
 
     }
     
-    // print to monitor file
-    for (int i = 0; i < speciation.size(); i++)
+    for (const auto* rates : {&speciation, &extinction})
     {
-        // add a separator before every new element
-        out_stream << separator;
-        
-        out_stream << speciation[i];
-        
+        for (double rate : *rates)
+        {
+            out_stream << separator;
+            if (sse == nullptr && std::isnan(rate))
+                out_stream << "NA";
+            else
+                out_stream << rate;
+        }
     }
-    
-    for (int i = 0; i < extinction.size(); i++)
-    {
-        // add a separator before every new element
-        out_stream << separator;
-        
-        out_stream << extinction[i];
-        
-    }
-    
-    for (int i = 0; i < n_shifts.size(); i++)
-    {
-        // add a separator before every new element
-        out_stream << separator;
-        
-        out_stream << n_shifts[i];
-        
-    }
-    
+    for (auto count : n_shifts)
+        out_stream << separator << count;
+
 }
 
 
@@ -134,64 +121,21 @@ void StochasticBranchRateMonitor::printFileHeader()
 {
     auto& separator = to<SeparatorFormat>(format)->separator;
     
-    std::vector<double> speciation;
-    std::vector<double> extinction;
-    std::vector<double> sampling;
-    std::vector<double> destructive_sampling;
-    std::vector<std::int64_t>   n_shifts;
+    const Tree& tree = cdbdp->getValue();
+    const auto* glhbdsp = dynamic_cast<const GeneralizedLineageHeterogeneousBirthDeathSamplingProcess*>(&cdbdp->getDistribution());
+    if (!glhbdsp)
+    {
+        // Preserve the CDBDP monitor's initial character-history draw.
+        auto& sse = cast_to_derived<StateDependentSpeciationExtinctionProcess&>(cdbdp->getDistribution());
+        std::vector<std::string> histories(tree.getNumberOfNodes());
+        sse.drawStochasticCharacterMap(histories);
+    }
 
-    size_t num_nodes = cdbdp->getValue().getNumberOfNodes();
-    std::vector<std::string> character_histories( num_nodes );
+    for (const char* label : {"avg_lambda", "avg_mu", "num_shifts"})
+        for (size_t index = 0; index < tree.getNumberOfNodes(); ++index)
+            if (!glhbdsp || index != tree.getRoot().getIndex())
+                out_stream << separator << label << "[" << index + 1 << "]";
 
-    StateDependentSpeciationExtinctionProcess *sse = dynamic_cast<StateDependentSpeciationExtinctionProcess*>( &cdbdp->getDistribution() );
-    if ( sse != NULL )
-    {
-        // draw stochastic character map
-        sse->drawStochasticCharacterMap( character_histories );
-        speciation = sse->getAverageSpeciationRatePerBranch();
-        extinction = sse->getAverageExtinctionRatePerBranch();
-        n_shifts   = sse->getNumberOfShiftEventsPerBranch();
-    }
-    else
-    {
-    	GeneralizedLineageHeterogeneousBirthDeathSamplingProcess *glhbdsp = dynamic_cast<GeneralizedLineageHeterogeneousBirthDeathSamplingProcess*>( &cdbdp->getDistribution() );
-    	if ( glhbdsp != NULL )
-    	{
-    		glhbdsp->drawStochasticCharacterMap(character_histories, speciation, extinction, sampling, destructive_sampling, n_shifts);
-    	}
-
-    }
-    
-//    for (int i = 0; i < time_in_states.size(); i++)
-//    {
-//        out_stream << separator;
-//        out_stream << i + 1;
-//    }
-    
-    for (int i = 0; i < speciation.size(); i++)
-    {
-        out_stream << separator;
-        out_stream << "avg_lambda[";
-        out_stream << i + 1;
-        out_stream << "]";
-    }
-    
-    for (int i = 0; i < extinction.size(); i++)
-    {
-        out_stream << separator;
-        out_stream << "avg_mu[";
-        out_stream << i + 1;
-        out_stream << "]";
-    }
-    
-    for (int i = 0; i < n_shifts.size(); i++)
-    {
-        out_stream << separator;
-        out_stream << "num_shifts[";
-        out_stream << i + 1;
-        out_stream << "]";
-    }
-    
 }
 
 

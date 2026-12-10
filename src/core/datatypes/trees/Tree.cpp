@@ -711,6 +711,17 @@ const TopologyNode& Tree::getMrca(const TopologyNode &n) const
 }
 
 
+// Tree-level annotations precede the root subtree in extended Newick.
+void Tree::writeNewickTreeComments(std::ostream& out) const
+{
+    if (!tree_comments.empty())
+    {
+        out << "[&";
+        StringUtilities::join(out, tree_comments, ",");
+        out << "] ";
+    }
+}
+
 std::string Tree::getNewickRepresentation(bool round ) const
 {
 
@@ -721,21 +732,7 @@ std::string Tree::getNewickRepresentation(bool round ) const
     else
     {
         std::ostringstream o;
-        if ( tree_comments.size() > 0 )
-        {
-            o << "[&";
-            for (size_t i = 0; i < tree_comments.size(); ++i)
-            {
-                if ( i > 0 )
-                {
-                    o << ",";
-                }
-                o << tree_comments[i];
-            }
-            o << "] ";
-        }
-
-        
+        writeNewickTreeComments(o);
         return o.str() + root->computeNewick( round );
     }
 
@@ -1595,14 +1592,7 @@ json Tree::toJSON() const
 
 void Tree::collapseSampledAncestors()
 {
-    for(auto& node: nodes)
-    {
-        if (node->isSampledAncestorTip())
-        {
-            node->getParent().setTaxon(node->getTaxon());
-            node->getParent().removeChild(node);
-        }
-    }
+    root->collapseSampledAncestors();
     setRoot(root, true);
 }
 

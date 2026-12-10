@@ -452,7 +452,7 @@ std::string newickEscape(const std::string in_label)
     }
 }
 
-std::ostream& TopologyNode::buildNewick( std::ostream& o, bool simmap = false)
+std::ostream& TopologyNode::buildNewick( std::ostream& o, bool simmap, bool printNodeIndices)
 {
     // ensure we have an updated copy of branch_length variables
     if ( not isRoot() )
@@ -470,7 +470,7 @@ std::ostream& TopologyNode::buildNewick( std::ostream& o, bool simmap = false)
             {
                 o << ",";
             }
-            children[i]->buildNewick(o, simmap);
+            children[i]->buildNewick(o, simmap, printNodeIndices);
         }
         o << ")";
     }
@@ -480,20 +480,21 @@ std::ostream& TopologyNode::buildNewick( std::ostream& o, bool simmap = false)
         o << newickEscape(taxon.getName());
 
     // 3. Write out node comments if there are any and (simmap == false)
-    if ( ( node_comments.size() > 0 or RbSettings::userSettings().getPrintNodeIndex() == true ) && simmap == false )
+    if (!simmap && (printNodeIndices || !node_comments.empty()))
     {
         o << "[&";
-
-        // first let us print the node index, we must increment by 1 to match RevLanguage indexing
-        if ( RbSettings::userSettings().getPrintNodeIndex() == true )
-        {
+        bool need_comma = printNodeIndices;
+        if (printNodeIndices)
             o << "index=" << getIndex() + 1;
-            if (node_comments.size() > 0)
-                o<<",";
+        for (const auto& comment : node_comments)
+        {
+            if (printNodeIndices && comment.starts_with("index="))
+                continue;
+            if (need_comma)
+                o << ",";
+            o << comment;
+            need_comma = true;
         }
-
-        StringUtilities::join(o, node_comments, ",");
-
         o << "]";
     }
 
@@ -574,7 +575,7 @@ std::string TopologyNode::buildNewickString( bool simmap, bool round )
         o.precision( std::numeric_limits<double>::digits10 );
     }
 
-    buildNewick(o, simmap);
+    buildNewick(o, simmap, RbSettings::userSettings().getPrintNodeIndex());
 
     return o.str();
 }
@@ -690,6 +691,24 @@ TopologyNode* TopologyNode::clone(void) const
 }
 
 
+
+// Fold fossil tips into their attachment nodes without changing surviving indices. Walk
+// backwards so removing a child leaves the indices of the remaining children to visit intact.
+void TopologyNode::collapseSampledAncestors()
+{
+    for (size_t i = children.size(); i > 0; --i)
+    {
+        TopologyNode* child = children[i - 1];
+        if (child->isSampledAncestorTip())
+        {
+            setTaxon(child->getTaxon());
+            // The node destructor detaches it from this parent.
+            delete child;
+        }
+        else
+            child->collapseSampledAncestors();
+    }
+}
 
 std::string TopologyNode::computeNewick( bool round )
 {
