@@ -541,7 +541,7 @@ void SampledSpeciationBirthDeathProcess::setValue(Tree *v, bool force)
     // delegate to the parent class
     TypedDistribution< Tree >::setValue(v, force);
     
-    branch_histories.setTree( value );
+    branch_histories.setTree( value.get() );
     
     // the true density is unknown, so this is an approximate simulated value
 //    simulateEventsForTreeAdHoc();
@@ -556,7 +556,7 @@ void SampledSpeciationBirthDeathProcess::simulateEventsForTreeAdHoc( void )
     RandomNumberGenerator* rng = GLOBAL_RNG;
     
     // reset histories
-    branch_histories.setTree( value );
+    branch_histories.setTree( value.get() );
     
     for (size_t i = 0; i < value->getNumberOfNodes(); i++)
     {

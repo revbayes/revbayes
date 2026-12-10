@@ -620,7 +620,7 @@ void HeterogeneousRateBirthDeath::setValue(Tree *v, bool force)
     // delegate to the parent class
     TypedDistribution< Tree >::setValue(v, force);
     
-    branch_histories.setTree( value );
+    branch_histories.setTree( value.get() );
     
 }
 
