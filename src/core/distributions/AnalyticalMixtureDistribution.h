@@ -96,7 +96,13 @@ RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::AnalyticalMixtureDistr
     
     ln_probabilities = std::vector<double>(base_distributions.size(), 0.0);
     dirty = true;
-    
+
+    // the components hold this mixture's value, so a redraw is seen by all of them
+    for (size_t i = 0; i < base_distributions.size(); ++i)
+    {
+        base_distributions[i]->useValueOf( *this );
+    }
+
     this->redrawValue();
 }
 
@@ -120,6 +126,9 @@ RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::AnalyticalMixtureDistr
         {
             this->addParameter( *it );
         }
+
+        // drop the clone's own value and hold the copied mixture value instead
+        base_distributions[i]->useValueOf( *this );
     }
     
 }
@@ -149,9 +158,7 @@ double RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::computeLnProbab
         // multiply with the prior probability for this base distribution (i.e., mixture type)
         ln_probabilities[i] = log( probs[i] );
         
-        // now compute the probability for each value under this base distribution
-        const mixtureType &tmp_val = (*this->value);
-        this_base_dist->setValue( Cloner<mixtureType, IsDerivedFrom<mixtureType, Cloneable>::Is >::createClone( tmp_val ) );
+        // the component already holds this mixture's value; now compute its probability
         ln_probabilities[i] = this_base_dist->computeLnProbability();
 
     }
@@ -265,13 +272,6 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::redrawValue( void
 
     TypedDistribution<mixtureType> *selected_base_dist = base_distributions[index];
     selected_base_dist->redrawValue();
-    if constexpr (std::is_base_of_v<Cloneable, mixtureType>)
-    {
-	delete this->value;
-	this->value = selected_base_dist->getValue().clone();
-    }
-    else
-	(*this->value) = selected_base_dist->getValue();
 }
 
 
@@ -292,16 +292,6 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::redrawValue( Simu
 
     TypedDistribution<mixtureType> *selected_base_dist = base_distributions[index];
     selected_base_dist->redrawValue( c );
-
-    if constexpr (std::is_base_of_v<Cloneable, mixtureType>)
-    {
-	    delete this->value;
-	    this->value = selected_base_dist->getValue().clone();
-    }
-    else
-    {
-	    (*this->value) = selected_base_dist->getValue();
-    }
 }
 
 
