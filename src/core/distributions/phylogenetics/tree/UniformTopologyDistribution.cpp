@@ -222,7 +222,7 @@ void UniformTopologyDistribution::simulateTree( void )
     
     // the tree object
 //    Tree *psi = new Tree();
-    Tree *psi = value;
+    Tree *psi = value.get();
     
     // internally we treat unrooted topologies the same as rooted
     psi->setRooted( rooted );

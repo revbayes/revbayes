@@ -401,7 +401,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::recursivelyFlagNo
 
 const RevBayesCore::AbstractHomologousDiscreteCharacterData& GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::getCharacterData() const
 {
-    return cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+    return cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
 }
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::redrawValue(void)
@@ -848,7 +848,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::setValue(Tree *v,
     value->getTreeChangeEventHandler().removeListener( this );
 
     // set the tree
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *v );
+    cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
 
     // clear memory
 //    delete v; // MRM 1/31/2024: why are we deleting this? we should never be responsible for deleting a pointer from outside
@@ -1019,7 +1019,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::initializeEmptyCh
     }
 
     // store the new value for the discrete data
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData(tip_data);
 
     // update the kernel
     updateData(true);
@@ -2235,7 +2235,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> GeneralizedLineageHeterogeneousBir
         }
 
         // copy the input data
-        cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData( v.clone() );
+        cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData( v.clone() );
 
         // update the kernel
         updateData(true);

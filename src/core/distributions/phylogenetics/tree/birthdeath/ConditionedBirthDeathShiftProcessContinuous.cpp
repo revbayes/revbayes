@@ -821,7 +821,7 @@ void ConditionedBirthDeathShiftProcessContinuous::setValue(Tree *v, bool force)
     // delegate to the parent class
     TypedDistribution< Tree >::setValue(v, force);
     
-    branch_histories.setTree( value );
+    branch_histories.setTree( value.get() );
 
     initializeBranchHistories( value->getRoot(), value->getRoot().getIndex(), 0, root_speciation->getValue() );
     initializeBranchHistories( value->getRoot(), value->getRoot().getIndex(), 1, root_extinction->getValue() );

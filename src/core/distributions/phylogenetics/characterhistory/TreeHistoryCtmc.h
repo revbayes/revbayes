@@ -874,7 +874,7 @@ void RevBayesCore::TreeHistoryCtmc<charType>::simulate(void)
         }
     }
 
-    TypedDistribution< AbstractHomologousDiscreteCharacterData >::setValue(this->value);
+    TypedDistribution< AbstractHomologousDiscreteCharacterData >::setValue(this->value.get());
 }
 
 

@@ -337,7 +337,7 @@ void StateDependentSpeciationExtinctionProcess::computeNodeProbability(const Rev
         if ( node.isTip() == true )
         {
             // this is a tip node
-            TreeDiscreteCharacterData* tree = cast_to_derived<TreeDiscreteCharacterData*>( this->value );
+            TreeDiscreteCharacterData* tree = cast_to_derived<TreeDiscreteCharacterData*>( this->value.get() );
 
             std::vector<double> sampling;
             std::vector<double> extinction;
@@ -712,7 +712,7 @@ void StateDependentSpeciationExtinctionProcess::fireTreeChangeEvent( const RevBa
 
 const RevBayesCore::AbstractHomologousDiscreteCharacterData& StateDependentSpeciationExtinctionProcess::getCharacterData() const
 {
-    return cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+    return cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
 }
 
 
@@ -839,7 +839,7 @@ void StateDependentSpeciationExtinctionProcess::recursivelyDrawJointConditionalA
     
     if ( node.isTip() == true )
     {
-        const AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+        const AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
         const AbstractDiscreteTaxonData& taxon_data = data.getTaxonData( node.getName() );
         
         const DiscreteCharacterState &char_state = taxon_data.getCharacter(0);
@@ -1291,7 +1291,7 @@ bool StateDependentSpeciationExtinctionProcess::recursivelyDrawStochasticCharact
     {
         // the last time slice of the branch will be the observed state
         
-        AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+        AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
         AbstractDiscreteTaxonData& taxon_data = data.getTaxonData( node.getName() );
         
         DiscreteCharacterState &char_state = taxon_data.getCharacter(0);
@@ -1554,7 +1554,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> StateDependentSpeciationExtinction
             throw RbException("To clamp a character data object all taxa present in the tree must be present in the character data.");
         }
         
-        cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData( v.clone() );
+        cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData( v.clone() );
    
         // Sebastian (20210519): We should not waste computations here if we actually don't need it. Try to do lazy evaluations.
         // I keep this here if we find out later that these were indeed.
@@ -1874,7 +1874,7 @@ void StateDependentSpeciationExtinctionProcess::redrawValue( void )
                 this_tip_data.addCharacter(state);
                 tip_data->addTaxonData(this_tip_data);
             }
-            cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
+            cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData(tip_data);
            
             // simulate character history over the new tree
             size_t num_nodes = value->getNumberOfNodes();
@@ -1883,11 +1883,11 @@ void StateDependentSpeciationExtinctionProcess::redrawValue( void )
                 std::vector<std::string> character_histories(num_nodes);
                 drawStochasticCharacterMap(character_histories, true);
             }
-            cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setTimeInStates(time_in_states);
+            cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setTimeInStates(time_in_states);
 
             success = true;
         }
-        else if ( condition_on_tip_states == true && cast_to_derived<TreeDiscreteCharacterData *>(this->value)->hasCharacterData() == true )
+        else if ( condition_on_tip_states == true && cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->hasCharacterData() == true )
         {
             success = simulateTreeConditionedOnTips(attempts);
         }
@@ -2092,7 +2092,7 @@ void StateDependentSpeciationExtinctionProcess::setValue(Tree *v, bool f )
 
     // delegate to super class
     //    TypedDistribution<Tree>::setValue(v, f);
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *v );
+    cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
 
     resizeVectors(v->getNumberOfNodes());
     
@@ -2126,7 +2126,7 @@ void StateDependentSpeciationExtinctionProcess::setValue(Tree *v, bool f )
         this_tip_data.addCharacter(state);
         tip_data->addTaxonData(this_tip_data);
     }
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData(tip_data);
     
     // Sebastian (20210519): We should not waste computations here if we actually don't need it. Try to do lazy evaluations.
     // I keep this here if we find out later that these were indeed.
@@ -2137,7 +2137,7 @@ void StateDependentSpeciationExtinctionProcess::setValue(Tree *v, bool f )
 //        std::vector<std::string> character_histories(num_nodes);
 //        drawStochasticCharacterMap(character_histories);
 //    }
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setTimeInStates(time_in_states);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setTimeInStates(time_in_states);
 }
 
 
@@ -2161,7 +2161,7 @@ bool StateDependentSpeciationExtinctionProcess::simulateTreeConditionedOnTips( s
     std::vector< std::vector<size_t> > extinct_lineages_in_state = std::vector< std::vector<size_t> >(num_states, std::vector<size_t>());
 
     // CharacterData object to hold the tip states
-    const AbstractHomologousDiscreteCharacterData& tip_data = cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+    const AbstractHomologousDiscreteCharacterData& tip_data = cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
     if ( tip_data.getNumberOfTaxa() < 2 )
     {
         throw RbException("Simulations conditioned on the tip states require at least two extant lineages.");
@@ -2565,11 +2565,11 @@ bool StateDependentSpeciationExtinctionProcess::simulateTreeConditionedOnTips( s
     
     // set the simulated values
     value->getTreeChangeEventHandler().removeListener( this );
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *sim_tree );
+    cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *sim_tree );
     delete sim_tree;
     nodes.clear();
     value->getTreeChangeEventHandler().addListener( this );
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setTimeInStates(time_in_states);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setTimeInStates(time_in_states);
     return true;
     
 }
@@ -3128,11 +3128,11 @@ bool StateDependentSpeciationExtinctionProcess::simulateTree( size_t attempts )
     
     // set the simulated values
     value->getTreeChangeEventHandler().removeListener( this );
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *sim_tree );
+    cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *sim_tree );
     delete sim_tree;
     value->getTreeChangeEventHandler().addListener( this );
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setTimeInStates(time_in_states);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData(tip_data);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setTimeInStates(time_in_states);
     return true;
     
 }
