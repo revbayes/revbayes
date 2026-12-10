@@ -274,7 +274,7 @@ void UniformTimeTreeDistribution::simulateTree( void )
     }
     
     // Finally store the new value
-    value = psi;
+    replaceValue( psi );
     
 }
 

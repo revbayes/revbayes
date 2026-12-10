@@ -1230,7 +1230,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
 
     // store the new value for the tree
     value->getTreeChangeEventHandler().removeListener( this );
-    value = psi;
+    replaceValue( psi );
     value->getTreeChangeEventHandler().addListener( this );
 
     // update the kernel

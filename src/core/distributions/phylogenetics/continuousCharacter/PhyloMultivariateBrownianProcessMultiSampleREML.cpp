@@ -409,10 +409,9 @@ void PhyloMultivariateBrownianProcessMultiSampleREML::redrawValue( void )
 {
     
     // delete the old value first
-    delete this->value;
     
     // create a new character data object
-    this->value = new ContinuousCharacterData();
+    this->replaceValue( new ContinuousCharacterData() );
     
     // create a vector of taxon data
     std::vector< ContinuousTaxonData > taxon_data = std::vector< ContinuousTaxonData >( num_nodes, ContinuousTaxonData( Taxon("") ) );

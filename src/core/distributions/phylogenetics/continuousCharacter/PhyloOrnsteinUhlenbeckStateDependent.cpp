@@ -433,10 +433,9 @@ void PhyloOrnsteinUhlenbeckStateDependent::recursivelyFlagNodeDirty( const Topol
 void PhyloOrnsteinUhlenbeckStateDependent::redrawValue(void)
 {
     // delete the old value first
-    delete this->value;
 
     // create a new character data object
-    this->value = new ContinuousCharacterData();
+    this->replaceValue( new ContinuousCharacterData() );
 
     // create a vector of taxon data
     std::vector< ContinuousTaxonData > taxa = std::vector< ContinuousTaxonData >( num_nodes, ContinuousTaxonData( Taxon("") ) );

@@ -653,7 +653,7 @@ void SampledSpeciationBirthDeathProcess::simulateTree( void )
                 assertParentChildEdges( &psi->getNode(i) );
 
             // update value
-            value = psi;
+            replaceValue( psi );
             
             // done!
             break;

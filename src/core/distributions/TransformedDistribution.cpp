@@ -107,9 +107,8 @@ void TransformedDistribution::setValue(double *y, bool force)
 	base_dist->setValue(new double(*x), force);
 
 	// free memory
-	if (y != value) delete value;
 
-	value = y;
+	replaceValue( y );
     }
 }
 

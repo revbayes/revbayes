@@ -103,8 +103,7 @@ RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::Reversible
         this->addParameter( *it );
     }
     
-    delete this->value;
-    this->value = simulate();
+    this->replaceValue( simulate() );
 }
 
 
@@ -286,8 +285,7 @@ template <class mixtureType>
 void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::redrawValue( void )
 {
     
-    delete this->value;
-    this->value = simulate();
+    this->replaceValue( simulate() );
     
 }
 
@@ -300,13 +298,13 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::redra
     if (i == 0)
     {
         index = 0;
-        this->value = Cloner<mixtureType, IsDerivedFrom<mixtureType, Cloneable>::Is >::createClone( const_value->getValue() );
+        this->replaceValue( Cloner<mixtureType, IsDerivedFrom<mixtureType, Cloneable>::Is >::createClone( const_value->getValue() ) );
     }
     else
     {
         index = 1;
         base_distribution->redrawValue();
-        this->value = Cloner<mixtureType, IsDerivedFrom<mixtureType, Cloneable>::Is >::createClone( base_distribution->getValue() );
+        this->replaceValue( Cloner<mixtureType, IsDerivedFrom<mixtureType, Cloneable>::Is >::createClone( base_distribution->getValue() ) );
     }
 }
 
@@ -319,8 +317,7 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::resto
     {
         if constexpr (std::is_base_of_v<Cloneable,mixtureType>)
         {
-            delete this->value;
-            this->value = const_value->getValue().clone();
+            this->replaceValue( const_value->getValue().clone() );
         }
         else
         {
@@ -393,7 +390,7 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::setVa
     
     if ( force == false )
     {
-        this->value = v;
+        this->replaceValue( v );
     }
     else
     {
@@ -401,13 +398,13 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::setVa
         if ( *v == const_value->getValue() )
         {
             index = 0;
-            this->value = v;
+            this->replaceValue( v );
         }
         else
         {
             index = 1;
             base_distribution->setValue( Cloner<mixtureType, IsDerivedFrom<mixtureType, Cloneable>::Is >::createClone( *v ) );
-            this->value = v;
+            this->replaceValue( v );
         }
         
     }
@@ -423,8 +420,7 @@ void RevBayesCore::ReversibleJumpMixtureConstantDistribution<mixtureType>::touch
     {
         if constexpr (std::is_base_of_v<Cloneable,mixtureType>)
         {
-            delete this->value;
-            this->value = const_value->getValue().clone();
+            this->replaceValue( const_value->getValue().clone() );
         }
         else
         {

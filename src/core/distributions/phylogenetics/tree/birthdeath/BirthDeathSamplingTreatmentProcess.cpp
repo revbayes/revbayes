@@ -196,18 +196,18 @@ BirthDeathSamplingTreatmentProcess::BirthDeathSamplingTreatmentProcess(const Typ
         StartingTreeSimulator simulator;
         RevBayesCore::Tree *my_tree = simulator.simulateTree( taxa, constr );
         // store the new value
-        value = my_tree;
+        replaceValue( my_tree );
     }
     else
     {
         try
         {
             TreeUtilities::prepareTreeTaxa( *t, taxa, age_check_precision, true );
-            value = t->clone();
+            replaceValue( t->clone() );
         }
         catch (RbException &e)
         {
-            value = nullptr;
+            replaceValue( nullptr );
             // The line above is to prevent a segfault when ~AbstractRootedTreeDistribution() tries to delete
             // a nonexistent starting_tree
             throw RbException( e.getMessage() );
@@ -1489,7 +1489,7 @@ void BirthDeathSamplingTreatmentProcess::redrawValue( SimulationCondition condit
             RevBayesCore::Tree *my_tree = simulator.simulateTree( taxa, constr );            
             
             // store the new value
-            value = my_tree;
+            replaceValue( my_tree );
         }
     }
     else if ( condition == SimulationCondition::VALIDATION )
@@ -1537,8 +1537,7 @@ void BirthDeathSamplingTreatmentProcess::redrawValue( SimulationCondition condit
             Tree *my_tree = simulator.simulateTreeConditionTime( getOriginAge(), BirthDeathForwardSimulator::SIM_CONDITION::ROOT);
             
             // store the new value
-            delete value;
-            value = my_tree;
+            replaceValue( my_tree );
             
             // to be safe, we copy over the taxa
             taxa = value->getTaxa();
