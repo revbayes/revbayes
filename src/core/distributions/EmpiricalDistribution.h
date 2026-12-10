@@ -138,8 +138,7 @@ void RevBayesCore::EmpiricalDistribution<valueType>::redrawValue( void )
 
     current_index = (size_t)( rng->uniform01() * trace->size(true) + trace->getBurnin() );
 
-    delete this->value;
-    this->value = new valueType( trace->objectAt(current_index) );;
+    this->replaceValue( new valueType( trace->objectAt(current_index) ) );
 
 }
 
@@ -150,9 +149,8 @@ void RevBayesCore::EmpiricalDistribution<valueType>::setCurrentIndex( size_t ind
 
     current_index = index;
 
-    delete this->value;
 
-    this->value = new valueType( trace->objectAt(current_index) );;
+    this->replaceValue( new valueType( trace->objectAt(current_index) ) );
 
 }
 

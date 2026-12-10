@@ -216,8 +216,7 @@ void RevBayesCore::MixtureDistribution<mixtureType>::redrawValue( void )
 {
     if constexpr(std::is_base_of_v<Cloneable,mixtureType>)
     {
-	delete this->value;
-	this->value = simulate().clone();
+	this->replaceValue( simulate().clone() );
     }
     else
 	(*this->value) = simulate();
@@ -234,8 +233,7 @@ void RevBayesCore::MixtureDistribution<mixtureType>::setCurrentIndex(size_t i)
 
     if constexpr(std::is_base_of_v<Cloneable, mixtureType>)
     {
-	delete this->value;
-	this->value = tmp.clone();
+	this->replaceValue( tmp.clone() );
     }
     else
 	(*this->value) = tmp;
@@ -267,8 +265,7 @@ void RevBayesCore::MixtureDistribution<mixtureType>::restoreSpecialization( cons
         const mixtureType &tmp = parameter_values->getValue()[index];
         if constexpr(std::is_base_of_v<Cloneable, mixtureType>)
         {
-            delete this->value;
-            this->value = tmp.clone();
+            this->replaceValue( tmp.clone() );
         }
         else
             (*this->value) = tmp;
@@ -317,8 +314,7 @@ void RevBayesCore::MixtureDistribution<mixtureType>::touchSpecialization( const 
         const mixtureType &tmp = parameter_values->getValue()[index];
         if constexpr (std::is_base_of_v<Cloneable, mixtureType>)
         {
-            delete this->value;
-            this->value = tmp.clone();
+            this->replaceValue( tmp.clone() );
         }
         else
             (*this->value) = tmp;

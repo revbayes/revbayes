@@ -771,7 +771,7 @@ void MultispeciesCoalescentMigration::simulateTree( void )
 //    }
         
     // finally store the new value
-    value = psi;
+    replaceValue( psi );
     
     resetTipAllocations();
 }

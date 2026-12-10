@@ -929,10 +929,9 @@ void RevBayesCore::CTMCProcess<charType>::redrawValue( void )
 {
     
     // delete the old value first
-    delete this->value;
 
     // create a new character data object
-    this->value = new DiscreteTaxonData<charType>( Taxon("") );
+    this->replaceValue( new DiscreteTaxonData<charType>( Taxon("") ) );
     
     // prepare the rate matrices
     updateTransitionProbabilities();

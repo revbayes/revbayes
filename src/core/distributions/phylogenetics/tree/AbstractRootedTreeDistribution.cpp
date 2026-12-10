@@ -68,8 +68,7 @@ AbstractRootedTreeDistribution::AbstractRootedTreeDistribution(const TypedDagNod
     // if we got a starting tree, then we should also use it.
     if ( starting_tree != NULL)
     {
-        delete value;
-        value = starting_tree->clone();
+        replaceValue( starting_tree->clone() );
     }
     
 }
@@ -773,8 +772,7 @@ void AbstractRootedTreeDistribution::simulateTree( bool alwaysReturn )
     psi->setRoot(root, true);
 
     // finally store the new value
-    delete value;
-    value = psi;
+    replaceValue( psi );
 
 }
 

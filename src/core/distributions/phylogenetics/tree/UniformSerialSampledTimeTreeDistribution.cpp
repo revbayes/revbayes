@@ -374,7 +374,7 @@ void UniformSerialSampledTimeTreeDistribution::simulateTree( void )
     psi->setRoot(root, true);
 
     // finally store the new value
-    value = psi;
+    replaceValue( psi );
 
 }
 

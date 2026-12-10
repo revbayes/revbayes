@@ -841,10 +841,9 @@ void RevBayesCore::TreeHistoryCtmc<charType>::simulate(void)
 {
 
     // delete the old value first
-    delete this->value;
 
     // create a new character data object
-    this->value = new HomologousDiscreteCharacterData<charType>();
+    this->replaceValue( new HomologousDiscreteCharacterData<charType>() );
 
     // create a vector of taxon data
     std::vector< DiscreteTaxonData<charType> > taxa = std::vector< DiscreteTaxonData< charType > >( tau->getValue().getNumberOfNodes(), DiscreteTaxonData<charType>( Taxon("") ) );

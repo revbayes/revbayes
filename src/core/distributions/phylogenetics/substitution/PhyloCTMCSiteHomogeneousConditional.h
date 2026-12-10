@@ -1011,10 +1011,9 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::redrawValue( v
     }
 
     // delete the old value first
-    delete this->value;
 
     // create a new character data object
-    this->value = new HomologousDiscreteCharacterData<charType>();
+    this->replaceValue( new HomologousDiscreteCharacterData<charType>() );
 
     size_t num_tips = this->tau->getValue().getNumberOfTips();
     size_t num_nodes = this->tau->getValue().getNumberOfNodes();

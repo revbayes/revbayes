@@ -139,9 +139,8 @@ void TransformedVectorDistribution::setValue(RbVector<double> *y, bool force)
 	base_dist->setValue( new RbVector<double>( std::move(*x) ), force);
 
 	// free memory
-	if (y != value) delete value;
 
-	value = y;
+	replaceValue( y );
     }
 }
 

@@ -28,7 +28,7 @@ MarkovTimesDistribution::MarkovTimesDistribution(const TypedDagNode< double > *r
 {
 	addParameter(rate);
 	addParameter(age);
-	this->value = simulate();
+	this->replaceValue( simulate() );
 }
 
 MarkovTimesDistribution::MarkovTimesDistribution(const MarkovTimesDistribution &d) :
@@ -39,7 +39,7 @@ MarkovTimesDistribution::MarkovTimesDistribution(const MarkovTimesDistribution &
 {
 	addParameter(rate);
 	addParameter(age);
-	this->value = simulate();
+	this->replaceValue( simulate() );
 }
 
 MarkovTimesDistribution::~MarkovTimesDistribution()
