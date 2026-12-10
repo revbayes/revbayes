@@ -1,6 +1,7 @@
 #include "TypeUtilities.h"
 #include <cmath>
 #include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
@@ -60,8 +61,8 @@ Tree::Tree(const Tree& t) :
 }
 
 
-/* Copy constructor */
-Tree::Tree(Tree&& t)
+// Moving a source with listeners requires a copy. If it throws here, noexcept terminates.
+Tree::Tree(Tree&& t) noexcept
 {
     operator=( std::move(t) );
 }
@@ -106,11 +107,12 @@ Tree& Tree::operator=(const Tree &t)
         is_negative_constraint = t.is_negative_constraint;
         tree_comments          = t.tree_comments;
 
-        TopologyNode* newRoot = t.root->clone();
-
-        // set the root. This will also set the nodes vector
-        // do not reorder node indices when copying (WP)
-        setRoot(newRoot, false);
+        taxon_bitset_map.clear();
+        if (t.root)
+        {
+            // Rebuild the node vector with the source indices.
+            setRoot(t.root->clone(), false);
+        }
 
     }
 
@@ -119,11 +121,10 @@ Tree& Tree::operator=(const Tree &t)
 
 Tree& Tree::operator=(Tree&& t)
 {
-    // If there are listeners watching t, then maybe we shouldn't steal its nodes.
-    // (However, since t is a temporary variable, then it probably shouldn't have listeners.)
+    // Listeners stay with their tree and may refer to its nodes. Copy a watched source
+    // to preserve both.
     if (not t.changeEventHandler.getListeners().empty())
     {
-        // Use the copy constructor in this case.
         return operator=(t);
     }
 
@@ -140,12 +141,16 @@ Tree& Tree::operator=(Tree&& t)
         std::swap( taxon_bitset_map      , t.taxon_bitset_map      );
         std::swap( tree_comments         , t.tree_comments         );
 
-        // This loop is maybe a reason to NOT record a tree pointer on the nodes...
-        for(auto& node: nodes)
-            node->setTree(this);
+        // Each root owns its descendants. Walk each tree once, then check that the
+        // traversal reached every indexed node that changed owners in the swap.
+        for (Tree* tree : {this, &t})
+        {
+            if (tree->root)
+                tree->root->setTree(tree);
 
-        for(auto& node: t.nodes)
-            node->setTree(&t);
+            assert(std::all_of(tree->nodes.begin(), tree->nodes.end(),
+                               [tree](const TopologyNode* node) { return node && node->tree == tree; }));
+        }
     }
 
     return *this;
@@ -599,27 +604,26 @@ void Tree::executeMethod(const std::string &n, const std::vector<const DagNode *
 
 }
 
-/* fill the nodes vector by a phylogenetic traversal recursively starting with this node.
- * The tips fill the slots 0,...,n-1 followed by the internal nodes and then the root.
- */
-void Tree::fillNodesByPhylogeneticTraversal(TopologyNode* node)
+// Visit children in their stored order and append each node to its group in postorder.
+static void collectNodes(TopologyNode* node, std::vector<TopologyNode*>& tips,
+                         std::vector<TopologyNode*>& internal_nodes)
 {
-    // now call this function recursively for all your children
-    for (size_t i=0; i<node->getNumberOfChildren(); i++)
-    {
-        fillNodesByPhylogeneticTraversal(&node->getChild(i));
-    }
+    for (auto* child : node->getChildren())
+        collectNodes(child, tips, internal_nodes);
 
     if (node->isTip())
-    {
-        // all the tips go to the beginning
-        nodes.insert(nodes.begin(), node);
-    }
+        tips.push_back(node);
     else
-    {
-        // this is phylogenetic ordering so the internal nodes come last
-        nodes.push_back(node);
-    }
+        internal_nodes.push_back(node);
+}
+
+// Prepending each tip during traversal gives them reverse visit order. Prepend the entire
+// group in that order so the internal nodes shift only once and retain their postorder.
+void Tree::fillNodesByPhylogeneticTraversal(TopologyNode* node)
+{
+    std::vector<TopologyNode*> tips;
+    collectNodes(node, tips, nodes);
+    nodes.insert(nodes.begin(), tips.rbegin(), tips.rend());
 }
 
 const std::vector<std::vector<double> > Tree::getAdjacencyMatrix(void) const
@@ -1780,7 +1784,6 @@ void Tree::reindexNodes()
 {
     nodes.clear();
 
-    // bootstrap all nodes from the root and add the in a pre-order traversal
     fillNodesByPhylogeneticTraversal(root);
     for (unsigned int i = 0; i < nodes.size(); ++i)
     {
@@ -2111,7 +2114,6 @@ void Tree::setRoot( TopologyNode* r, bool reindex )
 
     nodes.clear();
 
-    // bootstrap all nodes from the root and add the in a pre-order traversal
     fillNodesByPhylogeneticTraversal(r);
 
     if ( reindex == true )

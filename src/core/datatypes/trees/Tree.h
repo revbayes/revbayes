@@ -44,7 +44,7 @@ namespace RevBayesCore {
     public:
         Tree(void) = default;                                                                                                                                   //!< Default constructor
         Tree(const Tree& t);                                                                                                                                    //!< Copy constructor
-        Tree(Tree&& t);                                                                                                                                         //!< Move constructor
+        Tree(Tree&& t) noexcept;                                                                                                                                 //!< Move constructor
 
         virtual                                            ~Tree(void);                                                                                         //!< Destructor
 
@@ -170,7 +170,7 @@ namespace RevBayesCore {
 
 //    private:
 
-        void                                                fillNodesByPhylogeneticTraversal(TopologyNode* node);               //!< fill the nodes vector by a preorder traversal recursively starting with this node.
+        void                                                fillNodesByPhylogeneticTraversal(TopologyNode* node);               //!< Collect tips in reverse traversal order, then internal nodes in postorder.
         bool                                                recursivelyPruneTaxa(TopologyNode*, const RbBitSet&);
         void                                                reindexNodes();
 
