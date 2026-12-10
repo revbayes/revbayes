@@ -214,23 +214,23 @@ namespace RevBayesCore {
 
         // public member functions
         // pure virtual
-        virtual AbstractPhyloCTMCSiteHomogeneous*                           clone(void) const = 0;                                                                      //!< Create an independent clone
+        virtual AbstractPhyloCTMCSiteHomogeneous*                           clone(void) const override = 0;                                                                      //!< Create an independent clone
 
         // non-virtual
-        void                                                                bootstrap(void);
-        virtual double                                                      computeLnProbability(void);
+        void                                                                bootstrap(void) override;
+        virtual double                                                      computeLnProbability(void) override;
         virtual std::vector<charType>                                       drawAncestralStatesForNode(const TopologyNode &n);
         virtual void                                                        drawJointConditionalAncestralStates(std::vector<std::vector<charType> >& startStates, std::vector<std::vector<charType> >& endStates); //!< Simulate ancestral states for each node and each site
         virtual void                                                        drawSiteMixtureAllocations(); //!< For site mixture models (rates and/or matrices), sample the allocation of each site among the mixture categories
         virtual void                                                        drawStochasticCharacterMap(std::vector<std::string>& character_histories, size_t site, bool use_simmap_default=true); //!< Simulate the history of evolution along each branch for each site
-        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const;     //!< Map the member methods to internal function calls
-        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, MatrixReal &rv) const;     //!< Map the member methods to internal function calls
-        void                                                                fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want to know which part.
+        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const override;     //!< Map the member methods to internal function calls
+        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, MatrixReal &rv) const override;     //!< Map the member methods to internal function calls
+        void                                                                fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0) override;                                                 //!< The tree has changed and we want to know which part.
         virtual void                                                        recursivelyDrawJointConditionalAncestralStates(const TopologyNode &node, std::vector<std::vector<charType> >& startStates, std::vector<std::vector<charType> >& endStates, const std::vector<size_t>& sampledSiteRates); //!< Simulate the ancestral states for a given node, conditional on its ancestor's state and the tip data
         virtual bool                                                        recursivelyDrawStochasticCharacterMap(const TopologyNode &node, std::vector<std::string>& character_histories, std::vector<std::vector<charType> >& start_states, std::vector<std::vector<charType> >& end_states, size_t site, bool use_simmap_default); //!< Simulate the history of evolution for a given site on a given branch, conditional on start and end states
-        virtual void                                                        redrawValue(void);
-        void                                                                reInitialized(void);
-        void                                                                setMcmcMode(bool tf);                                                                       //!< Change the likelihood computation to or from MCMC mode.
+        virtual void                                                        redrawValue(void) override;
+        void                                                                reInitialized(void) override;
+        void                                                                setMcmcMode(bool tf) override;                                                                       //!< Change the likelihood computation to or from MCMC mode.
         void                                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false) override;               //!< Set the current value, e.g. attach an observation (clamp)
         virtual void                                                        tipDrawJointConditionalAncestralStates(const TopologyNode &node, std::vector<std::vector<charType> >& startStates, std::vector<std::vector<charType> >& endStates, const std::vector<size_t>& sampledSiteRates);
         void	                                                            updateMarginalNodeLikelihoods(void);
@@ -261,7 +261,7 @@ namespace RevBayesCore {
         void                                                                recursivelyFlagNodeDirty(const TopologyNode& n);
         void                                                                flagNodeDirtyPmatrix(size_t node_idx);
         virtual void                                                        resizeLikelihoodVectors(void);
-        virtual void                                                        setActivePIDSpecialized(size_t i, size_t n);                                                          //!< Set the number of processes for this distribution.
+        virtual void                                                        setActivePIDSpecialized(size_t i, size_t n) override;                                                          //!< Set the number of processes for this distribution.
         virtual void                                                        updateTransitionProbabilityMatrix(size_t node_idx);
         virtual void                                                        updateTransitionProbabilityMatrices(void);
         virtual std::vector<double>                                         getRootFrequencies( size_t mixture = 0 ) const;
@@ -283,13 +283,13 @@ namespace RevBayesCore {
               double*                                                       getMutableMarginalLikelihoodsForNode(int node);
 
         // Parameter management functions.
-        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);                             //!< Swap a parameter
+        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                             //!< Swap a parameter
 
 
         // virtual methods that may be overwritten, but then the derived class should call this methods
-        virtual void                                                        keepSpecialization(const DagNode* affecter);
-        virtual void                                                        restoreSpecialization(const DagNode *restorer);
-        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                                        keepSpecialization(const DagNode* affecter) override;
+        virtual void                                                        restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
 
         // pure virtual methods
         virtual void                                                        computeInternalNodeLikelihood(const TopologyNode &n, size_t nIdx, size_t l, size_t r) = 0;

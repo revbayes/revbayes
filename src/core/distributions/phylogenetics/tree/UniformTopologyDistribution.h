@@ -20,14 +20,14 @@ class TopologyNode;
 		virtual                                            ~UniformTopologyDistribution(void);                                                                    //!< Virtual destructor
         
         // public member functions
-        UniformTopologyDistribution*                        clone(void) const;                                                                                  //!< Create an independent clone
-        double                                              computeLnProbability(void);
-        void                                                redrawValue(void);
+        UniformTopologyDistribution*                        clone(void) const override;                                                                                  //!< Create an independent clone
+        double                                              computeLnProbability(void) override;
+        void                                                redrawValue(void) override;
         virtual void                                        setValue(Tree *v, bool f=false) override;                   //!< Set the current value, e.g. attach an observation (clamp)
 
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
         
     private:
         

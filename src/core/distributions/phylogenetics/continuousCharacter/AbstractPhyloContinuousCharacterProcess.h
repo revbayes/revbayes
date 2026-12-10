@@ -33,8 +33,8 @@ template <class valueType> class TypedDagNode;
         
         // public member functions
         // pure virtual
-        virtual AbstractPhyloContinuousCharacterProcess*                    clone(void) const = 0;                                                                  //!< Create an independent clone
-        virtual double                                                      computeLnProbability(void) = 0;
+        virtual AbstractPhyloContinuousCharacterProcess*                    clone(void) const override = 0;                                                                  //!< Create an independent clone
+        virtual double                                                      computeLnProbability(void) override = 0;
         
         // non-virtual
         void                                                                setBranchRate(const TypedDagNode< double >* r);
@@ -42,8 +42,8 @@ template <class valueType> class TypedDagNode;
         void                                                                setSiteRate(const TypedDagNode< double >* s);
         void                                                                setSiteRate(const TypedDagNode< RbVector< double > >* s);
         void                                                                setValue(ContinuousCharacterData *v, bool f=false) override;                           //!< Set the current value, e.g. attach an observation (clamp)
-        virtual void                                                        redrawValue(void);
-        void                                                                reInitialized(void);
+        virtual void                                                        redrawValue(void) override;
+        void                                                                reInitialized(void) override;
         
     protected:
         // pure virtual methods
@@ -58,7 +58,7 @@ template <class valueType> class TypedDagNode;
         virtual void                                                        resetValue(void);
         
         // Parameter management functions.
-        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);                         //!< Swap a parameter
+        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                         //!< Swap a parameter
         
         // members
         double                                                              ln_prob;
