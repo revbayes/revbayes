@@ -27,17 +27,17 @@ template <class valueType> class TypedDagNode;
                                               const std::string &cdt, const std::vector<Taxon> &tn, const std::vector<Taxon> &tno);
         
         // public member functions
-        ConstantRateOutgroupBirthDeathProcess*              clone(void) const;
-        virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want
+        ConstantRateOutgroupBirthDeathProcess*              clone(void) const override;
+        virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0) override;                                                 //!< The tree has changed and we want
         virtual void                                        setValue(Tree *v, bool f=false) override;
         
     protected:
         // Parameter management functions
-        bool                                                isLnProbabilityNonZero(void);
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);                //!< Swap a parameter
-        virtual void                                        keepSpecialization(const DagNode* affecter);
-        virtual void                                        restoreSpecialization(const DagNode *restorer);
-        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        bool                                                isLnProbabilityNonZero(void) override;
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                //!< Swap a parameter
+        virtual void                                        keepSpecialization(const DagNode* affecter) override;
+        virtual void                                        restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
         void                                                recursivelyFlagNodesDirty(const TopologyNode& n);
         RbBitSet                                            recursivelyUpdateClades(const TopologyNode& node);
 
@@ -49,12 +49,12 @@ template <class valueType> class TypedDagNode;
         void                                                recursivelyCollectCladeAges( TopologyNode* node, std::vector<double>& ages, TopologyNode* barrier_node=NULL ) const;
 //        void                                                recursivelyCollectIngroupAges( TopologyNode* node, std::vector<double>& ages ) const;
         // helper functions
-        double                                              computeLnProbabilityTimes(void) const;                                          //!< Compute the log-transformed probability of the current value.
+        double                                              computeLnProbabilityTimes(void) const override;                                          //!< Compute the log-transformed probability of the current value.
         double                                              computeLnProbabilityDiversifiedSampling(std::vector<double> ages, double presentTime, double samplingProb, size_t num_taxa) const;
-        double                                              lnProbNumTaxa(size_t n, double start, double end, bool MRCA) const              { throw RbException("Cannot compute P(nTaxa)."); }
-        double                                              simulateDivergenceTime(double origin, double present) const;                    //!< Simulate a speciation event.
+        double                                              lnProbNumTaxa(size_t n, double start, double end, bool MRCA) const override { throw RbException("Cannot compute P(nTaxa)."); }
+        double                                              simulateDivergenceTime(double origin, double present) const override;                    //!< Simulate a speciation event.
         void                                                simulateOutgroupTree( void );
-        double                                              pSurvival(double start, double end) const;                                      //!< Compute the probability of
+        double                                              pSurvival(double start, double end) const override;                                      //!< Compute the probability of
         double                                              pSurvival(double start, double end, double sampling_prob) const;                                      //!< Compute the probability of survival of the process (without incomplete taxon sampling).
         double												pOne(double t, double b, double d, double r) const;
         double												pZero(double t, double b, double d, double r) const;

@@ -27,16 +27,16 @@ namespace RevBayesCore {
         virtual                                            ~PhyloCTMCSiteHomogeneousConditional(void);                                                                   //!< Virtual destructor
 
         // public member functions
-        PhyloCTMCSiteHomogeneousConditional*                clone(void) const;                                                                        //!< Create an independent clone
+        PhyloCTMCSiteHomogeneousConditional*                clone(void) const override;                                                                        //!< Create an independent clone
         void                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false) override;
-        virtual void                                        redrawValue(void);
+        virtual void                                        redrawValue(void) override;
 
     protected:
 
-        virtual void                                        computeRootLikelihood(size_t root, size_t l, size_t r);
-        virtual void                                        computeRootLikelihood(size_t root, size_t l, size_t r, size_t m);
-        virtual void                                        computeInternalNodeLikelihood(const TopologyNode &n, size_t nIdx, size_t l, size_t r);
-        virtual void                                        computeTipLikelihood(const TopologyNode &node, size_t nIdx);
+        virtual void                                        computeRootLikelihood(size_t root, size_t l, size_t r) override;
+        virtual void                                        computeRootLikelihood(size_t root, size_t l, size_t r, size_t m) override;
+        virtual void                                        computeInternalNodeLikelihood(const TopologyNode &n, size_t nIdx, size_t l, size_t r) override;
+        virtual void                                        computeTipLikelihood(const TopologyNode &node, size_t nIdx) override;
 
         virtual void                                        computeRootCorrection(size_t root, size_t l, size_t r);
         virtual void                                        computeRootCorrection(size_t root, size_t l, size_t r, size_t m);
@@ -44,7 +44,7 @@ namespace RevBayesCore {
         virtual void                                        computeInternalNodeCorrection(const TopologyNode &n, size_t nIdx, size_t l, size_t r, size_t m);
         virtual void                                        computeTipCorrection(const TopologyNode &node, size_t nIdx);
 
-        virtual void                                        resizeLikelihoodVectors(void);
+        virtual void                                        resizeLikelihoodVectors(void) override;
 
         vector<double>::const_iterator                      getCorrectionLikelihoodsForNode(int node_index) const;
         vector<double>::iterator                            getMutableCorrectionLikelihoodsForNode(int node_index);
@@ -69,10 +69,10 @@ namespace RevBayesCore {
         std::vector<size_t>                                 maskObservationCounts;
         std::vector<double>                                 perMaskMixtureCorrections;
 
-        virtual double                                      sumRootLikelihood( void );
+        virtual double                                      sumRootLikelihood( void ) override;
         virtual bool                                        isSitePatternCompatible( std::map<size_t, size_t> );
         virtual bool                                        isSitePatternCompatible( std::map<RbBitSet, size_t> );
-        std::vector<size_t>                                 getIncludedSiteIndices( void );
+        std::vector<size_t>                                 getIncludedSiteIndices( void ) override;
         void                                                updateCorrections( const TopologyNode& node, size_t nodeIndex );
 
     private:

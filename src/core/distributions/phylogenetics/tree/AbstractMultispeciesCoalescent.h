@@ -17,16 +17,16 @@ namespace RevBayesCore {
         virtual                                            ~AbstractMultispeciesCoalescent(void);                                                                       //!< Virtual destructor
         
         // public member functions
-        double                                              computeLnProbability(void);
-        void                                                redrawValue(void);
+        double                                              computeLnProbability(void) override;
+        void                                                redrawValue(void) override;
         virtual void                                        setValue(Tree *v, bool f=false) override;                                                   //!< Set the current value, e.g. attach an observation (clamp)
 
         // pure virtual member functions
-        virtual AbstractMultispeciesCoalescent*             clone(void) const = 0;                                                                                  //!< Create an independent clone
+        virtual AbstractMultispeciesCoalescent*             clone(void) const override = 0;                                                                                  //!< Create an independent clone
 
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
         virtual double                                      computeLnCoalescentProbability(size_t k, const std::vector<double> &t, double a, double b, size_t index, bool f) = 0;
         virtual double                                      drawNe(size_t index);
 

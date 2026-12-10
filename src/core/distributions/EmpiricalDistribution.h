@@ -36,19 +36,19 @@ namespace RevBayesCore {
 		
 		virtual                                             ~EmpiricalDistribution(void);
 
-		EmpiricalDistribution*                              clone(void) const;                                          //!< Create an independent clone
-		double                                              computeLnProbability(void);                                 //!< Compute ln prob of current value
-        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, std::int64_t &rv) const;     //!< Map the member methods to internal function calls
+		EmpiricalDistribution*                              clone(void) const override;                                          //!< Create an independent clone
+		double                                              computeLnProbability(void) override;                                 //!< Compute ln prob of current value
+        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, std::int64_t &rv) const override;     //!< Map the member methods to internal function calls
         size_t                                              getBurnin(void) const;
         size_t                                              getCurrentIndex(void) const;
         size_t                                              getNumberOfSamples(void) const;
-        void                                                redrawValue(void);                                          //!< Draw a new random value from distribution
+        void                                                redrawValue(void) override;                                          //!< Draw a new random value from distribution
 		void                                                setCurrentIndex(size_t index);
         void                                                setValue(valueType *v, bool f=false) override;
 		
 	protected:
 
-		void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+		void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
 		
 	private:
 		

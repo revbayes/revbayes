@@ -20,28 +20,28 @@ namespace RevBayesCore {
         virtual                                             ~SampledSpeciationBirthDeathProcess(void);                          //!< Virtual destructor
         
         // public member functions
-        SampledSpeciationBirthDeathProcess*                 clone(void) const;                                          //!< Create an independent clone
-        double                                              computeLnProbability(void);                                 //!< Compute ln prob of current value
-        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<std::int64_t> &rv) const;     //!< Map the member methods to internal function calls
-        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<RbVector<double> > &rv) const;     //!< Map the member methods to internal function calls
+        SampledSpeciationBirthDeathProcess*                 clone(void) const override;                                          //!< Create an independent clone
+        double                                              computeLnProbability(void) override;                                 //!< Compute ln prob of current value
+        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<std::int64_t> &rv) const override;     //!< Map the member methods to internal function calls
+        void                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<RbVector<double> > &rv) const override;     //!< Map the member methods to internal function calls
 
-        CharacterHistoryDiscrete&                           getCharacterHistory(void);                                  //!< Get the character histories
-        const CharacterHistoryDiscrete&                     getCharacterHistory(void) const;                                  //!< Get the character histories
-        void                                                redrawValue(void);                                          //!< Draw a new random value from distribution
+        CharacterHistoryDiscrete&                           getCharacterHistory(void) override;                                  //!< Get the character histories
+        const CharacterHistoryDiscrete&                     getCharacterHistory(void) const override;                                  //!< Get the character histories
+        void                                                redrawValue(void) override;                                          //!< Draw a new random value from distribution
         void                                                setValue(Tree *v, bool force) override;
         
     protected:
         // Parameter management functions
-        virtual void                                        getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter);                                      //!< get affected nodes
-        virtual void                                        keepSpecialization(const DagNode* affecter);
-        virtual void                                        restoreSpecialization(const DagNode *restorer);
-        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                        getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter) override;                                      //!< get affected nodes
+        virtual void                                        keepSpecialization(const DagNode* affecter) override;
+        virtual void                                        restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
         
         void                                                computeNodeProbability(const TopologyNode &n, size_t nIdx);
         double                                              computeRootLikelihood(void);
         
         
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
         
     private:
         

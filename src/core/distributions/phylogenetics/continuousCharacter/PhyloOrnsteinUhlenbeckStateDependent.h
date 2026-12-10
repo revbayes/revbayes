@@ -26,7 +26,7 @@ namespace RevBayesCore {
 
         // public member functions
         // virtual
-        virtual PhyloOrnsteinUhlenbeckStateDependent*                       clone(void) const;                                                                      //!< Create an independent clone
+        virtual PhyloOrnsteinUhlenbeckStateDependent*                       clone(void) const override;                                                                      //!< Create an independent clone
 
         void                                                                setAlpha(const TypedDagNode< double >* a);
         void                                                                setAlpha(const TypedDagNode< RbVector< double > >* a);
@@ -39,26 +39,26 @@ namespace RevBayesCore {
         void                                                                setRootTreatment(ROOT_TREATMENT rt);
         ROOT_TREATMENT                                                      getRootTreatment() const { return root_treatment; }
         // non-virtual
-        virtual void                                                        redrawValue(void);
-        double                                                              computeLnProbability(void);
+        virtual void                                                        redrawValue(void) override;
+        double                                                              computeLnProbability(void) override;
 
     protected:
 
         // virtual methods that may be overwritten, but then the derived class should call this methods
-        virtual void                                                        keepSpecialization(const DagNode* affecter);
+        virtual void                                                        keepSpecialization(const DagNode* affecter) override;
         void                                                                recursiveComputeLnProbability( const TopologyNode &node, size_t node_index );
         void                                                                recursivelyFlagNodeDirty(const TopologyNode& n);
         void                                                                resetValue( void );
-        virtual void                                                        restoreSpecialization(const DagNode *restorer);
+        virtual void                                                        restoreSpecialization(const DagNode *restorer) override;
         void                                                                simulateRecursively(const TopologyNode& node, std::vector< ContinuousTaxonData > &t);
 
         std::vector<double>                                                 simulateRootCharacters(size_t n);
         void                                                                simulateTipSamples( const std::vector< ContinuousTaxonData > &taxon_data );
         double                                                              sumRootLikelihood(void);
-        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
 
         // Parameter management functions.
-        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);                         //!< Swap a parameter
+        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                         //!< Swap a parameter
 
         double                                                              ln_prob;
         size_t                                                              num_nodes;
