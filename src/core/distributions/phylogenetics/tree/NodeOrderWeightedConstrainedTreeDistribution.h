@@ -59,9 +59,6 @@ namespace RevBayesCore {
         std::set< std::pair < std::string, std::string > >      constrainedNodes;
         std::map<std::pair<std::string, std::string>, double >  nodeAges;                                                                      //!< Node ages
         double                                                  beta;                                                                          //!< Beta parameter
-        
-        // just for testing
-        bool                                                    owns_tree;
 
     };
     
