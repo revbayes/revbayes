@@ -65,7 +65,7 @@ namespace RevBayesCore {
         const Tree&                                                         getTree(void) const;
         void                                                                setHistory(const BranchHistoryDiscrete& bh, const TopologyNode& nd);
         void                                                                setHistories(const CharacterHistoryDiscrete& bh);
-        void                                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false);           //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false) override; //!< Set the current value, e.g. attach an observation (clamp)
         void                                                                setTipProbs(const HomologousCharacterData* tp);
 
         // model parameters

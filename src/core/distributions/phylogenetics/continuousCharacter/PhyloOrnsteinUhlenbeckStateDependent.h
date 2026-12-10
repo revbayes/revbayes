@@ -35,7 +35,7 @@ namespace RevBayesCore {
         void                                                                setSigma(const TypedDagNode< RbVector< double > >* s);
         void                                                                setTheta(const TypedDagNode< double >* t);
         void                                                                setTheta(const TypedDagNode< RbVector< double > >* t);
-        void                                                                setValue(ContinuousCharacterData *v, bool f=false);                                     //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                                setValue(ContinuousCharacterData *v, bool f=false) override;                           //!< Set the current value, e.g. attach an observation (clamp)
         void                                                                setRootTreatment(ROOT_TREATMENT rt);
         ROOT_TREATMENT                                                      getRootTreatment() const { return root_treatment; }
         // non-virtual

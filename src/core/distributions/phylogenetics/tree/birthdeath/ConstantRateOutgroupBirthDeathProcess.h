@@ -29,7 +29,7 @@ template <class valueType> class TypedDagNode;
         // public member functions
         ConstantRateOutgroupBirthDeathProcess*              clone(void) const;
         virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want
-        virtual void                                        setValue(Tree *v, bool f=false );
+        virtual void                                        setValue(Tree *v, bool f=false) override;
         
     protected:
         // Parameter management functions

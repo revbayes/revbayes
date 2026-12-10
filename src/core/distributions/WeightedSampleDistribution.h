@@ -38,7 +38,7 @@ namespace RevBayesCore {
         double                                              computeLnProbability(void);
         RevLanguage::RevPtr<RevLanguage::RevVariable>       executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found);
         void                                                redrawValue(void);
-        void                                                setValue(RbVector<valueType> *v, bool f=false);
+        void                                                setValue(RbVector<valueType> *v, bool f=false) override;
         
     protected:
         // Parameter management functions

@@ -28,7 +28,7 @@ namespace RevBayesCore {
 
         // public member functions
         PhyloCTMCSiteHomogeneousConditional*                clone(void) const;                                                                        //!< Create an independent clone
-        void                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false);
+        void                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false) override;
         virtual void                                        redrawValue(void);
 
     protected:
