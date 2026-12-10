@@ -72,6 +72,7 @@ namespace RevBayesCore {
 #include "RandomNumberFactory.h"
 #include "RandomNumberGenerator.h"
 
+#include <cassert>
 #include <cmath>
 
 template <class mixtureType>
@@ -148,7 +149,16 @@ template <class mixtureType>
 double RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::computeLnProbability( void )
 {
     dirty = false;
-    
+
+#ifndef NDEBUG
+    // Every component holds this mixture's value. A mismatch means the sharing was broken.
+    mixtureType* val_ptr = this->value.get();
+    for ( size_t i=0; i<base_distributions.size(); ++i )
+    {
+        assert( val_ptr == &base_distributions[i]->getValue() );
+    }
+#endif
+
     const Simplex &probs = probabilities->getValue();
     for ( size_t i=0; i<base_distributions.size(); ++i )
     {
