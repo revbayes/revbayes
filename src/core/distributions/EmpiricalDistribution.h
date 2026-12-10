@@ -44,7 +44,7 @@ namespace RevBayesCore {
         size_t                                              getNumberOfSamples(void) const;
         void                                                redrawValue(void);                                          //!< Draw a new random value from distribution
 		void                                                setCurrentIndex(size_t index);
-        void                                                setValue(valueType *v, bool f=false);
+        void                                                setValue(valueType *v, bool f=false) override;
 		
 	protected:
 

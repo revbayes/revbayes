@@ -24,7 +24,7 @@ namespace RevBayesCore {
         void                                                setLossRate(TypedDagNode<RbVector<double> >* l);
         void                                                setLossRate(TypedDagNode<double>* l);
         void                                                setGeneSamplingProbability(TypedDagNode<RbVector<double> >* s);
-        virtual void                                        setValue(Tree *v, bool f=false);                                                                    //!< Set the current value, e.g. attach an observation (clamp)
+        virtual void                                        setValue(Tree *v, bool f=false) override;                                                   //!< Set the current value, e.g. attach an observation (clamp)
         
         // pure virtual member functions
         virtual DuplicationLossProcess*                     clone(void) const;                                                                                  //!< Create an independent clone

@@ -41,7 +41,7 @@ namespace RevBayesCore {
         bool                                                isExtinctionRateConstant(void) const;
         bool                                                isSpeciationRateConstant(void) const;
         void                                                redrawValue(void);                                                                                              //!< Draw a new random value from distribution
-        void                                                setValue(Tree *v, bool force);
+        void                                                setValue(Tree *v, bool force) override;
         
     protected:
         // Parameter management functions

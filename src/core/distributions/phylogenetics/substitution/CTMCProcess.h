@@ -41,7 +41,7 @@ namespace RevBayesCore {
         void                                                                setSiteMatricesProbs(const TypedDagNode< Simplex > *rp);
         void                                                                setSiteRates(const TypedDagNode< RbVector< double > > *r);
         void                                                                setSiteRatesProbs(const TypedDagNode< Simplex > *rp);
-        void                                                                setValue(AbstractDiscreteTaxonData *v, bool f=false);                                        //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                                setValue(AbstractDiscreteTaxonData *v, bool f=false) override;                              //!< Set the current value, e.g. attach an observation (clamp)
 
 
     protected:

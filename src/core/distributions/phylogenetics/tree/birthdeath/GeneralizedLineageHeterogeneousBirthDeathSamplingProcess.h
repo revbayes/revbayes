@@ -55,7 +55,7 @@ namespace RevBayesCore {
         void                                                              fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want to know which part.
         const AbstractHomologousDiscreteCharacterData&                    getCharacterData() const;
         virtual void                                                      redrawValue(void);
-        virtual void                                                      setValue(Tree *v, bool f=false);                                                                    //!< Set the current value, e.g. attach an observation (clamp)
+        virtual void                                                      setValue(Tree *v, bool f=false) override;                                                           //!< Set the current value, e.g. attach an observation (clamp)
         
         void                                                              drawStochasticCharacterMap(std::vector<std::string>& character_histories, bool use_simmap_default=true);
         void                                                              drawStochasticCharacterMap(std::vector<std::string>& character_histories, std::vector<double>& branch_lambda, std::vector<double>& branch_mu, std::vector<double>& branch_phi, std::vector<double>& branch_delta, std::vector<std::int64_t>& num_events);

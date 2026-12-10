@@ -29,7 +29,7 @@ namespace RevBayesCore {
         void                                                                setRootValue(const TypedDagNode< double >* rvl);
         void                                                                setSigma(const TypedDagNode< double >* s);
         void                                                                setSigma(const TypedDagNode< RbVector< double > >* s);
-        void                                                                setValue(ContinuousCharacterData *v, bool f=false);                                     //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                                setValue(ContinuousCharacterData *v, bool f=false) override;                           //!< Set the current value, e.g. attach an observation (clamp)
 
         // non-virtual
 //        void                                                                fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                             //!< The tree has changed and we want to know which part.

@@ -20,7 +20,7 @@ namespace RevBayesCore {
         // public member functions
         double                                              computeLnProbability(void);
         void                                                redrawValue(void);
-        virtual void                                        setValue(RbVector<Tree>* v, bool f=false);   
+        virtual void                                        setValue(RbVector<Tree>* v, bool f=false) override;   
 
         std::vector<Tree*>                                  getTrees(void) const;
         size_t                                              getNumberOfGeneTrees(void) const;

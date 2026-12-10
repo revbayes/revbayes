@@ -30,7 +30,7 @@ class DagNode;
         virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);        //!< This node was changed in the tree
         const std::vector<Taxon>&                           getTaxa(void) const;
         void                                                redrawValue(void);
-        virtual void                                        setValue(Tree *v, bool f=false);                                        //!< Set the current value, e.g. attach an observation (clamp)
+        virtual void                                        setValue(Tree *v, bool f=false) override;                               //!< Set the current value, e.g. attach an observation (clamp)
         virtual void                                        simulateClade(std::vector<TopologyNode *> &n);
 
     protected:

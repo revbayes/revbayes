@@ -41,7 +41,7 @@ template <class valueType> class TypedDagNode;
         void                                                                setBranchRate(const TypedDagNode< RbVector< double > >* r);
         void                                                                setSiteRate(const TypedDagNode< double >* s);
         void                                                                setSiteRate(const TypedDagNode< RbVector< double > >* s);
-        void                                                                setValue(ContinuousCharacterData *v, bool f=false);                                     //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                                setValue(ContinuousCharacterData *v, bool f=false) override;                           //!< Set the current value, e.g. attach an observation (clamp)
         virtual void                                                        redrawValue(void);
         void                                                                reInitialized(void);
         

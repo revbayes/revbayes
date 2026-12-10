@@ -28,7 +28,7 @@ namespace RevBayesCore {
         CharacterHistoryDiscrete&                           getCharacterHistory(void);                                  //!< Get the character histories
         const CharacterHistoryDiscrete&                     getCharacterHistory(void) const;                                  //!< Get the character histories
         void                                                redrawValue(void);                                          //!< Draw a new random value from distribution
-        void                                                setValue(Tree *v, bool force);
+        void                                                setValue(Tree *v, bool force) override;
         
     protected:
         // Parameter management functions
