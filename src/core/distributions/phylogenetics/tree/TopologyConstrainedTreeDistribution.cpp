@@ -93,15 +93,17 @@ TopologyConstrainedTreeDistribution::TopologyConstrainedTreeDistribution(TypedDi
         
         if (!no_fossil)
         {
-            delete value;
-            
+            // SH (20260211): Do not delete the value because our base distribution doesn't know about this!
             AbstractRootedTreeDistribution* tree_base_distribution = dynamic_cast<AbstractRootedTreeDistribution*>( base_distribution );
             std::vector<Taxon> taxa = tree_base_distribution->getTaxa();
             
             try
             {
                 TreeUtilities::prepareTreeTaxa( *t, taxa, age_check_precision, true );
-                value = t->clone();
+                // Install the prepared tree on the base distribution, and hold that same pointer here.
+                Tree* my_copy_of_starting_tree = t->clone();
+                base_distribution->setValue( my_copy_of_starting_tree );
+                value = my_copy_of_starting_tree;
             }
             catch (RbException &e)
             {
