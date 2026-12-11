@@ -37,7 +37,7 @@ namespace RevLanguage {
         void                                    makeConversionValue(const AbstractModelObject& source) override;
         void                                    setValueFromNode(const RevBayesCore::DagNode& source) override;
         ModelObject<rbType>*                    makeIndirectReference(void) override;                                       //!< Make reference to object
-        void                                    makeUserFunctionValue(UserFunction* fxn) override;                          //!< Convert to user-defined Rev function object
+        void                                    makeUserFunctionValue(std::unique_ptr<UserFunction> fxn) override;          //!< Convert to user-defined Rev function object
         void                                    setDagNode(RevBayesCore::DagNode *newNode) override;                        //!< Set or replace the internal dag node (and keep me)
         void                                    setName(const std::string &n) override;                                     //!< Set the name of the variable (if applicable)
         void                                    replaceVariable(RevObject *newVar);                                         //!< Replace the internal DAG node (and prepare to replace me...)
@@ -86,6 +86,8 @@ namespace RevLanguage {
 #include "RevVariable.h"
 #include "Workspace.h"
 
+#include <memory>
+#include <utility>
 #include <cassert>
 #include <cmath>
 
@@ -382,9 +384,9 @@ RevLanguage::ModelObject<rbType>* RevLanguage::ModelObject<rbType>::makeIndirect
 
 /** Convert a model object to a deterministic object, the value of which is determined by a user-defined Rev function */
 template <typename rbType>
-void RevLanguage::ModelObject<rbType>::makeUserFunctionValue( UserFunction* fxn )
+void RevLanguage::ModelObject<rbType>::makeUserFunctionValue( std::unique_ptr<UserFunction> fxn )
 {
-    UserFunctionNode< ModelObject<rbType> >*  detNode = new UserFunctionNode< ModelObject<rbType> >( "", fxn );
+    UserFunctionNode< ModelObject<rbType> >*  detNode = new UserFunctionNode< ModelObject<rbType> >( "", std::move(fxn) );
     
     // Signal replacement and delete the value if there are no other references to it.
     if ( dag_node != NULL )

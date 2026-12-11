@@ -9,6 +9,7 @@
 #include "RevMemberObject.h"
 #include "RevPtr.h"
 
+#include <memory>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -70,7 +71,7 @@ namespace RevLanguage {
         virtual bool                                            isModelObject(void) const;                                                                      //!< Is this a model object (compared with a workspace object)
         virtual void                                            makeConstantValue(void);                                                                        //!< Convert the stored variable to a constant variable (if applicable)
         virtual RevObject*                                      makeIndirectReference(void);                                                                    //!< Make an object referencing the dag node of this object
-        virtual void                                            makeUserFunctionValue(UserFunction* fxn);                                                       //!< Convert to deterministic object with a userdefined Rev function
+        virtual void                                            makeUserFunctionValue(std::unique_ptr<UserFunction> fxn);                                                       //!< Convert to deterministic object with a userdefined Rev function
         virtual void                                            setConstParameter(const std::string& name, const RevPtr<const RevVariable> &var);               //!< Set member variable
         virtual void                                            setParameter(const std::string& name, const RevPtr<RevVariable> &var);                          //!< Set member variable
         virtual void                                            setName(const std::string &n);                                                                  //!< Set the name of the variable (if applicable)

@@ -9,6 +9,8 @@
 #include "RevObject.h"
 #include "ModelObject.h"
 
+#include <memory>
+#include <utility>
 #include <string>
 
 namespace RevLanguage {
@@ -41,9 +43,9 @@ namespace RevLanguage {
             typedef typename rbTypeTo::valueType toValueType;
             if(!input->isConstant()) {
                 typedef typename rbTypeFrom::valueType fromValueType;
-                Func__conversion<rbTypeFrom,rbTypeTo>* rlFunc = new Func__conversion<rbTypeFrom,rbTypeTo>();
+                auto rlFunc = std::make_unique<Func__conversion<rbTypeFrom,rbTypeTo>>();
                 RevBayesCore::TypeConversionFunction<fromValueType,toValueType>* func = new RevBayesCore::TypeConversionFunction<fromValueType,toValueType>(input->getDagNode());
-                DeterministicNode<toValueType>* newnode = new DeterministicNode<toValueType>(input->getDagNode()->getName() + "2" + rbTypeTo::getClassType(), func, rlFunc);
+                DeterministicNode<toValueType>* newnode = new DeterministicNode<toValueType>(input->getDagNode()->getName() + "2" + rbTypeTo::getClassType(), func, std::move(rlFunc));
                 return new rbTypeTo(newnode);
             } else {
                 return new rbTypeTo(toValueType(input->getDagNode()->getValue()));

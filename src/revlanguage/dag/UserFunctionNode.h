@@ -7,6 +7,7 @@
 #include "DynamicNode.h"
 #include "RevPtr.h"
 #include "RevVariable.h"
+#include "UserFunction.h"
 #include "RbFileManager.h"
 
 #include <vector>
@@ -27,7 +28,7 @@ namespace RevLanguage {
     class UserFunctionNode : public RevBayesCore::DynamicNode<typename rlType::valueType> {
         
     public:
-        UserFunctionNode(const std::string& n, UserFunction* fxn);                                                  //!< Basic constructor
+        UserFunctionNode(const std::string& n, std::unique_ptr<UserFunction> fxn);                                                  //!< Basic constructor
         UserFunctionNode(const UserFunctionNode<rlType>& n);                                                        //!< Copy constructor
         
         virtual                                 ~UserFunctionNode(void);                                            //!< Virtual destructor
@@ -63,7 +64,7 @@ namespace RevLanguage {
         void                                    touchMe(const RevBayesCore::DagNode *toucher, bool touchAll);                                                    //!< Touch myself and tell affected nodes value is reset
         
     private:
-        UserFunction*                           userFunction;                                                       //!< The user function used to compute the value
+        std::unique_ptr<UserFunction>           userFunction;                                                       //!< The user function used to compute the value
         RevPtr<RevVariable>                     returnVariable;                                                     //!< The current value of the function, wrapped as a variable
     };
     
@@ -79,9 +80,9 @@ using namespace RevLanguage;
  * function.
  */
 template<typename rlType>
-UserFunctionNode<rlType>::UserFunctionNode( const std::string& n, UserFunction* fxn ) :
+UserFunctionNode<rlType>::UserFunctionNode( const std::string& n, std::unique_ptr<UserFunction> fxn ) :
 RevBayesCore::DynamicNode<typename rlType::valueType>( n ),
-userFunction( fxn ),
+userFunction( std::move(fxn) ),
 returnVariable( NULL )
 {
     this->type = RevBayesCore::DagNode::DETERMINISTIC;
@@ -119,8 +120,8 @@ returnVariable( NULL )
 
 
 /**
- * Destructor. We need to delete the user function here and there are
- * also some DAG node management tasks to be performed.
+ * Detach from the parents while the owned function is still available.
+ * The function and cached return value are then released by their owning members.
  */
 template<typename rlType>
 UserFunctionNode<rlType>::~UserFunctionNode( void )
@@ -133,9 +134,7 @@ UserFunctionNode<rlType>::~UserFunctionNode( void )
         if ( (*it)->decrementReferenceCount() == 0 )
             delete (*it);
     }
-    
-    // Delete the user function
-    delete userFunction;
+
 }
 
 
@@ -150,6 +149,8 @@ UserFunctionNode<rlType>& UserFunctionNode<rlType>::operator=( const UserFunctio
 {
     if (this != &x)
     {
+        std::unique_ptr<UserFunction> replacement(x.userFunction->clone());
+
         // Detach ourselves from our parents
         const std::vector<const RevBayesCore::DagNode*>& oldParents = userFunction->getParameters();
         for ( std::vector<const RevBayesCore::DagNode*>::const_iterator it = oldParents.begin(); it != oldParents.end(); ++it )
@@ -159,14 +160,11 @@ UserFunctionNode<rlType>& UserFunctionNode<rlType>::operator=( const UserFunctio
                 delete (*it);
         }
         
-        // Delete the user function
-        delete userFunction;
-        
         // Call the base class assignment operator
         RevBayesCore::DynamicNode<typename rlType::valueType>::operator=( x );
         
-        // Make a clone of the new function
-        userFunction = x.userFunction->clone();
+        // Install the already-owned clone after detaching from the old parameters.
+        userFunction = std::move(replacement);
         
         // Adopt our new parents
         const std::vector<const RevBayesCore::DagNode*>& newParents = userFunction->getParameters();
