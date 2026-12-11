@@ -1,0 +1,76 @@
+################################################################################
+#
+# RevBayes Test-Script: Clamp, redraw, and copy a node-age constraint
+#                       distribution. Each inner vector lists clades that must
+#                       share an age. The wrapper shares its tree with dnBDP.
+#                       Clamping installs that tree, redraw replaces it, and
+#                       model() copies both distributions. The copy must keep
+#                       a finite probability on the clamped tree.
+#
+# authors: David Cerny
+#
+################################################################################
+
+seed(12345)
+
+tree <- readTrees("data/primates_small.tre")[1]
+
+# In the tree we read above the two nodes we want to be of the same age have
+# different ages; we need to set them equal to each other so that we can clamp
+# the constrained distribution to this tree.
+
+lemur_node = mrcaIndex(tree, clade("Lemur_catta", "Galago_senegalensis"))
+pan_node = mrcaIndex(tree, clade("Pan_paniscus", "Alouatta_palliata"))
+tree.setAge(index=pan_node, value=tree.nodeAge(lemur_node))
+
+constraints = [ [clade("Lemur_catta", "Galago_senegalensis"),
+                 clade("Pan_paniscus", "Alouatta_palliata")] ]
+
+root_age <- tree.rootAge()
+psi ~ dnConstrainedNodeAge( dnBDP(lambda=0.1, mu=0.05, rho=1.0, rootAge=root_age,
+                                  taxa=tree.taxa(), samplingStrategy="uniform",
+                                  condition="time"),
+                            constraints )
+
+# Redraw through the shared tree, then clamp to the observed tree
+psi.redraw()
+psi.clamp(tree)
+p = psi.lnProbability()
+
+if (p != p) {
+    stop("Node-age constraint: clamped probability is NaN.")
+}
+if (p < -1e300) {
+    stop("Node-age constraint: clamped tree has probability 0.")
+}
+
+# model() clones the wrapper and its base distribution
+m = model(psi)
+pc = m.lnProbability(psi)
+
+if (pc != pc) {
+    stop("Node-age constraint: copied probability is NaN.")
+}
+if (abs(pc - p) > 1e-6) {
+    stop("Node-age constraint: copied probability differs from the original.")
+}
+
+# A clamped node cannot be redrawn, so we unclamp it, draw again, and clamp back
+# to the observed tree
+
+psi.unclamp()
+psi.redraw()
+psi.clamp(tree)
+p2 = psi.lnProbability()
+
+if (p2 != p2) {
+    stop("Node-age constraint: probability after redraw is NaN.")
+}
+if (abs(p2 - p) > 1e-6) {
+    stop("Node-age constraint: clamping again did not restore the probability.")
+}
+
+print("Node-age constraint: clamp, redraw, and copy agree.")
+
+clear()
+q()

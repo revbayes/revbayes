@@ -1,0 +1,61 @@
+################################################################################
+#
+# RevBayes Test-Script: Clamp, redraw, and copy a time-tree mixture whose
+#                       components are birth-death-sampling-treatment processes.
+#                       Both components share one tree. The clamped value is
+#                       a tree the mixture itself drew, held aside before
+#                       a second redraw.
+#
+# authors: David Cerny
+#
+################################################################################
+
+seed(12345)
+
+taxa <- readTaxonData("data/taxa1.tsv")
+origin <- 2.0
+
+components = [ dnBDSTP(origin=origin, lambda=0.1, mu=0.05, psi=0.1, rho=1.0, r=0.0, taxa=taxa),
+               dnBDSTP(origin=origin, lambda=0.1, mu=0.05, psi=0.1, rho=1.0, r=0.5, taxa=taxa) ]
+
+timetree ~ dnMixtureAnalytical( components, simplex(1, 1) )
+
+timetree.redraw()
+saved <- timetree
+timetree.redraw()
+timetree.clamp(saved)
+
+p = timetree.lnProbability()
+
+if (p != p) {
+    stop("BDSTP mixture: clamped probability is NaN.")
+}
+if (p < -1e300) {
+    stop("BDSTP mixture: clamped tree has probability 0.")
+}
+
+m = model(timetree)
+pc = m.lnProbability(timetree)
+
+if (pc != pc) {
+    stop("BDSTP mixture: copied probability is NaN.")
+}
+if (abs(pc - p) > 1e-6) {
+    stop("BDSTP mixture: copied probability differs from the original.")
+}
+
+timetree.unclamp()
+timetree.redraw()
+pr = timetree.lnProbability()
+
+if (pr != pr) {
+    stop("BDSTP mixture: redrawn probability is NaN.")
+}
+if (pr < -1e300) {
+    stop("BDSTP mixture: redrawn tree has probability 0.")
+}
+
+print("BDSTP mixture: clamp, redraw, and copy agree.")
+
+clear()
+q()
