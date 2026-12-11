@@ -64,10 +64,6 @@ namespace RevBayesCore {
         std::vector <std::pair < std::pair<std::string, std::string>, std::pair<std::string, std::string> > > constra;
         std::map<std::pair<std::string, std::string>, double >  node_ages;
 
-
-        // just for testing
-        bool                                                    owns_tree;
-
     };
 
 }

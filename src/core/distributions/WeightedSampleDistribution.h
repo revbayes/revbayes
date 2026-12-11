@@ -34,15 +34,15 @@ namespace RevBayesCore {
         WeightedSampleDistribution&                         operator=(const WeightedSampleDistribution &d);
         
         // public member functions
-        WeightedSampleDistribution*                         clone(void) const;                                                                      //!< Create an independent clone
-        double                                              computeLnProbability(void);
-        RevLanguage::RevPtr<RevLanguage::RevVariable>       executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found);
-        void                                                redrawValue(void);
-        void                                                setValue(RbVector<valueType> *v, bool f=false);
+        WeightedSampleDistribution*                         clone(void) const override;                                                                      //!< Create an independent clone
+        double                                              computeLnProbability(void) override;
+        RevLanguage::RevPtr<RevLanguage::RevVariable>       executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found) override;
+        void                                                redrawValue(void) override;
+        void                                                setValue(RbVector<valueType> *v, bool f=false) override;
         
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);                        //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                        //!< Swap a parameter
         
         
     private:
@@ -117,8 +117,6 @@ sample_block_size( num_samples )
             }
         }
     }
-    
-    delete this->value;
     
     RbVector<valueType>* new_value = simulate();
     this->setValue( new_value );
@@ -384,7 +382,6 @@ template <class valueType>
 void RevBayesCore::WeightedSampleDistribution<valueType>::redrawValue( void )
 {
     
-    delete this->value;
     RbVector<valueType> *new_value = simulate();
     this->setValue( new_value );
 }

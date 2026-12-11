@@ -52,11 +52,11 @@ namespace RevBayesCore {
                                                   bool allow_shifts_extinct);
         
         // pure virtual member functions
-        virtual StateDependentSpeciationExtinctionProcess*              clone(void) const;
+        virtual StateDependentSpeciationExtinctionProcess*              clone(void) const override;
         virtual                                                         ~StateDependentSpeciationExtinctionProcess(void);                                                              //!< Virtual destructor
 
-        double                                                          computeLnProbability(void);
-        void                                                            fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want to know which part.
+        double                                                          computeLnProbability(void) override;
+        void                                                            fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0) override;                                                 //!< The tree has changed and we want to know which part.
         const AbstractHomologousDiscreteCharacterData&                  getCharacterData() const;
         double                                                          getOriginAge(void) const;
         std::vector<double>                                             getAverageExtinctionRatePerBranch(void) const;
@@ -64,7 +64,7 @@ namespace RevBayesCore {
         std::vector<std::int64_t>                                               getNumberOfShiftEventsPerBranch(void) const;
         std::vector<double>                                             getTimeInStates(void) const;
         double                                                          getRootAge(void) const;
-        virtual void                                                    redrawValue(void);
+        virtual void                                                    redrawValue(void) override;
         void                                                            setCladogenesisMatrix(const TypedDagNode< CladogeneticSpeciationRateMatrix > *r);
         void                                                            setSampleCharacterHistory(bool sample_history);                                                     //!< Set whether or not we are sampling the character history along branches.
         void                                                            setSamplingFraction(const TypedDagNode< double > *r);
@@ -72,7 +72,7 @@ namespace RevBayesCore {
         void                                                            setSerialSamplingRates(const TypedDagNode< RbVector<double> > *r);
         void                                                            setSpeciationRates(const TypedDagNode< RbVector<double> > *r);
         void                                                            setNumberOfTimeSlices(double n);                                                                    //!< Set the number of time slices for the numerical ODE.
-        virtual void                                                    setValue(Tree *v, bool f=false);                                                                    //!< Set the current value, e.g. attach an observation (clamp)
+        virtual void                                                    setValue(Tree *v, bool f=false) override;                                                           //!< Set the current value, e.g. attach an observation (clamp)
         
         void                                                            drawJointConditionalAncestralStates(std::vector<size_t>& startStates, std::vector<size_t>& endStates);
         void                                                            recursivelyDrawJointConditionalAncestralStates(const TopologyNode &node, std::vector<size_t>& startStates, std::vector<size_t>& endStates);
@@ -88,18 +88,18 @@ namespace RevBayesCore {
         std::vector<double>                                             getRootFrequencies(void) const;
 
         // virtual methods that may be overwritten, but then the derived class should call this methods
-        virtual void                                                    getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter);                                  //!< get affected nodes
-        virtual void                                                    keepSpecialization(const DagNode* affecter);
-        virtual void                                                    restoreSpecialization(const DagNode *restorer);
-        virtual void                                                    touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                                    getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter) override;                                  //!< get affected nodes
+        virtual void                                                    keepSpecialization(const DagNode* affecter) override;
+        virtual void                                                    restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                                    touchSpecialization(const DagNode *toucher, bool touchAll) override;
         
         double                                                          lnProbTreeShape(void) const;
 
         // Parameter management functions. You need to override both if you have additional parameters
-        virtual void                                                    swapParameterInternal(const DagNode *oldP, const DagNode *newP);                                    //!< Swap a parameter
-        void                                                            executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const;  
-        void                                                            executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<std::int64_t> &rv) const;     //!< Map the member methods to internal function calls
-        RevLanguage::RevPtr<RevLanguage::RevVariable>                   executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found);
+        virtual void                                                    swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                                    //!< Swap a parameter
+        void                                                            executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const override;  
+        void                                                            executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<std::int64_t> &rv) const override;     //!< Map the member methods to internal function calls
+        RevLanguage::RevPtr<RevLanguage::RevVariable>                   executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found) override;
         
         // helper functions
         void                                                            buildRandomBinaryTree(std::vector<TopologyNode *> &tips);

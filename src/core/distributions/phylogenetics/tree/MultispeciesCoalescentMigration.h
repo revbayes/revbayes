@@ -18,18 +18,18 @@ namespace RevBayesCore {
         virtual                                            ~MultispeciesCoalescentMigration(void);                                                                       //!< Virtual destructor
         
         // public member functions
-        double                                              computeLnProbability(void);
-        void                                                redrawValue(void);
-        virtual void                                        setValue(Tree *v, bool f=false);                                                                    //!< Set the current value, e.g. attach an observation (clamp)
+        double                                              computeLnProbability(void) override;
+        void                                                redrawValue(void) override;
+        virtual void                                        setValue(Tree *v, bool f=false) override;                                                   //!< Set the current value, e.g. attach an observation (clamp)
         
         // public member functions
-        MultispeciesCoalescentMigration*                    clone(void) const;                                                                                  //!< Create an independent clone
+        MultispeciesCoalescentMigration*                    clone(void) const override;                                                                                  //!< Create an independent clone
         void                                                setNes(TypedDagNode<RbVector<double> >* inputNes);
         void                                                setNe(TypedDagNode<double>* inputNe);
         
         protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
 //        double                                              computeLnCoalescentProbability(size_t k, const std::vector<double> &t, double a, double b, size_t index, bool f);
         double                                              drawNe(size_t index);
         double                                              getNe(size_t index) const;

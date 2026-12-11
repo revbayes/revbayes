@@ -88,7 +88,7 @@ RevBayesCore::MarkovEventsDistribution<valueType>::MarkovEventsDistribution(cons
         this->addParameter( *it );
     }
 
-    this->value = simulate();
+    this->replaceValue( simulate() );
 }
 
 template <class valueType>
@@ -106,7 +106,7 @@ RevBayesCore::MarkovEventsDistribution<valueType>::MarkovEventsDistribution(cons
         this->addParameter( *it );
     }
     
-    this->value = simulate();
+    this->replaceValue( simulate() );
 }
 
 template <class valueType>
@@ -193,8 +193,7 @@ RevBayesCore::OrderedEvents<valueType>* RevBayesCore::MarkovEventsDistribution<v
 template <class valueType>
 void RevBayesCore::MarkovEventsDistribution<valueType>::redrawValue( void )
 {
-    delete this->value;
-    this->value = simulate();
+    this->replaceValue( simulate() );
 
     // tell any rep children to update
 	const std::vector<DagNode*>& children = this->dag_node->getChildren();

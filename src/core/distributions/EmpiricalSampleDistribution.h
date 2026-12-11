@@ -440,7 +440,6 @@ template <class valueType>
 void RevBayesCore::EmpiricalSampleDistribution<valueType>::redrawValue( void )
 {
     
-    delete this->value;
     RbVector<valueType> *new_value = simulate();
     this->setValue( new_value );
 }

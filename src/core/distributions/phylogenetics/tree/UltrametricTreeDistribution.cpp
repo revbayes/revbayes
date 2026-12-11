@@ -635,14 +635,12 @@ void UltrametricTreeDistribution::redrawValue( void )
 void UltrametricTreeDistribution::simulateTree( void )
 {
 
-    delete value;
-
     // Get the rng
     RandomNumberGenerator* rng = GLOBAL_RNG;
 
     size_t index = size_t( rng->uniform01() * trees.size() ) ;
 
-    value = trees[index].clone();
+    replaceValue( trees[index].clone() );
     TopologyNode *new_root = new TopologyNode( value->getNumberOfNodes()+1 );
 
     TopologyNode &old_root = value->getRoot();

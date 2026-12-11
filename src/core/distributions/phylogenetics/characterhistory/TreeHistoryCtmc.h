@@ -40,13 +40,13 @@ namespace RevBayesCore {
 
         // public member functions
         // pure virtual
-        virtual TreeHistoryCtmc*                                            clone(void) const = 0;                                              //!< Create an independent clone
-        virtual void                                                        redrawValue(void) = 0;
+        virtual TreeHistoryCtmc*                                            clone(void) const override = 0;                                              //!< Create an independent clone
+        virtual void                                                        redrawValue(void) override = 0;
         virtual bool                                                        drawInitValue(void) = 0;
         virtual void                                                        initializeTipValues(void) = 0;
-        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<std::int64_t> &rv) const;     //!< Map the member methods to internal function calls
-        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, Simplex &rv) const;                    //!< Map the member methods to internal function calls
-        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, CharacterHistoryDiscrete &rv) const;   //!< Map the member methods to internal function calls
+        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<std::int64_t> &rv) const override;     //!< Map the member methods to internal function calls
+        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, Simplex &rv) const override;                    //!< Map the member methods to internal function calls
+        void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, CharacterHistoryDiscrete &rv) const override;   //!< Map the member methods to internal function calls
         virtual double                                                      getBranchRate(size_t idx) const;
         virtual std::vector<double>                                         getRootFrequencies(void) const = 0;
         virtual bool                                                        samplePathStart(const TopologyNode& node) = 0;
@@ -54,8 +54,8 @@ namespace RevBayesCore {
         virtual bool                                                        samplePathHistory(const TopologyNode& node) = 0;
 
         // non-virtual
-        double                                                              computeLnProbability(void);
-        void                                                                fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                         //!< The tree has changed and we want to know which part.
+        double                                                              computeLnProbability(void) override;
+        void                                                                fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0) override;                         //!< The tree has changed and we want to know which part.
         BranchHistory&                                                      getHistory(const TopologyNode& nd);
         const BranchHistory&                                                getHistory(const TopologyNode& nd) const;
         CharacterHistoryDiscrete&                                           getHistories(void);
@@ -65,7 +65,7 @@ namespace RevBayesCore {
         const Tree&                                                         getTree(void) const;
         void                                                                setHistory(const BranchHistoryDiscrete& bh, const TopologyNode& nd);
         void                                                                setHistories(const CharacterHistoryDiscrete& bh);
-        void                                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false);           //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                                setValue(AbstractHomologousDiscreteCharacterData *v, bool f=false) override; //!< Set the current value, e.g. attach an observation (clamp)
         void                                                                setTipProbs(const HomologousCharacterData* tp);
 
         // model parameters
@@ -83,16 +83,16 @@ namespace RevBayesCore {
     protected:
 
         // Parameter management functions.
-        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
 
         // helper method for this and derived classes
         void                                                                flagNodeDirty(const TopologyNode& n);
         double                                                              computeBranchRate(size_t index);
 
         // virtual methods that may be overwritten, but then the derived class should call this methods
-        virtual void                                                        keepSpecialization(const DagNode* affecter);
-        virtual void                                                        restoreSpecialization(const DagNode *restorer);
-        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                                        keepSpecialization(const DagNode* affecter) override;
+        virtual void                                                        restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
 
         // pure virtual methods
         virtual double                                                      computeRootLikelihood(const TopologyNode &nd) = 0;
@@ -841,10 +841,9 @@ void RevBayesCore::TreeHistoryCtmc<charType>::simulate(void)
 {
 
     // delete the old value first
-    delete this->value;
 
     // create a new character data object
-    this->value = new HomologousDiscreteCharacterData<charType>();
+    this->replaceValue( new HomologousDiscreteCharacterData<charType>() );
 
     // create a vector of taxon data
     std::vector< DiscreteTaxonData<charType> > taxa = std::vector< DiscreteTaxonData< charType > >( tau->getValue().getNumberOfNodes(), DiscreteTaxonData<charType>( Taxon("") ) );
@@ -875,7 +874,7 @@ void RevBayesCore::TreeHistoryCtmc<charType>::simulate(void)
         }
     }
 
-    TypedDistribution< AbstractHomologousDiscreteCharacterData >::setValue(this->value);
+    TypedDistribution< AbstractHomologousDiscreteCharacterData >::setValue(this->value.get());
 }
 
 

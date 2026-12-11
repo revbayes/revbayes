@@ -330,8 +330,6 @@ std::vector<double> UniformSerialSampledTimeTreeDistribution::simulateCoalescent
 void UniformSerialSampledTimeTreeDistribution::simulateTree( void )
 {
     
-    delete value;
-    
     // Get the rng
     RandomNumberGenerator* rng = GLOBAL_RNG;
 
@@ -374,7 +372,7 @@ void UniformSerialSampledTimeTreeDistribution::simulateTree( void )
     psi->setRoot(root, true);
 
     // finally store the new value
-    value = psi;
+    replaceValue( psi );
 
 }
 

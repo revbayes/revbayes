@@ -77,9 +77,11 @@ TopologyConstrainedTreeDistribution::TopologyConstrainedTreeDistribution(TypedDi
         this->addParameter( *it );
     }
     
-    value = &base_distribution->getValue();
+    // hold the base distribution's tree; later replacements made through the base
+    // show up when this class next uses 'value'
+    useValueOf( *base_distribution );
     
-    // Are there any fossils in the starting tree?
+    // are there any fossils in the starting tree?
     if (starting_tree != NULL)
     {
         std::vector<bool> fossils;
@@ -93,24 +95,16 @@ TopologyConstrainedTreeDistribution::TopologyConstrainedTreeDistribution(TypedDi
         
         if (!no_fossil)
         {
-            delete value;
-            
             AbstractRootedTreeDistribution* tree_base_distribution = dynamic_cast<AbstractRootedTreeDistribution*>( base_distribution );
             std::vector<Taxon> taxa = tree_base_distribution->getTaxa();
-            
-            try
-            {
-                TreeUtilities::prepareTreeTaxa( *t, taxa, age_check_precision, true );
-                value = t->clone();
-            }
-            catch (RbException &e)
-            {
-                value = nullptr;
-                // The line above is to prevent a segfault when ~AbstractRootedTreeDistribution() tries to delete
-                // a nonexistent starting_tree
-                throw RbException( e.getMessage() );
-            }
+
+            TreeUtilities::prepareTreeTaxa( *t, taxa, age_check_precision, true );
         }
+
+        // Clade names are resolved against the current tree, and redraw keeps this
+        // starting tree, so install it before that lookup. Fossil trees also need
+        // the taxon-age repair above.
+        base_distribution->setValue( t->clone() );
     }
     
     initializeBitSets();
@@ -145,15 +139,11 @@ TopologyConstrainedTreeDistribution::TopologyConstrainedTreeDistribution(const T
     rooting_known( d.rooting_known ),
     is_rooted( d.is_rooted )
 {
-    // the copy constructor of the TypedDistribution creates a new copy of the value
-    // however, here we want to hold exactly the same value as the base-distribution
-    // thus, we delete the newly created value
+    // The copy constructor of the TypedDistribution creates a new copy of the tree.
+    // Since we want to hold exactly the same value as the base distribution here,
+    // we make the cloned base distribution drop its own tree and adopt this copy's tree.
     value->getTreeChangeEventHandler().removeListener( this );
-    delete value;
-    
-    // and then set it to the value of the base distribution
-    value = &base_distribution->getValue();
-    
+    base_distribution->useValueOf( *this );
     value->getTreeChangeEventHandler().addListener( this );
     
     
@@ -180,15 +170,7 @@ TopologyConstrainedTreeDistribution::~TopologyConstrainedTreeDistribution()
 {
     
     delete base_distribution;
-    
-    //value->getTreeChangeEventHandler().removeListener( this );
-    
-    // DO NOT DELETE THE VALUE
-    // the base distribution is the actual owner of the value!!!
-    // we simply avoid the deletion of the value by setting its pointer to NULL
-    // our base class, the TypedDistribution thinks that it owns the value and thus deletes it
-    value = NULL;
-    
+    // The shared tree is freed when the last distribution holding it is destroyed.
     delete starting_tree;
 }
 
@@ -228,6 +210,9 @@ TopologyConstrainedTreeDistribution& TopologyConstrainedTreeDistribution::operat
         {
             this->addParameter( *it );
         }
+
+        // operator= installed its own copy of the tree. The new base adopts that copy.
+        base_distribution->useValueOf( *this );
         
     }
     
@@ -598,7 +583,6 @@ void TopologyConstrainedTreeDistribution::redrawValue( SimulationCondition c )
         {
             is_rooted = base_distribution->getValue().isRooted();
             rooting_known = true;
-            value = NULL;
         }
             
         if ( is_rooted == true )
@@ -630,10 +614,8 @@ void TopologyConstrainedTreeDistribution::redrawValue( SimulationCondition c )
     }
     new_value->getTreeChangeEventHandler().addListener( this );
 
-    // if we don't own the tree, then we just replace the current pointer with the pointer
-    // to the new value of the base distribution
-    value = new_value;
-    base_distribution->setValue( value );
+    // installing the new tree on the base updates the shared value.
+    base_distribution->setValue( new_value );
 
     // recompute the active clades
     dirty_nodes = std::vector<bool>( value->getNumberOfNodes(), true );
@@ -653,8 +635,9 @@ void TopologyConstrainedTreeDistribution::redrawValue( SimulationCondition c )
 
 void TopologyConstrainedTreeDistribution::redrawValue( void )
 {
-    // if no condition is specified, assume the most restrictive
-    redrawValue(SimulationCondition::VALIDATION);
+    // If no condition is specified, assume the most lenient (the MCMC initialization, where the starting value need
+    // not come from the true distribution.
+    redrawValue(SimulationCondition::MCMC);
 }
 
 
@@ -1309,13 +1292,8 @@ void TopologyConstrainedTreeDistribution::setStochasticNode( StochasticNode<Tree
 void TopologyConstrainedTreeDistribution::setValue(Tree *v, bool f )
 {
     value->getTreeChangeEventHandler().removeListener( this );
-    
-    // we set our value to the same value as the base distribution
-    // but first we need to make sure that our base class doesn't delete the value
-    value = NULL;
-    
-    // and the we can set it for both ourselves and the base distribution
-    TypedDistribution<Tree>::setValue(v, f);
+
+    // installing v on the base updates the shared value
     base_distribution->setValue(v, f);
     
     value->getTreeChangeEventHandler().addListener( this );

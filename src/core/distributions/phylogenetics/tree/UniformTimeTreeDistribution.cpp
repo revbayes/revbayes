@@ -213,8 +213,6 @@ void UniformTimeTreeDistribution::redrawValue( void )
 void UniformTimeTreeDistribution::simulateTree( void )
 {
     
-    delete value;
-    
     // Get the rng
     RandomNumberGenerator* rng = GLOBAL_RNG;
 
@@ -274,7 +272,7 @@ void UniformTimeTreeDistribution::simulateTree( void )
     }
     
     // Finally store the new value
-    value = psi;
+    replaceValue( psi );
     
 }
 

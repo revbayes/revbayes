@@ -401,13 +401,7 @@ void AbstractMultispeciesCoalescentGenewise::resetTipAllocations( void )
 void AbstractMultispeciesCoalescentGenewise::setValue(RbVector<Tree>* v, bool f )
 {
 
-    // free memory
-    if (value != v)
-    {
-        delete value;
-    }
-
-    value = v;
+    replaceValue( v );
 
     resetTipAllocations();
 

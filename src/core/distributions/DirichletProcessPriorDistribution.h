@@ -108,9 +108,8 @@ RevBayesCore::DirichletProcessPriorDistribution<valueType>::DirichletProcessPrio
         this->addParameter( *it );
     }
     
-    delete this->value;
 
-    this->value = simulate();
+    this->replaceValue( simulate() );
                                                                                                   
 }
 
@@ -137,9 +136,8 @@ RevBayesCore::DirichletProcessPriorDistribution<valueType>::DirichletProcessPrio
         this->addParameter( *it );
     }
     
-    delete this->value;
     
-    this->value = simulate();
+    this->replaceValue( simulate() );
     
 }
 
@@ -353,8 +351,7 @@ template <class valueType>
 void RevBayesCore::DirichletProcessPriorDistribution<valueType>::redrawValue( void )
 {
 
-    delete this->value;
-    this->value = simulate();
+    this->replaceValue( simulate() );
 }
 
 

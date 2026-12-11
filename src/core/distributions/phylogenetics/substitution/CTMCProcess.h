@@ -25,14 +25,14 @@ namespace RevBayesCore {
 
         // public member functions
         // pure virtual
-        virtual CTMCProcess*                                                clone(void) const;                                                                           //!< Create an independent clone
+        virtual CTMCProcess*                                                clone(void) const override;                                                                           //!< Create an independent clone
 
         // non-virtual
-        virtual double                                                      computeLnProbability(void);
+        virtual double                                                      computeLnProbability(void) override;
         void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const;     //!< Map the member methods to internal function calls
         void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, MatrixReal &rv) const;     //!< Map the member methods to internal function calls
-        virtual void                                                        redrawValue(void);
-        void                                                                reInitialized(void);
+        virtual void                                                        redrawValue(void) override;
+        void                                                                reInitialized(void) override;
 
         void                                                                setProcessTime(const TypedDagNode< double > *t);
         void                                                                setRateMatrix(const TypedDagNode< RateGenerator > *rm);
@@ -41,7 +41,7 @@ namespace RevBayesCore {
         void                                                                setSiteMatricesProbs(const TypedDagNode< Simplex > *rp);
         void                                                                setSiteRates(const TypedDagNode< RbVector< double > > *r);
         void                                                                setSiteRatesProbs(const TypedDagNode< Simplex > *rp);
-        void                                                                setValue(AbstractDiscreteTaxonData *v, bool f=false);                                        //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                                setValue(AbstractDiscreteTaxonData *v, bool f=false) override;                              //!< Set the current value, e.g. attach an observation (clamp)
 
 
     protected:
@@ -56,15 +56,15 @@ namespace RevBayesCore {
         virtual std::vector<double>                                         getMixtureProbs( void ) const;
         virtual std::vector<double>                                         getRootFrequencies( size_t mixture = 0 ) const;
         virtual void                                                        getRootFrequencies( std::vector<std::vector<double> >& ) const;
-        virtual void                                                        keepSpecialization(const DagNode* affecter);
-        virtual void                                                        restoreSpecialization(const DagNode *restorer);
-        virtual void                                                        setActivePIDSpecialized(size_t i, size_t n);                                                 //!< Set the number of processes for this distribution.
-        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                                        keepSpecialization(const DagNode* affecter) override;
+        virtual void                                                        restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                                        setActivePIDSpecialized(size_t i, size_t n) override;                                                 //!< Set the number of processes for this distribution.
+        virtual void                                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
         virtual void                                                        updateTransitionProbabilities( void ) const;
 
 
         // Parameter management functions.
-        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);                             //!< Swap a parameter
+        virtual void                                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                             //!< Swap a parameter
 
 
         // virtual methods that may be overwritten, but then the derived class should call this methods
@@ -929,10 +929,9 @@ void RevBayesCore::CTMCProcess<charType>::redrawValue( void )
 {
     
     // delete the old value first
-    delete this->value;
 
     // create a new character data object
-    this->value = new DiscreteTaxonData<charType>( Taxon("") );
+    this->replaceValue( new DiscreteTaxonData<charType>( Taxon("") ) );
     
     // prepare the rate matrices
     updateTransitionProbabilities();

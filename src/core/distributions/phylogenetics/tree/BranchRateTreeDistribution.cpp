@@ -454,14 +454,12 @@ void BranchRateTreeDistribution::setValue(RevBayesCore::Tree *v, bool force)
 
 void BranchRateTreeDistribution::simulateTree( void )
 {
-    delete value;
-
     // make our own copy of this time tree
     // our strategy is to loop through all nodes of the time tree, update
     // the branch times with new branch lengths, and then finally unroot
     // the tree to create our new branch length tree
     const Tree &time_tree_copy = time_tree->getValue();
-    value = time_tree_copy.clone();
+    replaceValue( time_tree_copy.clone() );
     
     // we need to change the tree setting so that the branch lengths are used and not the ages.
     // internally, our tree nodes store both an age and branch length variable, but only one should be used.

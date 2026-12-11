@@ -26,15 +26,15 @@ class DagNode;
         BranchRateTreeDistribution&                         operator=(const BranchRateTreeDistribution &d);
 
         // public member functions
-        BranchRateTreeDistribution*                         clone(void) const;                                                      //!< Create an independent clone
-        double                                              computeLnProbability(void);
-        virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                 //!< This node was changed in the tree
-        void                                                redrawValue(void);
-        virtual void                                        setValue(Tree *v, bool f=false);                                        //!< Set the current value, e.g. attach an observation (clamp)
+        BranchRateTreeDistribution*                         clone(void) const override;                                                      //!< Create an independent clone
+        double                                              computeLnProbability(void) override;
+        virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0) override;                                 //!< This node was changed in the tree
+        void                                                redrawValue(void) override;
+        virtual void                                        setValue(Tree *v, bool f=false) override;                       //!< Set the current value, e.g. attach an observation (clamp)
 
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);        //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;        //!< Swap a parameter
 
     private:
 
@@ -43,9 +43,9 @@ class DagNode;
         RbBitSet                                            collectSplits(const TopologyNode& n, RbBitSet& in, std::vector<RbBitSet>& s) const;
         void                                                simulateTree(void);
         void                                                simulateClade(std::vector<TopologyNode*> &n);                           //!< Simulate n speciation events.
-        virtual void                                        keepSpecialization(const DagNode* affecter);
-        virtual void                                        restoreSpecialization(const DagNode *restorer);
-        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                        keepSpecialization(const DagNode* affecter) override;
+        virtual void                                        restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                        touchSpecialization(const DagNode *toucher, bool touchAll) override;
         
         // members
         TypedDistribution<double>*                          branch_rate_prior;

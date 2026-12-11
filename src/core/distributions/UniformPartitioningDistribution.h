@@ -102,8 +102,7 @@ RevBayesCore::UniformPartitioningDistribution<valueType>::UniformPartitioningDis
     value_assignments = std::vector<int>(num_elements, 0);
     partition_label = std::vector<int>(num_elements, 0);
     
-    delete this->value;
-    this->value = simulate();
+    this->replaceValue( simulate() );
 }
 
 
@@ -132,8 +131,7 @@ RevBayesCore::UniformPartitioningDistribution<valueType>::UniformPartitioningDis
         num_partitions = RbMath::bell( num_elements + 1 );
     }
     
-    delete this->value;
-    this->value = simulate();
+    this->replaceValue( simulate() );
 
 }
 
@@ -356,8 +354,7 @@ template <class valueType>
 void RevBayesCore::UniformPartitioningDistribution<valueType>::setCurrentIndex( int i )
 {
     index = i;
-    delete this->value;
-    this->value = getPartition();
+    this->replaceValue( getPartition() );
 }
 
 
@@ -365,16 +362,14 @@ template <class valueType>
 void RevBayesCore::UniformPartitioningDistribution<valueType>::setValueAssignments(std::vector<int> v)
 {
     value_assignments = v;
-    delete this->value;
-    this->value = assignValues();
+    this->replaceValue( assignValues() );
 }
 
 
 template <class valueType>
 void RevBayesCore::UniformPartitioningDistribution<valueType>::redrawValue( void )
 {
-    delete this->value;
-    this->value = simulate();
+    this->replaceValue( simulate() );
     //Assign<valueType, IsDerivedFrom<valueType, Assignable>::Is >::doAssign( (*this->value), simulate() );
 }
 

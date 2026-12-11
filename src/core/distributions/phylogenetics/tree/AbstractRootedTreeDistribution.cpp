@@ -68,8 +68,7 @@ AbstractRootedTreeDistribution::AbstractRootedTreeDistribution(const TypedDagNod
     // if we got a starting tree, then we should also use it.
     if ( starting_tree != NULL)
     {
-        delete value;
-        value = starting_tree->clone();
+        replaceValue( starting_tree->clone() );
     }
     
 }
@@ -527,8 +526,9 @@ void AbstractRootedTreeDistribution::redrawValue( void )
     
     if ( starting_tree == NULL )
     {
-        // if no condition is specified, assume the most restrictive
-        redrawValue(SimulationCondition::VALIDATION);
+        // If no condition is specified, assume the most lenient (the MCMC initialization, where the starting value need
+        // not come from the true distribution.
+        redrawValue(SimulationCondition::MCMC);
     }
 }
 
@@ -773,8 +773,7 @@ void AbstractRootedTreeDistribution::simulateTree( bool alwaysReturn )
     psi->setRoot(root, true);
 
     // finally store the new value
-    delete value;
-    value = psi;
+    replaceValue( psi );
 
 }
 
@@ -794,8 +793,6 @@ void AbstractRootedTreeDistribution::setValue(Tree *v, bool f )
         }
         else
         {
-            //            double factor = process_age->getValue() / value->getRoot().getAge();
-            //            TreeUtilities::rescaleTree( value, &value->getRoot(), factor);
             
             size_t output_precision = RbSettings::userSettings().getOutputPrecision();
             output_precision = output_precision <= 2 ? 0 : output_precision - 2;

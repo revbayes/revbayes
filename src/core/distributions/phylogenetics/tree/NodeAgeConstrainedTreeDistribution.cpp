@@ -26,7 +26,7 @@ using namespace RevBayesCore;
  * \param[in]    tn        Taxon names used during initialization.
  * \param[in]    c         Clade constraints.
  */
-NodeAgeConstrainedTreeDistribution::NodeAgeConstrainedTreeDistribution(TypedDistribution<Tree> *base_dist, const std::vector< RbVector<Clade> > &c) : TypedDistribution<Tree>( new Tree() ),
+NodeAgeConstrainedTreeDistribution::NodeAgeConstrainedTreeDistribution(TypedDistribution<Tree> *base_dist, const std::vector< RbVector<Clade> > &c) : TypedDistribution<Tree>( NULL ),
     base_distribution( base_dist ),
     constraints( c )
 {
@@ -41,8 +41,9 @@ NodeAgeConstrainedTreeDistribution::NodeAgeConstrainedTreeDistribution(TypedDist
         this->addParameter( *it );
     }
     
-    // we just set our pointer to the same pointer to the value of the base distribution
-    value = &base_distribution->getValue();
+    // hold the base distribution's tree; later replacements made through the base
+    // show up when this class next uses 'value'
+    useValueOf( *base_distribution );
     
 }
 
@@ -52,13 +53,9 @@ NodeAgeConstrainedTreeDistribution::NodeAgeConstrainedTreeDistribution(const Nod
     constraints( d.constraints )
 {
     // the copy constructor of the TypedDistribution creates a new copy of the value
-    // however, here we want to hold exactly the same value as the base-distribution
-    // thus, we delete the newly created value
-    delete value;
-    
-    
-    // we simply use the same pointer
-    value = &base_distribution->getValue();
+    // however, here we want to hold exactly the same value as the base distribution
+    // the cloned base may already be listening to its own copy, so we give ours up
+    useValueOf( *base_distribution );
     
     
     // add the parameters of the base distribution
@@ -76,8 +73,7 @@ NodeAgeConstrainedTreeDistribution::~NodeAgeConstrainedTreeDistribution()
 {
     
     delete base_distribution;
-    
-    // DO NOT DELETE THE VALUE
+    // The shared tree is freed when the last distribution holding it is destroyed.
     
 }
 
@@ -163,10 +159,8 @@ bool NodeAgeConstrainedTreeDistribution::matchesConstraints( void )
 void NodeAgeConstrainedTreeDistribution::redrawValue( void )
 {
     
+    // redrawing through the base replaces the shared tree
     base_distribution->redrawValue();
-    // we just replace the current pointer with the pointer
-    // to the new value of the base distribution
-    value = &base_distribution->getValue();
     
     
 }
@@ -195,12 +189,7 @@ void NodeAgeConstrainedTreeDistribution::setStochasticNode( StochasticNode<Tree>
 void NodeAgeConstrainedTreeDistribution::setValue(Tree *v, bool f )
 {
     
-    //  we set our value to the same value as the base distribution
-    // but first we need to make sure that our base class doesn't delete the value
-    value = NULL;
-        
-    // and the we can set it for both ourselves and the base distribution
-    TypedDistribution<Tree>::setValue(v, f);
+    // installing v on the base updates the shared value
     base_distribution->setValue(v, f);
         
 }
