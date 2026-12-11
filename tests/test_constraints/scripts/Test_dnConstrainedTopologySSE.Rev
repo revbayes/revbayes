@@ -1,0 +1,89 @@
+################################################################################
+#
+# RevBayes Test-Script: Clamp, redraw, and copy a topology-constrained SSE
+#                       distribution. dnConstrainedTopologySSE shares the tree
+#                       with dnCDBDP. Clamping installs the observed tree and
+#                       the characters, and model() copies the wrapper together
+#                       with the SSE distribution.
+#
+# authors: David Cerny
+#
+################################################################################
+
+seed(12345)
+
+tree <- readTrees("data/primates_small.tre")[1]
+data <- readCharacterData("data/primates_mating_system.nex")
+
+# Drop every taxon that is not in the five-tip tree
+tree_taxa <- tree.taxa()
+data_taxa <- data.taxa()
+
+for (i in 1:data_taxa.size()) {
+    if (!tree_taxa.contains( data_taxa[i] )) {
+        data.removeTaxa(name = data_taxa[i].getName())
+    }
+}
+
+# The matrix declares states 0, 1, 2 and 3
+n_states <- 4
+
+rates <- rep(1.0, n_states * (n_states - 1))
+Q := fnFreeK(rates, rescaled=false)
+pi <- simplex(rep(1, n_states))
+
+speciation <- rep(0.1, n_states)
+extinction <- rep(0.05, n_states)
+root_age <- tree.rootAge()
+
+# Draw from dnConstrainedTopologySSE. Note that the wrapper cannot draw the starting tree
+# itself, because dnCDBDP draws a tree that does not carry the taxon names specified in
+# the constraint, making it impossible to match the constraint and the draw.
+
+psi ~ dnConstrainedTopologySSE( dnCDBDP(rootAge=root_age, speciationRates=speciation,
+                                        extinctionRates=extinction, Q=Q, pi=pi, rho=1.0,
+                                        condition="time"),
+                                constraints = v( clade("Pan_paniscus", "Alouatta_palliata") ),
+                                initialTree=tree )
+psi.clamp(tree)
+psi.clampCharData(data)
+p = psi.lnProbability()
+
+if (p != p) {
+    stop("Constrained SSE: clamped probability is NaN.")
+}
+if (p < -1e300) {
+    stop("Constrained SSE: clamped tree has probability 0.")
+}
+
+# model() clones the wrapper and its base distribution
+m = model(psi)
+pc = m.lnProbability(psi)
+
+if (pc != pc) {
+    stop("Constrained SSE: copied probability is NaN.")
+}
+if (abs(pc - p) > 1e-6) {
+    stop("Constrained SSE: copied probability differs from the original.")
+}
+
+# Redraw resamples the SSE character history, so the density need not match
+# the clamped value. It must stay finite after the redraw and after the tree
+# is clamped again.
+
+psi.unclamp()
+psi.redraw()
+psi.clamp(tree)
+p2 = psi.lnProbability()
+
+if (p2 != p2) {
+    stop("Constrained SSE: probability after redraw is NaN.")
+}
+if (p2 < -1e300) {
+    stop("Constrained SSE: redraw left the tree with probability 0.")
+}
+
+print("Constrained SSE: clamp, redraw, and copy agree.")
+
+clear()
+q()

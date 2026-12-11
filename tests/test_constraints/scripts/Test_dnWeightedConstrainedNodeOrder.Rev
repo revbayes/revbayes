@@ -1,0 +1,85 @@
+################################################################################
+#
+# RevBayes Test-Script: Clamp, redraw, and copy a weighted node-order constraint
+#                       distribution. A redrawn tree may not satisfy the
+#                       constraint, but its probability stays nonzero.
+#                       The copied model must report the same probability as the 
+#                       original.
+#
+# authors: David Cerny
+#
+################################################################################
+
+seed(12345)
+
+tree <- readTrees("data/primates_small.tre")[1]
+
+# Read in the constraints. Each line names a pair of tips whose MRCA should
+# represent an older node, another pair of tips whose MRCA should represent
+# a younger node, and a weight. When the node that should be older is younger,
+# the log probability decreases. The decrease is beta times that weight, multiplied
+# by the age gap (= how many time units younger the node is). A violated constraint
+# therefore still has a nonzero probability (finite log probability). A constraint
+# that it satisfied by the tree leaves the log probability of that tree unchanged.
+
+constraints <- readRelativeNodeAgeWeightedConstraints(
+                 "data/primates_small_node_order_weighted.txt",
+                 threshold=0.0
+               )
+
+# beta multiplies the decrease from every violated constraint
+beta <- 1.0
+
+root_age <- tree.rootAge()
+psi ~ dnWeightedConstrainedNodeOrder( dnBDP(lambda=0.1, mu=0.05, rho=1.0, rootAge=root_age,
+                                            taxa=tree.taxa(), samplingStrategy="uniform",
+                                            condition="time"),
+                                      constraints,
+                                      beta )
+
+# Redraw through the shared tree, then clamp to the observed tree
+psi.redraw()
+psi.clamp(tree)
+p = psi.lnProbability()
+
+if (p != p) {
+    stop("Weighted node-order constraint: clamped probability is NaN.")
+}
+if (p < -1e300) {
+    stop("Weighted node-order constraint: clamped tree has probability 0.")
+}
+
+# model() clones the wrapper and its base distribution
+m = model(psi)
+pc = m.lnProbability(psi)
+
+if (pc != pc) {
+    stop("Weighted node-order constraint: copied probability is NaN.")
+}
+if (abs(pc - p) > 1e-6) {
+    stop("Weighted node-order constraint: copied probability differs from the original.")
+}
+
+# Redrawing should produce a finite log probability
+psi.unclamp()
+psi.redraw()
+pr = psi.lnProbability()
+
+if (pr != pr) {
+    stop("Weighted node-order constraint: redrawn probability is NaN.")
+}
+if (pr < -1e300) {
+    stop("Weighted node-order constraint: redrawn tree has probability 0.")
+}
+
+psi.clamp(tree)
+p2 = psi.lnProbability()
+
+if (abs(p2 - p) > 1e-6) {
+    stop("Weighted node-order constraint: clamping again did not restore the probability.")
+}
+
+print("Weighted node-order constraint: clamp, redraw, and copy agree.")
+
+clear()
+q()
