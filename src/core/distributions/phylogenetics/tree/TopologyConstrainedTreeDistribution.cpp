@@ -99,9 +99,12 @@ TopologyConstrainedTreeDistribution::TopologyConstrainedTreeDistribution(TypedDi
             std::vector<Taxon> taxa = tree_base_distribution->getTaxa();
 
             TreeUtilities::prepareTreeTaxa( *t, taxa, age_check_precision, true );
-            // installing the prepared tree on the base updates the shared value
-            base_distribution->setValue( t->clone() );
         }
+
+        // Clade names are resolved against the current tree, and redraw keeps this
+        // starting tree, so install it before that lookup. Fossil trees also need
+        // the taxon-age repair above.
+        base_distribution->setValue( t->clone() );
     }
     
     initializeBitSets();
