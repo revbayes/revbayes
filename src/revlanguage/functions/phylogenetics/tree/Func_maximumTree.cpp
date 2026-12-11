@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_maximumTree.h"
 
@@ -59,7 +60,7 @@ const ArgumentRules& Func_maximumTree::getArgumentRules( void ) const
     if ( !rules_set )
     {
 
-        argumentRules.push_back( new ArgumentRule( "geneTrees", ModelVector< TimeTree >::getClassTypeSpec() , "The vector of trees from which to pick the maximum.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "geneTrees", ModelVector< TimeTree >::getClassTypeSpec() , "The vector of trees from which to pick the maximum.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
 

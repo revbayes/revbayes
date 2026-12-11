@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <math.h>
@@ -186,15 +188,15 @@ MethodTable Dist_ConstrainedTopologySSE::getDistributionMethods( void ) const
 {
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
 
-    ArgumentRules* clampCharDataArgRules = new ArgumentRules();
+    ArgumentRules clampCharDataArgRules;
     std::vector<TypeSpec> data_types;
     data_types.push_back( AbstractHomologousDiscreteCharacterData::getClassTypeSpec() );
     data_types.push_back( DiscretizedContinuousCharacterData::getClassTypeSpec() );
-    clampCharDataArgRules->push_back( new ArgumentRule( "value", data_types, "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "clampCharData", RlUtils::Void, clampCharDataArgRules ) );
+    clampCharDataArgRules.push_back( std::make_shared<const ArgumentRule>( "value", data_types, "The observed value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("clampCharData", RlUtils::Void, std::move(clampCharDataArgRules)) );
 
-    ArgumentRules* getCharDataArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), getCharDataArgRules ) );
+    ArgumentRules getCharDataArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getCharData", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), std::move(getCharDataArgRules)) );
 
     return methods;
 }
@@ -217,16 +219,16 @@ const MemberRules& Dist_ConstrainedTopologySSE::getParameterRules(void) const
 
     if ( rules_set == false )
     {
-        member_rules.push_back( new ArgumentRule( "treeDistribution", TypedDistribution<TimeTree>::getClassTypeSpec(), "The base distribution for the tree.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "constraints",      ModelVector<Clade>::getClassTypeSpec(),          "The topological constraints.",          ArgumentRule::BY_VALUE, ArgumentRule::ANY, new ModelVector<Clade>() ) );
-        member_rules.push_back( new ArgumentRule( "initialTree" ,     TimeTree::getClassTypeSpec() , "Instead of drawing a tree from the distribution, initialize distribution with this tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-        member_rules.push_back( new ArgumentRule( "ageCheckPrecision", Natural::getClassTypeSpec(), "Decimal places used to check initial or clamped tree tip ages against taxon ranges; accepted discrepancies are repaired to the exact bounds.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(4) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "treeDistribution", TypedDistribution<TimeTree>::getClassTypeSpec(), "The base distribution for the tree.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "constraints",      ModelVector<Clade>::getClassTypeSpec(),          "The topological constraints.",          ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<Clade>>() ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "initialTree" ,     TimeTree::getClassTypeSpec() , "Instead of drawing a tree from the distribution, initialize distribution with this tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "ageCheckPrecision", Natural::getClassTypeSpec(), "Decimal places used to check initial or clamped tree tip ages against taxon ranges; accepted discrepancies are repaired to the exact bounds.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(4) ) );
 
         std::vector<TypeSpec> backboneTypes;
         backboneTypes.push_back( TimeTree::getClassTypeSpec() );
         backboneTypes.push_back( ModelVector<TimeTree>::getClassTypeSpec() );
-        member_rules.push_back( new ArgumentRule( "backbone", backboneTypes, "The backbone topological constraints.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
-        member_rules.push_back( new ArgumentRule( "inverse",          RlBoolean::getClassTypeSpec(),                   "Should the constraint be inverted?",    ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( false ) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "backbone", backboneTypes, "The backbone topological constraints.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "inverse",          RlBoolean::getClassTypeSpec(),                   "Should the constraint be inverted?",    ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         rules_set = true;
     }
     return member_rules;

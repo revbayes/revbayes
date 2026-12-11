@@ -1,3 +1,5 @@
+#include <utility>
+#include "ArgumentRules.h"
 #ifndef RlMemberFunction_H
 #define RlMemberFunction_H
 
@@ -12,11 +14,11 @@ namespace RevLanguage {
     class MemberFunction : public TypedFunction<retType>, public MemberMethod {
         
     public:
-        MemberFunction(const std::string &name, const memberObjectType* o, ArgumentRules* argRules);                                             //!< Constructor
-        MemberFunction(const MemberFunction &m);                                                                        //!< Constructor
-        virtual ~MemberFunction(void);
+        MemberFunction(const std::string &name, const memberObjectType* o, ArgumentRules argRules);                                             //!< Constructor
+        MemberFunction(const MemberFunction &m) = default;                                                                        //!< Constructor
+        virtual ~MemberFunction(void) = default;
         
-        MemberFunction&                                                 operator=(const MemberFunction &m);             //!< Assignment operator
+        MemberFunction&                                                 operator=(const MemberFunction &m) = default;             //!< Assignment operator
         
         // Basic utility functions
         MemberFunction*                                                 clone(void) const;                              //!< Clone the object
@@ -36,7 +38,7 @@ namespace RevLanguage {
         
     private:
         
-        const ArgumentRules*                                            argument_rules;                                  //!< Argument rules (different for different member functions)
+        ArgumentRules                                            argument_rules;                                  //!< Argument rules (different for different member functions)
         std::string                                                     method_name;                                       //!< Name of member method
         RevPtr<RevVariable>                                             object;
         const memberObjectType*                                         the_member_object;
@@ -50,56 +52,13 @@ namespace RevLanguage {
 
 /** default constructor */
 template <typename memberObjectType, typename retType>
-RevLanguage::MemberFunction<memberObjectType, retType>::MemberFunction( const std::string &name, const memberObjectType* o, ArgumentRules* ar ) : TypedFunction<retType>(),
-    argument_rules( ar ),
+RevLanguage::MemberFunction<memberObjectType, retType>::MemberFunction( const std::string &name, const memberObjectType* o, ArgumentRules ar ) : TypedFunction<retType>(),
+    argument_rules( std::move(ar) ),
     method_name( name ),
     object( NULL ),
     the_member_object( o )
 {
     
-}
-
-
-/** copy constructor */
-template <typename memberObjectType, typename retType>
-RevLanguage::MemberFunction<memberObjectType, retType>::MemberFunction( const MemberFunction<memberObjectType, retType> &m) : TypedFunction<retType>(m),
-    argument_rules( new ArgumentRules(*m.argument_rules) ),
-    method_name( m.method_name ),
-    object( m.object ),
-    the_member_object( m.the_member_object )
-{
-    
-}
-
-
-/** default constructor */
-template <typename memberObjectType, typename retType>
-RevLanguage::MemberFunction<memberObjectType, retType>::~MemberFunction( void )
-{
-    delete argument_rules;
-}
-
-
-/** copy constructor */
-template <typename memberObjectType, typename retType>
-RevLanguage::MemberFunction<memberObjectType, retType>& RevLanguage::MemberFunction<memberObjectType, retType>::operator=( const MemberFunction<memberObjectType, retType> &m)
-{
-
-    // check for self-assignment
-    if ( this != &m )
-    {
-        TypedFunction<retType>::operator=(m);
-        
-        delete argument_rules;
-        
-        argument_rules      = new ArgumentRules(*m.argument_rules);
-        method_name         = m.method_name;
-        object              = m.object;
-        the_member_object   = m.the_member_object;
-
-    }
-    
-    return *this;
 }
 
 
@@ -144,7 +103,7 @@ template <typename memberObjectType, typename retType>
 const RevLanguage::ArgumentRules& RevLanguage::MemberFunction<memberObjectType, retType>::getArgumentRules(void) const
 {
     
-    return *argument_rules;
+    return argument_rules;
 }
 
 

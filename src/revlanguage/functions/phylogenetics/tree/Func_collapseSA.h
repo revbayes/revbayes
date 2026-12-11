@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_collapseSA_h
 #define Func_collapseSA_h
 
@@ -85,7 +86,7 @@ public:
         if ( !rules_set )
         {
 
-            argumentRules.push_back( new ArgumentRule( "tree", T::getClassTypeSpec(), "The tree variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+            argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree", T::getClassTypeSpec(), "The tree variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
             rules_set = true;
         }

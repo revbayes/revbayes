@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Move_MPQTree.h"
@@ -110,16 +111,16 @@ const MemberRules& Move_MPQTree::getParameterRules(void) const {
            move that registers a node it does not change makes RevBayes touch that
            node on every proposal, which here would dirty the whole CTMC and force
            a full likelihood recomputation for what is only a branch-length change. */
-        move_member_rules.push_back( new ArgumentRule( "tree"  , Tree::getClassTypeSpec(),                 "The phylogeny.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "updateRoot", RlBoolean::getClassTypeSpec(),        "Should the position of the root be updated? Set this to FALSE whenever an outgroup has been assigned. The move cannot work this out for itself: the tree prior does not enforce the outgroup once the MCMC is running (RevBayes issue #157), so a root move would walk the root off the outgroup and nothing would object.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean( true ) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tree"  , Tree::getClassTypeSpec(),                 "The phylogeny.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "updateRoot", RlBoolean::getClassTypeSpec(),        "Should the position of the root be updated? Set this to FALSE whenever an outgroup has been assigned. The move cannot work this out for itself: the tree prior does not enforce the outgroup once the MCMC is running (RevBayes issue #157), so a root move would walk the root off the outgroup and nothing would object.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
             {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
                 {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
                 }
             }
         

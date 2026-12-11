@@ -23,51 +23,34 @@
 using namespace RevLanguage;
 
 /** Basic constructor, empty table with or without parent */
-FunctionTable::FunctionTable(FunctionTable* parent) : std::multimap<std::string, Function*>(),
+FunctionTable::FunctionTable(FunctionTable* parent) :
     parentTable(parent)
 {
 
 }
 
 
-/** Copy constructor */
-FunctionTable::FunctionTable(const FunctionTable& x)
+// Clone each entry independently; owned storage cleans up if any clone fails.
+FunctionTable::FunctionTable(const FunctionTable& x) : parentTable(x.parentTable)
 {
-    
-    for (std::multimap<std::string, Function *>::const_iterator it=x.begin(); it!=x.end(); ++it)
-    {
-        insert(std::pair<std::string, Function *>( it->first, ( it->second->clone() )));
-    }
-    
-    parentTable = x.parentTable;
+    for (const auto& [name, function] : x.functions)
+        functions.emplace(name, std::unique_ptr<Function>(function->clone()));
 }
 
 
-/** Destructor. We own the functions so we need to delete them. */
-FunctionTable::~FunctionTable(void)
-{
+FunctionTable::~FunctionTable() = default;
 
-    clear();
-    
-}
 
-/** Assignment operator */
+// Build a complete copy before replacing this table's entries and borrowed parent link.
 FunctionTable& FunctionTable::operator=(const FunctionTable& x)
 {
-
     if (this != &x)
     {
-
-        clear();
-        for (std::multimap<std::string, Function *>::const_iterator i=x.begin(); i!=x.end(); i++)
-        {
-            insert(std::pair<std::string, Function *>((*i).first, ( (*i).second->clone() ) ) );
-        }
-        
-        parentTable = x.parentTable;
+        FunctionTable replacement(x);
+        functions.swap(replacement.functions);
+        parentTable = replacement.parentTable;
     }
-
-    return (*this);
+    return *this;
 }
 
 
@@ -81,7 +64,7 @@ FunctionTable& FunctionTable::operator=(const FunctionTable& x)
  * hide (override if you wish) parent functions.
  *
  */
-bool FunctionTable::addFunction( Function *func, bool avoid_except )
+bool FunctionTable::addFunction( std::unique_ptr<Function> func, bool avoid_except )
 {
     std::string name = "";
     
@@ -93,13 +76,11 @@ bool FunctionTable::addFunction( Function *func, bool avoid_except )
     name += func->getFunctionName();
 
     // Test function compliance with basic rules
-    testFunctionValidity( name, func );
+    testFunctionValidity( name, func.get() );
 
-    std::pair<std::multimap<std::string, Function *>::iterator,
-              std::multimap<std::string, Function *>::iterator> ret_val;
+    auto ret_val = functions.equal_range(name);
 
-    ret_val = equal_range(name);
-    for (std::multimap<std::string, Function *>::iterator i=ret_val.first; i!=ret_val.second; i++)
+    for (auto i =ret_val.first; i!=ret_val.second; i++)
     {
         if ( isDistinctFormal(i->second->getArgumentRules(), func->getArgumentRules()) == false )
         {
@@ -112,44 +93,30 @@ bool FunctionTable::addFunction( Function *func, bool avoid_except )
             func->printValue(msg, true);
             msg << " : signatures are identical" << std::endl;
             
-            // free memory
-            delete func;
-            
             // throw the error message
             throw RbException(msg.str());
         }
     }
 
     // Insert the function
-    insert({name, func});
+    auto* registered = func.get();
+    functions.emplace(name, std::move(func));
     
-    std::vector<std::string> aliases = func->getFunctionNameAliases();
+    std::vector<std::string> aliases = registered->getFunctionNameAliases();
     for (size_t i=0; i < aliases.size(); ++i)
     {
         std::string a = aliases[i];
         // Insert the function
-        insert({a, func->clone()});
+        functions.emplace(a, std::unique_ptr<Function>(registered->clone()));
     }
     return true;
 }
 
 
-/**
- * Clear table. We own the functions so we need
- * to delete them. When that is completed, we
- * call the base class clear function.
- */
-void FunctionTable::clear(void)
+// Destroy all locally owned functions, retaining the borrowed parent table.
+void FunctionTable::clear()
 {
-    
-    for ( std::multimap<std::string, Function *>::const_iterator i = begin(); i != end(); i++ )
-    {
-        Function *f = i->second;
-        delete( f );
-    }
-    
-    std::multimap<std::string, Function*>::clear();
-    
+    functions.clear();
 }
 
 
@@ -161,25 +128,10 @@ FunctionTable* FunctionTable::clone( void ) const
 }
 
 
-/** Erase function. @todo This does not work if there are several functions with the same name. Also memory leak. */
+// Erase every local overload registered under this name.
 void FunctionTable::eraseFunction(const std::string& name)
 {
-
-    std::pair<std::multimap<std::string, Function *>::iterator,
-              std::multimap<std::string, Function *>::iterator> ret_val;
-
-    ret_val = equal_range(name);
-    
-    std::multimap<std::string, Function *>::iterator start = ret_val.first;
-    std::multimap<std::string, Function *>::iterator end   = ret_val.second;
-    for ( ; start != end; ++start )
-    {
-        Function *the_function = start->second;
-        delete the_function;
-    }
-    
-    erase(ret_val.first, ret_val.second);
-    
+    functions.erase(name);
 }
 
 
@@ -191,10 +143,10 @@ void FunctionTable::eraseFunction(const std::string& name)
 bool FunctionTable::existsFunction(std::string const &name) const
 {
     
-    const std::map<std::string, Function *>::const_iterator& it = find( name );
+    auto it = functions.find( name );
     
     // if this table doesn't contain the function, then we ask the parent table
-    if ( it == end() )
+    if ( it == functions.end() )
     {
         if ( parentTable != NULL )
         {
@@ -216,16 +168,14 @@ bool FunctionTable::existsFunction(std::string const &name) const
  */
 bool FunctionTable::existsFunctionInFrame( std::string const &name, const ArgumentRules& r ) const
 {
-    std::map<std::string, Function *>::const_iterator it = find( name );
+    auto it = functions.find( name );
     
     // If the name does not exist, the answer is no
-    if ( it == end() )
+    if ( it == functions.end() )
         return false;
 
     // The name exists, so we cycle through the functions and check whether the signature is distinct
-    std::pair<std::multimap<std::string, Function *>::const_iterator,
-              std::multimap<std::string, Function *>::const_iterator> range;
-    range = equal_range( name );
+    auto range = functions.equal_range(name);
 
     for ( it = range.first; it != range.second; ++it )
     {
@@ -244,12 +194,12 @@ bool FunctionTable::existsFunctionInFrame( std::string const &name, const Argume
  *       are functions matching the name in the current
  *       workspace.
  */
-std::vector<Function *> FunctionTable::findFunctions(const std::string& name) const
+std::vector<const Function *> FunctionTable::findFunctions(const std::string& name) const
 {
 
-    std::vector<Function *>  the_functions;
+    std::vector<const Function *>  the_functions;
 
-    size_t hits = count(name);
+    size_t hits = functions.count(name);
     if (hits == 0)
     {
         if (parentTable != NULL)
@@ -263,14 +213,12 @@ std::vector<Function *> FunctionTable::findFunctions(const std::string& name) co
         
     }
 
-    std::pair<std::multimap<std::string, Function *>::const_iterator,
-              std::multimap<std::string, Function *>::const_iterator> ret_val;
-    ret_val = equal_range( name );
+    auto ret_val = functions.equal_range(name);
 
-    std::multimap<std::string, Function *>::const_iterator it;
+    const_iterator it;
     for ( it=ret_val.first; it!=ret_val.second; it++ )
     {
-        the_functions.push_back( (*it).second->clone() );
+        the_functions.push_back( (*it).second.get() );
     }
     
     return the_functions;
@@ -281,10 +229,9 @@ std::vector<Function *> FunctionTable::findFunctions(const std::string& name) co
 const Function* FunctionTable::findFunction(const std::string& name, const std::vector<Argument>& args) const
 {
     
-    std::pair<std::multimap<std::string, Function *>::const_iterator,
-              std::multimap<std::string, Function *>::const_iterator> ret_val;
+    auto ret_val = functions.equal_range(name);
     
-    size_t hits = count(name);
+    size_t hits = functions.count(name);
     if (hits == 0)
     {
         
@@ -302,7 +249,6 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
         }
         
     }
-    ret_val = equal_range(name);
     if (hits == 1)
     {
         std::vector<bool> arg_mapped(args.size(), false);
@@ -379,49 +325,49 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
             msg << std::endl;
             throw RbException( msg.str() );
         }
-        return ret_val.first->second;
+        return ret_val.first->second.get();
     }
     else
     {
-        std::vector<double>* match_score = new std::vector<double>();
+        std::vector<double> match_score;
         std::vector<double> best_score;
         Function* best_match = NULL;
 
         bool ambiguous = false;
-        std::multimap<std::string, Function *>::const_iterator it;
+        const_iterator it;
         for (it=ret_val.first; it!=ret_val.second; it++)
         {
-            match_score->clear();
+            match_score.clear();
             std::vector<bool> arg_mapped(args.size(), false);
-            if ( (*it).second->checkArguments(args, match_score, arg_mapped) == true )
+            if ( (*it).second->checkArguments(args, &match_score, arg_mapped) == true )
             {
-                std::sort(match_score->begin(), match_score->end(), std::greater<double>());
+                std::sort(match_score.begin(), match_score.end(), std::greater<double>());
                 if ( best_match == NULL )
                 {
-                    best_score = *match_score;
-                    best_match = it->second;
+                    best_score = match_score;
+                    best_match = it->second.get();
                     ambiguous = false;
                 }
                 else
                 {
                     size_t j;
-                    for (j=0; j<match_score->size() && j<best_score.size(); ++j)
+                    for (j=0; j<match_score.size() && j<best_score.size(); ++j)
                     {
                         
-                        if ( (*match_score)[j] < best_score[j] )
+                        if ( match_score[j] < best_score[j] )
                         {
-                            best_score = *match_score;
-                            best_match = it->second;
+                            best_score = match_score;
+                            best_match = it->second.get();
                             ambiguous = false;
                             break;
                         }
-                        else if ((*match_score)[j] > best_score[j])
+                        else if (match_score[j] > best_score[j])
                         {
                             break;
                         }
                         
                     }
-                    if (j==match_score->size() || j==best_score.size())
+                    if (j==match_score.size() || j==best_score.size())
                     {
                         ambiguous = true;   // Continue checking, there might be better matches ahead
                     }
@@ -432,13 +378,10 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
             
         }
         
-        // free the memory
-        delete match_score;
-        
         /* Delete all processed arguments except those of the best matching function, if it is ambiguous */
         for ( it = ret_val.first; it != ret_val.second; it++ )
         {
-            if ( !( (*it).second == best_match && ambiguous == false ) )
+            if ( !( (*it).second.get() == best_match && ambiguous == false ) )
             {
                 (*it).second->clear();
             }
@@ -486,63 +429,34 @@ const Function* FunctionTable::findFunction(const std::string& name, const std::
 }
 
 
-/**
- * Get first function. This function will find the first function with a matching name without
- * throwing an error. Compare with the getFunction(name) function, which will throw an error
- * if the function name is overloaded.
- */
-Function* FunctionTable::getFirstFunction( const std::string& name ) const
+// Borrow the first local overload, consulting the parent only if the name is absent locally.
+const Function& FunctionTable::getFirstFunction(const std::string& name) const
 {
-    // find the template function
-    std::vector<Function *> the_functions = findFunctions(name);
-    
-    if ( the_functions.size() == 0 )
-    {
-        throw RbException() << "Could not find function with name '" << name << "'";
-    }
-    
-    // free memory
-    for (size_t i=1; i<the_functions.size(); ++i)
-    {
-        Function *the_function = the_functions[i];
-        delete the_function;
-        
-        // just for savety
-        the_functions[i] = NULL;
-    }
-    
-    return the_functions[0];
+    auto it = functions.find(name);
+    if (it != functions.end())
+        return *it->second;
+    if (parentTable)
+        return parentTable->getFirstFunction(name);
+    throw RbException() << "Could not find function with name '" << name << "'";
 }
 
 
-/** Get function. This function will throw an error if the name is missing or if there are several matches (overloaded functions) */
-Function* FunctionTable::getFunction( const std::string& name ) const
+// Borrow an unambiguous function. Missing names and multiple local overloads are errors.
+const Function& FunctionTable::getFunction(const std::string& name) const
 {
-    
-    // find the template function
-    std::vector<Function *> the_functions = findFunctions(name);
-    
-    // free memory
-    for (size_t i=1; i<the_functions.size(); ++i)
+    size_t hits = functions.count(name);
+    if (hits == 0)
     {
-        Function *the_function = the_functions[i];
-        delete the_function;
-        
-        // just for savety
-        the_functions[i] = NULL;
+        if (parentTable)
+            return parentTable->getFunction(name);
+        throw RbException() << "No function named '" << name << "'";
     }
-    
-    if ( the_functions.size() > 1 )
+    if (hits > 1)
     {
-        Function *the_function = the_functions[0];
-        delete the_function;
-        
-        std::ostringstream o;
-        o << "Found " << the_functions.size() << " functions with name \"" << name + "\". Identification not possible if arguments are not specified.";
-        throw RbException( o.str() );
+        throw RbException() << "Found " << hits << " functions with name \"" << name
+                            << "\". Identification not possible if arguments are not specified.";
     }
-    
-    return the_functions[0];
+    return *functions.find(name)->second;
 }
 
 
@@ -563,7 +477,7 @@ const Function& FunctionTable::getFunction(const std::string& name, const std::v
 
 void FunctionTable::getFunctionNames(std::vector<std::string>& names) const
 {
-    for (std::multimap<std::string, Function *>::const_iterator i=begin(); i!=end(); i++)
+    for (auto i =functions.begin(); i!=functions.end(); i++)
     {
         std::string s = i->second->getFunctionName();
         names.push_back(s);
@@ -656,10 +570,10 @@ bool FunctionTable::isDistinctFormal(const ArgumentRules& x, const ArgumentRules
  */
 bool FunctionTable::isProcedure(const std::string& name) const
 {
-    const std::map<std::string, Function *>::const_iterator& it = find( name );
+    auto it = functions.find( name );
     
     // If we have the function, we know the answer
-    if ( it != end() )
+    if ( it != functions.end() )
     {
         return it->second->isProcedure();
     }
@@ -681,7 +595,7 @@ bool FunctionTable::isProcedure(const std::string& name) const
 void FunctionTable::printValue(std::ostream& o, bool env) const
 {
     
-    for (std::multimap<std::string, Function *>::const_iterator i=begin(); i!=end(); i++)
+    for (auto i =functions.begin(); i!=functions.end(); i++)
     {
         std::ostringstream s("");
 
@@ -736,31 +650,29 @@ void FunctionTable::printValue(std::ostream& o, bool env) const
  * Note that we make the same tests as in the addFunction() function to make sure that
  * the consistency of the function table is maintained.
  */
-void FunctionTable::replaceFunction( const std::string& name, Function *func )
+void FunctionTable::replaceFunction( const std::string& name, std::unique_ptr<Function> func )
 {
     // Test the function
-    testFunctionValidity( name, func );
+    testFunctionValidity( name, func.get() );
     
     // Find the function to be replaced
-    std::pair<std::multimap<std::string, Function *>::iterator,
-              std::multimap<std::string, Function *>::iterator> range;
+    auto range = functions.equal_range(name);
 
-    range = equal_range( name );
-    for ( std::multimap<std::string, Function *>::iterator it = range.first; it != range.second; ++it )
+    for ( auto it = range.first; it != range.second; ++it )
     {
         if ( !isDistinctFormal( it->second->getArgumentRules(), func->getArgumentRules() ) )
         {
-            delete it->second;
-            it->second = func;
+            it->second = std::move(func);
             return;
         }
     }
     
     // No match; simply insert the function
-    insert(std::pair<std::string, Function* >( name, func ) );
+    auto* registered = func.get();
+    functions.emplace(name, std::move(func));
     
     // Name the function so that it is aware of what it is called
-    func->setName( name );
+    registered->setName( name );
 }
 
 
@@ -775,15 +687,15 @@ void FunctionTable::replaceFunction( const std::string& name, Function *func )
  * @todo We currently have a number of functions (from templated C++ code) with different
  *       return types registered as overloaded functions in RbRegister. Fix this.
  */
-void FunctionTable::testFunctionValidity( const std::string& name, Function* func ) const
+void FunctionTable::testFunctionValidity( const std::string& name, const Function* func ) const
 {
     // We only need to make these tests if the function name already exists
     if ( existsFunction( name ) )
     {
-        Function* fxn = getFirstFunction( name );
+        const Function& fxn = getFirstFunction( name );
         
         // Functions need to be of same type (procedure or function)
-        if ( fxn->isProcedure() != func->isProcedure() )
+        if ( fxn.isProcedure() != func->isProcedure() )
         {
             // Construct an error message
             std::ostringstream msg;
@@ -800,7 +712,7 @@ void FunctionTable::testFunctionValidity( const std::string& name, Function* fun
             func->printValue(msg, true);
             
             msg << " cannot overload ";
-            if ( fxn->isProcedure() )
+            if ( fxn.isProcedure() )
             {
                 msg << " procedure ";
             }
@@ -809,11 +721,8 @@ void FunctionTable::testFunctionValidity( const std::string& name, Function* fun
                 msg << " function ";
             }
             msg << name << " = ";
-            fxn->printValue(msg, true);
+            fxn.printValue(msg, true);
             msg << " : procedure/function mismatch" << std::endl;
-            
-            // free function memory
-            delete fxn;
             
             // throw the error message
             throw RbException(msg.str());
@@ -842,17 +751,12 @@ void FunctionTable::testFunctionValidity( const std::string& name, Function* fun
             fxn.printValue(msg);
             msg << " : return types differ" << std::endl;
             
-            // free function memory
-            delete fxn;
-            
             // throw the error message
             throw RbException(msg.str());
         }
 #endif
         
         
-        // free function memory
-        delete fxn;
     }
     
 }

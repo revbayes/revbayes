@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include "Dist_MultivariateLog.h"
@@ -88,7 +89,7 @@ const RevLanguage::MemberRules& RevLanguage::Dist_MultivariateLog::getParameterR
     {
 	std::vector<TypeSpec> distTypes = { TypedDistribution<ModelVector<Real>>::getClassTypeSpec(), TypedDistribution<ModelVector<RealPos>>::getClassTypeSpec(), TypedDistribution<ModelVector<Probability>>::getClassTypeSpec()};
 
-        dist_member_rules.push_back( new ArgumentRule( "logDistribution", distTypes, "The distribution in log-space.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "logDistribution", distTypes, "The distribution in log-space.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

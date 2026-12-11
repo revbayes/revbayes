@@ -1,3 +1,4 @@
+#include <utility>
 #include <cstddef>
 #include <sstream>
 #include <list>
@@ -12,11 +13,11 @@ using namespace RevLanguage;
 
 
 /** Standard constructor */
-UserFunctionDef::UserFunctionDef( const ArgumentRules*        argRules,
+UserFunctionDef::UserFunctionDef( ArgumentRules        argRules,
                                   const TypeSpec&             retType ,
                                   std::list<SyntaxElement*>*  stmts   ,
                                   std::string                 n)      :
-    argumentRules( argRules ),
+    argumentRules( std::move(argRules) ),
     code( stmts ),
     name( n ),
     referenceCount( 0 ),
@@ -27,7 +28,7 @@ UserFunctionDef::UserFunctionDef( const ArgumentRules*        argRules,
 
 /** Copy constructor */
 UserFunctionDef::UserFunctionDef( const UserFunctionDef& x ) :
-    argumentRules( new ArgumentRules( *x.argumentRules ) ),
+    argumentRules( x.argumentRules ),
     code( NULL ),
     name( x.name ),
     referenceCount( 0 ),
@@ -50,9 +51,8 @@ UserFunctionDef& UserFunctionDef::operator=( const UserFunctionDef &f )
         
         if ( return_type != f.return_type )
             throw RbException( "Illegal assignment of user-function definition involving different return types" );
-        
-        delete argumentRules;
-        argumentRules = new ArgumentRules(*f.argumentRules);
+
+        argumentRules = f.argumentRules;
         
         for (std::list<SyntaxElement*>::iterator it = code->begin(); it != code->end(); it++)
         {
@@ -76,7 +76,7 @@ UserFunctionDef& UserFunctionDef::operator=( const UserFunctionDef &f )
 /** Destructor */
 UserFunctionDef::~UserFunctionDef()
 {
-    delete argumentRules;
+
     
     for (std::list<SyntaxElement*>::iterator it = code->begin(); it != code->end(); it++)
     {
@@ -100,7 +100,7 @@ int UserFunctionDef::decrementReferenceCount( void )
 /** Get argument rules */
 const ArgumentRules& UserFunctionDef::getArgumentRules(void) const
 {
-    return *argumentRules;
+    return argumentRules;
 }
 
 

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <ostream>
@@ -89,8 +90,8 @@ const MemberRules& Dist_PhyloMvtBrownian::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        dist.push_back( new ArgumentRule( "tree" , TimeTree::getClassTypeSpec()           , "The tree along which the process evolves.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist.push_back( new ArgumentRule( "sigma", MatrixRealSymmetric::getClassTypeSpec(), "The variance-covariance matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist.push_back( std::make_shared<const ArgumentRule>( "tree" , TimeTree::getClassTypeSpec()           , "The tree along which the process evolves.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist.push_back( std::make_shared<const ArgumentRule>( "sigma", MatrixRealSymmetric::getClassTypeSpec(), "The variance-covariance matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 //        dist.push_back( new ArgumentRule( "rootval", true, Vector<Real>::getClassTypeSpec() ) );
         rules_set = true;
     }

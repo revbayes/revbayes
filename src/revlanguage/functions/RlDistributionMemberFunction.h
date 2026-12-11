@@ -1,3 +1,5 @@
+#include <utility>
+#include "ArgumentRules.h"
 #ifndef RlDistributionMemberFunction_H
 #define RlDistributionMemberFunction_H
 
@@ -11,7 +13,7 @@ namespace RevLanguage {
     class DistributionMemberFunction : public TypedFunction<retType>, public MemberMethod {
         
     public:
-        DistributionMemberFunction(const std::string &n, const typename distributionType::rlValueType* o, ArgumentRules* argRules, bool f=false, bool i=false);                                 //!< Constructor
+        DistributionMemberFunction(const std::string &n, const typename distributionType::rlValueType* o, ArgumentRules argRules, bool f=false, bool i=false);                                 //!< Constructor
         virtual ~DistributionMemberFunction(){};
         
         // Basic utility functions
@@ -30,7 +32,7 @@ namespace RevLanguage {
         
     private:
         
-        const ArgumentRules*                                            argument_rules;                                  //!< Argument rules (different for different member functions)
+        ArgumentRules                                            argument_rules;                                  //!< Argument rules (different for different member functions)
         std::string                                                     func_name;                                       //!< Name of member method
         RevPtr<RevVariable>                                             object;
         const typename distributionType::rlValueType*                   the_member_object;
@@ -49,8 +51,8 @@ namespace RevLanguage {
 
 /** default constructor */
 template <typename distributionType, typename retType>
-RevLanguage::DistributionMemberFunction<distributionType, retType>::DistributionMemberFunction( const std::string &n, const typename distributionType::rlValueType *o, ArgumentRules* ar, bool f, bool i ) : TypedFunction<retType>(  ),
-    argument_rules( ar ),
+RevLanguage::DistributionMemberFunction<distributionType, retType>::DistributionMemberFunction( const std::string &n, const typename distributionType::rlValueType *o, ArgumentRules ar, bool f, bool i ) : TypedFunction<retType>(  ),
+    argument_rules( std::move(ar) ),
     func_name( n ),
     object( NULL ),
     the_member_object( o ),
@@ -113,7 +115,7 @@ template <typename memberObjectType, typename retType>
 const RevLanguage::ArgumentRules& RevLanguage::DistributionMemberFunction<memberObjectType, retType>::getArgumentRules(void) const
 {
     
-    return *argument_rules;
+    return argument_rules;
 }
 
 

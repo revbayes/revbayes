@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -80,9 +81,9 @@ const ArgumentRules& Func_SmoothTimeLine::getArgumentRules( void ) const
     {
 
 
-        argumentRules.push_back( new ArgumentRule( "maxTime"           , Real::getClassTypeSpec()              , "The maximum time after which we smoothen the timelime out.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "times"             , ModelVector<RealPos>::getClassTypeSpec() , "The times at which the values change.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "values"            , ModelVector<RealPos>::getClassTypeSpec()              , "The values for each time bin.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "maxTime"           , Real::getClassTypeSpec()              , "The maximum time after which we smoothen the timelime out.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "times"             , ModelVector<RealPos>::getClassTypeSpec() , "The times at which the values change.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "values"            , ModelVector<RealPos>::getClassTypeSpec()              , "The values for each time bin.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

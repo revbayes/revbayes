@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iostream>
@@ -165,7 +166,6 @@ CGTR* LG(const RevBayesCore::Simplex& pi)
 /** default constructor */
 Func_lg::Func_lg( void ) : TypedFunction<RateMatrix>( )
 {
-    bf_empirical = new Simplex( RevBayesCore::Simplex( lg_empirical_freqs() ));
 }
 
 /**
@@ -200,7 +200,7 @@ const ArgumentRules& Func_lg::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "aaFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, bf_empirical ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "aaFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Simplex>(RevBayesCore::Simplex(lg_empirical_freqs())) ) );
         
         rules_set = true;
     }

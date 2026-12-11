@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <iosfwd>
 #include <string>
@@ -97,17 +98,17 @@ const MemberRules& Dist_PhylodynamicBDP::getParameterRules(void) const
         std::vector<std::string> aliases_event_sampling;
         aliases_event_sampling.push_back("Phi");
         aliases_event_sampling.push_back("rho");
-        dist_member_rules.push_back(new ArgumentRule(aliases_event_sampling, event_sampling_paramTypes, "The probability of sampling taxa at sampling events (at present only if input is scalar).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Probability(0.0)));
+        dist_member_rules.push_back(std::make_shared<const ArgumentRule>(aliases_event_sampling, event_sampling_paramTypes, "The probability of sampling taxa at sampling events (at present only if input is scalar).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Probability>(0.0) ));
 
         std::vector<TypeSpec> other_event_paramTypes;
         other_event_paramTypes.push_back(ModelVector<Probability>::getClassTypeSpec());
-        dist_member_rules.push_back(new ArgumentRule("R", other_event_paramTypes, "The treatment probabilities for the sampling events (excluding sampling at present).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL));
+        dist_member_rules.push_back(std::make_shared<const ArgumentRule>("R", other_event_paramTypes, "The treatment probabilities for the sampling events (excluding sampling at present).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ));
 
         std::vector<TypeSpec> rTypes;
         rTypes.push_back(Probability::getClassTypeSpec());
         rTypes.push_back(ModelVector<Probability>::getClassTypeSpec());
-        dist_member_rules.push_back(new ArgumentRule("r", rTypes, "The probabilit(y|ies) of death upon sampling (treatment).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Probability(1.0)));
-        dist_member_rules.push_back(new ArgumentRule("rTimeline", ModelVector<RealPos>::getClassTypeSpec(), "The rate interval change times of the (serial) treatment probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL));
+        dist_member_rules.push_back(std::make_shared<const ArgumentRule>("r", rTypes, "The probabilit(y|ies) of death upon sampling (treatment).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Probability>(1.0) ));
+        dist_member_rules.push_back(std::make_shared<const ArgumentRule>("rTimeline", ModelVector<RealPos>::getClassTypeSpec(), "The rate interval change times of the (serial) treatment probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ));
 
         rules_set = true;
     }

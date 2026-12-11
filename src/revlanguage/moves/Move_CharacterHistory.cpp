@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -295,10 +296,10 @@ const MemberRules& RevLanguage::Move_CharacterHistory::getParameterRules(void) c
     if ( !rulesSet )
     {
 
-        nodeChrsMoveMemberRules.push_back( new ArgumentRule( "ctmc", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The PhyloCTMC variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        nodeChrsMoveMemberRules.push_back( new ArgumentRule( "qmap_site", RateGenerator::getClassTypeSpec(), "Per-site rate generator.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, NULL ) );
-        nodeChrsMoveMemberRules.push_back( new ArgumentRule( "qmap_seq",  RateGeneratorSequence::getClassTypeSpec(), "Per-sequence rate generator.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, NULL ) );
-        nodeChrsMoveMemberRules.push_back( new ArgumentRule( "lambda", Probability::getClassTypeSpec(), "Tuning probability to propose new site history (has no effect if graph=\"cladogenetic\" and proposal=\"rejection_shift\").", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(1.0) ) );
+        nodeChrsMoveMemberRules.push_back( std::make_shared<const ArgumentRule>( "ctmc", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The PhyloCTMC variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        nodeChrsMoveMemberRules.push_back( std::make_shared<const ArgumentRule>( "qmap_site", RateGenerator::getClassTypeSpec(), "Per-site rate generator.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        nodeChrsMoveMemberRules.push_back( std::make_shared<const ArgumentRule>( "qmap_seq",  RateGeneratorSequence::getClassTypeSpec(), "Per-sequence rate generator.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        nodeChrsMoveMemberRules.push_back( std::make_shared<const ArgumentRule>( "lambda", Probability::getClassTypeSpec(), "Tuning probability to propose new site history (has no effect if graph=\"cladogenetic\" and proposal=\"rejection_shift\").", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(1.0) ) );
 
         std::vector<std::string> optionsGraph;
         optionsGraph.push_back( "node" );
@@ -307,26 +308,26 @@ const MemberRules& RevLanguage::Move_CharacterHistory::getParameterRules(void) c
         optionsGraph.push_back( "cladogenetic2" );
         optionsGraph.push_back( "tip" );
         optionsGraph.push_back( "root" );
-        nodeChrsMoveMemberRules.push_back( new OptionRule( "graph", new RlString("node"), optionsGraph, "The location(s) in a phylogeny where the move is placed" ) );
+        nodeChrsMoveMemberRules.push_back( std::make_shared<const OptionRule>( "graph", std::make_unique<RlString>("node") , optionsGraph, "The location(s) in a phylogeny where the move is placed" ) );
 
         std::vector<std::string> optionsProposal;
         optionsProposal.push_back( "rejection" );
         optionsProposal.push_back( "rejection_shift" );
         optionsProposal.push_back( "uniformization" );
-        nodeChrsMoveMemberRules.push_back( new OptionRule( "proposal", new RlString("rejection"), optionsProposal, "The type of sampler" ) );
+        nodeChrsMoveMemberRules.push_back( std::make_shared<const OptionRule>( "proposal", std::make_unique<RlString>("rejection") , optionsProposal, "The type of sampler" ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                nodeChrsMoveMemberRules.push_back( inheritedRules[i].clone() );
+                nodeChrsMoveMemberRules.push_back( rule );
             }
         }
                 
         /* Provide our own argument description for tuneTarget */
-        nodeChrsMoveMemberRules.push_back( new ArgumentRule( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning (has no effect if graph=\"cladogenetic\" and proposal=\"rejection_shift\").", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability( 0.44 ) ) );
+        nodeChrsMoveMemberRules.push_back( std::make_shared<const ArgumentRule>( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning (has no effect if graph=\"cladogenetic\" and proposal=\"rejection_shift\").", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.44) ) );
 
         rulesSet = true;
     }

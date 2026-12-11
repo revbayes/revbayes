@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -295,16 +296,16 @@ const MemberRules& Clade::getParameterRules(void) const
     if ( rules_set == false )
     {
 
-        member_rules.push_back( new Ellipsis( "Taxon names as string values.", RlString::getClassTypeSpec() ) );
-        member_rules.push_back( new Ellipsis("Taxon names as a vector of string values.", ModelVector<RlString>::getClassTypeSpec() ) );
-        member_rules.push_back( new Ellipsis( "Taxa as clade objects.", Clade::getClassTypeSpec() ) );
-        member_rules.push_back( new Ellipsis( "Taxon names as taxon values", Taxon::getClassTypeSpec() ) );
-        member_rules.push_back( new Ellipsis( "Taxon names as a vector of taxons", ModelVector<Taxon>::getClassTypeSpec() ) );
-        member_rules.push_back( new ArgumentRule("age", RealPos::getClassTypeSpec(), "The age of the clade (optional).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-        member_rules.push_back( new ArgumentRule("name", RlString::getClassTypeSpec(), "The name of the clade (optional).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-        member_rules.push_back( new ArgumentRule("missing", Natural::getClassTypeSpec(), "Number of missing taxa in the clade (optional).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-        member_rules.push_back( new ArgumentRule("negative", RlBoolean::getClassTypeSpec(), "Is this a negative clade constraint?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
-        member_rules.push_back( new ArgumentRule("optional_match", RlBoolean::getClassTypeSpec(), "Clade constraint satisfied when any Clade argument matched", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+        member_rules.push_back( std::make_shared<const Ellipsis>( "Taxon names as string values.", RlString::getClassTypeSpec() ) );
+        member_rules.push_back( std::make_shared<const Ellipsis>("Taxon names as a vector of string values.", ModelVector<RlString>::getClassTypeSpec() ) );
+        member_rules.push_back( std::make_shared<const Ellipsis>( "Taxa as clade objects.", Clade::getClassTypeSpec() ) );
+        member_rules.push_back( std::make_shared<const Ellipsis>( "Taxon names as taxon values", Taxon::getClassTypeSpec() ) );
+        member_rules.push_back( std::make_shared<const Ellipsis>( "Taxon names as a vector of taxons", ModelVector<Taxon>::getClassTypeSpec() ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("age", RealPos::getClassTypeSpec(), "The age of the clade (optional).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("name", RlString::getClassTypeSpec(), "The name of the clade (optional).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("missing", Natural::getClassTypeSpec(), "Number of missing taxa in the clade (optional).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("negative", RlBoolean::getClassTypeSpec(), "Is this a negative clade constraint?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("optional_match", RlBoolean::getClassTypeSpec(), "Clade constraint satisfied when any Clade argument matched", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
 
         rules_set = true;
     }
@@ -349,37 +350,37 @@ void Clade::initMethods( void )
 {
     
     
-    ArgumentRules* ntipsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", RlUtils::Void, ntipsArgRules ) );
+    ArgumentRules ntipsArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("size", RlUtils::Void, std::move(ntipsArgRules)) );
     
-    ArgumentRules* get_age_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getAge", RealPos::getClassTypeSpec(), get_age_arg_rules ) );
+    ArgumentRules get_age_arg_rules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getAge", RealPos::getClassTypeSpec(), std::move(get_age_arg_rules)) );
     
-    ArgumentRules* get_clade_name_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getCladeName", RlString::getClassTypeSpec(), get_clade_name_arg_rules ) );
+    ArgumentRules get_clade_name_arg_rules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getCladeName", RlString::getClassTypeSpec(), std::move(get_clade_name_arg_rules)) );
     
-    ArgumentRules* namesArgRules = new ArgumentRules();
-    namesArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "getTaxonName", RlString::getClassTypeSpec(), namesArgRules ) );
+    ArgumentRules namesArgRules;
+    namesArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getTaxonName", RlString::getClassTypeSpec(), std::move(namesArgRules)) );
     
-    ArgumentRules* taxaArgRules = new ArgumentRules();
-    taxaArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "getTaxon", Taxon::getClassTypeSpec(), taxaArgRules ) );
+    ArgumentRules taxaArgRules;
+    taxaArgRules.push_back( std::make_shared<const ArgumentRule>( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getTaxon", Taxon::getClassTypeSpec(), std::move(taxaArgRules)) );
 
-    ArgumentRules* get_num_missing_arg_rules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "getNumberOfTaxaMissing", Natural::getClassTypeSpec(), get_num_missing_arg_rules ) );
+    ArgumentRules get_num_missing_arg_rules;
+    methods.addFunction( std::make_unique<MemberProcedure>("getNumberOfTaxaMissing", Natural::getClassTypeSpec(), std::move(get_num_missing_arg_rules)) );
 
-    ArgumentRules* set_age_arg_rules = new ArgumentRules();
-    set_age_arg_rules->push_back( new ArgumentRule( "a", RealPos::getClassTypeSpec(), "The age of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "setAge", RlUtils::Void, set_age_arg_rules ) );
+    ArgumentRules set_age_arg_rules;
+    set_age_arg_rules.push_back( std::make_shared<const ArgumentRule>( "a", RealPos::getClassTypeSpec(), "The age of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setAge", RlUtils::Void, std::move(set_age_arg_rules)) );
     
-    ArgumentRules* set_clade_name_arg_rules = new ArgumentRules();
-    set_clade_name_arg_rules->push_back( new ArgumentRule( "x", RlString::getClassTypeSpec(), "The name of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "setCladeName", RlUtils::Void, set_clade_name_arg_rules ) );
+    ArgumentRules set_clade_name_arg_rules;
+    set_clade_name_arg_rules.push_back( std::make_shared<const ArgumentRule>( "x", RlString::getClassTypeSpec(), "The name of the clade.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setCladeName", RlUtils::Void, std::move(set_clade_name_arg_rules)) );
 
-    ArgumentRules* set_num_missing_arg_rules = new ArgumentRules();
-    set_num_missing_arg_rules->push_back( new ArgumentRule( "n", Natural::getClassTypeSpec(), "The number of missing taxa.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "setNumberOfTaxaMissing", RlUtils::Void, set_num_missing_arg_rules ) );
+    ArgumentRules set_num_missing_arg_rules;
+    set_num_missing_arg_rules.push_back( std::make_shared<const ArgumentRule>( "n", Natural::getClassTypeSpec(), "The number of missing taxa.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setNumberOfTaxaMissing", RlUtils::Void, std::move(set_num_missing_arg_rules)) );
 
     
 }

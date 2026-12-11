@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -113,10 +114,10 @@ const MemberRules& Move_NodeTimeSlidePathTruncatedNormal::getParameterRules(void
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule( "tree", TimeTree::getClassTypeSpec(), "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        memberRules.push_back( new ArgumentRule( "sigma", RealPos::getClassTypeSpec(), "The sd of the proposal.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos( 1.0 )) );
-        memberRules.push_back( new ArgumentRule( "scaleByAge"  , RlBoolean::getClassTypeSpec(), "Should we additionally use age of node to adjust sd?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
-        memberRules.push_back( new ArgumentRule( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune sigma during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tree", TimeTree::getClassTypeSpec(), "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "sigma", RealPos::getClassTypeSpec(), "The sd of the proposal.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "scaleByAge"  , RlBoolean::getClassTypeSpec(), "Should we additionally use age of node to adjust sd?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(true) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tune"  , RlBoolean::getClassTypeSpec(), "Should we tune sigma during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(true) ) );
 
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration and implementation
@@ -92,7 +93,7 @@ const RevLanguage::ArgumentRules& RevLanguage::Func__uminus<firstValType, retTyp
     
     if ( !rules_set ) {
         
-        argumentRules.push_back( new ArgumentRule( "value", firstValType::getClassTypeSpec(), "The variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "value", firstValType::getClassTypeSpec(), "The variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     

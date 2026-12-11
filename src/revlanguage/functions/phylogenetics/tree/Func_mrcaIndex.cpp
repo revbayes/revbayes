@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_mrcaIndex.cpp
 //  RevLanguage
@@ -75,8 +76,8 @@ const ArgumentRules& Func_mrcaIndex::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "tree" , Tree::getClassTypeSpec(),  "The tree which is used to compute the MRCA.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "clade", Clade::getClassTypeSpec(), "The clade for which the MRCA is searched.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree" , Tree::getClassTypeSpec(),  "The tree which is used to compute the MRCA.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "clade", Clade::getClassTypeSpec(), "The clade for which the MRCA is searched.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_varianceCovarianceMatrix.cpp
 //  RevBayesCore
@@ -79,8 +80,8 @@ const ArgumentRules& Func_decomposedVarianceCovarianceMatrix::getArgumentRules( 
     static bool rules_set = false;
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "standardDeviations"  , ModelVector<RealPos>::getClassTypeSpec(), "A vector of standard deviations.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "correlationCoefficients", MatrixReal::getClassTypeSpec(), "A matrix of correlation coefficients.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "standardDeviations"  , ModelVector<RealPos>::getClassTypeSpec(), "A vector of standard deviations.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "correlationCoefficients", MatrixReal::getClassTypeSpec(), "A matrix of correlation coefficients.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     return argumentRules;

@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 //
 //  RlRegionalFeatureLayer.cpp
@@ -130,11 +131,11 @@ RevPtr<RevVariable> RlRegionalFeatureLayer::executeMethod(std::string const &nam
 }
 
 void RlRegionalFeatureLayer::initMethods(void) {
-    ArgumentRules* nLayers = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nLayers", ModelVector<RlString>::getClassTypeSpec(), nLayers ) );
+    ArgumentRules nLayers;
+    methods.addFunction( std::make_unique<MemberProcedure>("nLayers", ModelVector<RlString>::getClassTypeSpec(), std::move(nLayers)) );
     
-    ArgumentRules* get_args = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "get", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), get_args ) );
+    ArgumentRules get_args;
+    methods.addFunction( std::make_unique<MemberProcedure>("get", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), std::move(get_args)) );
 
     return;
 }

@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_sort.cpp
 //  RevBayesCore
@@ -58,8 +59,8 @@ const ArgumentRules& Func_sort::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "x", ModelVector<Real>::getClassTypeSpec(), "The vector to be sorted.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "ascending", RlBoolean::getClassTypeSpec(), "Sort in ascending order?.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<Real>::getClassTypeSpec(), "The vector to be sorted.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "ascending", RlBoolean::getClassTypeSpec(), "Sort in ascending order?.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         rules_set = true;
     }
     

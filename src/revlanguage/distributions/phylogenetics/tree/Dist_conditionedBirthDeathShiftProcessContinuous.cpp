@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -162,27 +164,27 @@ MethodTable Dist_conditionedBirthDeathShiftProcessContinuous::getDistributionMet
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* numEventsArgRules = new ArgumentRules();
+    ArgumentRules numEventsArgRules;
     //    parentArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<Natural> >( "numberEvents", variable, numEventsArgRules   ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<Natural> >>("numberEvents", variable, std::move(numEventsArgRules)) );
     
-    ArgumentRules* avgSpeciationArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >( "averageSpeciationRate", variable, avgSpeciationArgRules   ) );
+    ArgumentRules avgSpeciationArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("averageSpeciationRate", variable, std::move(avgSpeciationArgRules)) );
     
-    ArgumentRules* avgExtinctionArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >( "averageExtinctionRate", variable, avgExtinctionArgRules   ) );
+    ArgumentRules avgExtinctionArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("averageExtinctionRate", variable, std::move(avgExtinctionArgRules)) );
 
-    ArgumentRules* prob_speciation_inc_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >( "probabilitySpeciationRateIncrease", variable, prob_speciation_inc_arg_rules   ) );
+    ArgumentRules prob_speciation_inc_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilitySpeciationRateIncrease", variable, std::move(prob_speciation_inc_arg_rules)) );
 
-    ArgumentRules* prob_speciation_dec_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >( "probabilitySpeciationRateDecrease", variable, prob_speciation_dec_arg_rules   ) );
+    ArgumentRules prob_speciation_dec_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilitySpeciationRateDecrease", variable, std::move(prob_speciation_dec_arg_rules)) );
 
-    ArgumentRules* prob_extinction_inc_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >( "probabilityExtinctionRateIncrease", variable, prob_extinction_inc_arg_rules   ) );
+    ArgumentRules prob_extinction_inc_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilityExtinctionRateIncrease", variable, std::move(prob_extinction_inc_arg_rules)) );
 
-    ArgumentRules* prob_extinction_dec_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >( "probabilityExtinctionRateDecrease", variable, prob_extinction_dec_arg_rules   ) );
+    ArgumentRules prob_extinction_dec_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_conditionedBirthDeathShiftProcessContinuous, ModelVector<RealPos> >>("probabilityExtinctionRateDecrease", variable, std::move(prob_extinction_dec_arg_rules)) );
 
     return methods;
 }
@@ -199,18 +201,18 @@ const MemberRules& Dist_conditionedBirthDeathShiftProcessContinuous::getParamete
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule( "rootAge"      , RealPos::getClassTypeSpec()                   , "The age of the root."                                , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "rootLambda"   , RealPos::getClassTypeSpec()                   , "The speciation rate at the root."                    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "rootMu"       , RealPos::getClassTypeSpec()                   , "The extinction rate at the root."                    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "lambda"       , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the speciation rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, NULL ) );
-        memberRules.push_back( new ArgumentRule( "mu"           , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the extinction rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, NULL ) );
-        memberRules.push_back( new ArgumentRule( "delta"        , RealPos::getClassTypeSpec()                   , "The rate of jumping between rate categories."        , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "rho"          , Probability::getClassTypeSpec()               , "The taxon sampling probability."                     , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rootAge"      , RealPos::getClassTypeSpec()                   , "The age of the root."                                , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rootLambda"   , RealPos::getClassTypeSpec()                   , "The speciation rate at the root."                    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rootMu"       , RealPos::getClassTypeSpec()                   , "The extinction rate at the root."                    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "lambda"       , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the speciation rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "mu"           , TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the extinction rates."    , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "delta"        , RealPos::getClassTypeSpec()                   , "The rate of jumping between rate categories."        , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rho"          , Probability::getClassTypeSpec()               , "The taxon sampling probability."                     , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "time" );
         optionsCondition.push_back( "survival" );
-        memberRules.push_back( new OptionRule( "condition"      , new RlString("survival"), optionsCondition    , "The condition of the birth-death process." ) );
-        memberRules.push_back( new ArgumentRule( "taxa"         , ModelVector<Taxon>::getClassTypeSpec()        , "The taxon names used for initialization.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const OptionRule>( "condition"      , std::make_unique<RlString>("survival") , optionsCondition    , "The condition of the birth-death process." ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "taxa"         , ModelVector<Taxon>::getClassTypeSpec()        , "The taxon names used for initialization.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

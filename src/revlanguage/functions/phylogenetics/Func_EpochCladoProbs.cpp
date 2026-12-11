@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_EpochCladoProbs.cpp
 //  revbayes-proj
@@ -79,13 +80,13 @@ const ArgumentRules& Func_EpochCladoProbs::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "cladogeneticProbabilities",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "cladogeneticProbabilities",
                                                   ModelVector<CladogeneticProbabilityMatrix>::getClassTypeSpec(),
                                                   "The cladogenetic event probability functions.",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,
                                                   ArgumentRule::ANY ));
         
-        argumentRules.push_back( new ArgumentRule( "times", ModelVector<RealPos>::getClassTypeSpec(), "The vector of epoch end ages.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "times", ModelVector<RealPos>::getClassTypeSpec(), "The vector of epoch end ages.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

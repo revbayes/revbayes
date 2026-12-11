@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_empiricalQuantile.cpp
 //  revbayes
@@ -77,9 +78,9 @@ const ArgumentRules& Func_empiricalQuantile::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "x", ModelVector<Real>::getClassTypeSpec(), "A vector of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<Real>::getClassTypeSpec(), "A vector of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
-        argumentRules.push_back( new ArgumentRule( "k", Probability::getClassTypeSpec(), "The kth quantile of vector x.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "k", Probability::getClassTypeSpec(), "The kth quantile of vector x.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

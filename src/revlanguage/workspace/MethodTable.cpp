@@ -1,3 +1,5 @@
+#include <memory>
+#include <utility>
 #include <map>
 
 #include "MethodTable.h"
@@ -20,9 +22,7 @@ void MethodTable::insertInheritedMethods( const MethodTable& inheritedMethods )
     
     for ( MethodTable::const_iterator it = inheritedMethods.begin(); it != inheritedMethods.end(); ++it )
     {
-        Function* the_function = (*it).second->clone();
-
-	addFunction( the_function, true );
+        addFunction( std::unique_ptr<Function>((*it).second->clone()), true );
     }
     
 }

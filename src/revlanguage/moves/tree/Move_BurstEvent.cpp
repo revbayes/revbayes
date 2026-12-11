@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -104,15 +105,15 @@ const MemberRules& Move_BurstEvent::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        member_rules.push_back( new ArgumentRule( "tree"  , TimeTree::getClassTypeSpec(), "The tree on which this moves operates on. It should be a fossil tree!", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "tree"  , TimeTree::getClassTypeSpec(), "The tree on which this moves operates on. It should be a fossil tree!", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inherited_rules = Move::getParameterRules();
-        for (size_t i = 0; i < inherited_rules.size(); ++i)
+        for (const auto& rule : inherited_rules)
         {
-            if ( inherited_rules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                member_rules.push_back( inherited_rules[i].clone() );
+                member_rules.push_back( rule );
             }
         }
         

@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -111,9 +112,9 @@ const MemberRules& Move_RootTimeSlide::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        member_rules.push_back( new ArgumentRule( "tree", TimeTree::getClassTypeSpec(), "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        member_rules.push_back( new ArgumentRule( "delta", RealPos::getClassTypeSpec(), "The tuning parameter.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, new RealPos(1.0) ) );
-        member_rules.push_back( new ArgumentRule( "tune"   , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "tree", TimeTree::getClassTypeSpec(), "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "delta", RealPos::getClassTypeSpec(), "The tuning parameter.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"   , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(true) ) );
 
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

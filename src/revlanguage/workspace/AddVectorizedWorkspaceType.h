@@ -1,6 +1,7 @@
 #ifndef AddVectorizedWorkspaceType_H
 #define AddVectorizedWorkspaceType_H
 
+#include <memory>
 #include <string>
 #include "Func_workspaceVector.h"
 #include "WorkspaceVector.h"
@@ -16,7 +17,7 @@ namespace RevLanguage {
             static bool                 addTypeToWorkspace( Workspace &w, objType *o )
                                             {
                                             w.addType( o );
-                                            w.addFunction("v", new Func_workspaceVector<objType>() );
+                                            w.addFunction( std::make_unique<Func_workspaceVector<objType>>() );
                                             AddVectorizedWorkspaceType<WorkspaceVector<objType>, d-1>::addTypeToWorkspace( w, new WorkspaceVector<objType>() );
                                             return true;
                                             }

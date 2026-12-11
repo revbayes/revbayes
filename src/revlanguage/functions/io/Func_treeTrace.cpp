@@ -98,12 +98,12 @@ const ArgumentRules& Func_treeTrace::getArgumentRules( void ) const
         treeTypes.push_back( ModelVector<TimeTree>::getClassTypeSpec() );
         treeTypes.push_back( ModelVector<BranchLengthTree>::getClassTypeSpec() );
         treeTypes.push_back( ModelVector<Tree>::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "trees", treeTypes, "Vector of trees.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "trees", treeTypes, "Vector of trees.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         std::vector<TypeSpec> burninTypes;
         burninTypes.push_back( Probability::getClassTypeSpec() );
         burninTypes.push_back( Integer::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability(0.25) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "burnin"   , burninTypes     , "The fraction/number of samples to discard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.25) ) );
         
         rules_set = true;
     }

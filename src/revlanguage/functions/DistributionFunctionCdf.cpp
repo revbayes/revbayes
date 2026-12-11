@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "DistributionFunctionCdf.h"
 
@@ -25,11 +26,11 @@ DistributionFunctionCdf::DistributionFunctionCdf( ContinuousDistribution *d ) : 
     templateObjectPositive( NULL )
 {
     
-    argRules.push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The value for which to compute the probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argRules.push_back( std::make_shared<const ArgumentRule>("x", Real::getClassTypeSpec(), "The value for which to compute the probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     const ArgumentRules &memberRules = templateObject->getParameterRules();
-    for (std::vector<ArgumentRule*>::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
+    for (ArgumentRules::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
     {
-        argRules.push_back( (*it)->clone() );
+        argRules.push_back( *it );
     }
     
 }
@@ -40,11 +41,11 @@ DistributionFunctionCdf::DistributionFunctionCdf( PositiveContinuousDistribution
     templateObjectPositive( d )
 {
     
-    argRules.push_back( new ArgumentRule("x", Real::getClassTypeSpec(), "The value for which to compute the probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argRules.push_back( std::make_shared<const ArgumentRule>("x", Real::getClassTypeSpec(), "The value for which to compute the probability.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     const ArgumentRules &memberRules = templateObjectPositive->getParameterRules();
-    for (std::vector<ArgumentRule*>::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
+    for (ArgumentRules::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
     {
-        argRules.push_back( (*it)->clone() );
+        argRules.push_back( *it );
     }
     
 }

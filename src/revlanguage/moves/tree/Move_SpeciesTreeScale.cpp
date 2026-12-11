@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -44,9 +46,9 @@ Move_SpeciesTreeScale::Move_SpeciesTreeScale() : Move()
 {
 
     // add method for call "addGeneTreeVariable" as a function
-    ArgumentRules* addGeneTreeArgRules = new ArgumentRules();
-    addGeneTreeArgRules->push_back( new ArgumentRule( "geneTree" , TimeTree::getClassTypeSpec(), "A gene tree variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-    methods.addFunction( new MemberProcedure( "addGeneTreeVariable", RlUtils::Void, addGeneTreeArgRules) );
+    ArgumentRules addGeneTreeArgRules;
+    addGeneTreeArgRules.push_back( std::make_shared<const ArgumentRule>( "geneTree" , TimeTree::getClassTypeSpec(), "A gene tree variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("addGeneTreeVariable", RlUtils::Void, std::move(addGeneTreeArgRules)) );
 }
 
 
@@ -189,23 +191,23 @@ const MemberRules& Move_SpeciesTreeScale::getParameterRules(void) const
 
     if ( !rules_set )
     {
-        memberRules.push_back( new ArgumentRule( "speciesTree", TimeTree::getClassTypeSpec()             , "The species tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC    ) );
-        memberRules.push_back( new ArgumentRule( "rootAge"    , RealPos::getClassTypeSpec()              , "The root age variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC    ) );
-        memberRules.push_back( new ArgumentRule( "delta"      , RealPos::getClassTypeSpec()              , "The strength of the proposal", ArgumentRule::BY_VALUE    , ArgumentRule::ANY          , new RealPos( 1.0 ) ) );
-        memberRules.push_back( new ArgumentRule( "tune"       , RlBoolean::getClassTypeSpec()            , "Should we tune the strength during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY          , new RlBoolean( true ) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "speciesTree", TimeTree::getClassTypeSpec()             , "The species tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC    ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rootAge"    , RealPos::getClassTypeSpec()              , "The root age variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC    ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "delta"      , RealPos::getClassTypeSpec()              , "The strength of the proposal", ArgumentRule::BY_VALUE    , ArgumentRule::ANY          , std::make_unique<RealPos>(1.0) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tune"       , RlBoolean::getClassTypeSpec()            , "Should we tune the strength during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY          , std::make_unique<RlBoolean>(true) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                memberRules.push_back( inheritedRules[i].clone() );
+                memberRules.push_back( rule );
             }
         }
         
         /* Provide our own default value for tuneTarget */
-        memberRules.push_back( new ArgumentRule( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability( 0.234 ) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.234) ) );
 
         rules_set = true;
     }

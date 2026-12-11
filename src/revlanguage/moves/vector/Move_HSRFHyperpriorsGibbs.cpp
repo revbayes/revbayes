@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -159,20 +160,20 @@ const MemberRules& Move_HSRFHyperpriorsGibbs::getParameterRules(void) const
     if ( !rules_set )
     {
 
-        move_member_rules.push_back( new ArgumentRule( "gs"            , RealPos::getClassTypeSpec(),              "The global scale variable on which this move operates", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "ls"            , ModelVector<RealPos>::getClassTypeSpec(), "The local scales variables on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "normals"       , ModelVector<Real>::getClassTypeSpec(),    "The vector of Normal RVs defining the field", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "zeta"          , RealPos::getClassTypeSpec()  ,            "The value controlling the shrinkage of the field.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY ) );
-        move_member_rules.push_back( new ArgumentRule( "propGlobalOnly", Probability::getClassTypeSpec()  ,        "The proportion of all of these moves that only move the global scale.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new Probability(0.0) ) );
-        move_member_rules.push_back( new ArgumentRule( "order"         , Natural::getClassTypeSpec()  ,            "The order of this HSRF model, first (1) or second (2). Defaults to first order.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new Natural(1) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "gs"            , RealPos::getClassTypeSpec(),              "The global scale variable on which this move operates", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "ls"            , ModelVector<RealPos>::getClassTypeSpec(), "The local scales variables on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "normals"       , ModelVector<Real>::getClassTypeSpec(),    "The vector of Normal RVs defining the field", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "zeta"          , RealPos::getClassTypeSpec()  ,            "The value controlling the shrinkage of the field.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "propGlobalOnly", Probability::getClassTypeSpec()  ,        "The proportion of all of these moves that only move the global scale.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<Probability>(0.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "order"         , Natural::getClassTypeSpec()  ,            "The order of this HSRF model, first (1) or second (2). Defaults to first order.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
 

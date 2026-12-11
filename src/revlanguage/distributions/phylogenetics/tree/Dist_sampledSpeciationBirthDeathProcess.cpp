@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Dist_sampledSpeciationBirthDeathProcess.cpp
 //  revbayes-proj
@@ -135,10 +136,10 @@ MethodTable Dist_sampledSpeciationBirthDeathProcess::getDistributionMethods( voi
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* numEventsArgRules = new ArgumentRules();
+    ArgumentRules numEventsArgRules;
     //    parentArgRules->push_back( new ArgumentRule( "node", Natural::getClassTypeSpec(), "The index of the node.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_sampledSpeciationBirthDeathProcess, ModelVector<Natural> >( "numberEvents", variable, numEventsArgRules   ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_sampledSpeciationBirthDeathProcess, ModelVector<ModelVector<RealPos> > >( "eventTimes", variable, numEventsArgRules   ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_sampledSpeciationBirthDeathProcess, ModelVector<Natural> >>("numberEvents", variable, numEventsArgRules) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_sampledSpeciationBirthDeathProcess, ModelVector<ModelVector<RealPos> > >>("eventTimes", variable, numEventsArgRules) );
 
     
     return methods;
@@ -156,11 +157,11 @@ const MemberRules& Dist_sampledSpeciationBirthDeathProcess::getParameterRules(vo
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule( "rootAge"   , RealPos::getClassTypeSpec()              , "The age of the root."                        , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "lambda"    , RealPos::getClassTypeSpec() , "The vector of speciation rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "mu"        , RealPos::getClassTypeSpec() , "The vector of extinction rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "rho"       , Probability::getClassTypeSpec()          , "The taxon sampling probability."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "taxa"      , ModelVector<Taxon>::getClassTypeSpec()   , "The taxa used for simulation."               , ArgumentRule::BY_VALUE                , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rootAge"   , RealPos::getClassTypeSpec()              , "The age of the root."                        , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "lambda"    , RealPos::getClassTypeSpec() , "The vector of speciation rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "mu"        , RealPos::getClassTypeSpec() , "The vector of extinction rates."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "rho"       , Probability::getClassTypeSpec()          , "The taxon sampling probability."             , ArgumentRule::BY_CONSTANT_REFERENCE   , ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "taxa"      , ModelVector<Taxon>::getClassTypeSpec()   , "The taxa used for simulation."               , ArgumentRule::BY_VALUE                , ArgumentRule::ANY ) );
         
         rules_set = true;
     }

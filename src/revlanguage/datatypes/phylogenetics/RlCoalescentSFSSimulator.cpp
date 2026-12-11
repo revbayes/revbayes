@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include "CoalescentSFSSimulator.h"
@@ -38,24 +39,24 @@ CoalescentSFSSimulator::CoalescentSFSSimulator() : WorkspaceToCoreWrapperObject<
     
     // simulating an SFS
     
-    ArgumentRules* sfs_arg_rules = new ArgumentRules();
+    ArgumentRules sfs_arg_rules;
     
-    sfs_arg_rules->push_back( new ArgumentRule( "mutationRate"  , RealPos::getClassTypeSpec(), "The mutation rate.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    sfs_arg_rules->push_back( new ArgumentRule( "sampleSize"    , Natural::getClassTypeSpec(), "The sample size, i.e., number of individuals at present.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    sfs_arg_rules->push_back( new ArgumentRule( "reps"          , Natural::getClassTypeSpec(), "The number of replicate to simulate the frequencies.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    sfs_arg_rules.push_back( std::make_shared<const ArgumentRule>( "mutationRate"  , RealPos::getClassTypeSpec(), "The mutation rate.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    sfs_arg_rules.push_back( std::make_shared<const ArgumentRule>( "sampleSize"    , Natural::getClassTypeSpec(), "The sample size, i.e., number of individuals at present.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    sfs_arg_rules.push_back( std::make_shared<const ArgumentRule>( "reps"          , Natural::getClassTypeSpec(), "The number of replicate to simulate the frequencies.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
-    methods.addFunction(new MemberProcedure( "simulateSFS", ModelVector< Natural >::getClassTypeSpec(), sfs_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("simulateSFS", ModelVector< Natural >::getClassTypeSpec(), std::move(sfs_arg_rules)) );
     
     // simulating coalescent trees and storing statistics in a file
     
-    ArgumentRules* coal_arg_rules = new ArgumentRules();
+    ArgumentRules coal_arg_rules;
     
-    coal_arg_rules->push_back( new ArgumentRule( "sampleSize"    , Natural::getClassTypeSpec(),  "The sample size, i.e., number of individuals at present.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    coal_arg_rules->push_back( new ArgumentRule( "reps"          , Natural::getClassTypeSpec(),  "The number of replicate to simulate the frequencies.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    coal_arg_rules->push_back( new ArgumentRule( "statsFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent summary statistics (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
-    coal_arg_rules->push_back( new ArgumentRule( "treesFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent trees (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
+    coal_arg_rules.push_back( std::make_shared<const ArgumentRule>( "sampleSize"    , Natural::getClassTypeSpec(),  "The sample size, i.e., number of individuals at present.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    coal_arg_rules.push_back( std::make_shared<const ArgumentRule>( "reps"          , Natural::getClassTypeSpec(),  "The number of replicate to simulate the frequencies.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    coal_arg_rules.push_back( std::make_shared<const ArgumentRule>( "statsFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent summary statistics (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
+    coal_arg_rules.push_back( std::make_shared<const ArgumentRule>( "treesFilename" , RlString::getClassTypeSpec(), "The filename in which to store the coalescent trees (empty if you don't want it).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
 
-    methods.addFunction(new MemberProcedure( "simulateCoalescent", ModelVector< Natural >::getClassTypeSpec(), coal_arg_rules) );
+    methods.addFunction( std::make_unique<MemberProcedure>("simulateCoalescent", ModelVector< Natural >::getClassTypeSpec(), std::move(coal_arg_rules)) );
 
     
 }
@@ -179,14 +180,14 @@ const MemberRules& CoalescentSFSSimulator::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "demographies"      , WorkspaceVector<DemographicFunction>::getClassTypeSpec(), "The vector of demographic functions.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "changePoints"      , ModelVector<RealPos>::getClassTypeSpec(), "The start times of the intervals (the first interval is implicit and starts at 0).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "generationTime"    , RealPos::getClassTypeSpec(), "The generation time for the simulations.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "demographies"      , WorkspaceVector<DemographicFunction>::getClassTypeSpec(), "The vector of demographic functions.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "changePoints"      , ModelVector<RealPos>::getClassTypeSpec(), "The start times of the intervals (the first interval is implicit and starts at 0).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "generationTime"    , RealPos::getClassTypeSpec(), "The generation time for the simulations.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         std::vector<std::string> ploidy_options;
         ploidy_options.push_back( "haploid" );
         ploidy_options.push_back( "diploid" );
-        argument_rules.push_back( new OptionRule( "ploidy", new RlString("diploid"), ploidy_options, "The ploidy type of the individuals in the population, to scale N if necessary." ) );
+        argument_rules.push_back( std::make_shared<const OptionRule>( "ploidy", std::make_unique<RlString>("diploid") , ploidy_options, "The ploidy type of the individuals in the population, to scale N if necessary." ) );
         
         
         rules_set = true;

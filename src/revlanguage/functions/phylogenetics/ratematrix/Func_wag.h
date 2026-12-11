@@ -33,8 +33,6 @@ namespace RevLanguage {
         // Function functions you have to override
         RevBayesCore::TypedFunction< RevBayesCore::RateGenerator>*      createFunction(void) const;                                 //!< Create internal function object
         const ArgumentRules&                                            getArgumentRules(void) const;                               //!< Get argument rules
-    private:
-        Simplex* bf_empirical;
     };
     
 }

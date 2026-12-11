@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_trunc_H
 #define Func_trunc_H
 
@@ -94,7 +95,7 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_trunc<valType, retType>::get
     if ( !rules_set ) 
     {
         
-        argumentRules.push_back( new ArgumentRule( "x", valType::getClassTypeSpec(), "The value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", valType::getClassTypeSpec(), "The value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

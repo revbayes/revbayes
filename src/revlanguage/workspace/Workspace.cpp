@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -118,7 +119,7 @@ bool Workspace::addDistribution( Distribution *dist )
         throw RbException() << "There is already a type named '" << dist->getType() << "' in the workspace";
     }
     
-    function_table.addFunction( new ConstructorFunction( dist ) );
+    function_table.addFunction( std::make_unique<ConstructorFunction>(dist) );
     
     // add the help entry for this distribution to the global help system instance
     RevBayesCore::RbHelpDistribution* entry = cast_to_derived<RevBayesCore::RbHelpDistribution*>( dist->getHelpEntry() );
@@ -139,7 +140,7 @@ bool Workspace::addType( RevObject *templ )
     // (constructors can be overloaded)
     if ( templ->getConstructorFunctionName() != "c_name" )
     {
-        function_table.addFunction( new ConstructorFunction(templ) );
+        function_table.addFunction( std::make_unique<ConstructorFunction>(templ) );
 
         // only add the type to the table if the entry doesn't already exist
         // add a clone of the  template for so as not to interfere with the constructor's copy

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <iosfwd>
 #include <string>
@@ -78,12 +79,12 @@ const ArgumentRules& Func_orderedRateMatrix::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "maxState"       , Natural::getClassTypeSpec(), "The maximum state for this rate matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "lambda"         , RealPos::getClassTypeSpec(), "The rate of gain.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(1.0) ) );
-        argumentRules.push_back( new ArgumentRule( "mu"             , RealPos::getClassTypeSpec(), "The rate of loss.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(1.0) ) );
-        argumentRules.push_back( new ArgumentRule( "allowZeroState" , RlBoolean::getClassTypeSpec(), "Can the character go into state 0.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "maxState"       , Natural::getClassTypeSpec(), "The maximum state for this rate matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "lambda"         , RealPos::getClassTypeSpec(), "The rate of gain.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "mu"             , RealPos::getClassTypeSpec(), "The rate of loss.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "allowZeroState" , RlBoolean::getClassTypeSpec(), "Can the character go into state 0.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 
-        argumentRules.push_back( new ArgumentRule( "rescaled",         RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?", ArgumentRule::BY_VALUE,              ArgumentRule::ANY, new RlBoolean(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rescaled",         RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?", ArgumentRule::BY_VALUE,              ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 
         std::vector<std::string> optionsMethod;
         optionsMethod.push_back( "scalingAndSquaring" );
@@ -91,7 +92,7 @@ const ArgumentRules& Func_orderedRateMatrix::getArgumentRules( void ) const
         optionsMethod.push_back( "scalingAndSquaringTaylor" );
         optionsMethod.push_back( "uniformization" );
         optionsMethod.push_back( "eigen" );
-        argumentRules.push_back( new OptionRule( "matrixExponentialMethod", new RlString("eigen"), optionsMethod, "The method used to compute the matrix exponential." ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "matrixExponentialMethod", std::make_unique<RlString>("eigen") , optionsMethod, "The method used to compute the matrix exponential." ) );
 
         rules_set = true;
     }

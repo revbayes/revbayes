@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <math.h>
 #include <cstddef>
@@ -143,17 +145,17 @@ MethodTable Dist_Q::getDistributionMethods(void) const {
     MethodTable methods = TypedDistribution< RateGenerator >::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_reversibility_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, RlBoolean >( "isReversible", this->variable, get_reversibility_arg_rules, true ) );
+    ArgumentRules get_reversibility_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, RlBoolean >>("isReversible", this->variable, std::move(get_reversibility_arg_rules), true) );
 
-    ArgumentRules* get_pi_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Simplex >( "getPi", this->variable, get_pi_arg_rules, true ) );
+    ArgumentRules get_pi_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Simplex >>("getPi", this->variable, std::move(get_pi_arg_rules), true) );
 
-    ArgumentRules* get_rates_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, ModelVector<RealPos> >( "getRates", this->variable, get_rates_arg_rules, true ) );
+    ArgumentRules get_rates_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, ModelVector<RealPos> >>("getRates", this->variable, std::move(get_rates_arg_rules), true) );
 
-    ArgumentRules* get_u_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, ModelVector<Probability> >( "getU", this->variable, get_u_arg_rules, true ) );
+    ArgumentRules get_u_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, ModelVector<Probability> >>("getU", this->variable, std::move(get_u_arg_rules), true) );
 
     /* The prior on the model indicator. These matter when the prior is being
        tuned by mvMPQRateMatrix(tuneModelPrior=TRUE), because the sampled model
@@ -164,14 +166,14 @@ MethodTable Dist_Q::getDistributionMethods(void) const {
 
        Monitor lnPriorOdds alongside isReversible and the tuned value is on record
        with the samples it produced. */
-    ArgumentRules* get_ln_prior_odds_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Real >( "lnPriorOdds", this->variable, get_ln_prior_odds_arg_rules, true ) );
+    ArgumentRules get_ln_prior_odds_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Real >>("lnPriorOdds", this->variable, std::move(get_ln_prior_odds_arg_rules), true) );
 
-    ArgumentRules* get_ln_rho_rev_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Real >( "lnRhoReversible", this->variable, get_ln_rho_rev_arg_rules, true ) );
+    ArgumentRules get_ln_rho_rev_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Real >>("lnRhoReversible", this->variable, std::move(get_ln_rho_rev_arg_rules), true) );
 
-    ArgumentRules* get_ln_rho_nonrev_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_Q, Real >( "lnRhoNonReversible", this->variable, get_ln_rho_nonrev_arg_rules, true ) );
+    ArgumentRules get_ln_rho_nonrev_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_Q, Real >>("lnRhoNonReversible", this->variable, std::move(get_ln_rho_nonrev_arg_rules), true) );
 
     return methods;
 }
@@ -184,9 +186,9 @@ const MemberRules& Dist_Q::getParameterRules(void) const {
     
     if (!rulesSet)
         {
-        distQMemberRules.push_back( new ArgumentRule( "alpha",  ModelVector<RealPos>::getClassTypeSpec(), "The alpha shape parameter.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        distQMemberRules.push_back( new ArgumentRule( "fixedModel" , RlString::getClassTypeSpec(), "Confine the chain to one model: \"free\" (the default) lets the reversible jump operate, while \"reversible\" or \"nonreversible\" starts the chain in that model and suppresses the jump moves entirely. Use this to measure the two models separately.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString( "free" ) ) );
-        distQMemberRules.push_back( new ArgumentRule( "lnPriorOdds" , Real::getClassTypeSpec(), "The prior odds on the model indicator, as log(rho_R/rho_N), where rho_R and rho_N are the prior probabilities of the time-reversible and non-reversible models. The default of zero gives the two models equal prior probability. A positive value favours the time-reversible model. The odds are held fixed unless the move is given tuneModelPrior=TRUE, in which case they are adapted during burn-in and then frozen.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Real( 0.0 ) ) );
+        distQMemberRules.push_back( std::make_shared<const ArgumentRule>( "alpha",  ModelVector<RealPos>::getClassTypeSpec(), "The alpha shape parameter.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        distQMemberRules.push_back( std::make_shared<const ArgumentRule>( "fixedModel" , RlString::getClassTypeSpec(), "Confine the chain to one model: \"free\" (the default) lets the reversible jump operate, while \"reversible\" or \"nonreversible\" starts the chain in that model and suppresses the jump moves entirely. Use this to measure the two models separately.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("free") ) );
+        distQMemberRules.push_back( std::make_shared<const ArgumentRule>( "lnPriorOdds" , Real::getClassTypeSpec(), "The prior odds on the model indicator, as log(rho_R/rho_N), where rho_R and rho_N are the prior probabilities of the time-reversible and non-reversible models. The default of zero gives the two models equal prior probability. A positive value favours the time-reversible model. The odds are held fixed unless the move is given tuneModelPrior=TRUE, in which case they are adapted during burn-in and then frozen.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
         rulesSet = true;
         }
     

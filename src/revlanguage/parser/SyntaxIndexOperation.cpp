@@ -272,13 +272,13 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateContent( const std::shared_ptr
             args.push_back( Argument( theParentVar, "v" ) );
             args.push_back( Argument( indexVar, "index" ) );
             
-            Function* f = Workspace::userWorkspace().getFunction("[]", args).clone();
+            std::unique_ptr<Function> f(Workspace::userWorkspace().getFunction("[]", args).clone());
             f->processArguments( args );
             the_var = f->execute();
             the_var->setName( identifier );
             the_var->setElementVariableState(true);
             
-            delete f;
+            f.reset();
         }
         catch (RbException &e)
         {
@@ -293,10 +293,10 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateContent( const std::shared_ptr
             std::vector<Argument> args;
             args.push_back( Argument( indexVar, "index" ) );
             
-            Function* the_function = mt.getFunction( "[]", args ).clone();
+            std::unique_ptr<Function> the_function(mt.getFunction( "[]", args ).clone());
             the_function->processArguments(args);
             
-            MemberMethod* theMemberMethod = dynamic_cast<MemberMethod*>( the_function );
+            MemberMethod* theMemberMethod = dynamic_cast<MemberMethod*>( the_function.get() );
             if ( theMemberMethod != NULL )
             {
                 theMemberMethod->setMemberObject( theParentVar );
@@ -307,7 +307,7 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateContent( const std::shared_ptr
             }
             else
             {
-                delete the_function;
+                the_function.reset();
                 throw e;
             }
             
@@ -365,14 +365,14 @@ void SyntaxIndexOperation::updateVariable( Environment& env, const std::string &
                 }
                 args.push_back( Argument( elementVar ) );
             }
-            Function* func = Workspace::userWorkspace().getFunction("v",args).clone();
+            std::unique_ptr<Function> func(Workspace::userWorkspace().getFunction("v",args).clone());
             func->processArguments(args);
             
             // Evaluate the function (call the static evaluation function)
             RevPtr<RevVariable> funcReturnValue = func->execute();
             
             // free the memory of our copy
-            delete func;
+            func.reset();
             
             parentVariable->replaceRevObject( std::unique_ptr<RevObject>(funcReturnValue->getRevObject().clone()) );
             

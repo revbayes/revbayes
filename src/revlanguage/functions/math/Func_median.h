@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_median_H
 #define Func_median_H
 
@@ -131,7 +132,7 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_median<valType, retType>::ge
     
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "x", ModelVector<valType>::getClassTypeSpec(), "A vector of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<valType>::getClassTypeSpec(), "A vector of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

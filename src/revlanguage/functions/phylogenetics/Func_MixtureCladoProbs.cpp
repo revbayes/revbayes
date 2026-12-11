@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_MixtureCladoProbs.cpp
 //  revbayes-proj
@@ -94,12 +95,12 @@ const ArgumentRules& Func_MixtureCladoProbs::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "cladogeneticProbabilities",
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "cladogeneticProbabilities",
                                                   ModelVector<CladogeneticProbabilityMatrix>::getClassTypeSpec(),
                                                   "The cladogenetic event probability functions.",
                                                   ArgumentRule::BY_CONSTANT_REFERENCE,
                                                   ArgumentRule::ANY ));
-        argumentRules.push_back( new ArgumentRule( "mixtureWeights", Simplex::getClassTypeSpec(), "The mixture probabilities.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "mixtureWeights", Simplex::getClassTypeSpec(), "The mixture probabilities.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         
         rules_set = true;

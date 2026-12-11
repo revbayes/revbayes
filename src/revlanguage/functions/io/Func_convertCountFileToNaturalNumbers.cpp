@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <vector>
@@ -59,9 +60,9 @@ const ArgumentRules& Func_convertCountFileToNaturalNumbers::getArgumentRules( vo
 
 	if ( rules_set == false )
 	{
-		argument_rules.push_back( new ArgumentRule( "count file", RlString::getClassTypeSpec(), "A count file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "number of individuals", Natural::getClassTypeSpec(), "The number of (virtual or effective) individuals.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-		argument_rules.push_back( new ArgumentRule( "output file", RlString::getClassTypeSpec(), "A NaturalNumbers-type file, where each number corresponds to a PoMo state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+		argument_rules.push_back( std::make_shared<const ArgumentRule>( "count file", RlString::getClassTypeSpec(), "A count file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "number of individuals", Natural::getClassTypeSpec(), "The number of (virtual or effective) individuals.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+		argument_rules.push_back( std::make_shared<const ArgumentRule>( "output file", RlString::getClassTypeSpec(), "A NaturalNumbers-type file, where each number corresponds to a PoMo state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
 		rules_set = true;
 

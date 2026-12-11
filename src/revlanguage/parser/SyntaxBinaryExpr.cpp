@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <iostream>
 #include <vector>
@@ -127,13 +128,13 @@ RevPtr<RevVariable> SyntaxBinaryExpr::evaluateContent( const std::shared_ptr<Env
     }
     
     func_name += opCode[ operation ];
-    Function* the_function = Workspace::globalWorkspace().getFunction( func_name, args ).clone();
+    std::unique_ptr<Function> the_function(Workspace::globalWorkspace().getFunction( func_name, args ).clone());
     the_function->processArguments( args );
     
     RevPtr<RevVariable> the_return_value = the_function->execute();
     
     // Free the memory of our copy
-    delete the_function;
+    the_function.reset();
     
     if ( isConstExpression() == true )
     {

@@ -1,3 +1,4 @@
+#include <memory>
 
 #include "RevTypeUtilities.h"
 #include <ostream>
@@ -93,7 +94,7 @@ const MemberRules& MaxIterationStoppingRule::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule("maxIteration", Natural::getClassTypeSpec() , "The maximum number of iterations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("maxIteration", Natural::getClassTypeSpec() , "The maximum number of iterations to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

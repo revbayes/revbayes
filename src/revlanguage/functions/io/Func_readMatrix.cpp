@@ -60,8 +60,8 @@ const ArgumentRules& Func_readMatrix::getArgumentRules( void ) const
 	if (!rules_set)
 	{
 		
-		argumentRules.push_back( new ArgumentRule( "file", RlString::getClassTypeSpec(), "The name of the file to read.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-		argumentRules.push_back( new Delimiter() );
+		argumentRules.push_back( std::make_shared<const ArgumentRule>( "file", RlString::getClassTypeSpec(), "The name of the file to read.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+		argumentRules.push_back( std::make_shared<const Delimiter>() );
 		rules_set = true;
 		
 	}

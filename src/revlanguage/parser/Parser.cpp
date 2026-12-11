@@ -198,10 +198,10 @@ int RevLanguage::Parser::execute(SyntaxElement* root, const std::shared_ptr<Envi
         {
 
             const std::string& fxnName = theVariable->getIdentifier();
-            const std::vector<Function*>& functions = Workspace::userWorkspace().getFunctionTable().findFunctions(fxnName);
+            const std::vector<const Function*>& functions = Workspace::userWorkspace().getFunctionTable().findFunctions(fxnName);
             if (functions.size() != 0)
             {
-                for (std::vector<Function*>::const_iterator i = functions.begin(); i != functions.end(); i++)
+                for (std::vector<const Function*>::const_iterator i = functions.begin(); i != functions.end(); i++)
                 {
                     std::ostringstream s;
                     (*i)->printValue(s,true);

@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <ostream>
 #include <string>
@@ -91,7 +92,7 @@ const MemberRules& Dist_logExponential::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        dist_member_rules.push_back( new ArgumentRule( "lambda", RealPos::getClassTypeSpec(), "The rate of the exonential distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "lambda", RealPos::getClassTypeSpec(), "The rate of the exonential distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

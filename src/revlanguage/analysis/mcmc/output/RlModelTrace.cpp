@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
@@ -142,23 +143,23 @@ const TypeSpec& ModelTrace::getTypeSpec( void ) const {
 
 void ModelTrace::initMethods( void )
 {
-    ArgumentRules* burninArgRules = new ArgumentRules();
+    ArgumentRules burninArgRules;
     std::vector<TypeSpec> burninTypes;
     burninTypes.push_back( Probability::getClassTypeSpec() );
     burninTypes.push_back( Integer::getClassTypeSpec() );
-    burninArgRules->push_back( new ArgumentRule("burnin",      burninTypes, "The fraction/number of samples to disregard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
-    this->methods.addFunction( new MemberProcedure( "setBurnin", RlUtils::Void, burninArgRules) );
+    burninArgRules.push_back( std::make_shared<const ArgumentRule>("burnin",      burninTypes, "The fraction/number of samples to disregard as burnin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("setBurnin", RlUtils::Void, std::move(burninArgRules)) );
 
-    ArgumentRules* getBurninArgRules = new ArgumentRules();
-    this->methods.addFunction( new MemberProcedure( "getBurnin", Natural::getClassTypeSpec(), getBurninArgRules) );
+    ArgumentRules getBurninArgRules;
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getBurnin", Natural::getClassTypeSpec(), std::move(getBurninArgRules)) );
 
-    ArgumentRules* getNumberSamplesArgRules = new ArgumentRules();
-    getNumberSamplesArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
-    this->methods.addFunction( new MemberProcedure( "getNumberSamples", Natural::getClassTypeSpec(), getNumberSamplesArgRules) );
+    ArgumentRules getNumberSamplesArgRules;
+    getNumberSamplesArgRules.push_back( std::make_shared<const ArgumentRule>("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("getNumberSamples", Natural::getClassTypeSpec(), std::move(getNumberSamplesArgRules)) );
 
-    ArgumentRules* getSizeArgRules = new ArgumentRules();
-    getSizeArgRules->push_back( new ArgumentRule("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false)) );
-    this->methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), getSizeArgRules) );
+    ArgumentRules getSizeArgRules;
+    getSizeArgRules.push_back( std::make_shared<const ArgumentRule>("post", RlBoolean::getClassTypeSpec(), "Get the post-burnin number of samples?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(getSizeArgRules)) );
 }
 
 

@@ -77,12 +77,12 @@ const ArgumentRules& Func_readVCF::getArgumentRules( void ) const
     
     if ( rules_set == false )
     {
-        argument_rules.push_back( new ArgumentRule( "file", RlString::getClassTypeSpec(), "Relative or absolute name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "file", RlString::getClassTypeSpec(), "Relative or absolute name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         std::vector<std::string> character_options;
         character_options.push_back( "DNA" );
         character_options.push_back( "binary" );
-        argument_rules.push_back( new OptionRule( "type", new RlString("binary"), character_options, "The type of data to be constructed." ) );
+        argument_rules.push_back( std::make_shared<const OptionRule>( "type", std::make_unique<RlString>("binary") , character_options, "The type of data to be constructed." ) );
         
 //        argument_rules.push_back( new ArgumentRule( "virtualPopulationSize", Natural::getClassTypeSpec(), "", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 //        argument_rules.push_back( new ArgumentRule( "numStates", Natural::getClassTypeSpec(), "The number of states (e.g. 4 for A,C,G and T).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(4) ) );

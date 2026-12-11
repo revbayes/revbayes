@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_replicateEvents_H
 #define Func_replicateEvents_H
 
@@ -94,8 +95,8 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_replicateEvents<valType>::ge
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "x", RlOrderedEvents<valType>::getClassTypeSpec(), "The value that we replicate.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "n", Natural::getClassTypeSpec(), "The number of replicate values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "x", RlOrderedEvents<valType>::getClassTypeSpec(), "The value that we replicate.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "n", Natural::getClassTypeSpec(), "The number of replicate values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_reverse_H
 #define Func_reverse_H
 
@@ -93,7 +94,7 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_reverse<valType>::getArgumen
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "v", ModelVector< valType >::getClassTypeSpec(), "The vector that we want to reverse.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "v", ModelVector< valType >::getClassTypeSpec(), "The vector that we want to reverse.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

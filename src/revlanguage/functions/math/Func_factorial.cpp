@@ -2,6 +2,7 @@
 
 #include <boost/math/special_functions/factorials.hpp>
 #include <cstdint>
+#include <memory>
 
 #include "Natural.h"
 #include "GenericFunction.h"
@@ -46,7 +47,7 @@ const ArgumentRules& Func_factorial::getArgumentRules(void) const
     if (!rules_set)
     {
         argumentRules.push_back(
-            new ArgumentRule(
+            std::make_shared<const ArgumentRule>(
                 "n",
                 Natural::getClassTypeSpec(),
                 "The natural number whose factorial is calculated.",

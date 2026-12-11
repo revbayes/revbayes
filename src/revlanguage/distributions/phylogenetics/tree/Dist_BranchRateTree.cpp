@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
@@ -207,9 +208,9 @@ const MemberRules& Dist_BranchRateTree::getParameterRules(void) const
 
     if ( rules_set == false )
     {
-        member_rules.push_back( new ArgumentRule( "branchRatePrior", TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the branch rates.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "timeTree", TimeTree::getClassTypeSpec(), "The time tree", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "rootBranchFraction", Probability::getClassTypeSpec(), "The fraction of how much of the root branch is assigned to the left subtree.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, NULL ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "branchRatePrior", TypedDistribution<RealPos>::getClassTypeSpec(), "The prior distribution for the branch rates.",   ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "timeTree", TimeTree::getClassTypeSpec(), "The time tree", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "rootBranchFraction", Probability::getClassTypeSpec(), "The fraction of how much of the root branch is assigned to the left subtree.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY, nullptr ) );
 
         rules_set = true;
     }

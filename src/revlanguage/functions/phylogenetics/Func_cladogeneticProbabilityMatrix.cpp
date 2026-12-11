@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_cladogeneticProbabilityMatrix.cpp
 //
@@ -76,9 +77,9 @@ const ArgumentRules& Func_cladogeneticProbabilityMatrix::getArgumentRules( void 
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "cladogenetic_events", ModelVector<ModelVector<Integer> >::getClassTypeSpec(), "A vector of cladogenetic event types. Each type is in the form [ancestral_state, daughter1_state, daughter2_state].", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "probabilities", ModelVector<RealPos>::getClassTypeSpec() , "The probabilities that correspond to the different cladogenetic event types.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "num_states", Natural::getClassTypeSpec(), "The number of states.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "cladogenetic_events", ModelVector<ModelVector<Integer> >::getClassTypeSpec(), "A vector of cladogenetic event types. Each type is in the form [ancestral_state, daughter1_state, daughter2_state].", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "probabilities", ModelVector<RealPos>::getClassTypeSpec() , "The probabilities that correspond to the different cladogenetic event types.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "num_states", Natural::getClassTypeSpec(), "The number of states.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <fstream>
@@ -37,13 +38,12 @@ Func_ls::Func_ls( void ) : Procedure()
     
 }
 
-std::string Func_ls::makeFilteredFunctionString( const std::multimap<std::string, Function*>& table, std::string filter ) const
+std::string Func_ls::makeFilteredFunctionString( const std::multimap<std::string, const Function*>& table, std::string filter ) const
 {
-    FunctionTable filteredTable;
     
     std::stringstream s;
 
-    std::multimap<std::string, Function*>::const_iterator it;
+    std::multimap<std::string, const Function*>::const_iterator it;
     
     std::stringstream t1, t2;
     for (it = table.begin(); it != table.end(); it++)
@@ -355,7 +355,7 @@ const ArgumentRules& Func_ls::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "all", RlBoolean::getClassTypeSpec(), "Should we print all variables and functions including provided ones by RevBayes?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "all", RlBoolean::getClassTypeSpec(), "Should we print all variables and functions including provided ones by RevBayes?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         
         std::vector<std::string> options;
         options.push_back( "all" );
@@ -371,7 +371,7 @@ const ArgumentRules& Func_ls::getArgumentRules( void ) const
         options.push_back( "summary" );
         options.push_back( "uncategorized" );
         
-        argumentRules.push_back( new OptionRule( "filter", new RlString("all"), options, "List objects for the provided type." ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "filter", std::make_unique<RlString>("all") , options, "List objects for the provided type." ) );
         
         rules_set = true;
     }
@@ -520,14 +520,16 @@ void Func_ls::printFunctions( bool printAll, std::string filter ) const
 {
     
     // we want to filter thie table prior to printing
-    std::multimap<std::string, Function*> functions = FunctionTable();
+    std::multimap<std::string, const Function*> functions;
     if ( printAll )
     {
         const FunctionTable& globalFuncs = Workspace::globalWorkspace().getFunctionTable();
-        functions.insert( globalFuncs.begin(), globalFuncs.end() );
+        for (const auto& [name, function] : globalFuncs)
+            functions.emplace(name, function.get());
     }
     const FunctionTable& userFuncs = env->getFunctionTable();
-    functions.insert( userFuncs.begin(), userFuncs.end() );
+    for (const auto& [name, function] : userFuncs)
+        functions.emplace(name, function.get());
 
     // generate string of filtered functions
     std::string fn_str = makeFilteredFunctionString(functions, filter);

@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <iosfwd>
@@ -161,8 +163,8 @@ MethodTable Dist_BirthDeathBurstProcess::getDistributionMethods( void ) const
 {
     MethodTable methods = TypedDistribution<TimeTree>::getDistributionMethods();
     
-    ArgumentRules* num_spec_events_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_BirthDeathBurstProcess, Natural >( "numBurstSpeciations", variable, num_spec_events_arg_rules   ) );
+    ArgumentRules num_spec_events_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_BirthDeathBurstProcess, Natural >>("numBurstSpeciations", variable, std::move(num_spec_events_arg_rules)) );
 
     return methods;
 }
@@ -203,11 +205,11 @@ const MemberRules& Dist_BirthDeathBurstProcess::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        dist_member_rules.push_back( new ArgumentRule( "lambda"     , RealPos::getClassTypeSpec(), "The speciation rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "mu"         , RealPos::getClassTypeSpec(), "The piecewise-constant extinction rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "beta"       , Probability::getClassTypeSpec(), "The constant extinction rate change times.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "burstTime"  , RealPos::getClassTypeSpec(), "The constant extinction rate change times.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "rho"        , Probability::getClassTypeSpec(), "The taxon sampling fraction(s).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Probability(1.0) ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "lambda"     , RealPos::getClassTypeSpec(), "The speciation rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "mu"         , RealPos::getClassTypeSpec(), "The piecewise-constant extinction rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "beta"       , Probability::getClassTypeSpec(), "The constant extinction rate change times.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "burstTime"  , RealPos::getClassTypeSpec(), "The constant extinction rate change times.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "rho"        , Probability::getClassTypeSpec(), "The taxon sampling fraction(s).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Probability>(1.0) ) );
         
         // add the rules from the base class
         const MemberRules &parentRules = BirthDeathProcess::getParameterRules();

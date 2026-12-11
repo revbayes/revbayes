@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Dist_markovEvents_H
 #define Dist_markovEvents_H
 
@@ -153,8 +154,8 @@ const RevLanguage::MemberRules& RevLanguage::Dist_markovEvents<valType>::getPara
     if ( !rules_set )
     {
 
-		dist_member_rules.push_back( new ArgumentRule( "eventTimes"      , RlOrderedEventTimes::getClassTypeSpec(),        "The times of the events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    	dist_member_rules.push_back( new ArgumentRule( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the per event values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+		dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "eventTimes"      , RlOrderedEventTimes::getClassTypeSpec(),        "The times of the events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    	dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The base distribution for the per event values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
 		rules_set = true;
     }

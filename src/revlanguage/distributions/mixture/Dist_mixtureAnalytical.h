@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #ifndef Dist_mixtureAnalytical_H
 #define Dist_mixtureAnalytical_H
 
@@ -159,8 +161,8 @@ RevLanguage::MethodTable RevLanguage::Dist_mixtureAnalytical<valType>::getDistri
     MethodTable methods = TypedDistribution< valType >::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_mixture_prob_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_mixtureAnalytical, Simplex >( "getMixtureProbabilities", this->variable, get_mixture_prob_arg_rules, true ) );
+    ArgumentRules get_mixture_prob_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_mixtureAnalytical, Simplex >>("getMixtureProbabilities", this->variable, std::move(get_mixture_prob_arg_rules), true) );
     
     return methods;
 }
@@ -176,8 +178,8 @@ const RevLanguage::MemberRules& RevLanguage::Dist_mixtureAnalytical<valType>::ge
     
     if ( rules_set == false )
     {
-        dist_member_rules.push_back( new ArgumentRule( "baseDistributions", WorkspaceVector< TypedDistribution<valType> >::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "probabilities"    , Simplex::getClassTypeSpec(), "The probabilities for each value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "baseDistributions", WorkspaceVector< TypedDistribution<valType> >::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "probabilities"    , Simplex::getClassTypeSpec(), "The probabilities for each value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

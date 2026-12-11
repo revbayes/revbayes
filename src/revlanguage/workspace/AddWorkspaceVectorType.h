@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef AddWorkspaceVectorType_H
 #define AddWorkspaceVectorType_H
 
@@ -17,8 +18,8 @@ namespace RevLanguage {
             static bool                 addTypeToWorkspace( Workspace &w, objType *o )
                                             {
                                             w.addType( o );
-                                            w.addFunction( new Func_modelVector<objType>() );
-                                            w.addFunction( new Func__vectorIndexOperator<objType>() );
+                                            w.addFunction( std::make_unique<Func_modelVector<objType>>() );
+                                            w.addFunction( std::make_unique<Func__vectorIndexOperator<objType>>() );
                                             AddWorkspaceVectorType<ModelVector<objType>, d-1>::addTypeToWorkspace( w, new ModelVector<objType>() );
                                             return true;
                                             }

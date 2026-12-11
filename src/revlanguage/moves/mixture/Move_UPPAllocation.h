@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Move_UPPAllocation_H
 #define Move_UPPAllocation_H
 
@@ -145,7 +146,7 @@ const RevLanguage::MemberRules& RevLanguage::Move_UPPAllocation<rlValueType>::ge
     
     if ( !rules_set )
     {
-        move_member_rules.push_back( new ArgumentRule( "x", ModelVector<rlValueType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<rlValueType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

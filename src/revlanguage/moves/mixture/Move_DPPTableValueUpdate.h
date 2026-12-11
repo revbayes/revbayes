@@ -161,7 +161,7 @@ const MemberRules& Move_DPPTableValueUpdate<valType>::getParameterRules(void) co
     if ( !rules_set )
     {
         
-        rules.push_back( new ArgumentRule( "x"     , ModelVector<valType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        rules.push_back( std::make_shared<const ArgumentRule>( "x"     , ModelVector<valType>::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = Move::getParameterRules();

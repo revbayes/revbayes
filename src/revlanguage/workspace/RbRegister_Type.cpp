@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the Workspace function that adds types and functions
@@ -129,16 +130,16 @@ void RevLanguage::Workspace::initializeTypeGlobalWorkspace(void)
     try
     {
 
-        addFunction( new Func_VectorMoves()  );
-        addFunction( new Func_VectorMonitors()  );
+        addFunction( std::make_unique<Func_VectorMoves>() );
+        addFunction( std::make_unique<Func_VectorMonitors>() );
 
-        addFunction( new Func_workspaceVector<Model>() );
-        addFunction( new Func_workspaceVector<Trace>() );
-        addFunction( new Func_workspaceVector<TraceTree>() );
-		addFunction( new Func_workspaceVector<AncestralStateTrace>() );
-        addFunction( new Func_workspaceVector<Monitor>() );
-        addFunction( new Func_workspaceVector<Move>() );
-        addFunction( new Func_workspaceVector<StoppingRule>() );
+        addFunction( std::make_unique<Func_workspaceVector<Model>>() );
+        addFunction( std::make_unique<Func_workspaceVector<Trace>>() );
+        addFunction( std::make_unique<Func_workspaceVector<TraceTree>>() );
+		addFunction( std::make_unique<Func_workspaceVector<AncestralStateTrace>>() );
+        addFunction( std::make_unique<Func_workspaceVector<Monitor>>() );
+        addFunction( std::make_unique<Func_workspaceVector<Move>>() );
+        addFunction( std::make_unique<Func_workspaceVector<StoppingRule>>() );
 
         /* Add math types (in folder "datatypes/math") */
         addType( new CorrespondenceAnalysis()                    );

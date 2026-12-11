@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef ArgumentRule_H
 #define ArgumentRule_H
 
@@ -25,17 +26,16 @@ namespace RevLanguage {
         
         ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt);                                                                               //!< Constructor of rule without default value
         ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt);                                                                               //!< Constructor of rule without default value
-        ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal);                                                                               //!< Constructor of rule without default value
-        ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal);                                                                               //!< Constructor of rule without default value
+        ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal);                                                                               //!< Constructor of rule without default value
+        ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal);                                                                               //!< Constructor of rule without default value
         ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt);                                                                               //!< Constructor of rule without default value
         ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt);                                                                               //!< Constructor of rule without default value
-        ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal);                                                                               //!< Constructor of rule without default value
-        ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal);                                                                               //!< Constructor of rule without default value
+        ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal);                                                                               //!< Constructor of rule without default value
+        ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal);                                                                               //!< Constructor of rule without default value
 
         virtual                            ~ArgumentRule(void) {}
         
         // Basic utility functions
-        virtual ArgumentRule*               clone(void) const;                                                              //!< Clone object
         virtual void                        printValue(std::ostream& o) const;                                              //!< Print value for user
 
         // ArgumentRule functions

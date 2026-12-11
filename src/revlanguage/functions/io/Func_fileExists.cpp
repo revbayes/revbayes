@@ -55,7 +55,7 @@ const ArgumentRules& Func_fileExists::getArgumentRules( void ) const
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "file", RlString::getClassTypeSpec(), "The file to check.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "file", RlString::getClassTypeSpec(), "The file to check.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         rules_set = true;
 
     }

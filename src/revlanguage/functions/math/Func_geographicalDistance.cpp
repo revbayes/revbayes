@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_geographicalDistance.cpp
 //  revbayes-proj
@@ -67,10 +68,10 @@ const ArgumentRules& Func_geographicalDistance::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "lat1", Real::getClassTypeSpec(), "The latitude for the first coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "lon1", Real::getClassTypeSpec(), "The longitude for the first coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "lat2", Real::getClassTypeSpec(), "The latitude for the second coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "lon2", Real::getClassTypeSpec(), "The longitude for the second coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "lat1", Real::getClassTypeSpec(), "The latitude for the first coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "lon1", Real::getClassTypeSpec(), "The longitude for the first coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "lat2", Real::getClassTypeSpec(), "The latitude for the second coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "lon2", Real::getClassTypeSpec(), "The longitude for the second coordinate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

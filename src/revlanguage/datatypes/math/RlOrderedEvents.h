@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 /*
  * RlOrderedEvents.h
  *
@@ -160,8 +162,8 @@ template <class rlType>
 void RevLanguage::RlOrderedEvents<rlType>::initMethods( void )
 {
 
-	ArgumentRules* get_event_arg_rules = new ArgumentRules();
-    this->methods.addFunction( new MemberFunction<RlOrderedEvents<rlType>, ModelVector<rlType> >( "getEvents", this, get_event_arg_rules   ) );
+	ArgumentRules get_event_arg_rules;
+    this->methods.addFunction( std::make_unique<MemberFunction<RlOrderedEvents<rlType>, ModelVector<rlType> >>("getEvents", this, std::move(get_event_arg_rules)) );
 
 }
 

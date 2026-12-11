@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "BinaryMutationCoalescentRateMatrixFunction.h"
 #include "Func_BinaryMutationCoalescentRateMatrix.h"
@@ -57,9 +58,9 @@ const ArgumentRules& Func_BinaryMutationCoalescentRateMatrix::getArgumentRules( 
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "n",  Natural::getClassTypeSpec(), "The number of samples.",         ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "mu", RealPos::getClassTypeSpec(), "The mutation rate.",             ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "Ne", RealPos::getClassTypeSpec(), "The effective population size.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "n",  Natural::getClassTypeSpec(), "The number of samples.",         ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "mu", RealPos::getClassTypeSpec(), "The mutation rate.",             ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "Ne", RealPos::getClassTypeSpec(), "The effective population size.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

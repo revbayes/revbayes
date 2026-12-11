@@ -72,9 +72,9 @@ const ArgumentRules& Func_MinBLTimeScaling::getArgumentRules( void ) const
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "unscaledTree", Tree::getClassTypeSpec(), "The tree to be scaled.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "The vector of taxa; has to match the tips of the tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "minBL", RealPos::getClassTypeSpec(), "Minimum branch length to use for time scaling.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "unscaledTree", Tree::getClassTypeSpec(), "The tree to be scaled.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "taxa", ModelVector<Taxon>::getClassTypeSpec(), "The vector of taxa; has to match the tips of the tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "minBL", RealPos::getClassTypeSpec(), "Minimum branch length to use for time scaling.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

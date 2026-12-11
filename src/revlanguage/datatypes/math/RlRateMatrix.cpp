@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RlRateMatrix.h"
 
@@ -108,16 +109,16 @@ const TypeSpec& RateMatrix::getTypeSpec(void) const {
 void RateMatrix::initMethods(void) {
 
     // member procedures
-    ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    ArgumentRules sizeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(sizeArgRules)) );
 
     // member functions
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<RateMatrix, ModelVector<Real> >( "[]", this, squareBracketArgRules   ) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<RateMatrix, ModelVector<Real> >>("[]", this, std::move(squareBracketArgRules)) );
     
     // member functions
-    ArgumentRules* stationaryFrequenciesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberFunction<RateMatrix, Simplex>( "getStationaryFrequencies", this, stationaryFrequenciesArgRules  ) );
+    ArgumentRules stationaryFrequenciesArgRules;
+    methods.addFunction( std::make_unique<MemberFunction<RateMatrix, Simplex>>("getStationaryFrequencies", this, std::move(stationaryFrequenciesArgRules)) );
     
 }
