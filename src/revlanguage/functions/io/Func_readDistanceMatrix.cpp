@@ -59,8 +59,8 @@ const ArgumentRules& Func_readDistanceMatrix::getArgumentRules( void ) const
 	if (!rules_set)
 	{
 		
-		argumentRules.push_back( new ArgumentRule( "file", RlString::getClassTypeSpec(), "Relative or absolute name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-		argumentRules.push_back( new Delimiter() );
+		argumentRules.push_back( std::make_shared<const ArgumentRule>( "file", RlString::getClassTypeSpec(), "Relative or absolute name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+		argumentRules.push_back( std::make_shared<const Delimiter>() );
 		rules_set = true;
 		
 	}

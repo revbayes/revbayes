@@ -116,24 +116,22 @@ void Environment::addAlias( const std::string& name, const RevPtr<RevVariable>& 
 
 
 /* Add function to frame. */
-bool Environment::addFunction( Function* func )
+bool Environment::addFunction( std::unique_ptr<Function> func )
 {
 
     if ( existsVariable( func->getFunctionName() ) )
     {
-        // free memory
-        delete func;
-        
         throw RbException() << "There is already a variable named '" << name << "' in the workspace";
     }
     
-    function_table.addFunction( func );
+    auto* registered = func.get();
+    function_table.addFunction( std::move(func) );
     
     // add the help entry for this function to the global help system instance
     // but only if this is not an internal function
-    if ( func->isInternal() == false )
+    if ( registered->isInternal() == false )
     {
-        RevBayesCore::RbHelpSystem::getHelpSystem().addHelpFunction( cast_to_derived<RevBayesCore::RbHelpFunction*>(func->getHelpEntry()) );
+        RevBayesCore::RbHelpSystem::getHelpSystem().addHelpFunction( cast_to_derived<RevBayesCore::RbHelpFunction*>(registered->getHelpEntry()) );
     }
 
     return true;
@@ -345,7 +343,7 @@ std::shared_ptr<Environment> Environment::getChildEnvironment(const std::string 
 
 
 /** Get function. This call will throw an error if the name is missing or present multiple times. */
-Function* Environment::getFunction(const std::string& name)
+const Function& Environment::getFunction(const std::string& name) const
 {
     return function_table.getFunction(name);
 }

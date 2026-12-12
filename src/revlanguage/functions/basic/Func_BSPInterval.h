@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_BSPInterval_H
 #define Func_BSPInterval_H
 
@@ -95,8 +96,8 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_BSPInterval<valType>::getArg
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "x", ModelVector< valType >::getClassTypeSpec(), "The values that we replicate.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "n", ModelVector< Natural >::getClassTypeSpec(), "How often we replicate each value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector< valType >::getClassTypeSpec(), "The values that we replicate.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "n", ModelVector< Natural >::getClassTypeSpec(), "How often we replicate each value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

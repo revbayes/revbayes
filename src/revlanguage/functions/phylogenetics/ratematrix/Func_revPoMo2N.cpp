@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_revPoMo2N.h"
 #include "revPoMo2NRateMatrixFunction.h"
@@ -64,10 +65,10 @@ const ArgumentRules& Func_revPoMo2N::getArgumentRules( void ) const
     
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "N"   , Natural::getClassTypeSpec(), "Number of individuals", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "pi"  , Simplex::getClassTypeSpec(), "Vector of allele frequencies: pi=(pi_a0,pi_a1)", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rho" , RealPos::getClassTypeSpec(), "Vector of exchangeabilities: rho=(rho_a0a1)", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "phi" , ModelVector<RealPos>::getClassTypeSpec(), "Vector of fitness coefficients: phi=(phi_0,phi_1)", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );  
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "N"   , Natural::getClassTypeSpec(), "Number of individuals", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "pi"  , Simplex::getClassTypeSpec(), "Vector of allele frequencies: pi=(pi_a0,pi_a1)", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rho" , RealPos::getClassTypeSpec(), "Vector of exchangeabilities: rho=(rho_a0a1)", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "phi" , ModelVector<RealPos>::getClassTypeSpec(), "Vector of fitness coefficients: phi=(phi_0,phi_1)", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );  
 
         rules_set = true;
     }

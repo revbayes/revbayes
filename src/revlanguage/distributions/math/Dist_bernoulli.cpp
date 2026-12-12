@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
@@ -110,7 +111,7 @@ const MemberRules& Dist_bernoulli::getParameterRules(void) const
     
     if ( !rules_set ) 
     {
-        distBernMemberRules.push_back( new ArgumentRule( "p", Probability::getClassTypeSpec(), "The probability of success.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        distBernMemberRules.push_back( std::make_shared<const ArgumentRule>( "p", Probability::getClassTypeSpec(), "The probability of success.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

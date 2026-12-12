@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -141,18 +142,18 @@ const MemberRules& Move_GMRFHyperpriorGibbs::getParameterRules(void) const
     if ( !rules_set )
     {
 
-        move_member_rules.push_back( new ArgumentRule( "x"       , RealPos::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "normals" , ModelVector<Real>::getClassTypeSpec(), "The vector of Normal RVs defining the field", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "zeta", RealPos::getClassTypeSpec()  , "The value controlling the shrinkage of the field, a scale by which x is multiplied, effectively making x ~ halfCauchy(0,zeta).", ArgumentRule::BY_VALUE    , ArgumentRule::ANY ) );
-        move_member_rules.push_back( new ArgumentRule( "order", Natural::getClassTypeSpec()  , "The order of this GMRF model, first (1) or second (2). Defaults to first order.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new Natural(1) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x"       , RealPos::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "normals" , ModelVector<Real>::getClassTypeSpec(), "The vector of Normal RVs defining the field", ArgumentRule::BY_REFERENCE, ArgumentRule::DETERMINISTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "zeta", RealPos::getClassTypeSpec()  , "The value controlling the shrinkage of the field, a scale by which x is multiplied, effectively making x ~ halfCauchy(0,zeta).", ArgumentRule::BY_VALUE    , ArgumentRule::ANY ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "order", Natural::getClassTypeSpec()  , "The order of this GMRF model, first (1) or second (2). Defaults to first order.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<Natural>(1) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
 

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <algorithm>
@@ -201,25 +202,25 @@ const MemberRules& Mcmcmc::getParameterRules(void) const
         const MemberRules &parentRules = MonteCarloAnalysis::getParameterRules();
         memberRules.insert(memberRules.end(), parentRules.begin(), parentRules.end());
         
-        memberRules.push_back( new ArgumentRule("nchains"    , Natural::getClassTypeSpec()  , "The number of chains to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural( std::int64_t(4) ) ) );
-        memberRules.push_back( new ArgumentRule("swapInterval" , Natural::getClassTypeSpec(), "The interval at which swaps (between neighbor chains if the swapMethod is neighbor or both, or between chains chosen randomly if the swapMethod is random) will be attempted.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural( std::int64_t(10) )) );
-        memberRules.push_back( new ArgumentRule("deltaHeat"    , RealPos::getClassTypeSpec(), "The delta parameter for the heat function.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos(0.2) ) );
-        memberRules.push_back( new ArgumentRule("heats"   , ModelVector<Probability>::getClassTypeSpec(), "The heats of chains, starting from the cold chain to hotter chains so the first value must be 1.0. If heats are specified directly then the delta parameter would be ignored.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL ) );
-        memberRules.push_back( new ArgumentRule("tuneHeat"  , RlBoolean::getClassTypeSpec() , "Should we tune the heats during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, new RlBoolean( false ) ) );
-        memberRules.push_back( new ArgumentRule("tuneHeatTarget", Probability::getClassTypeSpec(), "The acceptance probability of adjacent chain swaps targeted by heats auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability( 0.23 ) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("nchains"    , Natural::getClassTypeSpec()  , "The number of chains to run.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(std::int64_t(4)) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("swapInterval" , Natural::getClassTypeSpec(), "The interval at which swaps (between neighbor chains if the swapMethod is neighbor or both, or between chains chosen randomly if the swapMethod is random) will be attempted.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(std::int64_t(10)) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("deltaHeat"    , RealPos::getClassTypeSpec(), "The delta parameter for the heat function.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.2) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("heats"   , ModelVector<Probability>::getClassTypeSpec(), "The heats of chains, starting from the cold chain to hotter chains so the first value must be 1.0. If heats are specified directly then the delta parameter would be ignored.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("tuneHeat"  , RlBoolean::getClassTypeSpec() , "Should we tune the heats during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("tuneHeatTarget", Probability::getClassTypeSpec(), "The acceptance probability of adjacent chain swaps targeted by heats auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.23) ) );
         
         std::vector<std::string> options_swapMethod;
         options_swapMethod.push_back( "neighbor" );
         options_swapMethod.push_back( "random" );
         options_swapMethod.push_back( "both" );
-        memberRules.push_back( new OptionRule( "swapMethod", new RlString("neighbor"), options_swapMethod, "The method used to swap chains." ) );
+        memberRules.push_back( std::make_shared<const OptionRule>( "swapMethod", std::make_unique<RlString>("neighbor") , options_swapMethod, "The method used to swap chains." ) );
         
-        memberRules.push_back( new ArgumentRule("swapInterval2" , Natural::getClassTypeSpec(), "The interval at which swaps between randomly chosen chains will be attempted (if the swapMethod is specified as both; otherwise it would be the same as swapInterval if not provided).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, NULL) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("swapInterval2" , Natural::getClassTypeSpec(), "The interval at which swaps between randomly chosen chains will be attempted (if the swapMethod is specified as both; otherwise it would be the same as swapInterval if not provided).", ArgumentRule::BY_VALUE, ArgumentRule::ANY, nullptr ) );
         
         std::vector<std::string> options_swapMode;
         options_swapMode.push_back( "single" );
         options_swapMode.push_back( "multiple" );
-        memberRules.push_back( new OptionRule( "swapMode", new RlString("single"), options_swapMode, "Whether make a single attempt per swap interval or attempt multiple (= nchains-1 or choose(nchains,2) for neighbor or random swaps, respectively) times." ) );
+        memberRules.push_back( std::make_shared<const OptionRule>( "swapMode", std::make_unique<RlString>("single") , options_swapMode, "Whether make a single attempt per swap interval or attempt multiple (= nchains-1 or choose(nchains,2) for neighbor or random swaps, respectively) times." ) );
         
         rules_set = true;
     }

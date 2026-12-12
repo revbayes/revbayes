@@ -59,7 +59,7 @@ const ArgumentRules& Func_UPGMA::getArgumentRules( void ) const
     if ( rules_set == false )
     {
         
-        argumentRules.push_back( new ArgumentRule( "x", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

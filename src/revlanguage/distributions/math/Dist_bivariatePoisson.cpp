@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <iosfwd>
@@ -160,9 +161,9 @@ const MemberRules& Dist_bivariatePoisson::getParameterRules(void) const
 
     if ( !rules_set )
     {
-      distBivPoisMemberRules.push_back( new ArgumentRule( "theta1", RealPos::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ));
-      distBivPoisMemberRules.push_back( new ArgumentRule( "theta2", RealPos::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ));
-      distBivPoisMemberRules.push_back( new ArgumentRule( "theta0", RealPos::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ));
+      distBivPoisMemberRules.push_back( std::make_shared<const ArgumentRule>( "theta1", RealPos::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ));
+      distBivPoisMemberRules.push_back( std::make_shared<const ArgumentRule>( "theta2", RealPos::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ));
+      distBivPoisMemberRules.push_back( std::make_shared<const ArgumentRule>( "theta0", RealPos::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ));
 
         rules_set = true;
     }

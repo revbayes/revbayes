@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -102,15 +103,15 @@ const MemberRules& Move_NNIClock::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        nniMemberRules.push_back( new ArgumentRule( "tree", TimeTree::getClassTypeSpec(), "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        nniMemberRules.push_back( std::make_shared<const ArgumentRule>( "tree", TimeTree::getClassTypeSpec(), "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                nniMemberRules.push_back( inheritedRules[i].clone() );
+                nniMemberRules.push_back( rule );
             }
         }
         

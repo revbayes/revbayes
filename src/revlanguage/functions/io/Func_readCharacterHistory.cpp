@@ -86,7 +86,7 @@ const ArgumentRules& Func_readCharacterHistory::getArgumentRules( void ) const
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "file", RlString::getClassTypeSpec(), "The name of the file with the character history.",        ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "file", RlString::getClassTypeSpec(), "The name of the file with the character history.",        ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

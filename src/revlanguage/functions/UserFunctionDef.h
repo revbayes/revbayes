@@ -2,6 +2,7 @@
 #define UserFunctionDef_H
 
 #include "SyntaxElement.h"
+#include "ArgumentRules.h"
 
 #include <list>
 
@@ -19,7 +20,7 @@ namespace RevLanguage {
     class UserFunctionDef {
         
     public:
-        UserFunctionDef(const ArgumentRules* argRules, const TypeSpec& retType, std::list<SyntaxElement*>* stmts, std::string name);  //!< Standard concstructor
+        UserFunctionDef(ArgumentRules argRules, const TypeSpec& retType, std::list<SyntaxElement*>* stmts, std::string name);  //!< Standard concstructor
         UserFunctionDef(const UserFunctionDef& x);                                                                  //!< Copy constructor
 
         virtual                                    ~UserFunctionDef();                                      //!< Virtual destructor
@@ -38,7 +39,7 @@ namespace RevLanguage {
         
     protected:
         // Member variables
-        const ArgumentRules*                        argumentRules;                                          //!< The argument rules
+        ArgumentRules                        argumentRules;                                          //!< The argument rules
         std::list<SyntaxElement*>*                  code;                                                   //!< The code
         std::string                                 name;                                                   //!< The function name
         int                                         referenceCount;                                         //!< Reference count

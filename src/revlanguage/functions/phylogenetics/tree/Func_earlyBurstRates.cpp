@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_earlyBurstRates.h"
 
@@ -61,9 +62,9 @@ const ArgumentRules& Func_EarlyBurstRates::getArgumentRules( void ) const
     
     if ( !rules_set ) {
         
-        argument_rules.push_back( new ArgumentRule( "tree",        TimeTree::getClassTypeSpec(), "The tree which will be re-scaled.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "sigma",       RealPos::getClassTypeSpec(), "The rate of drift.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "lambda",      RealPos::getClassTypeSpec(), "The rate of change through time.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "tree",        TimeTree::getClassTypeSpec(), "The tree which will be re-scaled.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "sigma",       RealPos::getClassTypeSpec(), "The rate of drift.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "lambda",      RealPos::getClassTypeSpec(), "The rate of change through time.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         
         rules_set = true;

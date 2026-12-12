@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the Workspace function that adds types and functions
@@ -154,16 +155,16 @@ void RevLanguage::Workspace::initializeVectorTypeGlobalWorkspace(void)
 
 //        AddWorkspaceVectorType<Dist_unif,1>::addTypeToWorkspace( *this, new Dist_unif() );
 //        this->addFunction(new Func_workspaceVector<Dist_unif>() );
-        addFunction( new Func_workspaceVector<Distribution>() );
-        addFunction( new Func_workspaceVector<TypedDistribution<Natural> >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<Real> >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<RealPos> >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<Probability> >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<ModelVector<Natural> > >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<ModelVector<Real> > >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<ModelVector<RealPos> > >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<ModelVector<Probability> > >() );
-        addFunction( new Func_workspaceVector<TypedDistribution<TimeTree> >() );
+        addFunction( std::make_unique<Func_workspaceVector<Distribution>>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<Natural> >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<Real> >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<RealPos> >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<Probability> >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<ModelVector<Natural> > >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<ModelVector<Real> > >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<ModelVector<RealPos> > >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<ModelVector<Probability> > >>() );
+        addFunction( std::make_unique<Func_workspaceVector<TypedDistribution<TimeTree> >>() );
 //        this->addFunction(new Func_workspaceVector<ContinuousDistribution>() );
 //        AddWorkspaceVectorType<Distribution,1>::addTypeToWorkspace( *this, new Distribution() );
 

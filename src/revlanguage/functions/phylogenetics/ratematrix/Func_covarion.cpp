@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_covarion.h"
 
@@ -74,10 +75,10 @@ const ArgumentRules& Func_covarion::getArgumentRules( void ) const
     
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "RateMatrices", ModelVector<RateGenerator>::getClassTypeSpec(), "Rate matrices for the characters per state.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "RateScalars",  ModelVector<RealPos>::getClassTypeSpec(),         "Rate multipliers per state.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "SwitchRates",  ModelVector<ModelVector<RealPos> >::getClassTypeSpec(),         "Rates between state.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rescaled",     RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?",          ArgumentRule::BY_VALUE,              ArgumentRule::ANY, new RlBoolean(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "RateMatrices", ModelVector<RateGenerator>::getClassTypeSpec(), "Rate matrices for the characters per state.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "RateScalars",  ModelVector<RealPos>::getClassTypeSpec(),         "Rate multipliers per state.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "SwitchRates",  ModelVector<ModelVector<RealPos> >::getClassTypeSpec(),         "Rates between state.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rescaled",     RlBoolean::getClassTypeSpec(), "Should the matrix be normalized?",          ArgumentRule::BY_VALUE,              ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         rules_set = true;
     }
     

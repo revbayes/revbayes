@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include "RevTypeUtilities.h"
 #include "RlBurninEstimationConvergenceAssessment.h"
@@ -54,20 +55,20 @@ BurninEstimationConvergenceAssessment::BurninEstimationConvergenceAssessment() :
     verbose( false )
 {
     
-    ArgumentRules* runArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "run", RlUtils::Void, runArgRules) );
+    ArgumentRules runArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(runArgRules)) );
     
     std::vector<std::string> options;
     options.push_back( "ESS" );
     options.push_back( "SEM" );
     
-    ArgumentRules* burninMethodArgRules = new ArgumentRules();
-    burninMethodArgRules->push_back( new OptionRule("method", options, "The burnin estimation method." ) );
-    methods.addFunction( new MemberProcedure( "setBurninMethod", RlUtils::Void, burninMethodArgRules) );
+    ArgumentRules burninMethodArgRules;
+    burninMethodArgRules.push_back( std::make_shared<const OptionRule>("method", options, "The burnin estimation method." ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("setBurninMethod", RlUtils::Void, std::move(burninMethodArgRules)) );
     
-    ArgumentRules* verboseArgRules = new ArgumentRules();
-    verboseArgRules->push_back( new ArgumentRule("x", RlBoolean::getClassTypeSpec(), "Should the output be verbose?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "verbose", RlUtils::Void, verboseArgRules) );
+    ArgumentRules verboseArgRules;
+    verboseArgRules.push_back( std::make_shared<const ArgumentRule>("x", RlBoolean::getClassTypeSpec(), "Should the output be verbose?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("verbose", RlUtils::Void, std::move(verboseArgRules)) );
 
     
 }
@@ -392,8 +393,8 @@ const MemberRules& BurninEstimationConvergenceAssessment::getParameterRules(void
         std::vector<TypeSpec> filenameTypes;
         filenameTypes.push_back( RlString::getClassTypeSpec() );
         filenameTypes.push_back( ModelVector<RlString>::getClassTypeSpec() );
-        memberRules.push_back( new ArgumentRule("filename", filenameTypes, "The name of the file with the parameter samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new Delimiter() );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("filename", filenameTypes, "The name of the file with the parameter samples.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const Delimiter>() );
         
         rules_set = true;
     }

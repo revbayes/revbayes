@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "DistributionFunctionQuantilePositiveContinuous.h"
 
@@ -23,11 +24,11 @@ DistributionFunctionQuantilePositiveContinuous::DistributionFunctionQuantilePosi
     templateObjectPositive( d )
 {
     
-    argRules.push_back( new ArgumentRule("p", Probability::getClassTypeSpec(), "The probability for this quantile.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argRules.push_back( std::make_shared<const ArgumentRule>("p", Probability::getClassTypeSpec(), "The probability for this quantile.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     const ArgumentRules &memberRules = templateObjectPositive->getParameterRules();
-    for (std::vector<ArgumentRule*>::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
+    for (ArgumentRules::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
     {
-        argRules.push_back( (*it)->clone() );
+        argRules.push_back( *it );
     }
     
 }

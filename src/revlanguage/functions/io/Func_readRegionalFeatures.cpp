@@ -308,14 +308,14 @@ const ArgumentRules& Func_readRegionalFeatures::getArgumentRules( void ) const
     if (!rules_set)
     {
         
-        argumentRules.push_back( new ArgumentRule( "filename", RlString::getClassTypeSpec(),
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "filename", RlString::getClassTypeSpec(),
                                                   "A data table that contains the regional feature information.",
                                                   ArgumentRule::BY_VALUE,
                                                   ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "delimiter", RlString::getClassTypeSpec(), "The delimiter between columns.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString( "," ) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "delimiter", RlString::getClassTypeSpec(), "The delimiter between columns.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>(",") ) );
        
-        argumentRules.push_back( new ArgumentRule( "header", RlBoolean::getClassTypeSpec(), "Do the summary file and the data files have headers?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true) ) );
-        argumentRules.push_back( new ArgumentRule( "nonexistent_region_token", RlString::getClassTypeSpec(), "What string token represents a non-existent region (for null rate assignments)?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("NA") ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "header", RlBoolean::getClassTypeSpec(), "Do the summary file and the data files have headers?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "nonexistent_region_token", RlString::getClassTypeSpec(), "What string token represents a non-existent region (for null rate assignments)?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("NA") ) );
        
         
         rules_set = true;

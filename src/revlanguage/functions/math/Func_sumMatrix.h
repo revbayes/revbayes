@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_sumMatrix_H
 #define Func_sumMatrix_H
 
@@ -113,7 +114,7 @@ const ArgumentRules& Func_sumMatrix::getArgumentRules( void ) const
     
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "x", MatrixReal::getClassTypeSpec(), "A vector/matrix of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", MatrixReal::getClassTypeSpec(), "A vector/matrix of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

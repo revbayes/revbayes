@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include <cstddef>
 #include <sstream>
@@ -145,7 +147,7 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
         args.push_back( theArg );
     }
     
-    Function* func = NULL;
+    std::unique_ptr<Function> func;
     if ( base_variable == NULL )
     {
         // We are trying to find a function in the current environment
@@ -160,7 +162,7 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
             
             if ( the_object.isType( Function::getClassTypeSpec() ) )
             {
-                func = cast_to_derived<Function*>( the_object.clone() );
+                func.reset(cast_to_derived<Function*>( the_object.clone() ));
                 std::vector<bool> arg_mapped(args.size(), false);
                 found = func->checkArguments(args, NULL, arg_mapped);
             }
@@ -170,7 +172,7 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
         // This call will throw a relevant message if the function is not found
         if ( found == false )
         {
-            func = env->getFunction(function_name, args).clone();
+            func.reset(env->getFunction(function_name, args).clone());
         }
         
         // Allow the function to process the arguments
@@ -193,10 +195,10 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
         
         const Function* the_const_function = mt.findFunction( function_name, args );
 
-        Function* the_function;
+        std::unique_ptr<Function> the_function;
         if ( the_const_function != NULL )
         {
-            the_function = the_const_function->clone();
+            the_function.reset(the_const_function->clone());
         }
         else
         {
@@ -205,15 +207,15 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
         
         the_function->processArguments(args );
         
-        MemberMethod* the_member_method = dynamic_cast<MemberMethod*>( the_function );
+        MemberMethod* the_member_method = dynamic_cast<MemberMethod*>( the_function.get() );
         if ( the_member_method != NULL )
         {
             the_member_method->setMemberObject( the_var );
-            func = the_function;
+            func = std::move(the_function);
         }
         else
         {
-            delete the_function;
+            the_function.reset();
             throw RbException("Error while trying to access member function/procedure.");
         }
         
@@ -223,7 +225,7 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
     RevPtr<RevVariable> func_return_value = func->execute();
     
     // free the memory of our copy
-    delete func;
+    func.reset();
     
     if ( isConstExpression() == true )
     {

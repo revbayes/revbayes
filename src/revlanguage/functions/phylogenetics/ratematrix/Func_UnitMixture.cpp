@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_UnitMixture.h"
 
@@ -103,9 +104,9 @@ const ArgumentRules& Func_UnitMixture::getArgumentRules( void ) const
 
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "model"           , RateGenerator::getClassTypeSpec(), "The mixture models to mix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rootFrequencies" , Simplex::getClassTypeSpec(), "State frequencies at the root.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
-        argumentRules.push_back( new ArgumentRule( "rate"            , RealPos::getClassTypeSpec(), "Scale by model by this rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RealPos(1.0)) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "model"           , RateGenerator::getClassTypeSpec(), "The mixture models to mix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rootFrequencies" , Simplex::getClassTypeSpec(), "State frequencies at the root.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rate"            , RealPos::getClassTypeSpec(), "Scale by model by this rate.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RealPos>(1.0) ) );
 
         rules_set = true;
     }

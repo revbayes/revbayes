@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -124,16 +125,16 @@ const MemberRules& Move_RootTimeSlideUniform::getParameterRules(void) const
         tree_var_types.push_back( TimeTree::getClassTypeSpec() );
         tree_var_types.push_back( ModelVector<TimeTree>::getClassTypeSpec() );
         
-        member_rules.push_back( new ArgumentRule( "tree", tree_var_types, "The tree(s) on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        member_rules.push_back( new ArgumentRule( "origin", RealPos::getClassTypeSpec() , "The maximum root age.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "tree", tree_var_types, "The tree(s) on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "origin", RealPos::getClassTypeSpec() , "The maximum root age.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inherited_rules = Move::getParameterRules();
-        for (size_t i = 0; i < inherited_rules.size(); ++i)
+        for (const auto& rule : inherited_rules)
         {
-            if ( inherited_rules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                member_rules.push_back( inherited_rules[i].clone() );
+                member_rules.push_back( rule );
             }
         }
         

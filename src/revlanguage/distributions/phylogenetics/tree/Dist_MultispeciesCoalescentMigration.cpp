@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
@@ -194,14 +195,14 @@ const MemberRules& Dist_MultispeciesCoalescentMigration::getParameterRules(void)
 
     if ( rules_set == false )
     {
-        member_rules.push_back( new ArgumentRule( "speciesTree", TimeTree::getClassTypeSpec(), "The species tree in which the gene trees evolve.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "speciesTree", TimeTree::getClassTypeSpec(), "The species tree in which the gene trees evolve.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         std::vector<TypeSpec> branch_Ne_types;
         branch_Ne_types.push_back( RealPos::getClassTypeSpec() );
         branch_Ne_types.push_back( ModelVector<RealPos>::getClassTypeSpec() );
-        member_rules.push_back( new ArgumentRule( "Ne",     branch_Ne_types, "The effective population size(s).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "Q",      RateGenerator::getClassTypeSpec(), "The migration rate matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "rate",   RealPos::getClassTypeSpec(), "The rate scalar of the migration rate matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule( "taxa",   ModelVector<Taxon>::getClassTypeSpec(), "The vector of taxa which have species and individual names.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "Ne",     branch_Ne_types, "The effective population size(s).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "Q",      RateGenerator::getClassTypeSpec(), "The migration rate matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "rate",   RealPos::getClassTypeSpec(), "The rate scalar of the migration rate matrix.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "taxa",   ModelVector<Taxon>::getClassTypeSpec(), "The vector of taxa which have species and individual names.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

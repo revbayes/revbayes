@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #ifndef Dist_mixture_H
 #define Dist_mixture_H
 
@@ -149,8 +151,8 @@ RevLanguage::MethodTable RevLanguage::Dist_mixture<valType>::getDistributionMeth
     MethodTable methods = TypedDistribution<valType>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_allocation_index_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_mixture, Natural >( "getAllocationIndex", this->variable, get_allocation_index_arg_rules, true ) );
+    ArgumentRules get_allocation_index_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_mixture, Natural >>("getAllocationIndex", this->variable, std::move(get_allocation_index_arg_rules), true) );
 
     return methods;
 }
@@ -166,8 +168,8 @@ const RevLanguage::MemberRules& RevLanguage::Dist_mixture<valType>::getParameter
     
     if ( !rules_set )
     {
-        dist_member_rules.push_back( new ArgumentRule( "values"       , ModelVector<valType>::getClassTypeSpec(), "The potential values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "probabilities", Simplex::getClassTypeSpec()             , "The probabilitoes for each value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "values"       , ModelVector<valType>::getClassTypeSpec(), "The potential values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "probabilities", Simplex::getClassTypeSpec()             , "The probabilitoes for each value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

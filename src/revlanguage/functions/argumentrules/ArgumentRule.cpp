@@ -26,9 +26,9 @@ using namespace RevLanguage;
  * Construct rule with single type;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( 1, argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( std::vector<std::string>(1, argName) ),
@@ -44,9 +44,9 @@ ArgumentRule::ArgumentRule(const std::string& argName, const TypeSpec& argTypeSp
  * Construct rule with multiple types;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::string& argName, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( std::vector<std::string>(1, argName) ),
@@ -134,9 +134,9 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::
  * Construct rule with single type;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeSpec& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( 1, argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( argNames ),
@@ -152,9 +152,9 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const TypeS
  * Construct rule with multiple types;
  * use "" for no label.
  */
-ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, RevObject *defVal) :
+ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::vector<TypeSpec>& argTypeSp, const std::string& argDesc, EvaluationType et, DagNodeType dt, std::unique_ptr<RevObject> defVal) :
     argTypeSpecs( argTypeSp ),
-    defaultVar( new RevVariable( std::unique_ptr<RevObject>(defVal) ) ),
+    defaultVar( new RevVariable( std::move(defVal) ) ),
     evalType( et ),
     nodeType( dt ),
     aliases( argNames ),
@@ -166,11 +166,6 @@ ArgumentRule::ArgumentRule(const std::vector<std::string>& argNames, const std::
 }
 
 
-ArgumentRule* RevLanguage::ArgumentRule::clone( void ) const
-{
-
-    return new ArgumentRule( *this );
-}
 
 
 /**
@@ -277,7 +272,7 @@ Argument ArgumentRule::fitArgument( Argument& arg ) const
             
             if (auto orig_func = env->findFunction(function_name, args))
             {
-                Function* func = orig_func->clone();
+                std::unique_ptr<Function> func(orig_func->clone());
 
                 // Allow the function to process the arguments
                 func->processArguments( args );
@@ -289,7 +284,7 @@ Argument ArgumentRule::fitArgument( Argument& arg ) const
                 RevPtr<RevVariable> conversionVar = func->execute();
                 
                 // free the memory
-                delete func;
+                func.reset();
                 
                 conversionVar->setHiddenVariableState( true );
                 conversionVar->setRequiredTypeSpec( argTypeSpec );

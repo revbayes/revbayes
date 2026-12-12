@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <ostream>
@@ -136,17 +137,17 @@ const MemberRules& RevLanguage::Move_HomeologPhase::getParameterRules(void) cons
     if ( !rulesSet )
     {
         
-        memberRules.push_back( new ArgumentRule( "ctmc", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The PhyloCTMC variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        memberRules.push_back( new ArgumentRule( "tip1", RlString::getClassTypeSpec(), "Tip 1 to switch.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule( "tip2", RlString::getClassTypeSpec(), "Tip 2 to switch.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "ctmc", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The PhyloCTMC variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tip1", RlString::getClassTypeSpec(), "Tip 1 to switch.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "tip2", RlString::getClassTypeSpec(), "Tip 2 to switch.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                memberRules.push_back( inheritedRules[i].clone() );
+                memberRules.push_back( rule );
             }
         }
         

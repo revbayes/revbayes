@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 /**
  * @file
  * This file contains the implementatin of OptionRule, which is
@@ -44,7 +46,7 @@ OptionRule::OptionRule( const std::string& argName, const std::vector<std::strin
 
 
 /** Construct rule with default value; use "" for no label. */
-OptionRule::OptionRule(const std::string& argName, RlString* defVal, const std::vector<std::string>& optVals, const std::string& argDesc  ) : ArgumentRule( argName, RlString::getClassTypeSpec(), argDesc, BY_VALUE, ANY, defVal ),
+OptionRule::OptionRule(const std::string& argName, std::unique_ptr<RlString> defVal, const std::vector<std::string>& optVals, const std::string& argDesc  ) : ArgumentRule( argName, RlString::getClassTypeSpec(), argDesc, BY_VALUE, ANY, std::move(defVal) ),
     options( optVals )
 {
 
@@ -76,11 +78,6 @@ bool OptionRule::areOptionsUnique( const std::vector<std::string>& optVals ) con
 
 
 
-OptionRule* OptionRule::clone( void ) const
-{
-    
-    return new OptionRule( *this );
-}
 
 
 

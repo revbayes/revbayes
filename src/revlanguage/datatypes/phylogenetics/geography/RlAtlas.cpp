@@ -42,17 +42,17 @@ using namespace RevLanguage;
 RlAtlas::RlAtlas(void) : ModelObject<RevBayesCore::TimeAtlas>( )
 {
 
-    ArgumentRules* nAreasArgRules               = new ArgumentRules();
-    ArgumentRules* nEpochsArgRules              = new ArgumentRules();
-    ArgumentRules* namesArgRules                = new ArgumentRules();
-    ArgumentRules* epochsArgRules                = new ArgumentRules();
+    ArgumentRules nAreasArgRules;
+    ArgumentRules nEpochsArgRules;
+    ArgumentRules namesArgRules;
+    ArgumentRules epochsArgRules;
     
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules ) );
-    methods.addFunction( new MemberProcedure( "nAreas", Natural::getClassTypeSpec(), nAreasArgRules ) );
-    methods.addFunction( new MemberProcedure( "nEpochs", Natural::getClassTypeSpec(), nEpochsArgRules ) );
-    methods.addFunction( new MemberProcedure( "epochTimes", ModelVector<RealPos>::getClassTypeSpec(), epochsArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), std::move(namesArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nAreas", Natural::getClassTypeSpec(), std::move(nAreasArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nEpochs", Natural::getClassTypeSpec(), std::move(nEpochsArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("epochTimes", ModelVector<RealPos>::getClassTypeSpec(), std::move(epochsArgRules)) );
     
-    ArgumentRules* adjacentArgRules             = new ArgumentRules();
+    ArgumentRules adjacentArgRules;
     std::vector<std::string> optionsValue;
     optionsValue.push_back( "dispersal" );
     optionsValue.push_back( "dispersal-upper" );
@@ -60,14 +60,14 @@ RlAtlas::RlAtlas(void) : ModelObject<RevBayesCore::TimeAtlas>( )
     optionsValue.push_back( "latlon" );
     optionsValue.push_back( "altitude" );
     optionsValue.push_back( "size" );
-    adjacentArgRules->push_back( new OptionRule( "value", new RlString( "dispersal" ), optionsValue, "" ) );
-    //    adjacentArgRules->push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
-    //    adjacentArgRules->push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
-    methods.addFunction( new MemberProcedure( "getValues", RlUtils::Void, adjacentArgRules) );
+    adjacentArgRules.push_back( std::make_shared<const OptionRule>( "value", std::make_unique<RlString>("dispersal") , optionsValue, "" ) );
+    //    adjacentArgRules.push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
+    //    adjacentArgRules.push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, std::move(adjacentArgRules)) );
 
     // Add method for call "size" as a function
-    ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    ArgumentRules sizeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(sizeArgRules)) );
 
 }
 
@@ -75,17 +75,17 @@ RlAtlas::RlAtlas(void) : ModelObject<RevBayesCore::TimeAtlas>( )
 RlAtlas::RlAtlas( RevBayesCore::TimeAtlas *v) : ModelObject<RevBayesCore::TimeAtlas>( v ),
 atlas(v)
 {
-    ArgumentRules* nAreasArgRules               = new ArgumentRules();
-    ArgumentRules* nEpochsArgRules              = new ArgumentRules();
-    ArgumentRules* namesArgRules                = new ArgumentRules();
-    ArgumentRules* epochsArgRules                = new ArgumentRules();
+    ArgumentRules nAreasArgRules;
+    ArgumentRules nEpochsArgRules;
+    ArgumentRules namesArgRules;
+    ArgumentRules epochsArgRules;
     
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules ) );
-    methods.addFunction( new MemberProcedure( "nAreas", Natural::getClassTypeSpec(), nAreasArgRules ) );
-    methods.addFunction( new MemberProcedure( "nEpochs", Natural::getClassTypeSpec(), nEpochsArgRules ) );
-    methods.addFunction( new MemberProcedure( "epochTimes", ModelVector<RealPos>::getClassTypeSpec(), epochsArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), std::move(namesArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nAreas", Natural::getClassTypeSpec(), std::move(nAreasArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nEpochs", Natural::getClassTypeSpec(), std::move(nEpochsArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("epochTimes", ModelVector<RealPos>::getClassTypeSpec(), std::move(epochsArgRules)) );
     
-    ArgumentRules* adjacentArgRules             = new ArgumentRules();
+    ArgumentRules adjacentArgRules;
     std::vector<std::string> optionsValue;
     optionsValue.push_back( "dispersal" );
     optionsValue.push_back( "dispersal-upper" );
@@ -93,14 +93,14 @@ atlas(v)
     optionsValue.push_back( "latlon" );
     optionsValue.push_back( "altitude" );
     optionsValue.push_back( "size" );
-    adjacentArgRules->push_back( new OptionRule( "value", new RlString( "dispersal" ), optionsValue, "" ) );
-    //    adjacentArgRules->push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
-    //    adjacentArgRules->push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
-    methods.addFunction( new MemberProcedure( "getValues", RlUtils::Void, adjacentArgRules) );
+    adjacentArgRules.push_back( std::make_shared<const OptionRule>( "value", std::make_unique<RlString>("dispersal") , optionsValue, "" ) );
+    //    adjacentArgRules.push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
+    //    adjacentArgRules.push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, std::move(adjacentArgRules)) );
     
     // Add method for call "size" as a function
-    ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    ArgumentRules sizeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(sizeArgRules)) );
     
 }
 
@@ -108,17 +108,17 @@ atlas(v)
 RlAtlas::RlAtlas( RevBayesCore::TypedDagNode<RevBayesCore::TimeAtlas> *m) : ModelObject<RevBayesCore::TimeAtlas>( m ),
 atlas(&m->getValue())
 {
-    ArgumentRules* nAreasArgRules               = new ArgumentRules();
-    ArgumentRules* nEpochsArgRules              = new ArgumentRules();
-    ArgumentRules* namesArgRules                = new ArgumentRules();
-    ArgumentRules* epochsArgRules                = new ArgumentRules();
+    ArgumentRules nAreasArgRules;
+    ArgumentRules nEpochsArgRules;
+    ArgumentRules namesArgRules;
+    ArgumentRules epochsArgRules;
     
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules ) );
-    methods.addFunction( new MemberProcedure( "nAreas", Natural::getClassTypeSpec(), nAreasArgRules ) );
-    methods.addFunction( new MemberProcedure( "nEpochs", Natural::getClassTypeSpec(), nEpochsArgRules ) );
-    methods.addFunction( new MemberProcedure( "epochTimes", ModelVector<RealPos>::getClassTypeSpec(), epochsArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), std::move(namesArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nAreas", Natural::getClassTypeSpec(), std::move(nAreasArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("nEpochs", Natural::getClassTypeSpec(), std::move(nEpochsArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("epochTimes", ModelVector<RealPos>::getClassTypeSpec(), std::move(epochsArgRules)) );
     
-    ArgumentRules* adjacentArgRules             = new ArgumentRules();
+    ArgumentRules adjacentArgRules;
     std::vector<std::string> optionsValue;
     optionsValue.push_back( "dispersal" );
     optionsValue.push_back( "dispersal-upper" );
@@ -126,14 +126,14 @@ atlas(&m->getValue())
     optionsValue.push_back( "latlon" );
     optionsValue.push_back( "altitude" );
     optionsValue.push_back( "size" );
-    adjacentArgRules->push_back( new OptionRule( "value", new RlString( "dispersal" ), optionsValue, "" ) );
-    //    adjacentArgRules->push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
-    //    adjacentArgRules->push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
-    methods.addFunction( new MemberProcedure( "getValues", RlUtils::Void, adjacentArgRules) );
+    adjacentArgRules.push_back( std::make_shared<const OptionRule>( "value", std::make_unique<RlString>("dispersal") , optionsValue, "" ) );
+    //    adjacentArgRules.push_back( new OptionRule( "elements", new RlString( "off-diagonal" ), optionsElements ) );
+    //    adjacentArgRules.push_back( new ArgumentRule("symmetric", RlBoolean::getClassTypeSpec(), ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getValues", RlUtils::Void, std::move(adjacentArgRules)) );
     
     // Add method for call "size" as a function
-    ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    ArgumentRules sizeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(sizeArgRules)) );
     
 }
 

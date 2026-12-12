@@ -1,3 +1,4 @@
+#include <memory>
 
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -103,7 +104,7 @@ const MemberRules& MinEssStoppingRule::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule( "minEss"   , RealPos::getClassTypeSpec(), "The minimum ESS threshold when stopping is allowed.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>( "minEss"   , RealPos::getClassTypeSpec(), "The minimum ESS threshold when stopping is allowed.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         /* Inherit weight from Move, put it after variable */
         const MemberRules& inheritedRules = AbstractConvergenceStoppingRule::getParameterRules();

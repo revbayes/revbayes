@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -104,15 +105,15 @@ const MemberRules& Move_SPRNonclock::getParameterRules(void) const
     if ( !rules_set )
     {
     
-        SPRMemberRules.push_back( new ArgumentRule( "tree", BranchLengthTree::getClassTypeSpec(), "The tree variable this move operates on.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        SPRMemberRules.push_back( std::make_shared<const ArgumentRule>( "tree", BranchLengthTree::getClassTypeSpec(), "The tree variable this move operates on.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                SPRMemberRules.push_back( inheritedRules[i].clone() );
+                SPRMemberRules.push_back( rule );
             }
         }
         

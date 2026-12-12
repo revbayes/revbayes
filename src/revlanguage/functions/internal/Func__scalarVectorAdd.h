@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func__scalarVectorAdd_H
 #define Func__scalarVectorAdd_H
 
@@ -99,8 +100,8 @@ const RevLanguage::ArgumentRules& RevLanguage::Func__scalarVectorAdd<firstValTyp
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "first" , firstValType::getClassTypeSpec() , "The left hand side variables.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "second", secondValType::getClassTypeSpec(), "The right hand side variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "first" , firstValType::getClassTypeSpec() , "The left hand side variables.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "second", secondValType::getClassTypeSpec(), "The right hand side variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     

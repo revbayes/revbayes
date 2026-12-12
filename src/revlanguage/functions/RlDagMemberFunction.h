@@ -1,3 +1,5 @@
+#include <utility>
+#include "ArgumentRules.h"
 #ifndef RlDagMemberFunction_H
 #define RlDagMemberFunction_H
 
@@ -11,7 +13,7 @@ namespace RevLanguage {
     class DagMemberFunction : public TypedFunction<retType>, public MemberMethod {
         
     public:
-        DagMemberFunction(const std::string &n, const RevBayesCore::DagNode* o, ArgumentRules* argRules, bool f=true);                                 //!< Constructor
+        DagMemberFunction(const std::string &n, const RevBayesCore::DagNode* o, ArgumentRules argRules, bool f=true);                                 //!< Constructor
         virtual ~DagMemberFunction(){};
         
         // Basic utility functions
@@ -30,7 +32,7 @@ namespace RevLanguage {
         
     private:
         
-        const ArgumentRules*                                            argument_rules;                                  //!< Argument rules (different for different member functions)
+        ArgumentRules                                            argument_rules;                                  //!< Argument rules (different for different member functions)
         std::string                                                     func_name;                                       //!< Name of member method
         RevPtr<RevVariable>                                             object;
         const RevBayesCore::DagNode*                                    the_member_object;
@@ -48,8 +50,8 @@ namespace RevLanguage {
 
 /** default constructor */
 template <typename retType>
-RevLanguage::DagMemberFunction<retType>::DagMemberFunction( const std::string &n, const RevBayesCore::DagNode *o, ArgumentRules* ar, bool f ) : TypedFunction<retType>(  ),
-    argument_rules( ar ),
+RevLanguage::DagMemberFunction<retType>::DagMemberFunction( const std::string &n, const RevBayesCore::DagNode *o, ArgumentRules ar, bool f ) : TypedFunction<retType>(  ),
+    argument_rules( std::move(ar) ),
     func_name( n ),
     object( NULL ),
     the_member_object( o ),
@@ -95,7 +97,7 @@ template <typename retType>
 const RevLanguage::ArgumentRules& RevLanguage::DagMemberFunction<retType>::getArgumentRules(void) const
 {
     
-    return *argument_rules;
+    return argument_rules;
 }
 
 

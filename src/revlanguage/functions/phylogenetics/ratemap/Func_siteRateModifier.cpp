@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_siteRateModifier.cpp
 //  revbayes-branch-proj
@@ -70,9 +71,9 @@ const ArgumentRules& Func_siteRateModifier::getArgumentRules( void ) const
     
     if ( !rulesSet )
     {
-        argumentRules.push_back( new ArgumentRule( "rateMultipliers", ModelVector<ModelVector<RealPos> >::getClassTypeSpec(), "Multiplies character i by rate-multiplier r_i.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
-        argumentRules.push_back( new ArgumentRule( "eventClasses", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), "Assigns event classes to rate matrix events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
-        argumentRules.push_back( new ArgumentRule( "siteClasses", ModelVector<Natural>::getClassTypeSpec(), "Assigns classes to the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rateMultipliers", ModelVector<ModelVector<RealPos> >::getClassTypeSpec(), "Multiplies character i by rate-multiplier r_i.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "eventClasses", ModelVector<ModelVector<Natural> >::getClassTypeSpec(), "Assigns event classes to rate matrix events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "siteClasses", ModelVector<Natural>::getClassTypeSpec(), "Assigns classes to the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
 
         
         rulesSet = true;

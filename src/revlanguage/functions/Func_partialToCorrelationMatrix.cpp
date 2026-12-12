@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_varianceCovarianceMatrix.cpp
 //  RevBayesCore
@@ -59,7 +60,7 @@ const ArgumentRules& Func_partialToCorrelationMatrix::getArgumentRules( void ) c
     static bool rules_set = false;
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "partialCorrelations", MatrixReal::getClassTypeSpec(), "A matrix of partial correlation coefficients.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "partialCorrelations", MatrixReal::getClassTypeSpec(), "A matrix of partial correlation coefficients.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     return argumentRules;

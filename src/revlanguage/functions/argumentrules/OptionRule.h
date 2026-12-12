@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration of OptionRule, which is
@@ -30,10 +31,9 @@ class OptionRule : public ArgumentRule {
 
     public:
         OptionRule(const std::string& argName, const std::vector<std::string>& optVals, const std::string& argDesc );                                        //!< Constructor of rule without default value
-        OptionRule(const std::string& argName, RlString* defVal, const std::vector<std::string>& optVals, const std::string& argDesc );                      //!< Constructor of rule with default value
+        OptionRule(const std::string& argName, std::unique_ptr<RlString> defVal, const std::vector<std::string>& optVals, const std::string& argDesc );                      //!< Constructor of rule with default value
 
         // Basic utility functions
-        OptionRule*                         clone(void) const;                                                                  //!< Clone object
         const std::vector<std::string>&     getOptions(void) const;                                                             //!< Get the options
         virtual double                      isArgumentValid(Argument &arg) const;                                               //!< Is var a valid argument?
         void                                printValue(std::ostream& o) const;                                                  //!< Print value for user

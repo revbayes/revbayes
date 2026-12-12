@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -125,7 +126,7 @@ const ArgumentRules& Func_writeNexus::getArgumentRules( void ) const
     
     if (!rules_set) 
     {
-        argumentRules.push_back( new ArgumentRule( "filename", RlString::getClassTypeSpec(), "The name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "filename", RlString::getClassTypeSpec(), "The name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         std::vector<TypeSpec> dataTypes;
         dataTypes.push_back( AbstractHomologousDiscreteCharacterData::getClassTypeSpec() );
         dataTypes.push_back( ContinuousCharacterData::getClassTypeSpec() );
@@ -134,7 +135,7 @@ const ArgumentRules& Func_writeNexus::getArgumentRules( void ) const
         dataTypes.push_back( ModelVector<TimeTree>::getClassTypeSpec() );
         dataTypes.push_back( ModelVector<BranchLengthTree>::getClassTypeSpec() );
 
-        argumentRules.push_back( new ArgumentRule( "data", dataTypes, "The character data matrix to print.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "data", dataTypes, "The character data matrix to print.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     

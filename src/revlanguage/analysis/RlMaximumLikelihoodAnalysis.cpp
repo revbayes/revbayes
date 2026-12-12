@@ -141,16 +141,16 @@ const MemberRules& MaximumLikelihoodAnalysis::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        memberRules.push_back( new ArgumentRule("model"   , Model::getClassTypeSpec()                   , "The model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("monitors", WorkspaceVector<Monitor>::getClassTypeSpec(), "The monitors used for this analysis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        memberRules.push_back( new ArgumentRule("moves"   , WorkspaceVector<Move>::getClassTypeSpec()   , "The moves used for this analysis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("model"   , Model::getClassTypeSpec()                   , "The model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("monitors", WorkspaceVector<Monitor>::getClassTypeSpec(), "The monitors used for this analysis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        memberRules.push_back( std::make_shared<const ArgumentRule>("moves"   , WorkspaceVector<Move>::getClassTypeSpec()   , "The moves used for this analysis.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         std::vector<std::string> options;
         options.push_back( "sequential" );
         options.push_back( "random" );
         options.push_back( "single" );
         
-        memberRules.push_back( new OptionRule( "moveschedule", new RlString( "random" ), options, "The strategy how the moves are used." ) );
+        memberRules.push_back( std::make_shared<const OptionRule>( "moveschedule", std::make_unique<RlString>("random") , options, "The strategy how the moves are used." ) );
         
         rules_set = true;
     }
@@ -171,13 +171,13 @@ const TypeSpec& MaximumLikelihoodAnalysis::getTypeSpec( void ) const
 void MaximumLikelihoodAnalysis::initializeMethods()
 {
     
-    ArgumentRules* runArgRules = new ArgumentRules();
-    runArgRules->push_back( new ArgumentRule( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos(0.001) ) );
-    methods.addFunction( new MemberProcedure( "run", RlUtils::Void, runArgRules) );
+    ArgumentRules runArgRules;
+    runArgRules.push_back( std::make_shared<const ArgumentRule>( "epsilon", RealPos::getClassTypeSpec(), "The minimum improvement in the last interval.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.001) ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("run", RlUtils::Void, std::move(runArgRules)) );
 
-    ArgumentRules* varArgRules = new ArgumentRules();
-    varArgRules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "variable", AbstractModelObject::getClassTypeSpec(), varArgRules) );
+    ArgumentRules varArgRules;
+    varArgRules.push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "The name of the variable.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("variable", AbstractModelObject::getClassTypeSpec(), std::move(varArgRules)) );
 
     
 }

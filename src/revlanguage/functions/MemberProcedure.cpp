@@ -1,3 +1,4 @@
+#include <utility>
 #include <cstddef>
 #include <sstream>
 #include <string>
@@ -16,8 +17,8 @@
 using namespace RevLanguage;
 
 /** Constructor */
-MemberProcedure::MemberProcedure(const std::string &n, const TypeSpec retType, ArgumentRules* argRules) : Procedure(),
-    argument_rules( argRules ),
+MemberProcedure::MemberProcedure(const std::string &n, const TypeSpec retType, ArgumentRules argRules) : Procedure(),
+    argument_rules( std::move(argRules) ),
     proc_name( n ),
     object( NULL ),
     return_type( retType )
@@ -25,45 +26,6 @@ MemberProcedure::MemberProcedure(const std::string &n, const TypeSpec retType, A
     
 }
 
-
-
-MemberProcedure::MemberProcedure(const MemberProcedure &mp) : Procedure(mp),
-    argument_rules( new ArgumentRules(*mp.argument_rules) ),
-    proc_name( mp.proc_name ),
-    object( mp.object ),
-    return_type( mp.return_type )
-{
-    
-}
-
-
-MemberProcedure::~MemberProcedure( void )
-{
-    
-    delete argument_rules;
-}
-
-
-MemberProcedure& MemberProcedure::operator=(const MemberProcedure &mp)
-{
-    
-    // check for self-assignment
-    if ( this != &mp )
-    {
-        Procedure::operator=( mp );
-        
-        delete argument_rules;
-        
-        argument_rules  = new ArgumentRules(*mp.argument_rules);
-        proc_name       = mp.proc_name;
-        object          = mp.object;
-        return_type      = mp.return_type;
-
-    }
-    
-    
-    return *this;
-}
 
 
 /** Clone the object */
@@ -132,7 +94,7 @@ const TypeSpec& MemberProcedure::getTypeSpec( void ) const
 const ArgumentRules& MemberProcedure::getArgumentRules(void) const
 {
     
-    return *argument_rules;
+    return argument_rules;
 }
 
 

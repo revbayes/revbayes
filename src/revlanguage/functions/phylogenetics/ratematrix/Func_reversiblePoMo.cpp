@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_reversiblePoMo.h"
 //
@@ -79,11 +80,11 @@ const ArgumentRules& Func_reversiblePoMo::getArgumentRules( void ) const
 
   if ( !rules_set )
   {
-    argumentRules.push_back( new ArgumentRule( "baseFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the 4 DNA states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    argumentRules.push_back( new ArgumentRule( "exchangeRates"      , ModelVector<Real>::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argumentRules.push_back( std::make_shared<const ArgumentRule>( "baseFrequencies", Simplex::getClassTypeSpec(), "The stationary frequencies of the 4 DNA states.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argumentRules.push_back( std::make_shared<const ArgumentRule>( "exchangeRates"      , ModelVector<Real>::getClassTypeSpec(), "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
     //argumentRules.push_back( new ArgumentRule( "mutationRates", RateGenerator::getClassTypeSpec()    , "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    argumentRules.push_back( new ArgumentRule( "virtualNe"    , Natural::getClassTypeSpec()          , "The virtual population size", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argumentRules.push_back( std::make_shared<const ArgumentRule>( "virtualNe"    , Natural::getClassTypeSpec()          , "The virtual population size", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
     rules_set = true;
   }

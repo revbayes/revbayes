@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -143,28 +144,28 @@ const MemberRules& Move_TreeScale::getParameterRules(void) const
         std::vector<TypeSpec> tree_var_types;
         tree_var_types.push_back( TimeTree::getClassTypeSpec() );
         tree_var_types.push_back( ModelVector<TimeTree>::getClassTypeSpec() );
-        move_member_rules.push_back( new ArgumentRule( "tree"   , tree_var_types               , "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "rootAge", RealPos::getClassTypeSpec()  , "The root age variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, NULL ) );
-        move_member_rules.push_back( new ArgumentRule( "delta"  , RealPos::getClassTypeSpec()  , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RealPos( 1.0 ) ) );
-        move_member_rules.push_back( new ArgumentRule( "tune"   , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , new RlBoolean( true ) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tree"   , tree_var_types               , "The tree on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "rootAge", RealPos::getClassTypeSpec()  , "The root age variable.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, nullptr ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "delta"  , RealPos::getClassTypeSpec()  , "The scaling factor (strength) of the proposal.", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RealPos>(1.0) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"   , RlBoolean::getClassTypeSpec(), "Should we tune the scaling factor during burnin?", ArgumentRule::BY_VALUE    , ArgumentRule::ANY       , std::make_unique<RlBoolean>(true) ) );
 
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
         
         /* Provide our own default value for tuneTarget */
-        move_member_rules.push_back( new ArgumentRule( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Probability( 0.234 ) ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "tuneTarget", Probability::getClassTypeSpec(), "The acceptance probability targeted by auto-tuning.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.234) ) );
 
         // Append the new argument so existing positional arguments retain their meaning.
-        move_member_rules.push_back(new ArgumentRule("originAge", RealPos::getClassTypeSpec(),
+        move_member_rules.push_back(std::make_shared<const ArgumentRule>("originAge", RealPos::getClassTypeSpec(),
             "An independent origin age to scale with the tree; mutually exclusive with rootAge.",
-            ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, NULL));
+            ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC, nullptr ));
 
         rules_set = true;
     }

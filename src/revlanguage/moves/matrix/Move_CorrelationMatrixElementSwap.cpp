@@ -1,3 +1,4 @@
+#include <memory>
 /* 
  * File:   Move_CorrelationMatrixElementSwap.cpp
  * Author: Michael R. May
@@ -109,15 +110,15 @@ const MemberRules& Move_CorrelationMatrixElementSwap::getParameterRules(void) co
     if ( !rules_set )
     {
         
-        move_member_rules.push_back( new ArgumentRule( "x", MatrixReal::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "x", MatrixReal::getClassTypeSpec(), "The variable on which this move operates.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
         

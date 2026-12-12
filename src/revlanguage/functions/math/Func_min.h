@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_min_H
 #define Func_min_H
 
@@ -99,7 +100,7 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_min<valType, retType>::getAr
     if ( !rules_set )
     {
         // Only accept ModelVector<valType>: MatrixReal is handled by the non-templated Func_min
-        argumentRules.push_back( new ArgumentRule( "x", ModelVector<valType>::getClassTypeSpec(), "A vector/matrix of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<valType>::getClassTypeSpec(), "A vector/matrix of numbers.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

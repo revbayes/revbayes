@@ -161,25 +161,25 @@ RevPtr<RevVariable> MatrixBoolean::executeMethod(std::string const &name, const 
 void MatrixBoolean::initializeMethods( void )
 {
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberFunction<MatrixBoolean, ModelVector< RlBoolean > >("[]", this, squareBracketArgRules ) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberFunction<MatrixBoolean, ModelVector< RlBoolean > >>("[]", this, std::move(squareBracketArgRules)) );
     
     // add method for call "column" as a function
-    ArgumentRules* columnArgRules = new ArgumentRules();
-    columnArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "column", ModelVector< RlBoolean >::getClassTypeSpec(), columnArgRules ) );
+    ArgumentRules columnArgRules;
+    columnArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("column", ModelVector< RlBoolean >::getClassTypeSpec(), std::move(columnArgRules)) );
     
     // add method for call "size" as a function
-    ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules) );
+    ArgumentRules sizeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(sizeArgRules)) );
     
     // add method for call "ncolumns" as a function
-    ArgumentRules* nColumnsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "ncolumns", Natural::getClassTypeSpec(), nColumnsArgRules) );
+    ArgumentRules nColumnsArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("ncolumns", Natural::getClassTypeSpec(), std::move(nColumnsArgRules)) );
 
     // add method for call "nrows" as a function
-    ArgumentRules* nRowsArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "nrows", Natural::getClassTypeSpec(), nRowsArgRules) );
+    ArgumentRules nRowsArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("nrows", Natural::getClassTypeSpec(), std::move(nRowsArgRules)) );
 
 }

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <vector>
@@ -66,11 +67,11 @@ const ArgumentRules& Func_convertFastaFileToNaturalNumbers::getArgumentRules( vo
 
 	if ( rules_set == false )
 	{
-		argument_rules.push_back( new ArgumentRule( "fasta file", RlString::getClassTypeSpec(), "A fasta file: sequence names must all start with one of the taxa names; this how they are assigned to each taxa. E.g., >taxa1plusotherinfo, >taxa1_plusotherinfo or just >taxa1.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "taxa"      , ModelVector<RlString>::getClassTypeSpec() , "A string vector listing the the taxa names.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "alleles"   , ModelVector<RlString>::getClassTypeSpec(), "A string vector listing the alleles.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "number of individuals", Natural::getClassTypeSpec(), "The number of (virtual or effective) individuals.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-		argument_rules.push_back( new ArgumentRule( "output file", RlString::getClassTypeSpec(), "A NaturalNumbers-type file, where each number corresponds to a PoMo state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+		argument_rules.push_back( std::make_shared<const ArgumentRule>( "fasta file", RlString::getClassTypeSpec(), "A fasta file: sequence names must all start with one of the taxa names; this how they are assigned to each taxa. E.g., >taxa1plusotherinfo, >taxa1_plusotherinfo or just >taxa1.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "taxa"      , ModelVector<RlString>::getClassTypeSpec() , "A string vector listing the the taxa names.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "alleles"   , ModelVector<RlString>::getClassTypeSpec(), "A string vector listing the alleles.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "number of individuals", Natural::getClassTypeSpec(), "The number of (virtual or effective) individuals.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+		argument_rules.push_back( std::make_shared<const ArgumentRule>( "output file", RlString::getClassTypeSpec(), "A NaturalNumbers-type file, where each number corresponds to a PoMo state.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
 		rules_set = true;
 

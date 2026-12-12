@@ -1,3 +1,4 @@
+#include <memory>
 #include <cstddef>
 #include <iostream>
 #include <vector>
@@ -110,13 +111,13 @@ RevPtr<RevVariable> SyntaxUnaryExpr::evaluateContent( const std::shared_ptr<Envi
     
     // Find the function
     std::string funcName = "_" + opCode[ operation ];
-    Function* func = Workspace::globalWorkspace().getFunction( funcName, arg ).clone();
+    std::unique_ptr<Function> func(Workspace::globalWorkspace().getFunction( funcName, arg ).clone());
     func->processArguments( arg );
     
     RevPtr<RevVariable> funcReturnValue = func->execute();
     
     // free the memory of our copy
-    delete func;
+    func.reset();
     
     if ( dynamic == false || isConstExpression() == true )
     {

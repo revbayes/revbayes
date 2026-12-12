@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_writeDelimitedCharacterData.h"
 
@@ -95,13 +96,13 @@ const ArgumentRules& Func_writeDelimitedCharacterData::getArgumentRules( void ) 
     
     if ( rules_set == false )
     {
-        argument_rules.push_back( new ArgumentRule( "filename", RlString::getClassTypeSpec(), "The name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "filename", RlString::getClassTypeSpec(), "The name of the file.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         std::vector<TypeSpec> data_arg_types;
         data_arg_types.push_back( AbstractHomologousDiscreteCharacterData::getClassTypeSpec() );
         data_arg_types.push_back( ContinuousCharacterData::getClassTypeSpec() );
-        argument_rules.push_back( new ArgumentRule( "data"    , data_arg_types, "The character data object.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new WriteDelimiter(" ") );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "data"    , data_arg_types, "The character data object.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const WriteDelimiter>(" ") );
         rules_set = true;
     }
     

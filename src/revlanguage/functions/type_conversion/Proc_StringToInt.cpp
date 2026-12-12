@@ -59,7 +59,7 @@ const ArgumentRules& Proc_StringToInt::getArgumentRules( void ) const
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "x", RlString::getClassTypeSpec(), "The string value to convert.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "x", RlString::getClassTypeSpec(), "The string value to convert.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
 

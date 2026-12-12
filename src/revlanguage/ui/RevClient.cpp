@@ -63,7 +63,7 @@ std::vector<std::string> getDefaultCompletions( void )
     std::set<std::string> c;
     
     const FunctionTable& ft = RevLanguage::Workspace::userWorkspace().getFunctionTable();
-    for (std::multimap<std::string, Function*>::const_iterator it = ft.begin(); it != ft.end(); ++it)
+    for (auto it = ft.begin(); it != ft.end(); ++it)
     {
         c.insert(it->first);
     }
@@ -208,9 +208,9 @@ void completeOnTab(const char *buf, linenoiseCompletions *lc)
                 if (debug) { std::cout << "linenoise-debug: pi.argument_label==\"\"\n"; }
                 commandPos = std::max(cmd.rfind("("), cmd.rfind(",")) + 1;
                 
-                std::vector<Function *> v = Workspace::globalWorkspace().getFunctionTable().findFunctions(pi.function_name);
+                std::vector<const Function *> v = Workspace::globalWorkspace().getFunctionTable().findFunctions(pi.function_name);
                 
-                for (std::vector<Function *>::iterator it = v.begin(); it != v.end(); it++)
+                for (std::vector<const Function *>::iterator it = v.begin(); it != v.end(); it++)
                 {
                     const RevLanguage::ArgumentRules& argRules = (*it)->getArgumentRules();
                     for (size_t i = 0; i < argRules.size(); i++)
@@ -275,11 +275,11 @@ int printFunctionParameters(const char *buf, size_t len, char c)
     if ( Workspace::globalWorkspace().existsFunction(pi.function_name) )
     {
 
-        std::vector<Function *> functions = Workspace::globalWorkspace().getFunctionTable().findFunctions(pi.function_name);
+        std::vector<const Function *> functions = Workspace::globalWorkspace().getFunctionTable().findFunctions(pi.function_name);
         
-        for (std::vector<Function *>::iterator it = functions.begin(); it != functions.end(); ++it)
+        for (std::vector<const Function *>::iterator it = functions.begin(); it != functions.end(); ++it)
         {
-            Function *f = *it;
+            const Function *f = *it;
             std::cout << "\n\r" + f->getReturnType().getType() + " " + pi.function_name + " (";
 
             const RevLanguage::ArgumentRules& argRules = (*it)->getArgumentRules();

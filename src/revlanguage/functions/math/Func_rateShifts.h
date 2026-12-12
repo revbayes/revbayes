@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_shiftEvents_H
 #define Func_shiftEvents_H
 
@@ -66,8 +67,8 @@ const ArgumentRules& RevLanguage::Func_shiftEvents<valType>::getArgumentRules( v
 
     if ( !rules_set )
     {
-    	argumentRules.push_back( new ArgumentRule( "initialValue",  valType::getClassTypeSpec(),                  "The intitial values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    	argumentRules.push_back( new ArgumentRule( "shiftEvents",   RlOrderedEvents<valType>::getClassTypeSpec(), "The  shift events.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    	argumentRules.push_back( std::make_shared<const ArgumentRule>( "initialValue",  valType::getClassTypeSpec(),                  "The intitial values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    	argumentRules.push_back( std::make_shared<const ArgumentRule>( "shiftEvents",   RlOrderedEvents<valType>::getClassTypeSpec(), "The  shift events.",   ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
 

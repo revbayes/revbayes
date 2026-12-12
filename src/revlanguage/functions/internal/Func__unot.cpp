@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func__unot.cpp
 //  RevBayesCore
@@ -53,7 +54,7 @@ const ArgumentRules& Func__unot::getArgumentRules( void ) const
     
     if ( !rules_set ) {
         
-        argumentRules.push_back( new ArgumentRule( "", RlBoolean::getClassTypeSpec(), "The expression.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "", RlBoolean::getClassTypeSpec(), "The expression.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     

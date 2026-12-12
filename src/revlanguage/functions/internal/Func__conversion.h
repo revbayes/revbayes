@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func__conversion_H
 #define Func__conversion_H
 
@@ -80,7 +81,7 @@ const RevLanguage::ArgumentRules& RevLanguage::Func__conversion<rlTypeFrom, rlTy
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "arg" , rlTypeFrom::getClassTypeSpec() , "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "arg" , rlTypeFrom::getClassTypeSpec() , "", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     

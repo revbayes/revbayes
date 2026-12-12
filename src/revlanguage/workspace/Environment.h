@@ -63,7 +63,7 @@ class RevObject;
 
         // Regular functions
         void                                addAlias(const std::string& name, const RevPtr<RevVariable>& var);                          //!< Add alias of variable
-        bool                                addFunction(Function* func);                                       //!< Add function
+        bool                                addFunction(std::unique_ptr<Function> func);                                       //!< Add function
         void                                addNullVariable(const std::string& name);                                                   //!< Add variable with null object
         void                                addReference(const std::string& name, const RevPtr<RevVariable>& var);                      //!< Add reference to variable
         void                                addVariable(const std::string& name, const RevPtr<RevVariable>& var);                       //!< Add variable
@@ -80,7 +80,7 @@ class RevObject;
         std::shared_ptr<Environment>        getParentEnvironment();                                                                     //!< Get parent environment
         std::shared_ptr<const Environment>  getParentEnvironment() const;                                                              //!< Get parent environment
         std::shared_ptr<Environment>        getChildEnvironment(const std::string &name);                                               //!< Get child environment by name
-        Function*                           getFunction(const std::string& name);                                                       //!< Get function reference
+        const Function&                     getFunction(const std::string& name) const;                                                       //!< Get function reference
         const Function&                     getFunction(const std::string& name, const std::vector<Argument>& args) const;              //!< Get function reference
         const Function*                     findFunction(const std::string& name, const std::vector<Argument>& args) const;             //!< Get function reference
         const FunctionTable&                getFunctionTable(void) const;                                                               //!< Get function table (const)

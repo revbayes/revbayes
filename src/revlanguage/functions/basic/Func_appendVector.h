@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Func_appendVector_H
 #define Func_appendVector_H
 
@@ -94,8 +95,8 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_appendVector<valType>::getAr
     if ( rules_set == false )
     {
         
-        argument_rules.push_back( new ArgumentRule( "v", ModelVector< valType >::getClassTypeSpec(), "The vector that we append.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        argument_rules.push_back( new ArgumentRule( "x", ModelVector< valType >::getClassTypeSpec(), "The values that we append.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "v", ModelVector< valType >::getClassTypeSpec(), "The vector that we append.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argument_rules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector< valType >::getClassTypeSpec(), "The values that we append.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

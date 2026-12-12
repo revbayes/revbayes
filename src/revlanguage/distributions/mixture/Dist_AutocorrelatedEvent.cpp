@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -202,16 +204,16 @@ MethodTable Dist_AutocorrelatedEvent::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<MultiValueEvent>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_real_values_arg_rules = new ArgumentRules();
-    get_real_values_arg_rules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<Real> >( "getRealValues", this->variable, get_real_values_arg_rules, true ) );
+    ArgumentRules get_real_values_arg_rules;
+    get_real_values_arg_rules.push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<Real> >>("getRealValues", this->variable, std::move(get_real_values_arg_rules), true) );
 
-    ArgumentRules* get_real_pos_values_arg_rules = new ArgumentRules();
-    get_real_pos_values_arg_rules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<RealPos> >( "getRealPosValues", this->variable, get_real_pos_values_arg_rules, true ) );
+    ArgumentRules get_real_pos_values_arg_rules;
+    get_real_pos_values_arg_rules.push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_AutocorrelatedEvent, ModelVector<RealPos> >>("getRealPosValues", this->variable, std::move(get_real_pos_values_arg_rules), true) );
 
-    ArgumentRules* get_num_events_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_AutocorrelatedEvent, Natural >( "getNumberOfEvents", this->variable, get_num_events_arg_rules, true ) );
+    ArgumentRules get_num_events_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_AutocorrelatedEvent, Natural >>("getNumberOfEvents", this->variable, std::move(get_num_events_arg_rules), true) );
     
     
     return methods;
@@ -235,14 +237,14 @@ const MemberRules& Dist_AutocorrelatedEvent::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        dist_member_rules.push_back( new ArgumentRule( "eventDistribution", TypedDistribution<Natural>::getClassTypeSpec(), "The prior on the number of events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "valueDistribution", WorkspaceVector< Distribution >::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "names", ModelVector<RlString>::getClassTypeSpec(), "The names of the values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "minNumberEvents", ModelVector<Natural>::getClassTypeSpec(), "The minum number of values per value category.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "autocorrelationTypes", ModelVector<RlString>::getClassTypeSpec(), "The autocorrelation types per variables. Allowed values are NONE|ACN|ACLN.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "autocorrelationDependencies", ModelVector<RlString>::getClassTypeSpec(), "The autocorrelation dependencies per variables. This is important if you want autocorrelation to be time-dependent. Allowed values are NONE or the name of another variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "autocorrelationSigmas", ModelVector<RealPos>::getClassTypeSpec(), "The standard deviation parameters of the autocorrelated variables.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "sort", RlString::getClassTypeSpec(), "The name of the variable to sort by. For example, if you want to enforce sorting by time the you need to specify the name of your time variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RlString("none") ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "eventDistribution", TypedDistribution<Natural>::getClassTypeSpec(), "The prior on the number of events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "valueDistribution", WorkspaceVector< Distribution >::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "names", ModelVector<RlString>::getClassTypeSpec(), "The names of the values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "minNumberEvents", ModelVector<Natural>::getClassTypeSpec(), "The minum number of values per value category.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "autocorrelationTypes", ModelVector<RlString>::getClassTypeSpec(), "The autocorrelation types per variables. Allowed values are NONE|ACN|ACLN.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "autocorrelationDependencies", ModelVector<RlString>::getClassTypeSpec(), "The autocorrelation dependencies per variables. This is important if you want autocorrelation to be time-dependent. Allowed values are NONE or the name of another variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "autocorrelationSigmas", ModelVector<RealPos>::getClassTypeSpec(), "The standard deviation parameters of the autocorrelated variables.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "sort", RlString::getClassTypeSpec(), "The name of the variable to sort by. For example, if you want to enforce sorting by time the you need to specify the name of your time variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlString>("none") ) );
 
         rules_set = true;
     }

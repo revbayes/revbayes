@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "ArgumentRule.h"
 #include "ArgumentRules.h"
@@ -99,7 +100,7 @@ const MemberRules& Dist_pointMassPositive::getParameterRules(void) const
     if ( !rules_set )
     {
 
-        distUnifMemberRules.push_back( new ArgumentRule( "value", RealPos::getClassTypeSpec(), "The value where mass is concentrated.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        distUnifMemberRules.push_back( std::make_shared<const ArgumentRule>( "value", RealPos::getClassTypeSpec(), "The value where mass is concentrated.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

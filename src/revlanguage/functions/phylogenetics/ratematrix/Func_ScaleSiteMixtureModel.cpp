@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_ScaleSiteMixtureModel.h"
 
@@ -81,8 +82,8 @@ const ArgumentRules& Func_ScaleSiteMixtureModel::getArgumentRules( void ) const
 
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "model"    , SiteMixtureModel::getClassTypeSpec(), "The mixture model to scale.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "rate"     , RealPos::getClassTypeSpec(), "The factor by which to scale the speed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "model"    , SiteMixtureModel::getClassTypeSpec(), "The mixture model to scale.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rate"     , RealPos::getClassTypeSpec(), "The factor by which to scale the speed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
 
         rules_set = true;
     }

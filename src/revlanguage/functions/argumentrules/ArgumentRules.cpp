@@ -1,8 +1,8 @@
 /**
  * @file
  * This file contains the declaration of ArgumentRules, which is
- * is the container for all argument rules. We need a special object
- * for proper memory allocation and copying of the objects.
+ * the container for argument rules. Copies have independent sequences
+ * that share their immutable rule objects.
  *
  * @brief Declaration of ArgumentRules
  *
@@ -17,142 +17,71 @@
  */
 
 #include <sstream>
+#include <utility>
 #include "ArgumentRules.h"
 #include "ArgumentRule.h"
 
 using namespace RevLanguage;
 
-ArgumentRules::ArgumentRules(void) {
-    
-}
-
-ArgumentRules::ArgumentRules(const ArgumentRules& ar)
-{
-    
-    // get a copy of the argument rules
-    for (std::vector<ArgumentRule*>::const_iterator it = ar.rules.begin(); it != ar.rules.end(); it++)
-    {
-        rules.push_back( (*it)->clone() );
-    }
-    
-}
-
-
-ArgumentRules::~ArgumentRules(void)
-{
-    clear();
-}
-
-
-std::vector<ArgumentRule*>::iterator ArgumentRules::begin(void)
+ArgumentRules::iterator ArgumentRules::begin()
 {
     return rules.begin();
 }
 
-
-std::vector<ArgumentRule*>::const_iterator ArgumentRules::begin(void) const
+ArgumentRules::const_iterator ArgumentRules::begin() const
 {
     return rules.begin();
 }
-
-
-ArgumentRules& ArgumentRules::operator=(const ArgumentRules &a)
-{
-    
-    if (this != &a)
-    {
-        // first we clear ourselves
-        clear();
-        
-        // get a copy of the argument rules
-        for (std::vector<ArgumentRule*>::const_iterator it = a.rules.begin(); it != a.rules.end(); it++)
-        {
-            rules.push_back( (*it)->clone() );
-        }
-    }
-    
-    return (*this);
-}
-
 
 const ArgumentRule& ArgumentRules::operator[](size_t index) const
 {
     return *rules[index];
 }
 
-
-ArgumentRule& ArgumentRules::operator[](size_t index)
+void ArgumentRules::clear()
 {
-    return *rules[index];
-}
-
-
-void ArgumentRules::clear(void)
-{
-    // delete the argument rules
-    for (size_t i = 0; i != rules.size(); ++i)
-    {
-        ArgumentRule* the_rule = rules[i];
-        delete the_rule;
-    }
     rules.clear();
 }
 
-std::vector<ArgumentRule*>::iterator ArgumentRules::end(void)
+ArgumentRules::iterator ArgumentRules::end()
 {
     return rules.end();
 }
 
-
-std::vector<ArgumentRule*>::const_iterator ArgumentRules::end(void) const
+ArgumentRules::const_iterator ArgumentRules::end() const
 {
     return rules.end();
 }
 
-
-
-void ArgumentRules::insert(std::vector<ArgumentRule *>::iterator it, ArgumentRule *rule)
+void ArgumentRules::insert(const_iterator it, std::shared_ptr<const ArgumentRule> rule)
 {
-    rules.insert(it, rule);
+    rules.insert(it, std::move(rule));
 }
 
-
-void ArgumentRules::insert(std::vector<ArgumentRule *>::iterator it, std::vector<ArgumentRule *>::const_iterator first, std::vector<ArgumentRule *>::const_iterator last) {
-    
-    std::vector<ArgumentRule*> tmp;
-    for (std::vector<ArgumentRule *>::const_iterator org = first; org != last; org++)
-    {
-        ArgumentRule* theOriginalRule = *org;
-        ArgumentRule* theClone = theOriginalRule->clone();
-        tmp.push_back(theClone);
-    }
-    
-    rules.insert(it, tmp.begin(), tmp.end());
-}
-
-
-/** Push back a new rule. We just delegate it to our member variable. */
-void ArgumentRules::push_back(ArgumentRule *rule)
+// Retain the source handles before insertion so ranges from this same container remain valid.
+void ArgumentRules::insert(const_iterator it, const_iterator first, const_iterator last)
 {
-    rules.push_back(rule);
+    std::vector<std::shared_ptr<const ArgumentRule>> copy(first, last);
+    rules.insert(it, copy.begin(), copy.end());
 }
 
-
-/** Push back a new rule. We just delegate it to our member variable. */
-void ArgumentRules::push_front(ArgumentRule *rule)
+/** Append a shared immutable rule. */
+void ArgumentRules::push_back(std::shared_ptr<const ArgumentRule> rule)
 {
-    std::vector<ArgumentRule*>::iterator it = rules.begin();
-    rules.insert(it,rule);
+    rules.push_back(std::move(rule));
 }
 
-
+/** Prepend a shared immutable rule. */
+void ArgumentRules::push_front(std::shared_ptr<const ArgumentRule> rule)
+{
+    rules.insert(rules.begin(), std::move(rule));
+}
 
 /** Get the size of the vector. We delegate to the member. */
-size_t ArgumentRules::size(void) const
+size_t ArgumentRules::size() const
 {
     return rules.size();
 }
-
 
 void ArgumentRules::printValue(std::ostream& o) const
 {

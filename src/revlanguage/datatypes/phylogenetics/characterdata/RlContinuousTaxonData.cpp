@@ -37,9 +37,9 @@ ContinuousTaxonData::ContinuousTaxonData(void) : ModelObject< RevBayesCore::Cont
 {
     
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", Real::getClassTypeSpec(), squareBracketArgRules) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", Real::getClassTypeSpec(), std::move(squareBracketArgRules)) );
 
 }
 
@@ -47,9 +47,9 @@ ContinuousTaxonData::ContinuousTaxonData(void) : ModelObject< RevBayesCore::Cont
 ContinuousTaxonData::ContinuousTaxonData( RevBayesCore::ContinuousTaxonData *v) : ModelObject< RevBayesCore::ContinuousTaxonData >( v )
 {
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    this->methods.addFunction( new MemberProcedure( "[]", Real::getClassTypeSpec(), squareBracketArgRules) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    this->methods.addFunction( std::make_unique<MemberProcedure>("[]", Real::getClassTypeSpec(), std::move(squareBracketArgRules)) );
 
 }
 

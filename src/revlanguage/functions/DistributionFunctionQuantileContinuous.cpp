@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  DistributionFunctionQuantileContinuous.cpp
 //  RevBayesCore
@@ -31,11 +32,11 @@ DistributionFunctionQuantileContinuous::DistributionFunctionQuantileContinuous( 
     templateObject( d )
 {
     
-    argRules.push_back( new ArgumentRule("p", Probability::getClassTypeSpec(), "The probability (i.e., quantile) of the distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argRules.push_back( std::make_shared<const ArgumentRule>("p", Probability::getClassTypeSpec(), "The probability (i.e., quantile) of the distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     const ArgumentRules &memberRules = templateObject->getParameterRules();
-    for (std::vector<ArgumentRule*>::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
+    for (ArgumentRules::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
     {
-        argRules.push_back( (*it)->clone() );
+        argRules.push_back( *it );
     }
     
 }

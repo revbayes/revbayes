@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_vectorFlatten.h
 //  revbayes-proj
@@ -103,7 +104,7 @@ const ArgumentRules& Func_vectorFlatten<T>::getArgumentRules( void ) const
 
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "x", ModelVector<ModelVector<T> >::getClassTypeSpec(), "A vector of a vector.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "x", ModelVector<ModelVector<T> >::getClassTypeSpec(), "A vector of a vector.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
 

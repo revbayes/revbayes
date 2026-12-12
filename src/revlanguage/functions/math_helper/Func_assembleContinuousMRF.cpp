@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -103,12 +104,12 @@ const ArgumentRules& Func_assembleContinuousMRF::getArgumentRules( void ) const
     {
 
 
-        argumentRules.push_back( new ArgumentRule( "initialValue"           , Real::getClassTypeSpec()              , "The first value in the MRF.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "increments"             , ModelVector<Real>::getClassTypeSpec() , "The increments of the process, assumed to be on the log-scale.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "beta"                   , Real::getClassTypeSpec()              , "The correlation coefficient for the predictor variables.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new Real(0.0) ) );
-        argumentRules.push_back( new ArgumentRule( "predictors"             , ModelVector<Real>::getClassTypeSpec() , "The predictor variables, assumed to be.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
-        argumentRules.push_back( new ArgumentRule( "initialValueIsLogScale" , RlBoolean::getClassTypeSpec()         , "Is valueInitial on the log-scale, like the increments?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "order"                  , Natural::getClassTypeSpec()           , "The order of the MRF (1 or 2).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "initialValue"           , Real::getClassTypeSpec()              , "The first value in the MRF.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "increments"             , ModelVector<Real>::getClassTypeSpec() , "The increments of the process, assumed to be on the log-scale.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "beta"                   , Real::getClassTypeSpec()              , "The correlation coefficient for the predictor variables.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<Real>(0.0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "predictors"             , ModelVector<Real>::getClassTypeSpec() , "The predictor variables, assumed to be.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "initialValueIsLogScale" , RlBoolean::getClassTypeSpec()         , "Is valueInitial on the log-scale, like the increments?", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "order"                  , Natural::getClassTypeSpec()           , "The order of the MRF (1 or 2).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

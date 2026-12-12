@@ -108,7 +108,7 @@ const ArgumentRules& Func_pruneTree::getArgumentRules( void ) const
     if ( !rules_set )
     {
 
-        argumentRules.push_back( new ArgumentRule( "tree", Tree::getClassTypeSpec(), "The tree variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree", Tree::getClassTypeSpec(), "The tree variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         std::vector<std::string> labels;
         labels.push_back("prune");
@@ -118,9 +118,9 @@ const ArgumentRules& Func_pruneTree::getArgumentRules( void ) const
         types.push_back(ModelVector<Taxon>::getClassTypeSpec());
         types.push_back(ModelVector<RlString>::getClassTypeSpec());
 
-        argumentRules.push_back( new ArgumentRule( labels , types , "Taxon set to prune/retain in the tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( labels , types , "Taxon set to prune/retain in the tree.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
-        argumentRules.push_back( new ArgumentRule( "pruneFossils" , RlBoolean::getClassTypeSpec() , "Prune all fossils from tree?", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RlBoolean(false) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "pruneFossils" , RlBoolean::getClassTypeSpec() , "Prune all fossils from tree?", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         rules_set = true;
     }
     

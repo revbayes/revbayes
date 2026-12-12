@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include "Argument.h"
 #include "ModelVector.h"
@@ -13,22 +14,19 @@
 using namespace RevLanguage;
 
 
-MultiOptionRule::MultiOptionRule(const std::string& argName, RlString* defVal, const std::vector<std::string>& optVals, const std::string& sep, const std::string& argDesc ) : OptionRule( argName, defVal, optVals, argDesc ),
+MultiOptionRule::MultiOptionRule(const std::string& argName, std::unique_ptr<RlString> defVal,
+                                 const std::vector<std::string>& optVals, const std::string& sep,
+                                 const std::string& argDesc ) :
+    OptionRule( argName, std::move(defVal), optVals, argDesc ),
     separator( sep )
 {
     argTypeSpecs.push_back( ModelVector<RlString>::getClassTypeSpec() );
 
     // defaults are not fitted, so store the default as the String[] that fitArgument would make
     std::vector<std::string> tokens;
-    selected( *defVal, tokens );
+    selected( getDefaultVariable().getRevObject(), tokens );
     RevBayesCore::RbVector<std::string> v( tokens );
     defaultVar = new RevVariable( std::make_unique<ModelVector<RlString>>( v ) );
-}
-
-
-MultiOptionRule* MultiOptionRule::clone( void ) const
-{
-    return new MultiOptionRule( *this );
 }
 
 

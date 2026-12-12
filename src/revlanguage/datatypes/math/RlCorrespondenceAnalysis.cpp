@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 
 #include "RevTypeUtilities.h"
@@ -42,17 +43,17 @@ CorrespondenceAnalysis::CorrespondenceAnalysis() : WorkspaceToCoreWrapperObject<
 {
     
     // Add methods
-    ArgumentRules* columnWeightsArgRules    = new ArgumentRules();
-    ArgumentRules* principalAxesArgRules    = new ArgumentRules();
-    ArgumentRules* rowCoordArgRules         = new ArgumentRules();
-    ArgumentRules* colCoordArgRules         = new ArgumentRules();
-    ArgumentRules* rankArgRules             = new ArgumentRules();
+    ArgumentRules columnWeightsArgRules;
+    ArgumentRules principalAxesArgRules;
+    ArgumentRules rowCoordArgRules;
+    ArgumentRules colCoordArgRules;
+    ArgumentRules rankArgRules;
     
-    methods.addFunction( new MemberProcedure( "columnWeights", ModelVector<RealPos>::getClassTypeSpec(), columnWeightsArgRules ) );
-    methods.addFunction( new MemberProcedure( "principalAxes", MatrixReal::getClassTypeSpec(), principalAxesArgRules ) );
-    methods.addFunction( new MemberProcedure( "rowCoordinates", MatrixReal::getClassTypeSpec(), rowCoordArgRules ) );
-    methods.addFunction( new MemberProcedure( "columnCoordinates", MatrixReal::getClassTypeSpec(), colCoordArgRules ) );
-    methods.addFunction( new MemberProcedure( "rank", Natural::getClassTypeSpec(), rankArgRules ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("columnWeights", ModelVector<RealPos>::getClassTypeSpec(), std::move(columnWeightsArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("principalAxes", MatrixReal::getClassTypeSpec(), std::move(principalAxesArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rowCoordinates", MatrixReal::getClassTypeSpec(), std::move(rowCoordArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("columnCoordinates", MatrixReal::getClassTypeSpec(), std::move(colCoordArgRules)) );
+    methods.addFunction( std::make_unique<MemberProcedure>("rank", Natural::getClassTypeSpec(), std::move(rankArgRules)) );
 
 }
 
@@ -175,9 +176,9 @@ const MemberRules& CorrespondenceAnalysis::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        CorrespondenceAnalysisMemberRules.push_back( new ArgumentRule("data",       MatrixReal::getClassTypeSpec(), "The matrix of numerical values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        CorrespondenceAnalysisMemberRules.push_back( new ArgumentRule("numAxes",    Natural::getClassTypeSpec(),    "The number of principle components.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        CorrespondenceAnalysisMemberRules.push_back( new ArgumentRule("tolerance",  RealPos::getClassTypeSpec(),    "The allowed machine tolerance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RealPos(0.0000001) ) );
+        CorrespondenceAnalysisMemberRules.push_back( std::make_shared<const ArgumentRule>("data",       MatrixReal::getClassTypeSpec(), "The matrix of numerical values.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        CorrespondenceAnalysisMemberRules.push_back( std::make_shared<const ArgumentRule>("numAxes",    Natural::getClassTypeSpec(),    "The number of principle components.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        CorrespondenceAnalysisMemberRules.push_back( std::make_shared<const ArgumentRule>("tolerance",  RealPos::getClassTypeSpec(),    "The allowed machine tolerance.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RealPos>(0.0000001) ) );
         
         rules_set = true;
     }

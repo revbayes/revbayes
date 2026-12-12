@@ -95,8 +95,8 @@ const RevLanguage::ArgumentRules& RevLanguage::Func_workspaceVector<valType>::ge
     
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "", valType::getClassTypeSpec(), "first value", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new Ellipsis ( "more values", valType::getClassTypeSpec() ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "", valType::getClassTypeSpec(), "first value", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const Ellipsis>( "more values", valType::getClassTypeSpec() ) );
         rules_set = true;
     }
     

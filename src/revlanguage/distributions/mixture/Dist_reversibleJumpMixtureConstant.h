@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Dist_reversibleJumpMixtureConstant_H
 #define Dist_reversibleJumpMixtureConstant_H
 
@@ -179,9 +180,9 @@ const RevLanguage::MemberRules& RevLanguage::Dist_reversibleJumpMixtureConstant<
     if ( !rules_set )
     {
         //dist_member_rules.push_back( new ArgumentRule( "constantValue", ModelVector<valType>::getClassTypeSpec(), ArgumentRule::BY_CONSTANT_REFERENCE ) );
-        dist_member_rules.push_back( new ArgumentRule( "constantValue", valType::getClassTypeSpec(), "The fixed value this distribution can take.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The distribution from which the value is alternatively drawn.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "p", Probability::getClassTypeSpec(), "The probability of being the fixed value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "constantValue", valType::getClassTypeSpec(), "The fixed value this distribution can take.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "baseDistribution", TypedDistribution<valType>::getClassTypeSpec(), "The distribution from which the value is alternatively drawn.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "p", Probability::getClassTypeSpec(), "The probability of being the fixed value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

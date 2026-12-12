@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <fstream>
@@ -63,9 +64,9 @@ const ArgumentRules& Func_setOption::getArgumentRules( void ) const
 
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "key",   RlString::getClassTypeSpec(),  "The key-identifier for which to set a new value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "value", RlString::getClassTypeSpec(),  "The new value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-	argumentRules.push_back( new ArgumentRule( "save",  RlBoolean::getClassTypeSpec(), "Save option to file", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, new RlBoolean(true) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "key",   RlString::getClassTypeSpec(),  "The key-identifier for which to set a new value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "value", RlString::getClassTypeSpec(),  "The new value.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+	argumentRules.push_back( std::make_shared<const ArgumentRule>( "save",  RlBoolean::getClassTypeSpec(), "Save option to file", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
         rules_set = true;
     }
     

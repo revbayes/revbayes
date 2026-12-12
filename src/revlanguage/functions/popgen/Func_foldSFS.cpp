@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_foldSFS.h"
 
@@ -56,7 +57,7 @@ const ArgumentRules& Func_foldSFS::getArgumentRules( void ) const
 
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "sfs", ModelVector<Natural>::getClassTypeSpec(), "An unfolded site frequency spectrum (length n+1 for n individuals).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "sfs", ModelVector<Natural>::getClassTypeSpec(), "An unfolded site frequency spectrum (length n+1 for n individuals).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
         rules_set = true;
     }
 

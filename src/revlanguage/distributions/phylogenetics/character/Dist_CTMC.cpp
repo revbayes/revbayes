@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Dist_CTMC.h"
 
@@ -510,25 +512,25 @@ MethodTable Dist_CTMC::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<AbstractDiscreteTaxonData>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* siteLikelihoodsArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_CTMC, ModelVector<Real> >( "siteLikelihoods", variable, siteLikelihoodsArgRules, true ) );
+    ArgumentRules siteLikelihoodsArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, ModelVector<Real> >>("siteLikelihoods", variable, std::move(siteLikelihoodsArgRules), true) );
     
     // f(Xh,rk|theta); returning a matrixreal where each row corresponds a site and each column corresponds an array (length = (num_site_rates + pInv != 0)) of rate categories [site_rate_index + pInv != 0] with the first element under inv if pInv > 0
-    ArgumentRules* siteRateLikelihoodsArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_CTMC, MatrixReal >( "siteRateLikelihoods", variable, siteRateLikelihoodsArgRules, true ) );
+    ArgumentRules siteRateLikelihoodsArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, MatrixReal >>("siteRateLikelihoods", variable, std::move(siteRateLikelihoodsArgRules), true) );
     
     // f(Xh,mk|theta); returning a matrixreal where each row corresponds a site and each column corresponds an array (length = ((num_site_rates + pInv != 0) * num_site_matrices)) of mixture categories [(site_rate_index + pInv != 0) * num_site_matrices + site_matrix_index] with the first num_site_matrices elements under inv if pInv > 0
-    ArgumentRules* siteMixtureLikelihoodsArgRules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_CTMC, MatrixReal >( "siteMixtureLikelihoods", variable, siteMixtureLikelihoodsArgRules, true ) );
+    ArgumentRules siteMixtureLikelihoodsArgRules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, MatrixReal >>("siteMixtureLikelihoods", variable, std::move(siteMixtureLikelihoodsArgRules), true) );
     
-    ArgumentRules* siteRatesArgRules = new ArgumentRules();
+    ArgumentRules siteRatesArgRules;
     
     std::vector<std::string> optionsMethod;
     optionsMethod.push_back( "sampling" );
     optionsMethod.push_back( "weightedAverage" );
-    siteRatesArgRules->push_back( new OptionRule( "estimateMethod", new RlString("sampling"), optionsMethod, "The method used to estimate the site specific rate." ) );
+    siteRatesArgRules.push_back( std::make_shared<const OptionRule>( "estimateMethod", std::make_unique<RlString>("sampling") , optionsMethod, "The method used to estimate the site specific rate." ) );
     
-    methods.addFunction( new DistributionMemberFunction<Dist_CTMC, ModelVector<RealPos> >( "siteRates", variable, siteRatesArgRules, true ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_CTMC, ModelVector<RealPos> >>("siteRates", variable, std::move(siteRatesArgRules), true) );
     
     return methods;
 }
@@ -547,21 +549,20 @@ const MemberRules& Dist_CTMC::getParameterRules(void) const
         std::vector<TypeSpec> rateMatrixTypes;
         rateMatrixTypes.push_back( RateGenerator::getClassTypeSpec() );
         rateMatrixTypes.push_back( ModelVector<RateGenerator>::getClassTypeSpec() );
-        dist_member_rules.push_back( new ArgumentRule( "Q", rateMatrixTypes, "The global or site-mixture rate matrices.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "Q", rateMatrixTypes, "The global or site-mixture rate matrices.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         // optional argument for the root frequencies
-        dist_member_rules.push_back( new ArgumentRule( "rootFrequencies", Simplex::getClassTypeSpec(), "The root specific frequencies of the characters, if applicable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "rootFrequencies", Simplex::getClassTypeSpec(), "The root specific frequencies of the characters, if applicable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
 
-        ModelVector<RealPos> *defaultSiteRates = new ModelVector<RealPos>();
         std::vector<TypeSpec> matrix_probs_types;
         matrix_probs_types.push_back(Simplex::getClassTypeSpec());
         matrix_probs_types.push_back(RlBoolean::getClassTypeSpec());
 
-        dist_member_rules.push_back( new ArgumentRule( "siteMatrices", matrix_probs_types, "Simplex of site matrix mixture probabilities. Treats Q as vector of site mixture categories instead of branch-specific matrices.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
-        dist_member_rules.push_back( new ArgumentRule( "siteRates", ModelVector<RealPos>::getClassTypeSpec(), "The rate categories for the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, defaultSiteRates ) );
-        dist_member_rules.push_back( new ArgumentRule( "siteRatesProbs", Simplex::getClassTypeSpec(), "The probability weights of rate categories for the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteMatrices", matrix_probs_types, "Simplex of site matrix mixture probabilities. Treats Q as vector of site mixture categories instead of branch-specific matrices.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRates", ModelVector<RealPos>::getClassTypeSpec(), "The rate categories for the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, std::make_unique<ModelVector<RealPos>>() ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "siteRatesProbs", Simplex::getClassTypeSpec(), "The probability weights of rate categories for the sites.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
 
-        dist_member_rules.push_back( new ArgumentRule( "nSites", Natural::getClassTypeSpec(), "The number of sites, used for simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural() ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "nSites", Natural::getClassTypeSpec(), "The number of sites, used for simulation.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>() ) );
 
         std::vector<std::string> options;
         options.push_back( "DNA" );
@@ -574,7 +575,7 @@ const MemberRules& Dist_CTMC::getParameterRules(void) const
         options.push_back( "NaturalNumbers" );
         options.push_back( "Binary" );
         options.push_back( "Restriction" );
-        dist_member_rules.push_back( new OptionRule( "type", new RlString("DNA"), options, "The data type, used for simulation and initialization." ) );
+        dist_member_rules.push_back( std::make_shared<const OptionRule>( "type", std::make_unique<RlString>("DNA") , options, "The data type, used for simulation and initialization." ) );
 
         rules_set = true;
     }

@@ -83,8 +83,8 @@ const ArgumentRules& Func_simStartingTree::getArgumentRules( void ) const
     if ( rules_set == false )
     {
         
-        arg_rules.push_back( new ArgumentRule( "taxa"  ,        ModelVector<Taxon>::getClassTypeSpec(), "The taxa used for initialization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        arg_rules.push_back( new ArgumentRule( "constraints",   ModelVector<Clade>::getClassTypeSpec(), "The topological constraints.",      ArgumentRule::BY_VALUE, ArgumentRule::ANY, new ModelVector<Clade>() ) );
+        arg_rules.push_back( std::make_shared<const ArgumentRule>( "taxa"  ,        ModelVector<Taxon>::getClassTypeSpec(), "The taxa used for initialization.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        arg_rules.push_back( std::make_shared<const ArgumentRule>( "constraints",   ModelVector<Clade>::getClassTypeSpec(), "The topological constraints.",      ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<ModelVector<Clade>>() ) );
 
         rules_set = true;
     }

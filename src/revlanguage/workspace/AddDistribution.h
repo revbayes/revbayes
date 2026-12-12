@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef AddDistribution_h
 #define AddDistribution_h
 
@@ -17,8 +18,8 @@ void AddDistribution( RevLanguage::TypedDistribution<T> *dist )
 {
 
     RevLanguage::Workspace::globalWorkspace().addDistribution( dist );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionPdf<T>( dist->clone() ) );
-    RevLanguage::Workspace::globalWorkspace().addFunction( new DistributionFunctionRv<T>( dist->clone() ) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionPdf<T>>(dist->clone()) );
+    RevLanguage::Workspace::globalWorkspace().addFunction( std::make_unique<DistributionFunctionRv<T>>(dist->clone()) );
 
 }
 

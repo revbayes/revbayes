@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Func_checkNodeOrderConstraints.cpp
 //  RevLanguage
@@ -86,8 +87,8 @@ const ArgumentRules& Func_checkNodeOrderConstraints::getArgumentRules( void ) co
     if ( !rules_set )
     {
         
-        argumentRules.push_back( new ArgumentRule( "tree" , TimeTree::getClassTypeSpec(), "The tree which is used to compute the MRCA.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "constraints", RlRelativeNodeAgeConstraints::getClassTypeSpec()   , "The constraints on relative node ages that need to be tested on the tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree" , TimeTree::getClassTypeSpec(), "The tree which is used to compute the MRCA.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "constraints", RlRelativeNodeAgeConstraints::getClassTypeSpec()   , "The constraints on relative node ages that need to be tested on the tree.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         
         rules_set = true;
     }

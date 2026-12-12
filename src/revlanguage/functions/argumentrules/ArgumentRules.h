@@ -1,8 +1,8 @@
 /**
  * @file
  * This file contains the declaration of ArgumentRules, which is
- * is the container for all argument rules. We need a special object
- * for proper memory allocation and copying of the objects.
+ * the container for argument rules. Copies have independent sequences
+ * that share their immutable rule objects.
  *
  * @brief Declaration of ArgumentRules
  *
@@ -22,6 +22,9 @@
 
 
 #include <cstddef>
+#include <memory>
+#include <iosfwd>
+#include <string>
 #include <vector>
 
 namespace RevLanguage {
@@ -31,33 +34,34 @@ namespace RevLanguage {
     class ArgumentRules {
     
     public:
-        typedef std::vector<ArgumentRule*>::iterator        iterator;
-        typedef std::vector<ArgumentRule*>::const_iterator  const_iterator;
+        typedef std::vector<std::shared_ptr<const ArgumentRule>>::iterator        iterator;
+        typedef std::vector<std::shared_ptr<const ArgumentRule>>::const_iterator  const_iterator;
         
-        ArgumentRules();
-        ArgumentRules(const ArgumentRules& a);
-        virtual                                    ~ArgumentRules();
+        ArgumentRules() = default;
+        ArgumentRules(const ArgumentRules& a) = default;
+        ArgumentRules(ArgumentRules&& a) noexcept = default;
+        virtual                                    ~ArgumentRules() = default;
     
-        ArgumentRules&                              operator=(const ArgumentRules& a);
-        ArgumentRule&                               operator[](size_t index);
+        ArgumentRules&                              operator=(const ArgumentRules& a) = default;
+        ArgumentRules&                              operator=(ArgumentRules&& a) noexcept = default;
         const ArgumentRule&                         operator[](size_t index) const;
     
-        std::vector<ArgumentRule*>::iterator        begin(void);
-        std::vector<ArgumentRule*>::const_iterator  begin(void) const;
+        iterator                                    begin(void);
+        const_iterator                              begin(void) const;
         void                                        clear(void);
-        std::vector<ArgumentRule*>::iterator        end(void);
-        std::vector<ArgumentRule*>::const_iterator  end(void) const;
-        void                                        insert(std::vector<ArgumentRule*>::iterator it, ArgumentRule* rule);
-        void                                        insert(std::vector<ArgumentRule*>::iterator it, std::vector<ArgumentRule*>::const_iterator first, std::vector<ArgumentRule*>::const_iterator last);
-        void                                        push_back(ArgumentRule* rule);
-        void                                        push_front(ArgumentRule* rule);
+        iterator                                    end(void);
+        const_iterator                              end(void) const;
+        void                                        insert(const_iterator it, std::shared_ptr<const ArgumentRule> rule);
+        void                                        insert(const_iterator it, const_iterator first, const_iterator last);
+        void                                        push_back(std::shared_ptr<const ArgumentRule> rule);
+        void                                        push_front(std::shared_ptr<const ArgumentRule> rule);
         size_t                                      size(void) const;
         void                                        printValue(std::ostream& o) const;
         std::string                                 show() const;
 
     private:
     
-        std::vector<ArgumentRule*>                  rules;
+        std::vector<std::shared_ptr<const ArgumentRule>>                  rules;
     
     };
     

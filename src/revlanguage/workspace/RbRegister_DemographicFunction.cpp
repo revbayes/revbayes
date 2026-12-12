@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the Workspace function that adds types and functions
@@ -64,7 +65,7 @@ void RevLanguage::Workspace::initializeDemographicFunctionGlobalWorkspace(void)
 
 
 
-        addFunction( new Func_workspaceVector<DemographicFunction>() );
+        addFunction( std::make_unique<Func_workspaceVector<DemographicFunction>>() );
         
     }
     catch(RbException& rbException)

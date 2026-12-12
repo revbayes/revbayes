@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cmath>
@@ -177,16 +179,16 @@ MethodTable Dist_MultiValueEvent::getDistributionMethods( void ) const
     MethodTable methods = TypedDistribution<MultiValueEvent>::getDistributionMethods();
     
     // member functions
-    ArgumentRules* get_real_values_arg_rules = new ArgumentRules();
-    get_real_values_arg_rules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_MultiValueEvent, ModelVector<Real> >( "getRealValues", this->variable, get_real_values_arg_rules, true ) );
+    ArgumentRules get_real_values_arg_rules;
+    get_real_values_arg_rules.push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_MultiValueEvent, ModelVector<Real> >>("getRealValues", this->variable, std::move(get_real_values_arg_rules), true) );
 
-    ArgumentRules* get_real_pos_values_arg_rules = new ArgumentRules();
-    get_real_pos_values_arg_rules->push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new DistributionMemberFunction<Dist_MultiValueEvent, ModelVector<RealPos> >( "getRealPosValues", this->variable, get_real_pos_values_arg_rules, true ) );
+    ArgumentRules get_real_pos_values_arg_rules;
+    get_real_pos_values_arg_rules.push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "The name of the value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_MultiValueEvent, ModelVector<RealPos> >>("getRealPosValues", this->variable, std::move(get_real_pos_values_arg_rules), true) );
 
-    ArgumentRules* get_num_events_arg_rules = new ArgumentRules();
-    methods.addFunction( new DistributionMemberFunction<Dist_MultiValueEvent, Natural >( "getNumberOfEvents", this->variable, get_num_events_arg_rules, true ) );
+    ArgumentRules get_num_events_arg_rules;
+    methods.addFunction( std::make_unique<DistributionMemberFunction<Dist_MultiValueEvent, Natural >>("getNumberOfEvents", this->variable, std::move(get_num_events_arg_rules), true) );
     
     
     return methods;
@@ -210,11 +212,11 @@ const MemberRules& Dist_MultiValueEvent::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        dist_member_rules.push_back( new ArgumentRule( "eventDistribution", TypedDistribution<Natural>::getClassTypeSpec(), "The prior on the number of events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "eventDistribution", TypedDistribution<Natural>::getClassTypeSpec(), "The prior on the number of events.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 //        dist_member_rules.push_back( new ArgumentRule( "valueDistribution", WorkspaceVector< TypedDistribution<Real> >::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "valueDistribution", WorkspaceVector< Distribution >::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "names", ModelVector<RlString>::getClassTypeSpec(), "The names of the values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "minNumberEvents", ModelVector<Natural>::getClassTypeSpec(), "The minum number of values per value category.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "valueDistribution", WorkspaceVector< Distribution >::getClassTypeSpec(), "The base distribution for the per category values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "names", ModelVector<RlString>::getClassTypeSpec(), "The names of the values.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "minNumberEvents", ModelVector<Natural>::getClassTypeSpec(), "The minum number of values per value category.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

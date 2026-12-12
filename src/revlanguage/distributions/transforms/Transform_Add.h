@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef Transform_Add_H
 #define Transform_Add_H
 
@@ -168,8 +169,8 @@ namespace RevLanguage {
             if (Probability::getClassTypeSpec().isDerivedOf(T::getClassTypeSpec()))
                 distTypes.push_back(TypedDistribution<Probability>::getClassTypeSpec());
 
-            dist_member_rules.push_back( new ArgumentRule( "baseDistribution", distTypes, "The distribution to be transformed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-            dist_member_rules.push_back( new ArgumentRule( "delta", T::getClassTypeSpec()   , "The amount added to base random variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+            dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "baseDistribution", distTypes, "The distribution to be transformed.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+            dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "delta", T::getClassTypeSpec()   , "The amount added to base random variable.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
             rules_set = true;
         }

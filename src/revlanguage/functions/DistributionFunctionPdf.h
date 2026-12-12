@@ -1,3 +1,4 @@
+#include <memory>
 /**
  * @file
  * This file contains the declaration of ConstructorFunction, which is used
@@ -76,13 +77,13 @@ RevLanguage::DistributionFunctionPdf<valueType>::DistributionFunctionPdf( TypedD
     templateObject( d )
 {
     
-    argRules.push_back( new ArgumentRule("x", valueType::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+    argRules.push_back( std::make_shared<const ArgumentRule>("x", valueType::getClassTypeSpec(), "The observed value.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
     const ArgumentRules &memberRules = templateObject->getParameterRules();
-    for (std::vector<ArgumentRule*>::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
+    for (ArgumentRules::const_iterator it = memberRules.begin(); it != memberRules.end(); ++it)
     {
-        argRules.push_back( (*it)->clone() );
+        argRules.push_back( *it );
     }
-    argRules.push_back( new ArgumentRule("log", RlBoolean::getClassTypeSpec(), "Log-transformed probability?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(true)) );
+    argRules.push_back( std::make_shared<const ArgumentRule>("log", RlBoolean::getClassTypeSpec(), "Log-transformed probability?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 }
 
 

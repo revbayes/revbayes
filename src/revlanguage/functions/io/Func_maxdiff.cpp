@@ -62,7 +62,7 @@ const ArgumentRules& Func_maxdiff::getArgumentRules( void ) const
         
         std::vector<TypeSpec> traceArgRules;
         traceArgRules.push_back( WorkspaceVector<TraceTree>::getClassTypeSpec() );
-        argumentRules.push_back( new ArgumentRule( "traces", traceArgRules, "The samples of trees from the posterior.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "traces", traceArgRules, "The samples of trees from the posterior.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

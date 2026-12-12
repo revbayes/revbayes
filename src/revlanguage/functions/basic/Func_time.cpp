@@ -92,7 +92,7 @@ const ArgumentRules& Func_time::getArgumentRules( void ) const
         options.push_back( "milliseconds" );
         options.push_back( "nanoseconds" );
         options.push_back( "fromBeginning" );
-        argument_rules.push_back( new OptionRule( "option", new RlString("fromBeginning"), options, "The format of the time." ) );
+        argument_rules.push_back( std::make_shared<const OptionRule>( "option", std::make_unique<RlString>("fromBeginning") , options, "The format of the time." ) );
 
         rules_set = true;
     }

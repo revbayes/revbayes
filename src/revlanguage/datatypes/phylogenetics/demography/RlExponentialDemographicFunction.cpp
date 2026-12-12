@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <ostream>
 #include <string>
@@ -96,10 +97,10 @@ const MemberRules& ExponentialDemographicFunction::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        member_rules.push_back( new ArgumentRule("N0", RealPos::getClassTypeSpec(), "The population size at the beginning of the growth period (towards the present).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule("N1", RealPos::getClassTypeSpec(), "The population size at the end of the growth period (towards the past).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule("t0", RealPos::getClassTypeSpec(), "The time of the beginning of the growth period (towards the present).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
-        member_rules.push_back( new ArgumentRule("t1", RealPos::getClassTypeSpec(), "The time of the end of the growth period (towards the past).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("N0", RealPos::getClassTypeSpec(), "The population size at the beginning of the growth period (towards the present).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("N1", RealPos::getClassTypeSpec(), "The population size at the end of the growth period (towards the past).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("t0", RealPos::getClassTypeSpec(), "The time of the beginning of the growth period (towards the present).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>("t1", RealPos::getClassTypeSpec(), "The time of the end of the growth period (towards the past).", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

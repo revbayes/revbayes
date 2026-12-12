@@ -1,3 +1,4 @@
+#include <memory>
 //
 //  Function_phylogeneticDistanceRateModifier.cpp
 //  revbayes-branch-proj
@@ -69,8 +70,8 @@ const ArgumentRules& Func_hostSwitchRateModifier::getArgumentRules( void ) const
     
     if ( !rulesSet )
     {
-        argumentRules.push_back( new ArgumentRule( "tree", Tree::getClassTypeSpec(), "Host phylogeny that influences host switch rates.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
-        argumentRules.push_back( new ArgumentRule( "gainScale", ModelVector<RealPos>::getClassTypeSpec(), "Scales phylogenetic distance depending on gain type.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "tree", Tree::getClassTypeSpec(), "Host phylogeny that influences host switch rates.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "gainScale", ModelVector<RealPos>::getClassTypeSpec(), "Scales phylogenetic distance depending on gain type.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY) );
         
         rulesSet = true;
     }

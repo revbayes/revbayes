@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <iosfwd>
 #include <string>
@@ -61,9 +62,9 @@ const ArgumentRules& Func_discretizeLognormalQuadrature::getArgumentRules( void 
     
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "mean"   , Real::getClassTypeSpec()  , "The mean (in log-space) of the Lognormal distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "sd"    , RealPos::getClassTypeSpec()  , "The standard deviation (in log-space) of the Lognormal distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "numCats", Integer::getClassTypeSpec()   , "The number of categories.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "mean"   , Real::getClassTypeSpec()  , "The mean (in log-space) of the Lognormal distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "sd"    , RealPos::getClassTypeSpec()  , "The standard deviation (in log-space) of the Lognormal distribution.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "numCats", Integer::getClassTypeSpec()   , "The number of categories.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
         rules_set = true;
     }
     

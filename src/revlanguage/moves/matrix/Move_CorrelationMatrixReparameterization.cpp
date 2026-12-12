@@ -1,3 +1,4 @@
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <ostream>
@@ -108,17 +109,17 @@ const MemberRules& Move_CorrelationMatrixReparameterization::getParameterRules(v
     if ( !rules_set )
     {
         
-        move_member_rules.push_back( new ArgumentRule( "correlationMatrix", MatrixReal::getClassTypeSpec(),              "The correlation matrix on which this move operates on.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "multivariateBM" ,   ContinuousCharacterData::getClassTypeSpec(), "The multivariate Brownian motion variable associated with the correlation matrix.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
-        move_member_rules.push_back( new ArgumentRule( "variance",          ModelVector<RealPos>::getClassTypeSpec(),    "The vector of variances.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY)  );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "correlationMatrix", MatrixReal::getClassTypeSpec(),              "The correlation matrix on which this move operates on.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "multivariateBM" ,   ContinuousCharacterData::getClassTypeSpec(), "The multivariate Brownian motion variable associated with the correlation matrix.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        move_member_rules.push_back( std::make_shared<const ArgumentRule>( "variance",          ModelVector<RealPos>::getClassTypeSpec(),    "The vector of variances.", ArgumentRule::BY_REFERENCE, ArgumentRule::ANY)  );
         
         /* Inherit weight (but not tuneTarget!) from Move and put it after the arguments created above */
         const MemberRules& inheritedRules = Move::getParameterRules();
-        for (size_t i = 0; i < inheritedRules.size(); ++i)
+        for (const auto& rule : inheritedRules)
         {
-            if ( inheritedRules[i].getArgumentLabel() == "weight" )
+            if ( rule->getArgumentLabel() == "weight" )
             {
-                move_member_rules.push_back( inheritedRules[i].clone() );
+                move_member_rules.push_back( rule );
             }
         }
         

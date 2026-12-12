@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <sstream>
 #include <vector>
@@ -64,8 +65,8 @@ const ArgumentRules& Func_loadPlugin::getArgumentRules( void ) const
 
 	if (!rules_set)
 	{
-		argumentRules.push_back( new ArgumentRule( "name", RlString::getClassTypeSpec(), "Name of the plugin (e.g., TensorPhylo).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-		argumentRules.push_back( new ArgumentRule( "path", RlString::getClassTypeSpec(), "Relative or absolute path of the plugin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("") ) );
+		argumentRules.push_back( std::make_shared<const ArgumentRule>( "name", RlString::getClassTypeSpec(), "Name of the plugin (e.g., TensorPhylo).", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+		argumentRules.push_back( std::make_shared<const ArgumentRule>( "path", RlString::getClassTypeSpec(), "Relative or absolute path of the plugin.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("") ) );
 		rules_set = true;
 
 	}

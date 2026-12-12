@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include "Func_ConvertRateMatrix.h"
 
@@ -80,7 +81,7 @@ const ArgumentRules& Func_ConvertRateMatrix::getArgumentRules( void ) const
 
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "matrix"           , RateMatrix::getClassTypeSpec(), "The matrix to convert.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "matrix"           , RateMatrix::getClassTypeSpec(), "The matrix to convert.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

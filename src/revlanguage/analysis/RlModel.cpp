@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 
 #include "RevTypeUtilities.h"
@@ -42,23 +43,25 @@ using std::string;
 Model::Model() : WorkspaceToCoreWrapperObject<RevBayesCore::Model>()
 {
  
-    auto* dotArgRules = new ArgumentRules();
-    dotArgRules->push_back( new ArgumentRule("file", RlString::getClassTypeSpec(), "The name of the file where to save the model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    dotArgRules->push_back( new ArgumentRule("verbose", RlBoolean::getClassTypeSpec(), "Verbose output?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
-    dotArgRules->push_back( new ArgumentRule("bg", RlString::getClassTypeSpec(), "The background color.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlString("lavenderblush2") ) );
-    methods.addFunction( new MemberProcedure("graph", RlUtils::Void, dotArgRules) );
+    ArgumentRules dotArgRules;
+    dotArgRules.push_back( std::make_shared<const ArgumentRule>("file", RlString::getClassTypeSpec(), "The name of the file where to save the model graph.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    dotArgRules.push_back( std::make_shared<const ArgumentRule>("verbose", RlBoolean::getClassTypeSpec(), "Verbose output?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
+    dotArgRules.push_back( std::make_shared<const ArgumentRule>("bg", RlString::getClassTypeSpec(), "The background color.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlString>("lavenderblush2") ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("graph", RlUtils::Void, std::move(dotArgRules)) );
 
-    auto* ignoreDataRules = new ArgumentRules();
-    ignoreDataRules->push_back( new Ellipsis( "Clamped variables to ignore.", RevObject::getClassTypeSpec() ) );
-    methods.addFunction( new MemberProcedure("ignoreData", RlUtils::Void, ignoreDataRules) );
+    ArgumentRules ignoreDataRules;
+    ignoreDataRules.push_back( std::make_shared<const Ellipsis>( "Clamped variables to ignore.", RevObject::getClassTypeSpec() ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("ignoreData", RlUtils::Void, std::move(ignoreDataRules)) );
 
-    auto ignoreAllDataRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure("ignoreAllData", RlUtils::Void, ignoreAllDataRules) );
+    ArgumentRules ignoreAllDataRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("ignoreAllData", RlUtils::Void, std::move(ignoreAllDataRules)) );
 
     // model() clones the DAG, so here we actually return the log-probability of the clone of the requested variable
-    auto* lnProbRules = new ArgumentRules();
-    lnProbRules->push_back( new ArgumentRule("x", RevObject::getClassTypeSpec(), "A variable in the model whose log-probability is to be returned.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure("lnProbability", Real::getClassTypeSpec(), lnProbRules) );
+    ArgumentRules lnProbRules;
+    lnProbRules.push_back( std::make_shared<const ArgumentRule>("x", RevObject::getClassTypeSpec(),
+        "A variable in the model whose log-probability is to be returned.", ArgumentRule::BY_CONSTANT_REFERENCE,
+        ArgumentRule::ANY) );
+    methods.addFunction( std::make_unique<MemberProcedure>("lnProbability", Real::getClassTypeSpec(), std::move(lnProbRules)) );
 }
 
 
@@ -223,8 +226,8 @@ const MemberRules& Model::getParameterRules(void) const
     if ( !rules_set )
     {
         
-        modelMemberRules.push_back( new ArgumentRule("x", RevObject::getClassTypeSpec(), "Any variable that is connected in the model graph.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        modelMemberRules.push_back( new Ellipsis( "Additional variables.", RevObject::getClassTypeSpec() ) );
+        modelMemberRules.push_back( std::make_shared<const ArgumentRule>("x", RevObject::getClassTypeSpec(), "Any variable that is connected in the model graph.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        modelMemberRules.push_back( std::make_shared<const Ellipsis>( "Additional variables.", RevObject::getClassTypeSpec() ) );
         
         rules_set = true;
     }

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cstddef>
 #include <iosfwd>
@@ -113,13 +114,13 @@ const ArgumentRules& Func_biogeographyCladoEventsBD::getArgumentRules( void ) co
     
     if ( !rules_set )
     {
-        argumentRules.push_back( new ArgumentRule( "speciation_rates", ModelVector<RealPos>::getClassTypeSpec() , "The vector of speciation rates (1: within-region, 2: between-region).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "within_region_features", ModelVector<RealPos>::getClassTypeSpec(), "The within-region feature vector.", ArgumentRule::BY_VALUE, ArgumentRule::CONSTANT, NULL ) );
-        argumentRules.push_back( new ArgumentRule( "between_region_features", ModelVector<ModelVector<RealPos> >::getClassTypeSpec(), "The between-region feature matrix.", ArgumentRule::BY_VALUE, ArgumentRule::CONSTANT, NULL ) );
-        argumentRules.push_back( new ArgumentRule( "rate_multipliers", ModelVector<RealPos>::getClassTypeSpec() , "The rate multipliers for hidden rate classes.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, NULL ) );
-        argumentRules.push_back( new ArgumentRule( "max_range_size",          Natural::getClassTypeSpec(), "The maximum range size.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(0) ) );
-        argumentRules.push_back( new ArgumentRule( "max_subrange_split_size", Natural::getClassTypeSpec(), "The maximum size of a daughter subrange following a between-region speciation event.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new Natural(0) ) );
-        argumentRules.push_back( new ArgumentRule( "normalize_split_score", RlBoolean::getClassTypeSpec(), "Normalize the split scores to have geometric mean of 1?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, new RlBoolean(false) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "speciation_rates", ModelVector<RealPos>::getClassTypeSpec() , "The vector of speciation rates (1: within-region, 2: between-region).", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "within_region_features", ModelVector<RealPos>::getClassTypeSpec(), "The within-region feature vector.", ArgumentRule::BY_VALUE, ArgumentRule::CONSTANT, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "between_region_features", ModelVector<ModelVector<RealPos> >::getClassTypeSpec(), "The between-region feature matrix.", ArgumentRule::BY_VALUE, ArgumentRule::CONSTANT, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "rate_multipliers", ModelVector<RealPos>::getClassTypeSpec() , "The rate multipliers for hidden rate classes.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY, nullptr ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "max_range_size",          Natural::getClassTypeSpec(), "The maximum range size.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "max_subrange_split_size", Natural::getClassTypeSpec(), "The maximum size of a daughter subrange following a between-region speciation event.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Natural>(0) ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "normalize_split_score", RlBoolean::getClassTypeSpec(), "Normalize the split scores to have geometric mean of 1?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(false) ) );
         
         rules_set = true;
     }

@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <iosfwd>
@@ -126,8 +127,8 @@ const MemberRules& Dist_uniformSerialSampledTimeTree::getParameterRules(void) co
         std::vector<std::string> aliases;
         aliases.push_back("rootAge");
         aliases.push_back("originAge");
-        dist_member_rules.push_back( new ArgumentRule( aliases, RealPos::getClassTypeSpec(),             "The start time of the process.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "taxa",  ModelVector<Taxon>::getClassTypeSpec() , "The taxa used for simulation.",  ArgumentRule::BY_VALUE,              ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( aliases, RealPos::getClassTypeSpec(),             "The start time of the process.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "taxa",  ModelVector<Taxon>::getClassTypeSpec() , "The taxa used for simulation.",  ArgumentRule::BY_VALUE,              ArgumentRule::ANY ) );
         
         rules_set = true;
     }

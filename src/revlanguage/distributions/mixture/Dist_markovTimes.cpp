@@ -1,3 +1,4 @@
+#include <memory>
 #include "RevTypeUtilities.h"
 #include <cmath>
 #include <cstddef>
@@ -180,8 +181,8 @@ const MemberRules& Dist_markovTimes::getParameterRules(void) const
     if ( rules_set == false )
     {
         
-        dist_member_rules.push_back( new ArgumentRule( "rate", RealPos::getClassTypeSpec(), "The rate of the process.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        dist_member_rules.push_back( new ArgumentRule( "age",  RealPos::getClassTypeSpec(), "The age of the process.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "rate", RealPos::getClassTypeSpec(), "The rate of the process.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        dist_member_rules.push_back( std::make_shared<const ArgumentRule>( "age",  RealPos::getClassTypeSpec(), "The age of the process.",  ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
         rules_set = true;
     }

@@ -224,34 +224,34 @@ RevPtr<RevVariable> AverageDistanceMatrix::executeMethod(std::string const &name
 void AverageDistanceMatrix::initializeMethods( void )
 {
     // add method for call "distanceMatrix" as a function
-    ArgumentRules* distanceMatrixArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "distanceMatrix", DistanceMatrix::getClassTypeSpec(), distanceMatrixArgRules ) );
+    ArgumentRules distanceMatrixArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("distanceMatrix", DistanceMatrix::getClassTypeSpec(), std::move(distanceMatrixArgRules)) );
     
     // add method for call "mask" as a function
-    ArgumentRules* maskArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "mask", MatrixBoolean::getClassTypeSpec(), maskArgRules ) );
+    ArgumentRules maskArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("mask", MatrixBoolean::getClassTypeSpec(), std::move(maskArgRules)) );
     
     // add method for call "names" as a function
-    ArgumentRules* namesArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "names", ModelVector<RlString>::getClassTypeSpec(), namesArgRules ) );
+    ArgumentRules namesArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("names", ModelVector<RlString>::getClassTypeSpec(), std::move(namesArgRules)) );
     
     // add method for call "size" as a function
-    ArgumentRules* sizeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "size", Natural::getClassTypeSpec(), sizeArgRules ) );
+    ArgumentRules sizeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("size", Natural::getClassTypeSpec(), std::move(sizeArgRules)) );
     
     // add method for call "completeness" as a function
-    ArgumentRules* complArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "completeness", Real::getClassTypeSpec(), complArgRules) );
+    ArgumentRules complArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("completeness", Real::getClassTypeSpec(), std::move(complArgRules)) );
     
     // add method for call "ultrametricImputation" as a function
-    ArgumentRules* ultraImputeArgRules = new ArgumentRules();
-    methods.addFunction( new MemberProcedure( "ultrametricImputation", RlUtils::Void, ultraImputeArgRules) );
+    ArgumentRules ultraImputeArgRules;
+    methods.addFunction( std::make_unique<MemberProcedure>("ultrametricImputation", RlUtils::Void, std::move(ultraImputeArgRules)) );
     
     // add method for call "getElement" as a function
-    ArgumentRules* getElementArgRules = new ArgumentRules();
-    getElementArgRules->push_back( new ArgumentRule( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    getElementArgRules->push_back( new ArgumentRule( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "getElement", ModelVector<Real>::getClassTypeSpec(), getElementArgRules) );
+    ArgumentRules getElementArgRules;
+    getElementArgRules.push_back( std::make_shared<const ArgumentRule>( "i" , Natural::getClassTypeSpec(), "The row.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    getElementArgRules.push_back( std::make_shared<const ArgumentRule>( "j" , Natural::getClassTypeSpec(), "The column.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("getElement", ModelVector<Real>::getClassTypeSpec(), std::move(getElementArgRules)) );
 
 }
 

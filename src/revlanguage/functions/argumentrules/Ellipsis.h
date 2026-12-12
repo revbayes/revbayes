@@ -34,7 +34,6 @@ class Ellipsis : public ArgumentRule {
                                         Ellipsis( const std::string &desc, const TypeSpec& typeSp);                   //! Some type specification needs to be met, value arguments by default
 
         // Basic utility functions
-        Ellipsis*                       clone(void) const { return new Ellipsis(*this); }   //!< Clone object
         bool                            isEllipsis(void) const;
         void                            printValue(std::ostream& o) const;                  //!< Print value for user
     

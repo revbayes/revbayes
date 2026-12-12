@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #ifndef RlNonHomologousDiscreteCharacterData_H
 #define RlNonHomologousDiscreteCharacterData_H
@@ -166,9 +167,9 @@ void RevLanguage::NonHomologousDiscreteCharacterData<rlType>::initMethods( void 
     MethodTable methods = AbstractNonHomologousDiscreteCharacterData::getCharacterDataMethods();
 
     // Add method for call "x[]" as a function
-    ArgumentRules* squareBracketArgRules = new ArgumentRules();
-    squareBracketArgRules->push_back( new ArgumentRule( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
-    methods.addFunction( new MemberProcedure( "[]", DiscreteTaxonData<rlType>::getClassTypeSpec(), squareBracketArgRules) );
+    ArgumentRules squareBracketArgRules;
+    squareBracketArgRules.push_back( std::make_shared<const ArgumentRule>( "index" , Natural::getClassTypeSpec(), "The index of the taxon.", ArgumentRule::BY_VALUE, ArgumentRule::ANY ) );
+    methods.addFunction( std::make_unique<MemberProcedure>("[]", DiscreteTaxonData<rlType>::getClassTypeSpec(), std::move(squareBracketArgRules)) );
 
 }
 

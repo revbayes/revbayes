@@ -71,15 +71,15 @@ const ArgumentRules& Func_concatenate::getArgumentRules( void ) const
     if ( rules_set == false )
     {
         
-        argumentRules.push_back( new ArgumentRule( "a", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "First character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
-        argumentRules.push_back( new ArgumentRule( "b", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "Second character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "a", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "First character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
+        argumentRules.push_back( std::make_shared<const ArgumentRule>( "b", AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "Second character data object.", ArgumentRule::BY_CONSTANT_REFERENCE, ArgumentRule::ANY ) );
 
-        argumentRules.push_back( new Ellipsis( "Additional character data objects.", AbstractHomologousDiscreteCharacterData::getClassTypeSpec() ) );
+        argumentRules.push_back( std::make_shared<const Ellipsis>( "Additional character data objects.", AbstractHomologousDiscreteCharacterData::getClassTypeSpec() ) );
 
         std::vector<std::string> optionsCondition;
         optionsCondition.push_back( "union" );
         optionsCondition.push_back( "intersection" );
-        argumentRules.push_back( new OptionRule( "merge", new RlString("Taxa must match"), optionsCondition, "How to merge differing taxa" ) );
+        argumentRules.push_back( std::make_shared<const OptionRule>( "merge", std::make_unique<RlString>("Taxa must match") , optionsCondition, "How to merge differing taxa" ) );
 
         rules_set = true;
     }
