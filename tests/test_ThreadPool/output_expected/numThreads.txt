@@ -1,0 +1,4 @@
+at the start	1	
+after setting 4	4	
+after setting 2	2	
+after setting 1	1	

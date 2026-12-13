@@ -52,6 +52,13 @@ The currently available keys and their associated values are as follows:
 
         DEFAULT: 0
 
+    numThreads=<integer>         The number of threads that RevBayes may use at the same time (min = 1). Only the
+                                 calculations that have been written to use several threads become faster; the results
+                                 do not depend on this number. This option is not stored: it is 1 at the start of every
+                                 session. With MPI, every process uses this number of threads.
+
+        DEFAULT: 1
+
 ## authors
 Sebastian Hoehna
 ## see_also

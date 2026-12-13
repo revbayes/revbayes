@@ -32,6 +32,7 @@ public:
     bool                        getUseScaling(void) const;                          //!< Retrieve the flag whether we should scale the likelihood in CTMC models
     int                         getDebugMCMC(void) const;                           //!< How much work should we perform to check MCMC?
     int                         getLogMCMC(void) const;                             //!< How much logging should we perform to check MCMC?
+    size_t                      getNumThreads(void) const;                          //!< Retrieve the number of threads of the thread pool of the program
 
     // setters
     void                        setLineWidth(size_t w);                             //!< Set the line width that will be used for the screen width when printing
@@ -44,6 +45,7 @@ public:
     void                        setUseScaling(bool s);                              //!< Set the flag whether we should scale the likelihood in CTMC models
     void                        setDebugMCMC(int d);                                //!< How much work should we perform to check MCMC?
     void                        setLogMCMC(int d);                                  //!< How much logging should we perform to check MCMC?
+    void                        setNumThreads(size_t n);                            //!< Set the number of threads of the thread pool of the program (min 1)
     
 private:
     RbSettings(void);                                                               //!< Default constructor
@@ -61,6 +63,7 @@ private:
     bool                        useScaling=true;
     int                         debugMCMC = 0;
     int                         logMCMC = 0;
+    size_t                      numThreads = 1;                                     //!< Not saved in the settings file: one thread unless the user asks for more in this session.
 };
 
 void showDebug(const std::string& s, int level=1);

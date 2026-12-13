@@ -13,6 +13,7 @@
 #include "RbException.h"
 #include "RbFileManager.h"
 #include "StringUtilities.h"
+#include "ThreadPool.h"
 
 #	ifdef _WIN32
 #include <windows.h>
@@ -58,6 +59,12 @@ int RbSettings::getDebugMCMC( void ) const
 {
     // return the internal value
     return debugMCMC;
+}
+
+size_t RbSettings::getNumThreads( void ) const
+{
+    // return the internal value
+    return numThreads;
 }
 
 int RbSettings::getLogMCMC( void ) const
@@ -109,6 +116,10 @@ std::string RbSettings::getOption(const std::string &key) const
     else if ( key == "logMCMC" )
     {
         return std::to_string(logMCMC);
+    }
+    else if ( key == "numThreads" )
+    {
+        return std::to_string(numThreads);
     }
     else
     {
@@ -180,6 +191,7 @@ void RbSettings::listOptions() const
     std::cout << "scalingDensity = " << scalingDensity << std::endl;
     std::cout << "debugMCMC = " << debugMCMC << std::endl;
     std::cout << "logMCMC = " << logMCMC << std::endl;
+    std::cout << "numThreads = " << numThreads << std::endl;
 }
 
 
@@ -222,6 +234,22 @@ void RbSettings::setScalingDensity(size_t w)
     
     // save the current settings for the future.
     writeUserSettings();
+}
+
+
+void RbSettings::setNumThreads(size_t n)
+{
+    if ( n < 1 )
+    {
+        throw RbException("numThreads must be an integer greater than 0");
+    }
+
+    // the pool of the program gets its threads here; this throws if jobs are running
+    ThreadPool::global().setNumThreads(n);
+
+    // replace the internal value with this new value
+    // (the number of threads is not saved for the future: it is one unless the user asks for more)
+    numThreads = n;
 }
 
 
@@ -303,6 +331,14 @@ void RbSettings::setOption(const std::string &key, const std::string &v, bool wr
     else if ( key == "logMCMC" )
     {
         logMCMC = boost::lexical_cast<int>(value);
+    }
+    else if ( key == "numThreads" )
+    {
+        int n = boost::lexical_cast<int>(value);
+        if (n < 1)
+            throw(RbException("numThreads must be an integer greater than 0"));
+
+        setNumThreads(n);
     }
     else
     {

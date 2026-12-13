@@ -1,0 +1,22 @@
+################################################################################
+#
+# The option numThreads: the number of threads of the thread pool of RevBayes.
+#
+################################################################################
+
+out = "output/numThreads.txt"
+
+# one thread unless the user asks for more
+write("at the start", getOption("numThreads"), "\n", filename=out)
+
+setOption("numThreads", 4)
+write("after setting 4", getOption("numThreads"), "\n", filename=out, append=TRUE)
+
+# the number can be changed again, also back to one thread
+setOption("numThreads", 2)
+write("after setting 2", getOption("numThreads"), "\n", filename=out, append=TRUE)
+
+setOption("numThreads", 1)
+write("after setting 1", getOption("numThreads"), "\n", filename=out, append=TRUE)
+
+q()
