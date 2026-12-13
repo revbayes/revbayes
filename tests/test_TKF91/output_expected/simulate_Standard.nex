@@ -1,0 +1,14 @@
+#NEXUS
+
+Begin data;
+Dimensions ntax=5 nchar=17;
+Format datatype=Standard symbols="01" missing=? gap=-;
+Matrix
+A   101000101-1-0-1--
+B   001000-01-111-1--
+C   00----1010--01100
+D   00--0---1---1----
+E   00--1--01---1----
+;
+End;
+

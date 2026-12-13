@@ -159,6 +159,7 @@
 
 /* Moves on discrete character data matrices */
 #include "Move_HomeologPhase.h"
+#include "Move_TKF91Alignment.h"
 
 ///* Moves on covariance matrices */
 #include "Move_MatrixRealSymmetricSlide.h"
@@ -371,6 +372,7 @@ void RevLanguage::Workspace::initializeMoveGlobalWorkspace(void)
 
         /* Moves on discrete character data matrices */
         addType( new Move_HomeologPhase() );
+        addType( new Move_TKF91Alignment() );
 
         /* Moves on mixtures (in folder "datatypes/inference/moves/mixture") */
         // mvDPPValueSliding

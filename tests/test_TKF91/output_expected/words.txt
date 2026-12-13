@@ -1,0 +1,9 @@
+Words as input for the TKF91 model
+Word 1 with 4 taxa: equal rates -32.9556, gamma rates -33.2559
+   agrees with the reference: TRUE TRUE 
+Word 2 with 3 taxa: equal rates -18.0026, gamma rates -18.6829
+   agrees with the reference: TRUE TRUE 
+Word 3 with 2 taxa: equal rates -14.8939, gamma rates -14.986
+   agrees with the reference: TRUE TRUE 
+Word 4 with 3 taxa: equal rates -26.5565, gamma rates -26.8105
+   agrees with the reference: TRUE TRUE 

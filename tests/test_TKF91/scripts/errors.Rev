@@ -1,0 +1,41 @@
+## continue-on-error
+
+################################################################################
+#
+# RevBayes Test Script: Input that the TKF91 model (dnPhyloTKF91) and the
+#                       alignment move (mvTKF91Alignment) refuse
+#
+################################################################################
+
+psi <- readTrees(text="(A:0.3,B:0.15,(C:0.25,D:0.4):0.2);")[1]
+data_four = readDiscreteCharacterData("data/TKF91_ambiguous.nex")
+data_five = readDiscreteCharacterData("data/TKF91_dna_1.nex")
+
+# an alignment with a taxon (E) that is not in the tree
+psi_a <- readTrees(text="(A:0.3,B:0.15,(C:0.25,D:0.4):0.2);")[1]
+a ~ dnPhyloTKF91(tree=psi_a, Q=fnJC(4), insertionRate=0.5, deletionRate=1.0, type="DNA")
+a.clamp(data_five)
+a.lnProbability()
+
+# a rate matrix with more states than the data type has
+b ~ dnPhyloTKF91(tree=psi, Q=fnJC(20), insertionRate=0.5, deletionRate=1.0, type="DNA")
+
+# a rate matrix that is not time reversible
+Q_free := fnFreeK( [ [0.0, 1.0, 2.0, 3.0], [4.0, 0.0, 5.0, 6.0], [7.0, 8.0, 0.0, 9.0], [1.0, 2.0, 3.0, 0.0] ], rescaled=FALSE )
+c ~ dnPhyloTKF91(tree=psi, Q=Q_free, insertionRate=0.5, deletionRate=1.0, type="DNA")
+
+# the alignment move on a variable that does not have a TKF91 distribution
+d ~ dnPhyloCTMC(tree=psi, Q=fnJC(4), type="DNA")
+d.clamp(data_four)
+move = mvTKF91Alignment(d)
+
+# the alignment move on an alignment with an excluded character
+data_four.excludeCharacter(2)
+e ~ dnPhyloTKF91(tree=psi, Q=fnJC(4), insertionRate=0.5, deletionRate=1.0, type="DNA")
+e.clamp(data_four)
+moves = VectorMoves()
+moves.append( mvTKF91Alignment(e) )
+mymcmc = mcmc(model(e), VectorMonitors(), moves)
+mymcmc.run(generations=2)
+
+q()

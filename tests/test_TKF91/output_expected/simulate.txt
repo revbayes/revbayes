@@ -1,0 +1,6 @@
+Alignments drawn from the TKF91 model
+DNA: 10 characters, lnProbability -72.5755
+AA: 35 characters, lnProbability -260.743
+Standard: 17 characters, lnProbability -70.4891
+NaturalNumbers: 7 characters, lnProbability -67.4179
+DNA, drawn again: 41 characters, lnProbability -230.054

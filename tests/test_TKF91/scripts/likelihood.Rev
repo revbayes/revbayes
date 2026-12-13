@@ -1,0 +1,70 @@
+################################################################################
+#
+# RevBayes Test Script: The probability of an alignment under the TKF91 model
+#                       (dnPhyloTKF91)
+#
+# The alignments have four taxa, or fewer when a taxon does not have the
+# sequence. The reference values were computed with a separate program, as the
+# sum over the histories of Theorem 1 of Lunter et al. (2003).
+#
+################################################################################
+
+out = "output/likelihood.txt"
+write("The probability of an alignment under the TKF91 model\n", filename=out)
+
+lambda <- 0.6
+mu     <- 1.1
+
+# the same tree without and with a root: the root plays no part
+psi_u <- readTrees(text="(A:0.3,B:0.15,(C:0.25,D:0.4):0.2);")[1]
+psi_r <- readTrees(text="((A:0.3,B:0.15):0.12,(C:0.25,D:0.4):0.08);")[1]
+
+Q_jc  <- fnJC(4)
+Q_gtr <- fnGTR( simplex(1, 2, 3, 4, 5, 6), simplex(1, 2, 3, 4) )
+site_rates <- fnDiscretizeGamma(0.5, 0.5, 4)
+
+# four taxa; three taxa (B has no row, or a row of missing characters); two taxa
+files   = [ "TKF91_4state_1", "TKF91_4state_2", "TKF91_4state_2_missing", "TKF91_4state_3" ]
+ref_jc  = [ -20.687887691897796, -17.252262544335458, -17.252262544335458, -11.821433168092137 ]
+ref_gtr = [ -21.91701755560325,  -17.342672402446475, -17.342672402446475, -13.446176331451815 ]
+
+for (i in 1:files.size()) {
+    data[i] = readDiscreteCharacterData("data/" + files[i] + ".nex")
+
+    # Jukes-Cantor, equal rates
+    a[i] ~ dnPhyloTKF91(tree=psi_u, Q=Q_jc, insertionRate=lambda, deletionRate=mu, type="Standard")
+    a[i].clamp(data[i])
+    b[i] ~ dnPhyloTKF91(tree=psi_r, Q=Q_jc, insertionRate=lambda, deletionRate=mu, type="Standard")
+    b[i].clamp(data[i])
+
+    # GTR with gamma-distributed rates
+    c[i] ~ dnPhyloTKF91(tree=psi_u, Q=Q_gtr, insertionRate=lambda, deletionRate=mu, siteRates=site_rates, type="Standard")
+    c[i].clamp(data[i])
+
+    write(files[i] + ": JC " + a[i].lnProbability() + ", GTR+G " + c[i].lnProbability() + "\n", filename=out, append=TRUE)
+    write("   agrees with the reference:", abs(a[i].lnProbability() - ref_jc[i]) < 1E-9, abs(c[i].lnProbability() - ref_gtr[i]) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+    write("   the rooted tree gives the same:", abs(a[i].lnProbability() - b[i].lnProbability()) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+}
+
+# a branch rate multiplies the branch lengths: the tree with half the lengths and a rate of 2
+psi_half <- readTrees(text="(A:0.15,B:0.075,(C:0.125,D:0.2):0.1);")[1]
+s ~ dnPhyloTKF91(tree=psi_half, Q=Q_jc, insertionRate=lambda, deletionRate=mu, branchRates=2.0, type="Standard")
+s.clamp(data[1])
+write("One branch rate: " + s.lnProbability() + ", agrees with the reference:", abs(s.lnProbability() - ref_jc[1]) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+
+# ambiguity codes: "?" in a taxon that has the sequence is a residue of unknown state, as "N" is
+amb_q = readDiscreteCharacterData("data/TKF91_ambiguous.nex")
+amb_n = readDiscreteCharacterData("data/TKF91_ambiguous_N.nex")
+x ~ dnPhyloTKF91(tree=psi_u, Q=Q_gtr, insertionRate=lambda, deletionRate=mu, type="DNA")
+x.clamp(amb_q)
+y ~ dnPhyloTKF91(tree=psi_u, Q=Q_gtr, insertionRate=lambda, deletionRate=mu, type="DNA")
+y.clamp(amb_n)
+write("Ambiguity codes: " + x.lnProbability() + ", the same with N for ?:", abs(x.lnProbability() - y.lnProbability()) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+
+# the insertion rate must be less than the deletion rate
+z ~ dnPhyloTKF91(tree=psi_u, Q=Q_jc, insertionRate=mu, deletionRate=lambda, type="Standard")
+z.clamp(data[1])
+write("Insertion rate above the deletion rate: " + z.lnProbability() + "\n", filename=out, append=TRUE)
+
+clear()
+q()

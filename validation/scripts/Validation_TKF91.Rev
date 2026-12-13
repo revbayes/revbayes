@@ -1,0 +1,122 @@
+################################################################################
+#
+# RevBayes Validation Test: TKF91 model of insertion, deletion and substitution
+#
+# Model: Sequences evolve under the TKF91 model (Thorne, Kishino and
+#        Felsenstein 1991) with Jukes-Cantor substitution. The tree is drawn
+#        from a uniform topology distribution, with exponential branch
+#        lengths. The data are several independent alignments. The
+#        alignments are not held fixed: the MCMC changes them with
+#        mvTKF91Alignment, so the test is of the sequences, summed over their
+#        alignments.
+#
+################################################################################
+
+## Global settings
+
+NUM_VALIDATION_REPLICATES = 1000
+NUM_MCMC_ITERATIONS       = 10000
+NUM_TAXA                  = 5
+NUM_ALIGNMENTS            = 5
+
+
+# create the monitor and moves vectors
+moves     = VectorMoves()
+monitors  = VectorMonitors()
+
+########
+# Taxa #
+########
+
+for (i in 1:NUM_TAXA) {
+    taxa[i] = taxon("T" + i)
+}
+
+n_branches <- NUM_TAXA * 2 - 3
+
+
+
+######################
+# Substitution Model #
+######################
+
+#### specify the Jukes-Cantor substitution model applied uniformly to all columns ###
+Q <- fnJC(4)
+
+
+
+##############
+# Tree model #
+##############
+
+# We assume a uniform prior on the topology.
+topology ~ dnUniformTopology(taxa)
+moves.append( mvNNI(topology, weight=n_branches/2.0) )
+moves.append( mvSPR(topology, weight=n_branches/10.0) )
+
+# Branch length prior
+for (i in 1:n_branches) {
+    bl[i] ~ dnExponential(4.0)
+    moves.append( mvScale(bl[i]) )
+}
+
+psi := treeAssembly(topology, bl)
+
+
+
+######################################
+# Insertion and deletion (TKF91) model #
+######################################
+
+# The model needs an insertion rate that is smaller than the deletion rate.
+# We draw the deletion rate and the ratio of the two rates; the expected
+# length of a sequence is ratio / (1 - ratio).
+deletion_rate ~ dnExponential(1.0)
+indel_ratio ~ dnBeta(4.0, 4.0)
+insertion_rate := deletion_rate * indel_ratio
+
+moves.append( mvScale(deletion_rate, weight=2) )
+moves.append( mvBetaProbability(indel_ratio, weight=2) )
+
+
+
+####################
+# PhyloTKF91 Model #
+####################
+
+for (i in 1:NUM_ALIGNMENTS) {
+
+    # the model of one alignment
+    seq[i] ~ dnPhyloTKF91(tree=psi, Q=Q, insertionRate=insertion_rate, deletionRate=deletion_rate, type="DNA")
+
+    # the validation analysis draws new data for every clamped variable,
+    # so we clamp the variable to the alignment it was given at first
+    seq[i].clamp( seq[i] )
+
+    # the alignment of the sequences is not known
+    moves.append( mvTKF91Alignment(seq[i], weight=2) )
+}
+
+
+
+#############
+# THE Model #
+#############
+
+# We define our model.
+# We can use any node of our model as a handle, here we chose to use the rate matrix.
+mymodel = model(Q)
+
+
+
+mymcmc = mcmc(mymodel, monitors, moves)
+
+validation = validationAnalysis( mymcmc, NUM_VALIDATION_REPLICATES, directory="output_TKF91" )
+validation.burnin(generations=0.1*NUM_MCMC_ITERATIONS,tuningInterval=100)
+validation.run(generations=NUM_MCMC_ITERATIONS)
+validation.summarize(coverageProbability=0.9)
+validation.summarize(coverageProbability=0.5)
+
+
+# you may want to quit RevBayes now
+q()

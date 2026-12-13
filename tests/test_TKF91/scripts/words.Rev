@@ -1,0 +1,65 @@
+################################################################################
+#
+# RevBayes Test Script: Words as input for the TKF91 model (dnPhyloTKF91), and a
+#                       rate matrix with exchangeabilities shared by classes
+#
+# Each word is in a file of its own, with a line for each taxon that has the
+# word: the name of the taxon and the states of the alignment ("-" for a gap),
+# separated by tabs. The six states are in three classes. Two pairs of states
+# have the same exchangeability when their classes are the same. The reference
+# values were computed with a separate program, as the sum over the histories
+# of Theorem 1 of Lunter et al. (2003).
+#
+################################################################################
+
+out = "output/words.txt"
+write("Words as input for the TKF91 model\n", filename=out)
+
+n_states <- 6
+n_words  <- 4
+
+lambda <- 0.6
+mu     <- 1.1
+psi <- readTrees(text="(A:0.3,B:0.15,(C:0.25,D:0.4):0.2);")[1]
+
+# the class of each state, and one rate for each pair of classes
+state_class <- readDelimitedDataFile("data/TKF91_state_classes.tsv")
+n_classes <- 3
+class_rates <- simplex(1, 2, 3, 4, 5, 6)
+k = 0
+for (c1 in 1:n_classes) {
+    for (c2 in c1:n_classes) {
+        k = k + 1
+        rate_of_classes[c1][c2] = k
+        rate_of_classes[c2][c1] = k
+    }
+}
+k = 0
+for (i in 1:(n_states-1)) {
+    for (j in (i+1):n_states) {
+        k = k + 1
+        er_all[k] := class_rates[ rate_of_classes[ state_class[i][1] ][ state_class[j][1] ] ]
+    }
+}
+er := simplex(er_all)
+pi <- simplex(1, 2, 3, 4, 5, 6)
+Q := fnGTR(er, pi)
+site_rates <- fnDiscretizeGamma(0.5, 0.5, 4)
+
+# words with four, three, two and three taxa
+ref_equal = [ -32.95558681786126, -18.00257847038482,  -14.893898279045372, -26.556459903250904 ]
+ref_gamma = [ -33.2559399508463,  -18.682945296460947, -14.986013556919627, -26.8104534527398 ]
+
+for (i in 1:n_words) {
+    data[i] = readCharacterDataDelimited("data/TKF91_word_" + i + ".tsv", type="NaturalNumbers", stateLabels=n_states, header=FALSE)
+
+    a[i] ~ dnPhyloTKF91(tree=psi, Q=Q, insertionRate=lambda, deletionRate=mu, type="NaturalNumbers")
+    a[i].clamp(data[i])
+    b[i] ~ dnPhyloTKF91(tree=psi, Q=Q, insertionRate=lambda, deletionRate=mu, siteRates=site_rates, type="NaturalNumbers")
+    b[i].clamp(data[i])
+
+    write("Word " + i + " with " + data[i].ntaxa() + " taxa: equal rates " + a[i].lnProbability() + ", gamma rates " + b[i].lnProbability() + "\n", filename=out, append=TRUE)
+    write("   agrees with the reference:", abs(a[i].lnProbability() - ref_equal[i]) < 1E-9, abs(b[i].lnProbability() - ref_gamma[i]) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+}
+
+q()
