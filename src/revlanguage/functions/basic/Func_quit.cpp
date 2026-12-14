@@ -40,8 +40,6 @@ RevPtr<RevVariable> Func_quit::execute( void )
 {
     
     throw RbException( RbException::QUIT );
-    
-    return NULL;
 }
 
 
