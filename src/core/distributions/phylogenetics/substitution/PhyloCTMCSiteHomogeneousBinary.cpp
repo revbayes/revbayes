@@ -1,5 +1,6 @@
 #include "PhyloCTMCSiteHomogeneousBinary.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <utility>
@@ -159,11 +160,11 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousBinary::sumRootLikelihood( void )
                 }
             }
             
-            // impose a per-mixture boundary
-            if (prob <= 0.0 || prob >= 1.0)
-            {
-                prob = RbConstants::Double::nan;
-            }
+            // A component can exclude every pattern (e.g. an invariant component)
+            // or none of them. Allow the same roundoff as in the Standard calculation.
+            if (prob < 0.0 || prob > 1.00000000001)
+                return RbConstants::Double::nan;
+            prob = std::min(prob, 1.0);
             
             perMaskCorrections[mask] += prob * mixtureProbs[mixture];
             perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] = (1.0 - prob) * mixtureProbs[mixture];
@@ -206,11 +207,13 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousBinary::sumRootLikelihood( void )
         // normalize the log-probability
 //        perMaskCorrections[mask] /= this->num_site_mixtures;
         
-        // impose a per-mask boundary
-        if (perMaskCorrections[mask] <= 0.0 || perMaskCorrections[mask] >= 1.0)
-            perMaskCorrections[mask] = RbConstants::Double::nan;
-        
-        perMaskCorrections[mask] = log(1.0 - perMaskCorrections[mask]);
+        // Only a mask represented in the data needs a positive acceptance probability.
+        if (correctionMaskCounts[mask] == 0)
+            continue;
+        if (perMaskCorrections[mask] >= 1.0)
+            return RbConstants::Double::nan;
+
+        perMaskCorrections[mask] = std::log1p(-perMaskCorrections[mask]);
         
         // apply the correction for this correction mask
         sumPartialProbs -= perMaskCorrections[mask]*correctionMaskCounts[mask];

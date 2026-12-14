@@ -914,6 +914,13 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::sumRootLikel
         assert(std::isnan(perMaskCorrections[mask]) || (0.0 <= perMaskCorrections[mask] and perMaskCorrections[mask] <= 1.00000000001));
         perMaskCorrections[mask] = std::min(perMaskCorrections[mask], 1.0);
 
+        // The gapless mask can have zero sites. For a used mask, conditioning on
+        // an event with zero probability is undefined.
+        if (correctionMaskCounts[mask] == 0)
+            continue;
+        if (perMaskCorrections[mask] == 1.0)
+            return RbConstants::Double::nan;
+
         perMaskCorrections[mask] = log1p(-perMaskCorrections[mask]);
 
         // apply the correction for this correction mask

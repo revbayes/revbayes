@@ -5,3 +5,5 @@ Standard	retains one variable site	TRUE	TRUE
 Binary	retains one variable site	TRUE	TRUE
    WARNING: There are 3 characters incompatible with the specified coding bias. These characters will be excluded.
 No retained sites	TRUE	TRUE
+Invariant component excluded	TRUE
+Invariant component retained	TRUE

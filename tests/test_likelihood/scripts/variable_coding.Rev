@@ -16,4 +16,18 @@ y ~ dnPhyloCTMC(tree=tree, Q=Q, type="Standard", coding="variable")
 y.clamp(empty)
 write("No retained sites", y.siteLikelihoods().size() == 0, y.lnProbability() == 0.0)
 
+# The invariant component is always excluded for variable sites and always retained
+# for nosingletons. A single-rate model cannot exercise these mixture boundaries.
+variable <- data
+variable.excludeCharacter(2:4)
+constant <- data
+constant.excludeCharacter(1:3)
+M := fnJC(2) |> fnInvASRV(0.2)
+v ~ dnPhyloCTMC(tree=tree, Q=M, type="Binary", coding="variable", nSites=0)
+v.clamp(variable)
+write("Invariant component excluded", abs(v.lnProbability() + ln(2.0)) < 1e-10)
+c ~ dnPhyloCTMC(tree=tree, Q=M, type="Binary", coding="nosingletons", nSites=0)
+c.clamp(constant)
+write("Invariant component retained", abs(c.lnProbability() + ln(2.0)) < 1e-10)
+
 q()
