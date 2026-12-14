@@ -1,0 +1,7 @@
+   Successfully read one character matrix from file 'data/variable_coding.nex'
+   WARNING: There are 3 characters incompatible with the specified coding bias. These characters will be excluded.
+Standard	retains one variable site	TRUE	TRUE
+   WARNING: There are 3 characters incompatible with the specified coding bias. These characters will be excluded.
+Binary	retains one variable site	TRUE	TRUE
+   WARNING: There are 3 characters incompatible with the specified coding bias. These characters will be excluded.
+No retained sites	TRUE	TRUE

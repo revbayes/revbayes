@@ -1,0 +1,9 @@
+#NEXUS
+begin data;
+dimensions ntax=2 nchar=4;
+format datatype=standard symbols="01" gap=- missing=?;
+matrix
+A 0?00
+B 1??0
+;
+end;

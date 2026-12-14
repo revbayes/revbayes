@@ -243,7 +243,9 @@ std::vector<size_t> RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>:
             }
         }
 
-        if ( !isSitePatternCompatible(bitCounts) )
+        // A variable column needs at least two observed tips. In particular, an empty
+        // count map would otherwise pass the compatibility check and add an all-gap mask.
+        if ( (coding == AscertainmentBias::VARIABLE && tips - numGap < 2) || !isSitePatternCompatible(bitCounts) )
         {
             incompatible++;
         }

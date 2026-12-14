@@ -1,0 +1,19 @@
+tree <- readTrees(text="(A:0.11157177565710485,B:0.11157177565710485);")[1]
+data <- readDiscreteCharacterData("data/variable_coding.nex")
+Q <- fnJC(2)
+
+# Only 01 and 10 can be variable and they are equally likely. Unlike the complete-data
+# binary test, these columns expose an all-missing pattern counted in the correction.
+for (type in ["Standard", "Binary"]) {
+    x ~ dnPhyloCTMC(tree=tree, Q=Q, type=type, coding="variable")
+    x.clamp(data)
+    write(type, "retains one variable site", x.siteLikelihoods().size() == 1, abs(x.lnProbability() + ln(2.0)) < 1e-10)
+}
+
+empty <- data
+empty.excludeCharacter(1)
+y ~ dnPhyloCTMC(tree=tree, Q=Q, type="Standard", coding="variable")
+y.clamp(empty)
+write("No retained sites", y.siteLikelihoods().size() == 0, y.lnProbability() == 0.0)
+
+q()
