@@ -29,22 +29,9 @@ TreePairwiseNodalDistances* TreePairwiseNodalDistances::clone( void ) const
 }
 
 
-RevBayesCore::DistanceMatrix* TreePairwiseNodalDistances::getDistanceMatrix(const TypedDagNode<Tree>& tree)
-{
-    
-    RevBayesCore::DistanceMatrix* matrix = TreeUtilities::getNodalDistanceMatrix ( tree.getValue() );
-    
-    return matrix;
-}
-
-
-
-
 void TreePairwiseNodalDistances::update( void )
 {
-    
-    RevBayesCore::DistanceMatrix matrix =	*(getDistanceMatrix( *tree ) );
-    *value = matrix;
+    *value = TreeUtilities::getNodalDistanceMatrix(tree->getValue());
 }
 
 

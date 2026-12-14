@@ -88,15 +88,7 @@ double RevBayesCore::TreeUtilities::calculateMPD(const Tree& t, const AbstractHo
 {
 
     // use either pairwise branch length or nodal distances
-    DistanceMatrix* distances;
-    if (branch_lengths == true)
-    {
-        distances = getDistanceMatrix(t);
-    }
-    else
-    {
-        distances = getNodalDistanceMatrix(t);
-    }
+    const auto distances = branch_lengths ? getDistanceMatrix(t) : getNodalDistanceMatrix(t);
 
     // get the mean pairwise distances of all taxa in the observed state
     double total_dist = 0.0;
@@ -105,18 +97,18 @@ double RevBayesCore::TreeUtilities::calculateMPD(const Tree& t, const AbstractHo
     std::vector<std::string> tip_names = t.getTipNames();
     for (size_t i = 0; i < tip_names.size(); ++i)
     {
-        std::string name1 = distances->getTaxa()[i].getName();
+        std::string name1 = distances.getTaxa()[i].getName();
         size_t state1 = c.getTaxonData(name1).getCharacter(site_index).getStateIndex();
         if (state1 == state_index)
         {
             num_taxa_in_state += 1;
             for (size_t j = i + 1; j < tip_names.size(); ++j)
             {
-                std::string name2 = distances->getTaxa()[j].getName();
+                std::string name2 = distances.getTaxa()[j].getName();
                 size_t state2 = c.getTaxonData(name2).getCharacter(site_index).getStateIndex();
                 if (state2 == state_index)
                 {
-                    total_dist += distances->getMatrix()[i][j];
+                    total_dist += distances.getMatrix()[i][j];
                     num_dist += 1.0;
                 }
             }
@@ -156,15 +148,15 @@ double RevBayesCore::TreeUtilities::calculateMPD(const Tree& t, const AbstractHo
         double num_dist = 0.0;
         for (size_t i = 0; i < tip_names.size(); ++i)
         {
-            std::string name1 = distances->getTaxa()[i].getName();
+            std::string name1 = distances.getTaxa()[i].getName();
             if (std::find(new_tip_names.begin(), new_tip_names.end(), name1) != new_tip_names.end())
             {
                 for (size_t j = i + 1; j < tip_names.size(); ++j)
                 {
-                    std::string name2 = distances->getTaxa()[j].getName();
+                    std::string name2 = distances.getTaxa()[j].getName();
                     if (std::find(new_tip_names.begin(), new_tip_names.end(), name2) != new_tip_names.end())
                     {
-                        total_dist += distances->getMatrix()[i][j];
+                        total_dist += distances.getMatrix()[i][j];
                         num_dist += 1.0;
                     }
                 }
@@ -224,15 +216,7 @@ double RevBayesCore::TreeUtilities::calculateMNTD(const Tree& t, const AbstractH
 {
 
     // use either pairwise branch length or nodal distances
-    DistanceMatrix* distances;
-    if (branch_lengths == true)
-    {
-        distances = getDistanceMatrix(t);
-    }
-    else
-    {
-        distances = getNodalDistanceMatrix(t);
-    }
+    const auto distances = branch_lengths ? getDistanceMatrix(t) : getNodalDistanceMatrix(t);
 
     // get the distances of the closest relative of all taxa in the observed state
     double total_dist = 0.0;
@@ -241,7 +225,7 @@ double RevBayesCore::TreeUtilities::calculateMNTD(const Tree& t, const AbstractH
     std::vector<std::string> tip_names = t.getTipNames();
     for (size_t i = 0; i < tip_names.size(); ++i)
     {
-        std::string name1 = distances->getTaxa()[i].getName();
+        std::string name1 = distances.getTaxa()[i].getName();
         size_t state1 = c.getTaxonData(name1).getCharacter(site_index).getStateIndex();
         if (state1 == state_index)
         {
@@ -251,11 +235,11 @@ double RevBayesCore::TreeUtilities::calculateMNTD(const Tree& t, const AbstractH
             {
                 if (j != i)
                 {
-                    std::string name2 = distances->getTaxa()[j].getName();
+                    std::string name2 = distances.getTaxa()[j].getName();
                     size_t state2 = c.getTaxonData(name2).getCharacter(site_index).getStateIndex();
                     if (state2 == state_index)
                     {
-                        double this_dist = distances->getMatrix()[i][j];
+                        double this_dist = distances.getMatrix()[i][j];
                         if (this_dist < min_dist || min_dist == 0.0)
                         {
                             min_dist = this_dist;
@@ -301,7 +285,7 @@ double RevBayesCore::TreeUtilities::calculateMNTD(const Tree& t, const AbstractH
         // calculate mean nearest taxon distance for the random taxa
         for (size_t i = 0; i < tip_names.size(); ++i)
         {
-            std::string name1 = distances->getTaxa()[i].getName();
+            std::string name1 = distances.getTaxa()[i].getName();
             if (std::find(new_tip_names.begin(), new_tip_names.end(), name1) != new_tip_names.end())
             {
                 double min_dist = 0.0;
@@ -309,10 +293,10 @@ double RevBayesCore::TreeUtilities::calculateMNTD(const Tree& t, const AbstractH
                 {
                     if (j != i)
                     {
-                        std::string name2 = distances->getTaxa()[j].getName();
+                        std::string name2 = distances.getTaxa()[j].getName();
                         if (std::find(new_tip_names.begin(), new_tip_names.end(), name2) != new_tip_names.end())
                         {
-                            double this_dist = distances->getMatrix()[i][j];
+                            double this_dist = distances.getMatrix()[i][j];
                             if (this_dist < min_dist || min_dist == 0.0)
                             {
                                 min_dist = this_dist;
@@ -832,10 +816,10 @@ int RevBayesCore::TreeUtilities::getCollessMetric(const TopologyNode& node, int&
  * @param tree input tree
  * @return distance matrix
  */
-RevBayesCore::DistanceMatrix* RevBayesCore::TreeUtilities::getDistanceMatrix(const Tree& tree)
+RevBayesCore::DistanceMatrix RevBayesCore::TreeUtilities::getDistanceMatrix(const Tree& tree)
 {
 
-    RevBayesCore::MatrixReal* matrix = new MatrixReal( tree.getNumberOfTips() );
+    MatrixReal matrix(tree.getNumberOfTips());
 
     std::vector<Taxon> names = tree.getTaxa( ) ;
 
@@ -848,14 +832,9 @@ RevBayesCore::DistanceMatrix* RevBayesCore::TreeUtilities::getDistanceMatrix(con
 
     std::vector< std::pair<std::string, double> > distsToRoot;
 
-    processDistsInSubtree( tree.getRoot() , *matrix, distsToRoot, namesToId);
+    processDistsInSubtree( tree.getRoot() , matrix, distsToRoot, namesToId);
 
-    DistanceMatrix* distMat = new DistanceMatrix(*matrix, names);
-
-    // free memory
-    delete matrix;
-
-    return distMat;
+    return DistanceMatrix(std::move(matrix), std::move(names));
 }
 
 
@@ -1106,9 +1085,9 @@ int RevBayesCore::TreeUtilities::getNodalDistance(const TopologyNode& left, cons
  * @param tree input tree
  * @return distance matrix indexed by tip indexes
  */
-RevBayesCore::DistanceMatrix* RevBayesCore::TreeUtilities::getNodalDistanceMatrix(const Tree& tree)
+RevBayesCore::DistanceMatrix RevBayesCore::TreeUtilities::getNodalDistanceMatrix(const Tree& tree)
 {
-    RevBayesCore::MatrixReal matrix = MatrixReal( tree.getNumberOfTips() );
+    MatrixReal matrix(tree.getNumberOfTips());
 
     std::vector<Taxon> names = tree.getTaxa( ) ;
     for (size_t i = 0; i < names.size(); i++)
@@ -1119,7 +1098,7 @@ RevBayesCore::DistanceMatrix* RevBayesCore::TreeUtilities::getNodalDistanceMatri
         }
     }
 
-    return new DistanceMatrix(matrix, names);
+    return DistanceMatrix(std::move(matrix), std::move(names));
 }
 
 /**

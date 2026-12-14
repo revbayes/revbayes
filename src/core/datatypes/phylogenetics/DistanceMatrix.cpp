@@ -2,6 +2,7 @@
 
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "DistanceMatrixReader.h"
 #include "StringUtilities.h"
@@ -42,13 +43,27 @@ DistanceMatrix::DistanceMatrix(const DistanceMatrix& a)
     *this = a;
 }
 
-/** Construct a distance matrix from a real-valued matrix and a vector of taxa of the corresponding size */
-DistanceMatrix::DistanceMatrix(const MatrixReal& a, const std::vector<Taxon>& t)
+DistanceMatrix::DistanceMatrix(DistanceMatrix&& other) noexcept : num_tips(0)
 {
-	taxa = t;
-	matrix = a;
-	num_tips = taxa.size();
+    *this = std::move(other);
+}
 
+/** Construct a distance matrix from its entries and the corresponding taxa. */
+DistanceMatrix::DistanceMatrix(MatrixReal a, std::vector<Taxon> t) :
+    matrix(std::move(a)),
+    taxa(std::move(t)),
+    num_tips(taxa.size())
+{
+}
+
+// MatrixReal exchanges its contents on move assignment. Exchange the matching metadata too.
+DistanceMatrix& DistanceMatrix::operator=(DistanceMatrix&& other) noexcept
+{
+    matrix = std::move(other.matrix);
+    taxa.swap(other.taxa);
+    filename.swap(other.filename);
+    std::swap(num_tips, other.num_tips);
+    return *this;
 }
 
 DistanceMatrix& DistanceMatrix::operator=(const DistanceMatrix& a)

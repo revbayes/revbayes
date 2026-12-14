@@ -13,6 +13,7 @@ namespace RevBayesCore {
     public:
                                                 CholeskyDecomposition(const MatrixReal* m);
 
+        void                                    setMatrixPtr(const MatrixReal* m) { qPtr = m; }
         void                                    update(void);
         const MatrixReal                        getInverse(void) const { return inverseMatrix; }
         double                                  computeLogDet(void);

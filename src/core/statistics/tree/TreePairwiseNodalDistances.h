@@ -30,7 +30,6 @@ class Tree;
         
     private:
 		
-        RevBayesCore::DistanceMatrix* getDistanceMatrix(const TypedDagNode<Tree>& tree);
         const TypedDagNode<Tree>*                   tree;
         
     };
