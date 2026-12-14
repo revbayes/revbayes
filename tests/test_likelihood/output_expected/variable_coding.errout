@@ -4,8 +4,11 @@ Standard	retains one variable site	TRUE	TRUE
    WARNING: There are 3 characters incompatible with the specified coding bias. These characters will be excluded.
 Binary	retains one variable site	TRUE	TRUE
    WARNING: There are 3 characters incompatible with the specified coding bias. These characters will be excluded.
+Restriction	retains one variable site	TRUE	TRUE
+   WARNING: There are 3 characters incompatible with the specified coding bias. These characters will be excluded.
 No retained sites	TRUE	TRUE
 Invariant component excluded	TRUE
+Both constants excluded	TRUE
 Invariant component retained	TRUE
 Standard	variable with pInv	TRUE
 Binary	variable with pInv	TRUE

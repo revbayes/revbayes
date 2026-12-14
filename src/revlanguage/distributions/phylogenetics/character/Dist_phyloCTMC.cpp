@@ -436,6 +436,14 @@ RevBayesCore::TypedDistribution< RevBayesCore::AbstractHomologousDiscreteCharact
             }
         }
 
+        // Excluding both constant patterns is exactly variable coding for two Standard states.
+        if (cd == RevBayesCore::BinaryAscertainmentBias::VARIABLE)
+        {
+            auto* dist = new RevBayesCore::PhyloCTMCSiteHomogeneousConditional<RevBayesCore::StandardState>(
+                tau, nChars, true, n, ambig, RevBayesCore::AscertainmentBias::VARIABLE, internal, gapmatch);
+            return setDistParameters(dist);
+        }
+
         RevBayesCore::PhyloCTMCSiteHomogeneousBinary *dist = new RevBayesCore::PhyloCTMCSiteHomogeneousBinary(tau, true, (size_t)n, ambig, RevBayesCore::BinaryAscertainmentBias::Coding(cd), internal, gapmatch);
 
         return setDistParameters(dist);

@@ -4,7 +4,7 @@ Q <- fnJC(2)
 
 # Only 01 and 10 can be variable and they are equally likely. Unlike the complete-data
 # binary test, these columns expose an all-missing pattern counted in the correction.
-for (type in ["Standard", "Binary"]) {
+for (type in ["Standard", "Binary", "Restriction"]) {
     x ~ dnPhyloCTMC(tree=tree, Q=Q, type=type, coding="variable")
     x.clamp(data)
     write(type, "retains one variable site", x.siteLikelihoods().size() == 1, abs(x.lnProbability() + ln(2.0)) < 1e-10)
@@ -26,6 +26,11 @@ M := fnJC(2) |> fnInvASRV(0.2)
 v ~ dnPhyloCTMC(tree=tree, Q=M, type="Binary", coding="variable", nSites=0)
 v.clamp(variable)
 write("Invariant component excluded", abs(v.lnProbability() + ln(2.0)) < 1e-10)
+# Explicit exclusions select the same condition as variable, even with an invariant component.
+both ~ dnPhyloCTMC(tree=tree, Q=M, type="Binary", coding="noabsencesites|nopresencesites", nSites=0)
+both.clamp(variable)
+write("Both constants excluded", abs(both.lnProbability() - v.lnProbability()) < 1e-10)
+
 c ~ dnPhyloCTMC(tree=tree, Q=M, type="Binary", coding="nosingletons", nSites=0)
 c.clamp(constant)
 write("Invariant component retained", abs(c.lnProbability() + ln(2.0)) < 1e-10)
