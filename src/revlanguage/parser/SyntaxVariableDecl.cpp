@@ -21,10 +21,10 @@
 using namespace RevLanguage;
 
 /** Basic constructor. Construct from type name, lengths specification, and variable identifier. */
-SyntaxVariableDecl::SyntaxVariableDecl( const std::string& elemType, std::list<SyntaxElement*>* lengths, const std::string& varName) :
+SyntaxVariableDecl::SyntaxVariableDecl( const std::string& elemType, std::list<std::unique_ptr<SyntaxElement>> lengths, const std::string& varName) :
     SyntaxElement(),
     elementTypeName( elemType ),
-    lengthExpr( lengths ),
+    lengthExpr( std::move(lengths) ),
     variableName( varName )
 {
 }
@@ -34,46 +34,29 @@ SyntaxVariableDecl::SyntaxVariableDecl( const std::string& elemType, std::list<S
 SyntaxVariableDecl::SyntaxVariableDecl( const SyntaxVariableDecl& x ) :
     SyntaxElement( x ),
     elementTypeName( x.elementTypeName ),
-    lengthExpr( NULL ),
     variableName( x.variableName )
 {
-    lengthExpr = new std::list<SyntaxElement*>();
-    
-    for ( std::list<SyntaxElement*>::const_iterator it = x.lengthExpr->begin(); it != x.lengthExpr->end(); ++it )
-        lengthExpr->push_back( (*it)->clone() );
+    for (const auto& element : x.lengthExpr)
+        lengthExpr.push_back(std::unique_ptr<SyntaxElement>(element ? element->clone() : nullptr));
 }
 
 
 /** Destructor deletes operands */
-SyntaxVariableDecl::~SyntaxVariableDecl( void )
-{
-    for (std::list<SyntaxElement*>::iterator it = lengthExpr->begin(); it != lengthExpr->end(); ++it )
-        delete (*it);
-
-    delete lengthExpr;
-}
+SyntaxVariableDecl::~SyntaxVariableDecl( void ) = default;
 
 
 /** Assignment operator */
 SyntaxVariableDecl& SyntaxVariableDecl::operator=(const SyntaxVariableDecl& x)
 {
-    if ( this != &x ) {
-        
-        SyntaxElement::operator=( x );
-        
-        for (std::list<SyntaxElement*>::iterator it = lengthExpr->begin(); it != lengthExpr->end(); ++it )
-            delete (*it);
-        
-        lengthExpr->clear();
-
-        elementTypeName = x.elementTypeName;
-        variableName    = x.variableName;
-        
-        for ( std::list<SyntaxElement*>::const_iterator it = x.lengthExpr->begin(); it != x.lengthExpr->end(); ++it )
-            lengthExpr->push_back( (*it)->clone() );
+    if (&x != this)
+    {
+        SyntaxVariableDecl replacement(x);
+        SyntaxElement::operator=(x);
+        std::swap(elementTypeName, replacement.elementTypeName);
+        std::swap(variableName, replacement.variableName);
+        lengthExpr = std::move(replacement.lengthExpr);
     }
-    
-    return (*this);
+    return *this;
 }
 
 
@@ -105,15 +88,15 @@ RevPtr<RevVariable> SyntaxVariableDecl::evaluateContent( const std::shared_ptr<E
 
     // Evaluate length specification
     std::vector<size_t> lengths;
-    for ( std::list<SyntaxElement*>::iterator it = lengthExpr->begin(); it != lengthExpr->end(); ++it )
+    for (const auto& length : lengthExpr)
     {
-        if ( (*it) == NULL )
+        if ( length == NULL )
         {
             lengths.push_back( 1 );
         }
         else
         {
-            RevPtr<RevVariable> temp    = (*it)->evaluateContent( env, dynamic );
+            RevPtr<RevVariable> temp    = length->evaluateContent( env, dynamic );
             const RevObject& value   = temp->getRevObject();
             
             size_t theLength;
@@ -121,9 +104,8 @@ RevPtr<RevVariable> SyntaxVariableDecl::evaluateContent( const std::shared_ptr<E
                 theLength = size_t( cast_to_derived<const Natural&>( value ).getValue() );
             else if ( value.isConvertibleTo( Natural::getClassTypeSpec(), true ) )
             {
-                RevObject* convObj = value.convertTo( Natural::getClassTypeSpec() );
-                theLength = size_t( cast_to_derived<Natural*>( convObj )->getValue() );
-                delete convObj;
+                std::unique_ptr<RevObject> convObj(value.convertTo( Natural::getClassTypeSpec() ));
+                theLength = size_t( cast_to_derived<Natural*>( convObj.get() )->getValue() );
             }
             else
                 throw RbException( "Length specification does not evaluate to an object of type 'Natural'" );

@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxAssignment_H
 #define SyntaxAssignment_H
 
@@ -16,7 +17,7 @@ namespace RevLanguage {
     class SyntaxAssignment : public SyntaxElement {
         
     public:
-        SyntaxAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                                           //!< Basic constructor
+        SyntaxAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                                           //!< Basic constructor
         SyntaxAssignment(const SyntaxAssignment& x);                                                                //!< Copy constructor
         
 	    virtual                    ~SyntaxAssignment();                                                             //!< Destructor
@@ -40,8 +41,8 @@ namespace RevLanguage {
 //        void                        removeElementVariables(Environment &env, RevPtr<RevVariable> &the_var);             //!< Removing element variables from this variable.
         
         // protected members
-        SyntaxElement*              lhsExpression;                                                                  //!< The lhs expression
-        SyntaxElement*              rhsExpression;                                                                  //!< The rhs expression
+        std::unique_ptr<SyntaxElement> lhsExpression;                                                                  //!< The lhs expression
+        std::unique_ptr<SyntaxElement> rhsExpression;                                                                  //!< The rhs expression
         
     };
     

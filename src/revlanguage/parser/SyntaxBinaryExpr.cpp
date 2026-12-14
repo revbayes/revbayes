@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include <cstddef>
 #include <iostream>
@@ -22,10 +23,10 @@ std::string SyntaxBinaryExpr::opCode[] = { "range", "add", "sub", "mul", "div", 
 
 
 /** Construct from operator type and operands */
-SyntaxBinaryExpr::SyntaxBinaryExpr( operatorT op, SyntaxElement* lhs, SyntaxElement* rhs ) :
+SyntaxBinaryExpr::SyntaxBinaryExpr( operatorT op, std::unique_ptr<SyntaxElement> lhs, std::unique_ptr<SyntaxElement> rhs ) :
     SyntaxElement(),
-    left_operand( lhs ),
-    right_operand( rhs ),
+    left_operand( std::move(lhs) ),
+    right_operand( std::move(rhs) ),
     operation( op )
 {
 }
@@ -33,20 +34,16 @@ SyntaxBinaryExpr::SyntaxBinaryExpr( operatorT op, SyntaxElement* lhs, SyntaxElem
 
 /** Deep copy constructor */
 SyntaxBinaryExpr::SyntaxBinaryExpr( const SyntaxBinaryExpr& x ) :
-    SyntaxElement(x)
+    SyntaxElement(x),
+    left_operand(x.left_operand->clone()),
+    right_operand(x.right_operand->clone()),
+    operation(x.operation)
 {
-    left_operand  = x.left_operand->clone();
-    right_operand = x.right_operand->clone();
-    operation    = x.operation;
 }
 
 
 /** Destructor deletes operands */
-SyntaxBinaryExpr::~SyntaxBinaryExpr()
-{
-    delete left_operand;
-    delete right_operand;
-}
+SyntaxBinaryExpr::~SyntaxBinaryExpr() = default;
 
 
 /** Assignment operator */
@@ -55,13 +52,13 @@ SyntaxBinaryExpr& SyntaxBinaryExpr::operator=( const SyntaxBinaryExpr& x )
 
     if ( &x != this )
     {
-        SyntaxElement::operator=( x );
-        
-        delete left_operand;
-        delete right_operand;
+        std::unique_ptr<SyntaxElement> new_left_operand(x.left_operand->clone());
+        std::unique_ptr<SyntaxElement> new_right_operand(x.right_operand->clone());
 
-        left_operand  = x.left_operand->clone();
-        right_operand = x.right_operand->clone();
+        SyntaxElement::operator=( x );
+
+        left_operand  = std::move(new_left_operand);
+        right_operand = std::move(new_right_operand);
         operation    = x.operation;
     }
 

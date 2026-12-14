@@ -5,6 +5,7 @@
 
 #include <iostream>
 #include <list>
+#include <memory>
 
 namespace RevLanguage {
 
@@ -31,7 +32,7 @@ namespace RevLanguage {
     class SyntaxLabeledExpr : public SyntaxElement {
 
     public:
-        SyntaxLabeledExpr(const std::string &lbl, SyntaxElement* expr);                                             //!< Constructor
+        SyntaxLabeledExpr(const std::string &lbl, std::unique_ptr<SyntaxElement> expr);                                             //!< Constructor
         SyntaxLabeledExpr(const SyntaxLabeledExpr& x);                                                              //!< Copy constructor
 	    
         virtual                    ~SyntaxLabeledExpr();                                                            //!< Destructor
@@ -57,7 +58,7 @@ namespace RevLanguage {
     protected:
         
         std::string                 label;                                                                          //!< The label of the argument
-        SyntaxElement*              expression;                                                                     //!< The expression for the argument value
+        std::unique_ptr<SyntaxElement> expression;                                                                     //!< The expression for the argument value
     
     };
     

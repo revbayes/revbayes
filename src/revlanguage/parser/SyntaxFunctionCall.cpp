@@ -11,7 +11,6 @@
 #include "Environment.h"
 #include "RlMemberMethod.h"
 #include "RbException.h"
-#include "RlString.h"
 #include "SyntaxFunctionCall.h"
 #include "Workspace.h"
 #include "MethodTable.h"
@@ -27,21 +26,21 @@
 using namespace RevLanguage;
 
 /** Construct global function call from function name and arguments */
-SyntaxFunctionCall::SyntaxFunctionCall( const std::string &n, std::list<SyntaxLabeledExpr*>* args) :
+SyntaxFunctionCall::SyntaxFunctionCall( const std::string &n, std::list<std::unique_ptr<SyntaxLabeledExpr>> args) :
     SyntaxElement(),
-    arguments( args ),
+    arguments( std::move(args) ),
     function_name( n ),
-    base_variable( NULL )
+    base_variable( nullptr )
 {
 }
 
 
 /** Construct member function call from base variable, function name and arguments */
-SyntaxFunctionCall::SyntaxFunctionCall( SyntaxVariable* var, const std::string& n, std::list<SyntaxLabeledExpr*>* args ) :
+SyntaxFunctionCall::SyntaxFunctionCall( std::unique_ptr<SyntaxVariable> var, const std::string& n, std::list<std::unique_ptr<SyntaxLabeledExpr>> args ) :
     SyntaxElement(),
-    arguments( args ),
+    arguments( std::move(args) ),
     function_name( n ),
-    base_variable( var )
+    base_variable( std::move(var) )
 {
 }
 
@@ -49,60 +48,32 @@ SyntaxFunctionCall::SyntaxFunctionCall( SyntaxVariable* var, const std::string& 
 /** Deep copy constructor */
 SyntaxFunctionCall::SyntaxFunctionCall(const SyntaxFunctionCall& x) :
     SyntaxElement( x ),
-    arguments( NULL ),
     function_name( x.function_name ),
-    base_variable( NULL )
+    base_variable( nullptr )
 {
-    if (x.base_variable != NULL)
-        base_variable = x.base_variable->clone();
-    
-    arguments = new std::list<SyntaxLabeledExpr*>();
-    for ( std::list<SyntaxLabeledExpr*>::iterator it = x.arguments->begin(); it != x.arguments->end(); ++it )
-        arguments->push_back( (*it)->clone() );
+    if (x.base_variable)
+        base_variable.reset(x.base_variable->clone());
+    for (const auto& argument : x.arguments)
+        arguments.push_back(std::unique_ptr<SyntaxLabeledExpr>(argument->clone()));
 }
 
 
 /** Destructor deletes members */
-SyntaxFunctionCall::~SyntaxFunctionCall()
-{
-    delete base_variable;
-    
-    for ( std::list<SyntaxLabeledExpr*>::iterator it = arguments->begin(); it != arguments->end(); ++it )
-        delete *it;
-    delete arguments;
-}
+SyntaxFunctionCall::~SyntaxFunctionCall() = default;
 
 
 /** Assignment operator */
 SyntaxFunctionCall& SyntaxFunctionCall::operator=( const SyntaxFunctionCall& x )
 {
-    if ( &x != this )
+    if (&x != this)
     {
-        SyntaxElement::operator=( x );
-
-        delete base_variable;
-        
-        for ( std::list<SyntaxLabeledExpr*>::iterator it = arguments->begin(); it != arguments->end(); ++it )
-        {
-            delete *it;
-        }
-        
-        function_name = x.function_name;
-
-        if (x.base_variable != NULL)
-        {
-            base_variable = x.base_variable->clone();
-        }
-        
-        arguments->clear();
-        for ( std::list<SyntaxLabeledExpr*>::iterator it = x.arguments->begin(); it != x.arguments->end(); ++it )
-        {
-            arguments->push_back( (*it)->clone() );
-        }
-        
+        SyntaxFunctionCall replacement(x);
+        SyntaxElement::operator=(x);
+        function_name.swap(replacement.function_name);
+        base_variable = std::move(replacement.base_variable);
+        arguments = std::move(replacement.arguments);
     }
-
-    return ( *this );
+    return *this;
 }
 
 
@@ -137,14 +108,10 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
     
     // Package arguments
     std::vector<Argument> args;
-    for ( std::list<SyntaxLabeledExpr*>::const_iterator it = arguments->begin(); it != arguments->end(); ++it )
+    for (const auto& argument : arguments)
     {
-        
-        const RlString& theLabel = (*it)->getLabel();
-        RevPtr<RevVariable> theVar = (*it)->getExpression().evaluateContent(env,dynamic);
-        
-        Argument theArg = Argument( theVar, theLabel.getValue() );
-        args.push_back( theArg );
+        RevPtr<RevVariable> theVar = argument->getExpression().evaluateContent(env,dynamic);
+        args.emplace_back(theVar, argument->getLabel());
     }
     
     std::unique_ptr<Function> func;
@@ -242,62 +209,46 @@ RevPtr<RevVariable> SyntaxFunctionCall::evaluateContent( const std::shared_ptr<E
     return func_return_value;
 }
 
-std::pair<int,int> SyntaxFunctionCall::pipeAddArgPlaceholder(SyntaxElement* piped_arg)
+/** Validate pipe placeholders before transferring the input into exactly one owning location. */
+void SyntaxFunctionCall::pipeAddArg(std::unique_ptr<SyntaxElement> piped_arg)
 {
     assert(piped_arg);
     int n_placeholders = 0;
+    int n_fxncalls = 0;
+    std::unique_ptr<SyntaxLabeledExpr>* argument_slot = nullptr;
+    std::unique_ptr<SyntaxElement>* receiver_slot = nullptr;
 
-    // 1. Check arguments of final fxncall for _
-    for(auto& argument: *arguments)
+    // Search only immediate arguments and the receiver-call chain, as before. Do not mutate
+    // during the search: duplicate placeholders must never share ownership of the piped input.
+    for (auto call = this; call; call = dynamic_cast<SyntaxFunctionCall*>(call->base_variable.get()))
     {
-        // If the argument is of the form `_` or `label = _`, the replace the `_` with piped_arg.
-        if (dynamic_cast<SyntaxPipePlaceholder*>(&argument->getExpression()))
+        ++n_fxncalls;
+        for (auto& argument : call->arguments)
         {
-            n_placeholders++;
-            std::string label = argument->getLabel();
-            delete argument;
-            argument = new SyntaxLabeledExpr(label, piped_arg);
+            if (dynamic_cast<SyntaxPipePlaceholder*>(&argument->getExpression()))
+            {
+                ++n_placeholders;
+                argument_slot = &argument;
+            }
+        }
+        if (dynamic_cast<SyntaxPipePlaceholder*>(call->base_variable.get()))
+        {
+            ++n_placeholders;
+            receiver_slot = &call->base_variable;
         }
     }
-
-    int n_fxncalls = 1;
-    if (base_variable)
-    {
-        // 2. Check if base_variable is _
-        if (dynamic_cast<SyntaxPipePlaceholder*>(base_variable))
-        {
-            n_placeholders++;
-            delete base_variable;
-            base_variable = piped_arg;
-        }
-        // 3. Check if base_variable is another function call
-        else if (auto sub_fxncall = dynamic_cast<SyntaxFunctionCall*>(base_variable))
-        {
-            auto tmp = sub_fxncall->pipeAddArgPlaceholder(piped_arg);
-            n_placeholders += tmp.first;
-            n_fxncalls += tmp.second;
-        }
-    }
-
-    return {n_placeholders, n_fxncalls};
-}
-
-void SyntaxFunctionCall::pipeAddArg(SyntaxElement* piped_arg)
-{
-    auto tmp = pipeAddArgPlaceholder(piped_arg);
-    int n_placeholders   = tmp.first;
-    int n_fxncalls = tmp.second;
 
     if (n_placeholders > 1)
         throw RbException()<<"Pipe placeholder may only occur once.";
+    if (n_placeholders == 0 && n_fxncalls > 1)
+        throw RbException()<<"Piping into expression with multiple function calls requires a pipe placeholder ('_') !";
 
-    if (n_placeholders == 0)
-    {
-        if (n_fxncalls > 1)
-            throw RbException()<<"Piping into expression with multiple function calls requires a pipe placeholder ('_') !";
-
-        arguments->push_front(new SyntaxLabeledExpr ("" , piped_arg));
-    }
+    if (argument_slot)
+        *argument_slot = std::make_unique<SyntaxLabeledExpr>((*argument_slot)->getLabel(), std::move(piped_arg));
+    else if (receiver_slot)
+        *receiver_slot = std::move(piped_arg);
+    else
+        arguments.push_front(std::make_unique<SyntaxLabeledExpr>("", std::move(piped_arg)));
 }
 
 /**
@@ -308,10 +259,10 @@ bool SyntaxFunctionCall::isConstExpression(void) const
 {
     
     // We need to iterate over all arguments
-    for ( std::list<SyntaxLabeledExpr*>::const_iterator it = arguments->begin(); it != arguments->end(); ++it )
+    for (const auto& argument : arguments)
     {
         // We return false if this argument is not constant
-        SyntaxLabeledExpr* expr = *it;
+        const SyntaxLabeledExpr* expr = argument.get();
         if ( expr->isConstExpression() == false )
         {
             return false;
@@ -353,10 +304,10 @@ bool SyntaxFunctionCall::isFunctionSafe( const Environment& env, std::set<std::s
             return false;
         
         // Iterate over all arguments
-        for ( std::list<SyntaxLabeledExpr*>::const_iterator it = arguments->begin(); it != arguments->end(); ++it )
+        for (const auto& argument : arguments)
         {
             // Return false if argument expression is not function-safe or retrieves an external variable
-            SyntaxLabeledExpr* expr = *it;
+            const SyntaxLabeledExpr* expr = argument.get();
             if ( !expr->isFunctionSafe( env, localVars ) || expr->retrievesExternVar( env, localVars, false ) )
                 return false;
         }
@@ -369,10 +320,10 @@ bool SyntaxFunctionCall::isFunctionSafe( const Environment& env, std::set<std::s
             return false;
         
         // Iterate over all arguments
-        for ( std::list<SyntaxLabeledExpr*>::const_iterator it = arguments->begin(); it != arguments->end(); ++it )
+        for (const auto& argument : arguments)
         {
             // Return false if argument expression is not function-safe
-            SyntaxLabeledExpr* expr = *it;
+            const SyntaxLabeledExpr* expr = argument.get();
             if ( !expr->isFunctionSafe( env, localVars ) )
                 return false;
         }

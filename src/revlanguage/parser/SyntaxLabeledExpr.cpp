@@ -1,3 +1,4 @@
+#include <utility>
 #include <cstddef>
 #include <sstream>
 #include <set>
@@ -11,44 +12,38 @@
 using namespace RevLanguage;
 
 /** Constructor from label and expression */
-SyntaxLabeledExpr::SyntaxLabeledExpr( const std::string& lbl, SyntaxElement* expr ) :
+SyntaxLabeledExpr::SyntaxLabeledExpr( const std::string& lbl, std::unique_ptr<SyntaxElement> expr ) :
     SyntaxElement(),
     label( lbl ),
-    expression( expr )
+    expression( std::move(expr) )
 {
 }
 
 
 /** Deep copy constructor */
 SyntaxLabeledExpr::SyntaxLabeledExpr( const SyntaxLabeledExpr& x ) :
-SyntaxElement(x)
+    SyntaxElement(x),
+    label(x.label),
+    expression(x.expression->clone())
 {
-    label      = x.label;
-    expression = x.expression->clone();
 }
 
 
 /** Destructor deletes members */
-SyntaxLabeledExpr::~SyntaxLabeledExpr( void )
-{
-    delete expression;
-}
+SyntaxLabeledExpr::~SyntaxLabeledExpr( void ) = default;
 
 
 /** Assignment operator */
 SyntaxLabeledExpr& SyntaxLabeledExpr::operator=( const SyntaxLabeledExpr& x )
 {
-    if ( &x != this )
+    if (&x != this)
     {
+        SyntaxLabeledExpr replacement(x);
         SyntaxElement::operator=(x);
-        
-        delete expression;
-
-        label      = x.label;
-        expression = x.expression->clone();
+        label.swap(replacement.label);
+        expression = std::move(replacement.expression);
     }
-
-    return (*this);
+    return *this;
 }
 
 

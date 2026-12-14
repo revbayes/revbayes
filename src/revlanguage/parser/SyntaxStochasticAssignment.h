@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxStochasticAssignment_H
 #define SyntaxStochasticAssignment_H
 
@@ -32,7 +33,7 @@ namespace RevLanguage {
     class SyntaxStochasticAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxStochasticAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                                 //!< Basic constructor
+        SyntaxStochasticAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                                 //!< Basic constructor
         
 	    virtual                        ~SyntaxStochasticAssignment();                                               //!< Destructor
         

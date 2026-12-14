@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include <cstddef>
 #include <iostream>
@@ -19,9 +20,9 @@ using namespace RevLanguage;
  *
  * \param[in]   v   The variable expression
  */
-SyntaxIncrement::SyntaxIncrement( SyntaxElement* v, bool post ) : SyntaxElement(),
+SyntaxIncrement::SyntaxIncrement( std::unique_ptr<SyntaxElement> v, bool post ) : SyntaxElement(),
     postIncrement( post ),
-    variable( v )
+    variable( std::move(v) )
 {
 }
 
@@ -32,19 +33,16 @@ SyntaxIncrement::SyntaxIncrement( SyntaxElement* v, bool post ) : SyntaxElement(
  * to check for a NULL pointer.
  */
 SyntaxIncrement::SyntaxIncrement( const SyntaxIncrement& x ) : SyntaxElement(x),
-    postIncrement( x.postIncrement )
+    postIncrement( x.postIncrement ),
+    variable(x.variable->clone())
 {
-    variable   = x.variable->clone();
 }
 
 
 /**
  * Destructor deletes operands
  */
-SyntaxIncrement::~SyntaxIncrement()
-{
-    delete variable;
-}
+SyntaxIncrement::~SyntaxIncrement() = default;
 
 
 /**
@@ -54,12 +52,13 @@ SyntaxIncrement& SyntaxIncrement::operator=( const SyntaxIncrement& x )
 {
     if ( this != &x )
     {
+        std::unique_ptr<SyntaxElement> new_variable(x.variable->clone());
+
         SyntaxElement::operator=( x );
         
         postIncrement = x.postIncrement;
         
-        delete variable;
-        variable = x.variable->clone();
+        variable = std::move(new_variable);
     }
     
     return ( *this );

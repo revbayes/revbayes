@@ -4,6 +4,7 @@
 #include "RlFunction.h"
 #include "RlUserInterface.h"
 #include "Parser.h"
+#include "grammar.tab.h"
 #include "Workspace.h"
 #include "RbSettings.h"
 #include "ArgumentRule.h"
@@ -347,6 +348,9 @@ void execute_file(const fs::path& filename, bool echo, bool continue_on_error)
     auto& settings = RbSettings::userSettings();
     std::stringstream inFile = RevBayesCore::readFileAsStringStream(filename);
 
+    // Keep one parsing stack for this script; nested scripts construct their own.
+    RevLanguage::GrammarParser parser;
+
     // Command-processing loop
     std::string commandLine;
     int lineNumber = 0;
@@ -383,7 +387,7 @@ void execute_file(const fs::path& filename, bool echo, bool continue_on_error)
         }
 
         // Process the line and record result
-        result = Parser::getParser().processCommand( commandLine, Workspace::userWorkspacePtr() );
+        result = Parser::getParser().processCommand( commandLine, Workspace::userWorkspacePtr(), parser );
         if ( result == 2 )
         {
             if (not continue_on_error)

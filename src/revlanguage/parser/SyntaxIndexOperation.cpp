@@ -29,9 +29,9 @@ using namespace RevLanguage;
 
 
 /** Construct from base variable (member object), identifier and index */
-SyntaxIndexOperation::SyntaxIndexOperation(SyntaxElement* var, SyntaxElement* indx) : SyntaxElement(),
-    index(indx),
-    base_variable(var)
+SyntaxIndexOperation::SyntaxIndexOperation(std::unique_ptr<SyntaxElement> var, std::unique_ptr<SyntaxElement> indx) : SyntaxElement(),
+    index(std::move(indx)),
+    base_variable(std::move(var))
 {
 
 }
@@ -40,71 +40,27 @@ SyntaxIndexOperation::SyntaxIndexOperation(SyntaxElement* var, SyntaxElement* in
 /** Deep copy constructor */
 SyntaxIndexOperation::SyntaxIndexOperation(const SyntaxIndexOperation& x) : SyntaxElement(x)
 {
-
-    if ( x.base_variable != NULL )
-    {
-        base_variable = x.base_variable->clone();
-    }
-    else
-    {
-        base_variable = NULL;
-    }
-
-    if ( x.index != NULL )
-    {
-        index = x.index->clone();
-    }
-    else
-    {
-        index = NULL;
-    }
-
+    base_variable.reset(x.base_variable ? x.base_variable->clone() : nullptr);
+    index.reset(x.index ? x.index->clone() : nullptr);
 }
 
 
 /** Destructor deletes variable, identifier and index */
-SyntaxIndexOperation::~SyntaxIndexOperation()
-{
-
-    delete base_variable;
-    delete index;
-}
+SyntaxIndexOperation::~SyntaxIndexOperation() = default;
 
 
 /** Assignment operator */
 SyntaxIndexOperation& SyntaxIndexOperation::operator=(const SyntaxIndexOperation& x)
 {
-
     if (&x != this)
     {
-        delete base_variable;
-        delete index;
-
-
+        std::unique_ptr<SyntaxElement> new_base(x.base_variable ? x.base_variable->clone() : nullptr);
+        std::unique_ptr<SyntaxElement> new_index(x.index ? x.index->clone() : nullptr);
         SyntaxElement::operator=(x);
-
-
-        if ( x.base_variable != NULL )
-        {
-            base_variable = x.base_variable->clone();
-        }
-        else
-        {
-            base_variable = NULL;
-        }
-
-        if ( x.index != NULL )
-        {
-            index = x.index->clone();
-        }
-        else
-        {
-            index = NULL;
-        }
-
+        base_variable = std::move(new_base);
+        index = std::move(new_index);
     }
-
-    return (*this);
+    return *this;
 }
 
 
@@ -169,8 +125,7 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateLHSContent( const std::shared_
                     if ( !env->existsVariable( elementIdentifier ) )
                     {
                         // create a new variable for environment slot `elementIdentifier`
-                        auto element = c->copyElement(i-1);
-                        RevPtr<RevVariable> theElementVar = new RevVariable( std::move(element) );
+                        RevPtr<RevVariable> theElementVar = new RevVariable( c->copyElement(i-1) );
                         env->addVariable( elementIdentifier, theElementVar );
                         theElementVar->setName( elementIdentifier );
                     }
@@ -326,7 +281,7 @@ RevPtr<RevVariable> SyntaxIndexOperation::evaluateContent( const std::shared_ptr
 SyntaxElement* SyntaxIndexOperation::getBaseVariable( void )
 {
     // return the internal pointer
-    return base_variable;
+    return base_variable.get();
 }
 
 
@@ -376,7 +331,7 @@ void SyntaxIndexOperation::updateVariable( Environment& env, const std::string &
             
             parentVariable->replaceRevObject( std::unique_ptr<RevObject>(funcReturnValue->getRevObject().clone()) );
             
-            SyntaxIndexOperation *parentExpression = dynamic_cast< SyntaxIndexOperation *>( base_variable );
+            SyntaxIndexOperation *parentExpression = dynamic_cast< SyntaxIndexOperation *>( base_variable.get() );
             if ( parentExpression != NULL )
             {
                 parentExpression->updateVariable(env, parentName);

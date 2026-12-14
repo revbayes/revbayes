@@ -155,10 +155,10 @@ RevLanguage::ParserInfo RevLanguage::Parser::breakIntoLines(const std::string& c
 
 /**
  * This function causes recursive execution of a syntax tree by calling the root to get its value.
- * As std::int64_t as we return to the bison code, bison takes care of deleting the syntax tree. However,
- * if we encounter a quit() call, we delete the syntax tree ourselves and exit immediately.
+ * The completed tree is owned for the duration of execution, including checking and error paths.
+ * A quit request releases it explicitly because exit() does not unwind local owners.
  */
-int RevLanguage::Parser::execute(SyntaxElement* root, const std::shared_ptr<Environment>& env) const
+int RevLanguage::Parser::execute(std::unique_ptr<SyntaxElement> root, const std::shared_ptr<Environment>& env) const
 {
 
     // don't execute command if we are in checking mode
@@ -183,7 +183,7 @@ int RevLanguage::Parser::execute(SyntaxElement* root, const std::shared_ptr<Envi
         // Catch a quit request
         if (rbException.getExceptionType() == RbException::QUIT)
         {
-            delete( root);
+            root.reset();
             
             RevClient::shutdown();
 
@@ -192,7 +192,7 @@ int RevLanguage::Parser::execute(SyntaxElement* root, const std::shared_ptr<Envi
 
         // Catch a missing variable exception that might be interpreted as a request for
         // usage help on a function
-        SyntaxVariable* rootPtr = dynamic_cast<SyntaxVariable*> ((SyntaxElement*) root);
+        SyntaxVariable* rootPtr = dynamic_cast<SyntaxVariable*>(root.get());
         SyntaxVariable* theVariable = rootPtr;
         if (rbException.getExceptionType() == RbException::MISSING_VARIABLE && theVariable != NULL)
         {
@@ -395,9 +395,6 @@ int RevLanguage::Parser::help(const SyntaxFunctionCall* root) const
     return help( symbol.getValue() );
 }
 
-
-extern int yyparse(void); // Defined in grammar.tab.cpp (from gammar.y)
-
 /**
  * Set parser mode. Use this function to set the parser mode. Use
  * Parser::CHECKING for state checking and Parser::PROCESSING for
@@ -428,6 +425,13 @@ void RevLanguage::Parser::setParserMode(ParserMode mode)
  *       is discarded.
  */
 int RevLanguage::Parser::processCommand(std::string& command, const std::shared_ptr<Environment>& env)
+{
+    GrammarParser parser;
+    return processCommand(command, env, parser);
+}
+
+// Reuse a script's parsing stack across lines. Nested scripts supply their own parser object.
+int RevLanguage::Parser::processCommand(std::string& command, const std::shared_ptr<Environment>& env, GrammarParser& parser)
 {
 
     // make sure mode is not checking
@@ -482,10 +486,11 @@ int RevLanguage::Parser::processCommand(std::string& command, const std::shared_
         int result;
         try
         {
-            result = yyparse();
+            result = parser.parse();
         }
         catch (RbException& rbException)
         {
+            discardScannerInput();
 
             // Catch a quit request in case it was not caught before
             if (rbException.getExceptionType() == RbException::QUIT)
@@ -534,18 +539,18 @@ int RevLanguage::Parser::processCommand(std::string& command, const std::shared_
         {
 
             std::ostringstream msg;
-            if (yylloc.first_column == yylloc.last_column)
+            if (last_error_location.begin.column == (last_error_location.end.column - 1))
             {
-                msg << "Syntax error while reading character '" << command[size_t(yylloc.first_column - 1)] << "' at position " << yylloc.first_column << " in command:" << std::endl;
+                msg << "Syntax error while reading character '" << command[size_t(last_error_location.begin.column - 1)] << "' at position " << last_error_location.begin.column << " in command:" << std::endl;
             }
             else
             {
                 msg << "Syntax error while reading characters \"";
-                for (int j = yylloc.first_column; j <= yylloc.last_column; ++j)
+                for (int j = last_error_location.begin.column; j <= (last_error_location.end.column - 1); ++j)
                 {
                     msg << command[size_t(j - 1)];
                 }
-                msg << "\" at position " << yylloc.first_column << " to " << yylloc.last_column << " in command:" << std::endl;
+                msg << "\" at position " << last_error_location.begin.column << " to " << (last_error_location.end.column - 1) << " in command:" << std::endl;
             
             }
             msg << command;
@@ -614,6 +619,7 @@ ParserInfo Parser::checkCommand(std::string& command, const std::shared_ptr<Envi
 
     setParserMode(CHECKING);
     executionEnvironment = env;
+    GrammarParser parser;
     ParserInfo pi;
     pi.message = "";
 
@@ -654,8 +660,10 @@ ParserInfo Parser::checkCommand(std::string& command, const std::shared_ptr<Envi
 
         int result;
         try {
-            result = yyparse();
-        }        catch (RbException& rbException) {
+            result = parser.parse();
+        }
+        catch (RbException& rbException) {
+            discardScannerInput();
             pi.message.append("Caught an exception calling yyparse\n\r");
             // Catch a quit request in case it was not caught before
             if (rbException.getExceptionType() == RbException::QUIT) {

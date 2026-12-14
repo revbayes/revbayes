@@ -1,3 +1,5 @@
+#include <memory>
+#include <utility>
 #include <iostream>
 #include <set>
 
@@ -11,10 +13,10 @@
 using namespace RevLanguage;
 
 /** Basic constructor from lef-hand side and right-hand side expressions */
-SyntaxReferenceAssignment::SyntaxReferenceAssignment( SyntaxElement* lhsExpr, SyntaxElement* rhsExpr ) :
+SyntaxReferenceAssignment::SyntaxReferenceAssignment( std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr ) :
     SyntaxElement(),
-    lhsExpression( lhsExpr ),
-    rhsExpression( rhsExpr )
+    lhsExpression( std::move(lhsExpr) ),
+    rhsExpression( std::move(rhsExpr) )
 {
 }
 
@@ -29,26 +31,20 @@ SyntaxReferenceAssignment::SyntaxReferenceAssignment( const SyntaxReferenceAssig
 
 
 /** Destructor deletes operands */
-SyntaxReferenceAssignment::~SyntaxReferenceAssignment( void )
-{
-    delete lhsExpression;
-    delete rhsExpression;
-}
+SyntaxReferenceAssignment::~SyntaxReferenceAssignment( void ) = default;
 
 
 /** Assignment operator */
 SyntaxReferenceAssignment& SyntaxReferenceAssignment::operator=( const SyntaxReferenceAssignment& x )
 {
-    if ( this != &x ) {
-        
-        delete lhsExpression;
-        delete rhsExpression;
-        
-        lhsExpression = x.lhsExpression->clone();
-        rhsExpression = x.rhsExpression->clone();
+    if (this != &x)
+    {
+        std::unique_ptr<SyntaxElement> lhs(x.lhsExpression->clone());
+        std::unique_ptr<SyntaxElement> rhs(x.rhsExpression->clone());
+        lhsExpression = std::move(lhs);
+        rhsExpression = std::move(rhs);
     }
-    
-    return ( *this );
+    return *this;
 }
 
 

@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxAdditionAssignment_H
 #define SyntaxAdditionAssignment_H
 
@@ -35,7 +36,7 @@ namespace RevLanguage {
     class SyntaxAdditionAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxAdditionAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                           //!< Standard constructor
+        SyntaxAdditionAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                           //!< Standard constructor
 	    virtual                             ~SyntaxAdditionAssignment();                                    //!< Destructor
         
         // Basic utility functions

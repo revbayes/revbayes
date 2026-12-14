@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include <iostream>
 #include <string>
@@ -14,7 +15,7 @@ namespace RevLanguage { class SyntaxElement; }
 using namespace RevLanguage;
 
 /** Construct from operator type, variable and expression */
-SyntaxDeterministicAssignment::SyntaxDeterministicAssignment( SyntaxElement* lhsExpr, SyntaxElement* rhsExpr ) : SyntaxAssignment(lhsExpr,rhsExpr)
+SyntaxDeterministicAssignment::SyntaxDeterministicAssignment( std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr ) : SyntaxAssignment(std::move(lhsExpr), std::move(rhsExpr))
 {
 
 }

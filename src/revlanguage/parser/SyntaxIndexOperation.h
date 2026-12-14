@@ -1,6 +1,8 @@
 #ifndef SyntaxIndexOperation_H
 #define SyntaxIndexOperation_H
 
+#include <memory>
+
 #include "SyntaxElement.h"
 
 #include <iostream>
@@ -23,7 +25,7 @@ namespace RevLanguage {
     class SyntaxIndexOperation : public SyntaxElement {
 
     public:
-        SyntaxIndexOperation(SyntaxElement* var, SyntaxElement* indx);                                                              //!< Standard constructor
+        SyntaxIndexOperation(std::unique_ptr<SyntaxElement> var, std::unique_ptr<SyntaxElement> indx);                                                              //!< Standard constructor
         SyntaxIndexOperation(const SyntaxIndexOperation& x);                                                                        //!< Copy constructor
 
         virtual                            ~SyntaxIndexOperation(void);                                                             //!< Destructor deletes variable, identifier and index
@@ -41,8 +43,8 @@ namespace RevLanguage {
         void                                updateVariable(Environment& env, const std::string &n);                                 //!< Update the composite variables
         
     protected:
-        SyntaxElement*                      index;                                                                                  //!< Vector of int indices to variable element
-        SyntaxElement*                      base_variable;                                                                           //!< Base variable (pointing to a composite node)
+        std::unique_ptr<SyntaxElement>       index;                                                                                  //!< Vector of int indices to variable element
+        std::unique_ptr<SyntaxElement>       base_variable;                                                                           //!< Base variable (pointing to a composite node)
     };
 
 }

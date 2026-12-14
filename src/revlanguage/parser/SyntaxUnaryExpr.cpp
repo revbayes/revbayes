@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 #include <cstddef>
 #include <iostream>
@@ -23,9 +24,9 @@ std::string SyntaxUnaryExpr::opCode[] = { "uminus", "uplus", "unot" };
 
 
 /** Construct from operator type and operands */
-SyntaxUnaryExpr::SyntaxUnaryExpr( operatorT op, SyntaxElement* oper )  :
+SyntaxUnaryExpr::SyntaxUnaryExpr( operatorT op, std::unique_ptr<SyntaxElement> oper )  :
     SyntaxElement(),
-    operand( oper ),
+    operand( std::move(oper) ),
     operation(op)
 {
 }
@@ -33,18 +34,15 @@ SyntaxUnaryExpr::SyntaxUnaryExpr( operatorT op, SyntaxElement* oper )  :
 
 /** Deep copy constructor */
 SyntaxUnaryExpr::SyntaxUnaryExpr( const SyntaxUnaryExpr& x ) :
-    SyntaxElement(x)
+    SyntaxElement(x),
+    operand(x.operand->clone()),
+    operation(x.operation)
 {
-    operand     = x.operand->clone();
-    operation   = x.operation;
 }
 
 
 /** Destructor deletes operand */
-SyntaxUnaryExpr::~SyntaxUnaryExpr( void )
-{
-    delete operand;
-}
+SyntaxUnaryExpr::~SyntaxUnaryExpr( void ) = default;
 
 
 /** Assignment operator */
@@ -52,11 +50,12 @@ SyntaxUnaryExpr& SyntaxUnaryExpr::operator=( const SyntaxUnaryExpr& x )
 {
     if ( &x != this )
     {
+        std::unique_ptr<SyntaxElement> new_operand(x.operand->clone());
+
         SyntaxElement::operator=( x );
         
-        delete operand;
         
-        operand     = x.operand->clone();
+        operand     = std::move(new_operand);
         operation   = x.operation;
     }
 

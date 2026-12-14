@@ -29,7 +29,7 @@ using namespace RevLanguage;
  * specify the return type of the function, there is also a reasonable chance that
  * their function will not generate a type error in a dynamic expression.
  */
-SyntaxFormal::SyntaxFormal( const std::string& label, SyntaxElement* defaultVal ) :
+SyntaxFormal::SyntaxFormal( const std::string& label, std::unique_ptr<SyntaxElement> defaultVal ) :
     SyntaxElement(),
     argRule( NULL )
 {
@@ -59,7 +59,7 @@ SyntaxFormal::SyntaxFormal( const std::string& label, SyntaxElement* defaultVal 
  * will consist of two words, the first of which is the modifier, and the second of
  * which is the type.
  */
-SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, SyntaxElement* defaultVal ) :
+SyntaxFormal::SyntaxFormal( const std::string& type, const std::string& label, std::unique_ptr<SyntaxElement> defaultVal ) :
     SyntaxElement(),
     argRule( NULL )
 {

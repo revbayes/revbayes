@@ -1,6 +1,8 @@
 #ifndef SyntaxVariableDecl_H
 #define SyntaxVariableDecl_H
 
+#include <memory>
+
 #include "SyntaxElement.h"
 #include "SyntaxVariable.h"
 
@@ -42,7 +44,7 @@ namespace RevLanguage {
     class SyntaxVariableDecl : public SyntaxElement {
     
     public:
-        SyntaxVariableDecl(const std::string &typeName, std::list<SyntaxElement*>* lengths, const std::string &varName);    //!< Basic constructor
+        SyntaxVariableDecl(const std::string &typeName, std::list<std::unique_ptr<SyntaxElement>> lengths, const std::string &varName);    //!< Basic constructor
         SyntaxVariableDecl(const SyntaxVariableDecl& x);                                                                    //!< Copy constructor
         
         virtual                    ~SyntaxVariableDecl();                                                                   //!< Virtual destructor
@@ -61,7 +63,7 @@ namespace RevLanguage {
     protected:
         
         std::string                 elementTypeName;                                            //!< Element type of the variable
-        std::list<SyntaxElement*>*  lengthExpr;                                                 //!< Lengths in different dimensions
+        std::list<std::unique_ptr<SyntaxElement>>  lengthExpr;                                                 //!< Lengths in different dimensions
         std::string                 variableName;                                               //!< Variable name
     
     };

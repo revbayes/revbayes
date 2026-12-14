@@ -21,7 +21,7 @@ using namespace RevLanguage;
  * \param[in]   lhsExpr     The left-hand side expression.
  * \param[in]   rhsExpr     The right-hand side expression.
  */
-SyntaxSubtractionAssignment::SyntaxSubtractionAssignment( SyntaxElement* lhsExpr, SyntaxElement* rhsExpr ) : SyntaxAssignment(lhsExpr,rhsExpr)
+SyntaxSubtractionAssignment::SyntaxSubtractionAssignment( std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr ) : SyntaxAssignment(std::move(lhsExpr), std::move(rhsExpr))
 {
 
 }
@@ -83,11 +83,8 @@ void SyntaxSubtractionAssignment::assign(RevPtr<RevVariable> &lhs, RevPtr<RevVar
     // Get a reference to the rhs value object
     const RevObject& rhs_value = rhs->getRevObject();
     
-    // Generate result of the multiplication
-    std::unique_ptr<RevObject> newValue(lhs_value.subtract( rhs_value ));
-    
-    // Fill the slot with the new RevVariable
-    lhs->replaceRevObject( std::move(newValue) );
+    // Compute the result and replace the value in the variable
+    lhs->replaceRevObject( std::unique_ptr<RevObject>(lhs_value.subtract( rhs_value )) );
     
     // Reset it as workspace (control) variable, if it was a workspace (control) variable before the assignment.
     // When we fill the slot, the workspace (control) variable property is reset to false by default.

@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxConstantAssignment_H
 #define SyntaxConstantAssignment_H
 
@@ -29,7 +30,7 @@ namespace RevLanguage {
     class SyntaxConstantAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxConstantAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                                   //!< Basic constructor
+        SyntaxConstantAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                                   //!< Basic constructor
         
         virtual                    ~SyntaxConstantAssignment();                                                     //!< Destructor
         

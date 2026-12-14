@@ -46,13 +46,17 @@ extern "C" {
 
 #include "grammar.tab.h"
 
+using token = RevLanguage::GrammarParser::token;
+#define YY_DECL int yylex(RevLanguage::GrammarParser::value_type* value, RevLanguage::GrammarParser::location_type* location)
+
 #define YY_NEVER_INTERACTIVE 1
 extern void rrinput(char *,size_t &,size_t);
 #define YY_NO_UNISTD_H
 
 size_t yycolumn;
 
-#define YY_USER_ACTION yycolumn += yyleng;
+// Bison locations use an exclusive end column; keep the existing input column counter.
+#define YY_USER_ACTION location->begin.column = yycolumn; yycolumn += yyleng; location->end.column = yycolumn;
 
 %}
 
@@ -64,187 +68,186 @@ COMMENT  \x23.*
 
 %%
 function                                {
-                                            return FUNCTION;
+                                            return token::FUNCTION;
                                         }
 procedure                               {
-                                            return PROCEDURE;
+                                            return token::PROCEDURE;
                                         }
 class                                   {
-                                            return CLASS;
+                                            return token::CLASS;
                                         }
 for                                     {
-                                            return FOR;
+                                            return token::FOR;
                                         }
 in                                      {
-                                            return IN;
+                                            return token::IN;
                                         }
 if                                      {
-                                            return IF;
+                                            return token::IF;
                                         }
 else                                    {
-                                            return ELSE;
+                                            return token::ELSE;
                                         }
 while                                   {
-                                            return WHILE;
+                                            return token::WHILE;
                                         }
 next                                    {
-                                            return NEXT;
+                                            return token::NEXT;
                                         }
 break                                   {
-                                            return BREAK;
+                                            return token::BREAK;
                                         }
 return                                  {
-                                            return RETURN;
+                                            return token::RETURN;
                                         }
 null                                    {
-                                            return RBNULL;
+                                            return token::RBNULL;
                                         }
 tab                                     {
-                                            return RBTAB;
+                                            return token::RBTAB;
                                         }
 false                                   {
-                                            return FALSE;
+                                            return token::FALSE;
                                         }
 true                                    {
-                                            return TRUE;
+                                            return token::TRUE;
                                         }
 NULL                                    {
-                                            return RBNULL;
+                                            return token::RBNULL;
                                         }
 TAB                                     {
-                                            return RBTAB;
+                                            return token::RBTAB;
                                         }
 Inf                                     {
-                                            return RBINF;
+                                            return token::RBINF;
                                         }
 FALSE                                   {
-                                            return FALSE;
+                                            return token::FALSE;
                                         }
 TRUE                                    {
-                                            return TRUE;
+                                            return token::TRUE;
                                         }
 const                                   {
-                                            return MOD_CONST;
+                                            return token::MOD_CONST;
                                         }
 dynamic                                 {
-                                            return MOD_DYNAMIC;
+                                            return token::MOD_DYNAMIC;
                                         }
 stochastic                              {
-                                            return MOD_STOCHASTIC;
+                                            return token::MOD_STOCHASTIC;
                                         }
 deterministic                           {
-                                            return MOD_DETERMINISTIC;
+                                            return token::MOD_DETERMINISTIC;
                                         }
 protected                               {
-                                            return PROTECTED;
+                                            return token::PROTECTED;
                                         }
 {DIGIT}+"."{DIGIT}*({EXP})?             {
 #ifdef DEBUG_BISON_FLEX
                                             printf("Flex found real %s -- ", yytext);
 #endif
-                                            yylval.realValue = strtod(yytext,NULL); 
+                                            value->emplace<double>(strtod(yytext,NULL));
 #ifdef DEBUG_BISON_FLEX
-                                            printf("double value = %f\n",yylval.realValue);
+                                            printf("double value = %f\n",value->as<double>());
 #endif
-                                            return REAL;
+                                            return token::REAL;
                                         }
 {DIGIT}*"."{DIGIT}+({EXP})?             {
-                                            yylval.realValue = strtod(yytext,NULL); 
-                                            return REAL;
+                                            value->emplace<double>(strtod(yytext,NULL));
+                                            return token::REAL;
                                         }
 {DIGIT}+{EXP}                           { 
                                             /* Treat ints with exponents as floating point values */
-                                            yylval.realValue = strtod(yytext,NULL); 
-                                            return REAL;
+                                            value->emplace<double>(strtod(yytext,NULL));
+                                            return token::REAL;
                                         }
 {DIGIT}+                                {
-                                            yylval.longIntValue = strtoll(yytext,NULL,10);
-                                            if ((yylval.longIntValue == LLONG_MIN || yylval.longIntValue == LLONG_MAX) && errno == ERANGE) {
+                                            value->emplace<std::int64_t>(strtoll(yytext,NULL,10));
+                                            if ((value->as<std::int64_t>() == LLONG_MIN || value->as<std::int64_t>() == LLONG_MAX) && errno == ERANGE) {
                                                 yy_fatal_error("Integer value out of range.");
                                             }
-                                            return INT;
+                                            return token::INT;
                                         }
 {ID}                                    {
-                                            yylval.c_string = yytext;
-                                            return NAME;
+                                            value->emplace<std::string>(yytext, yyleng);
+                                            return token::NAME;
                                         }
 {STRING}                                {
                                             /* Strip quotes from string */
-                                            yytext[strlen(yytext)-1] = '\0';
-                                            yylval.c_string = yytext + 1;
-                                            return STRING;
+                                            value->emplace<std::string>(yytext + 1, yyleng - 2);
+                                            return token::STRING;
                                         }
 {COMMENT}                               {
                                             /* Ignore comment */
                                         }
 "<-"                                    {
-                                            return ARROW_ASSIGN;
+                                            return token::ARROW_ASSIGN;
                                         }
 ":="                                    {
-                                            return EQUATION_ASSIGN;
+                                            return token::EQUATION_ASSIGN;
                                         }
 "~"                                     {
-                                            return TILDE_ASSIGN;
+                                            return token::TILDE_ASSIGN;
                                         }
 "<-&"                                   {
-                                            return REFERENCE_ASSIGN;
+                                            return token::REFERENCE_ASSIGN;
                                         }
 "+="                                    {
-                                            return ADDITION_ASSIGN;
+                                            return token::ADDITION_ASSIGN;
                                         }
 "-="                                    {
-                                            return SUBTRACTION_ASSIGN;
+                                            return token::SUBTRACTION_ASSIGN;
                                         }
 "*="                                    {
-                                            return MULTIPLICATION_ASSIGN;
+                                            return token::MULTIPLICATION_ASSIGN;
                                         }
 "/="                                    {
-                                            return DIVISION_ASSIGN;
+                                            return token::DIVISION_ASSIGN;
                                         }
 "++"                                    {
-                                            return INCREMENT;
+                                            return token::INCREMENT;
                                         }
 "--"                                    {
-                                            return DECREMENT;
+                                            return token::DECREMENT;
                                         }
 "="                                     {
-                                            return EQUAL;
+                                            return token::EQUAL;
                                         }
 "&"                                     {
-                                            return AND;
+                                            return token::AND;
                                         }
 "|"                                     {
-                                            return OR;
+                                            return token::OR;
                                         }
 "&&"                                    {
-                                            return AND;
+                                            return token::AND;
                                         }
 "||"                                    {
-                                            return OR;
+                                            return token::OR;
                                         }
 ">"                                     {
-                                            return GT;
+                                            return token::GT;
                                         }
 ">="                                    {
-                                            return GE;
+                                            return token::GE;
                                         }
 "<"                                     {
-                                            return LT;
+                                            return token::LT;
                                         }
 "<="                                    {
-                                            return LE;
+                                            return token::LE;
                                         }
 "=="                                    {
-                                            return EQ;
+                                            return token::EQ;
                                         }
 "!="                                    {
-                                            return NE;
+                                            return token::NE;
                                         }
 "|>"                                    {
-                                            return PIPE;
+                                            return token::PIPE;
                                         }
 "_"                                     {
-                                            return PIPE_PLACEHOLDER;
+                                            return token::PIPE_PLACEHOLDER;
                                         }
 [ \t]+                                  {
                                             /* Ignore white space */
@@ -262,3 +265,9 @@ protected                               {
                                             return yytext[0];
                                         }
 %%
+
+// A failed parse action can leave part of the abandoned command buffered in Flex.
+void discardScannerInput()
+{
+    YY_FLUSH_BUFFER;
+}

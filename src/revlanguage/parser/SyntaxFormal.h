@@ -28,8 +28,8 @@ namespace RevLanguage {
     class SyntaxFormal : public SyntaxElement {
 
     public:
-        SyntaxFormal(const std::string& lbl, SyntaxElement* defaultVal);                                //!< Implicit type
-        SyntaxFormal(const std::string& type, const std::string& lbl, SyntaxElement* defaultVal);       //!< Explicit type or type modifier (const, mutable etc)
+        SyntaxFormal(const std::string& lbl, std::unique_ptr<SyntaxElement> defaultVal);                                //!< Implicit type
+        SyntaxFormal(const std::string& type, const std::string& lbl, std::unique_ptr<SyntaxElement> defaultVal);       //!< Explicit type or type modifier (const, mutable etc)
         SyntaxFormal(const SyntaxFormal& x);                                                            //!< Copy constructor
 	    
         virtual                    ~SyntaxFormal();                                                     //!< Destructor

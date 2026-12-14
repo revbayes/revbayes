@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxReferenceAssignment_H
 #define SyntaxReferenceAssignment_H
 
@@ -71,7 +72,7 @@ namespace RevLanguage {
     class SyntaxReferenceAssignment : public SyntaxElement {
         
     public:
-        SyntaxReferenceAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                      //!< Basic constructor
+        SyntaxReferenceAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                      //!< Basic constructor
         SyntaxReferenceAssignment(const SyntaxReferenceAssignment& x);                                  //!< Copy constructor
 
 	    virtual                         ~SyntaxReferenceAssignment();                                   //!< Destructor
@@ -90,8 +91,8 @@ namespace RevLanguage {
         
     protected:
         
-        SyntaxElement*                  lhsExpression;                                                  //!< The lhs expression
-        SyntaxElement*                  rhsExpression;                                                  //!< The rhs expression
+        std::unique_ptr<SyntaxElement> lhsExpression;                                                  //!< The lhs expression
+        std::unique_ptr<SyntaxElement> rhsExpression;                                                  //!< The rhs expression
         
     };
     

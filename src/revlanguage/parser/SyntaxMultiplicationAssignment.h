@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxMultiplicationAssignment_H
 #define SyntaxMultiplicationAssignment_H
 
@@ -35,7 +36,7 @@ namespace RevLanguage {
     class SyntaxMultiplicationAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxMultiplicationAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                     //!< Standard constructor
+        SyntaxMultiplicationAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                     //!< Standard constructor
 	    virtual                            ~SyntaxMultiplicationAssignment();                               //!< Destructor
         
         // Basic utility functions

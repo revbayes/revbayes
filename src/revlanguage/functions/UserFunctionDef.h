@@ -1,6 +1,8 @@
 #ifndef UserFunctionDef_H
 #define UserFunctionDef_H
 
+#include <memory>
+
 #include "SyntaxElement.h"
 #include "ArgumentRules.h"
 
@@ -20,7 +22,7 @@ namespace RevLanguage {
     class UserFunctionDef {
         
     public:
-        UserFunctionDef(ArgumentRules argRules, const TypeSpec& retType, std::list<SyntaxElement*>* stmts, std::string name);  //!< Standard concstructor
+        UserFunctionDef(ArgumentRules argRules, const TypeSpec& retType, std::list<std::unique_ptr<SyntaxElement>> stmts, std::string name);  //!< Standard concstructor
         UserFunctionDef(const UserFunctionDef& x);                                                                  //!< Copy constructor
 
         virtual                                    ~UserFunctionDef();                                      //!< Virtual destructor
@@ -31,7 +33,7 @@ namespace RevLanguage {
         // Basic utility functions
         int                                         decrementReferenceCount(void);                          //!< Decrement reference count
         const ArgumentRules&                        getArgumentRules(void) const;                           //!< Get argument rules
-        const std::list<SyntaxElement*>&            getCode(void) const;                                    //!< Get a pointer to the code
+        const std::list<std::unique_ptr<SyntaxElement>>&            getCode(void) const;                                    //!< Borrow the code
         const std::string&                          getName(void) const;
         const TypeSpec&                             getReturnType(void) const;                              //!< Get type of return value
         int                                         getReferenceCount(void) const;                          //!< Get reference count
@@ -40,7 +42,7 @@ namespace RevLanguage {
     protected:
         // Member variables
         ArgumentRules                        argumentRules;                                          //!< The argument rules
-        std::list<SyntaxElement*>*                  code;                                                   //!< The code
+        std::list<std::unique_ptr<SyntaxElement>>                  code;                                                   //!< The code
         std::string                                 name;                                                   //!< The function name
         int                                         referenceCount;                                         //!< Reference count
         const TypeSpec                              return_type;                                             //!< The return type (complete specification)

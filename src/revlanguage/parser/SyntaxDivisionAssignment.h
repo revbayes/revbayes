@@ -1,3 +1,4 @@
+#include <memory>
 #ifndef SyntaxDivisionAssignment_H
 #define SyntaxDivisionAssignment_H
 
@@ -35,7 +36,7 @@ namespace RevLanguage {
     class SyntaxDivisionAssignment : public SyntaxAssignment {
         
     public:
-        SyntaxDivisionAssignment(SyntaxElement* lhsExpr, SyntaxElement* rhsExpr);                           //!< Standard constructor
+        SyntaxDivisionAssignment(std::unique_ptr<SyntaxElement> lhsExpr, std::unique_ptr<SyntaxElement> rhsExpr);                           //!< Standard constructor
 	    virtual                             ~SyntaxDivisionAssignment();                                    //!< Destructor
         
         // Basic utility functions

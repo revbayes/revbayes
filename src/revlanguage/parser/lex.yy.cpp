@@ -618,16 +618,20 @@ extern "C" {
 
 #include "grammar.tab.h"
 
+using token = RevLanguage::GrammarParser::token;
+#define YY_DECL int yylex(RevLanguage::GrammarParser::value_type* value, RevLanguage::GrammarParser::location_type* location)
+
 #define YY_NEVER_INTERACTIVE 1
 extern void rrinput(char *,size_t &,size_t);
 #define YY_NO_UNISTD_H
 
 size_t yycolumn;
 
-#define YY_USER_ACTION yycolumn += yyleng;
+// Bison locations use an exclusive end column; keep the existing input column counter.
+#define YY_USER_ACTION location->begin.column = yycolumn; yycolumn += yyleng; location->end.column = yycolumn;
 
-#line 630 "./lex.yy.cpp"
-#line 631 "./lex.yy.cpp"
+#line 634 "./lex.yy.cpp"
+#line 635 "./lex.yy.cpp"
 
 #define INITIAL 0
 
@@ -844,9 +848,9 @@ YY_DECL
 		}
 
 	{
-#line 65 "./lex.l"
+#line 69 "./lex.l"
 
-#line 850 "./lex.yy.cpp"
+#line 854 "./lex.yy.cpp"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -905,411 +909,410 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 66 "./lex.l"
+#line 70 "./lex.l"
 {
-                                            return FUNCTION;
+                                            return token::FUNCTION;
                                         }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 69 "./lex.l"
+#line 73 "./lex.l"
 {
-                                            return PROCEDURE;
+                                            return token::PROCEDURE;
                                         }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 72 "./lex.l"
+#line 76 "./lex.l"
 {
-                                            return CLASS;
+                                            return token::CLASS;
                                         }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 75 "./lex.l"
+#line 79 "./lex.l"
 {
-                                            return FOR;
+                                            return token::FOR;
                                         }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 78 "./lex.l"
+#line 82 "./lex.l"
 {
-                                            return IN;
+                                            return token::IN;
                                         }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 81 "./lex.l"
+#line 85 "./lex.l"
 {
-                                            return IF;
+                                            return token::IF;
                                         }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 84 "./lex.l"
+#line 88 "./lex.l"
 {
-                                            return ELSE;
+                                            return token::ELSE;
                                         }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 87 "./lex.l"
+#line 91 "./lex.l"
 {
-                                            return WHILE;
+                                            return token::WHILE;
                                         }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 90 "./lex.l"
+#line 94 "./lex.l"
 {
-                                            return NEXT;
+                                            return token::NEXT;
                                         }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 93 "./lex.l"
+#line 97 "./lex.l"
 {
-                                            return BREAK;
+                                            return token::BREAK;
                                         }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 96 "./lex.l"
+#line 100 "./lex.l"
 {
-                                            return RETURN;
+                                            return token::RETURN;
                                         }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 99 "./lex.l"
+#line 103 "./lex.l"
 {
-                                            return RBNULL;
+                                            return token::RBNULL;
                                         }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 102 "./lex.l"
+#line 106 "./lex.l"
 {
-                                            return RBTAB;
+                                            return token::RBTAB;
                                         }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 105 "./lex.l"
+#line 109 "./lex.l"
 {
-                                            return FALSE;
+                                            return token::FALSE;
                                         }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 108 "./lex.l"
+#line 112 "./lex.l"
 {
-                                            return TRUE;
+                                            return token::TRUE;
                                         }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 111 "./lex.l"
+#line 115 "./lex.l"
 {
-                                            return RBNULL;
+                                            return token::RBNULL;
                                         }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 114 "./lex.l"
+#line 118 "./lex.l"
 {
-                                            return RBTAB;
+                                            return token::RBTAB;
                                         }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 117 "./lex.l"
+#line 121 "./lex.l"
 {
-                                            return RBINF;
+                                            return token::RBINF;
                                         }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 120 "./lex.l"
+#line 124 "./lex.l"
 {
-                                            return FALSE;
+                                            return token::FALSE;
                                         }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 123 "./lex.l"
+#line 127 "./lex.l"
 {
-                                            return TRUE;
+                                            return token::TRUE;
                                         }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 126 "./lex.l"
+#line 130 "./lex.l"
 {
-                                            return MOD_CONST;
+                                            return token::MOD_CONST;
                                         }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 129 "./lex.l"
+#line 133 "./lex.l"
 {
-                                            return MOD_DYNAMIC;
+                                            return token::MOD_DYNAMIC;
                                         }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 132 "./lex.l"
+#line 136 "./lex.l"
 {
-                                            return MOD_STOCHASTIC;
+                                            return token::MOD_STOCHASTIC;
                                         }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 135 "./lex.l"
+#line 139 "./lex.l"
 {
-                                            return MOD_DETERMINISTIC;
+                                            return token::MOD_DETERMINISTIC;
                                         }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 138 "./lex.l"
+#line 142 "./lex.l"
 {
-                                            return PROTECTED;
+                                            return token::PROTECTED;
                                         }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 141 "./lex.l"
+#line 145 "./lex.l"
 {
 #ifdef DEBUG_BISON_FLEX
                                             printf("Flex found real %s -- ", yytext);
 #endif
-                                            yylval.realValue = strtod(yytext,NULL); 
+                                            value->emplace<double>(strtod(yytext,NULL));
 #ifdef DEBUG_BISON_FLEX
-                                            printf("double value = %f\n",yylval.realValue);
+                                            printf("double value = %f\n",value->as<double>());
 #endif
-                                            return REAL;
+                                            return token::REAL;
                                         }
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 151 "./lex.l"
+#line 155 "./lex.l"
 {
-                                            yylval.realValue = strtod(yytext,NULL); 
-                                            return REAL;
+                                            value->emplace<double>(strtod(yytext,NULL));
+                                            return token::REAL;
                                         }
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 155 "./lex.l"
+#line 159 "./lex.l"
 { 
                                             /* Treat ints with exponents as floating point values */
-                                            yylval.realValue = strtod(yytext,NULL); 
-                                            return REAL;
+                                            value->emplace<double>(strtod(yytext,NULL));
+                                            return token::REAL;
                                         }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 160 "./lex.l"
+#line 164 "./lex.l"
 {
-                                            yylval.longIntValue = strtoll(yytext,NULL,10);
-                                            if ((yylval.longIntValue == LLONG_MIN || yylval.longIntValue == LLONG_MAX) && errno == ERANGE) {
+                                            value->emplace<std::int64_t>(strtoll(yytext,NULL,10));
+                                            if ((value->as<std::int64_t>() == LLONG_MIN || value->as<std::int64_t>() == LLONG_MAX) && errno == ERANGE) {
                                                 yy_fatal_error("Integer value out of range.");
                                             }
-                                            return INT;
+                                            return token::INT;
                                         }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 167 "./lex.l"
+#line 171 "./lex.l"
 {
-                                            yylval.c_string = yytext;
-                                            return NAME;
+                                            value->emplace<std::string>(yytext, yyleng);
+                                            return token::NAME;
                                         }
 	YY_BREAK
 case 31:
 /* rule 31 can match eol */
 YY_RULE_SETUP
-#line 171 "./lex.l"
+#line 175 "./lex.l"
 {
                                             /* Strip quotes from string */
-                                            yytext[strlen(yytext)-1] = '\0';
-                                            yylval.c_string = yytext + 1;
-                                            return STRING;
+                                            value->emplace<std::string>(yytext + 1, yyleng - 2);
+                                            return token::STRING;
                                         }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 177 "./lex.l"
+#line 180 "./lex.l"
 {
                                             /* Ignore comment */
                                         }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 180 "./lex.l"
+#line 183 "./lex.l"
 {
-                                            return ARROW_ASSIGN;
+                                            return token::ARROW_ASSIGN;
                                         }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 183 "./lex.l"
+#line 186 "./lex.l"
 {
-                                            return EQUATION_ASSIGN;
+                                            return token::EQUATION_ASSIGN;
                                         }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 186 "./lex.l"
+#line 189 "./lex.l"
 {
-                                            return TILDE_ASSIGN;
+                                            return token::TILDE_ASSIGN;
                                         }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 189 "./lex.l"
+#line 192 "./lex.l"
 {
-                                            return REFERENCE_ASSIGN;
+                                            return token::REFERENCE_ASSIGN;
                                         }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 192 "./lex.l"
+#line 195 "./lex.l"
 {
-                                            return ADDITION_ASSIGN;
+                                            return token::ADDITION_ASSIGN;
                                         }
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 195 "./lex.l"
+#line 198 "./lex.l"
 {
-                                            return SUBTRACTION_ASSIGN;
+                                            return token::SUBTRACTION_ASSIGN;
                                         }
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 198 "./lex.l"
+#line 201 "./lex.l"
 {
-                                            return MULTIPLICATION_ASSIGN;
+                                            return token::MULTIPLICATION_ASSIGN;
                                         }
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 201 "./lex.l"
+#line 204 "./lex.l"
 {
-                                            return DIVISION_ASSIGN;
+                                            return token::DIVISION_ASSIGN;
                                         }
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 204 "./lex.l"
+#line 207 "./lex.l"
 {
-                                            return INCREMENT;
+                                            return token::INCREMENT;
                                         }
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 207 "./lex.l"
+#line 210 "./lex.l"
 {
-                                            return DECREMENT;
+                                            return token::DECREMENT;
                                         }
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 210 "./lex.l"
+#line 213 "./lex.l"
 {
-                                            return EQUAL;
+                                            return token::EQUAL;
                                         }
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 213 "./lex.l"
+#line 216 "./lex.l"
 {
-                                            return AND;
+                                            return token::AND;
                                         }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 216 "./lex.l"
+#line 219 "./lex.l"
 {
-                                            return OR;
+                                            return token::OR;
                                         }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 219 "./lex.l"
+#line 222 "./lex.l"
 {
-                                            return AND;
+                                            return token::AND;
                                         }
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 222 "./lex.l"
+#line 225 "./lex.l"
 {
-                                            return OR;
+                                            return token::OR;
                                         }
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 225 "./lex.l"
+#line 228 "./lex.l"
 {
-                                            return GT;
+                                            return token::GT;
                                         }
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 228 "./lex.l"
+#line 231 "./lex.l"
 {
-                                            return GE;
+                                            return token::GE;
                                         }
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 231 "./lex.l"
+#line 234 "./lex.l"
 {
-                                            return LT;
+                                            return token::LT;
                                         }
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 234 "./lex.l"
+#line 237 "./lex.l"
 {
-                                            return LE;
+                                            return token::LE;
                                         }
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 237 "./lex.l"
+#line 240 "./lex.l"
 {
-                                            return EQ;
+                                            return token::EQ;
                                         }
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 240 "./lex.l"
+#line 243 "./lex.l"
 {
-                                            return NE;
+                                            return token::NE;
                                         }
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 243 "./lex.l"
+#line 246 "./lex.l"
 {
-                                            return PIPE;
+                                            return token::PIPE;
                                         }
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 246 "./lex.l"
+#line 249 "./lex.l"
 {
-                                            return PIPE_PLACEHOLDER;
+                                            return token::PIPE_PLACEHOLDER;
                                         }
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 249 "./lex.l"
+#line 252 "./lex.l"
 {
                                             /* Ignore white space */
                                         }
@@ -1317,7 +1320,7 @@ YY_RULE_SETUP
 case 57:
 /* rule 57 can match eol */
 YY_RULE_SETUP
-#line 252 "./lex.l"
+#line 255 "./lex.l"
 {
                                             foundNewline = true;
                                             return yytext[0];
@@ -1325,14 +1328,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 58:
 YY_RULE_SETUP
-#line 256 "./lex.l"
+#line 259 "./lex.l"
 {
                                             return yytext[0];
                                         }
 	YY_BREAK
 case 59:
 YY_RULE_SETUP
-#line 259 "./lex.l"
+#line 262 "./lex.l"
 {
                                             /* any character not matching existing rules */
                                             /* pass it onto the parser and let the parser handle it */
@@ -1341,10 +1344,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 60:
 YY_RULE_SETUP
-#line 264 "./lex.l"
+#line 267 "./lex.l"
 ECHO;
 	YY_BREAK
-#line 1348 "./lex.yy.cpp"
+#line 1351 "./lex.yy.cpp"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1680,7 +1683,7 @@ static int yy_get_next_buffer (void)
 
 #ifndef YY_NO_UNPUT
 
-[[maybe_unused]] static void yyunput (int c, char * yy_bp )
+    static void yyunput (int c, char * yy_bp )
 {
 	char *yy_cp;
     
@@ -2349,4 +2352,12 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 264 "./lex.l"
+#line 267 "./lex.l"
+
+
+// A failed parse action can leave part of the abandoned command buffered in Flex.
+void discardScannerInput()
+{
+    YY_FLUSH_BUFFER;
+}
+

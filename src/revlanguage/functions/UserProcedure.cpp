@@ -59,10 +59,8 @@ RevPtr<RevVariable> UserProcedure::execute( void )
     }
     
     // Execute code
-    const std::list<SyntaxElement*>& code = functionDef->getCode();
-    for ( std::list<SyntaxElement*>::const_iterator i=code.begin(); i!=code.end(); i++ ) {
-        
-        SyntaxElement* theSyntaxElement = *i;
+    for (const auto& theSyntaxElement : functionDef->getCode())
+    {
         retVar = theSyntaxElement->evaluateContent( procedureFrame );
         
         if ( Signals::getSignals().isSet( Signals::RETURN ) )

@@ -1,0 +1,9 @@
+before errors
+   Syntax error while reading character ')' at position 5 in command:
+   x = )
+after syntax error
+Error:	Pipe placeholder may only occur once.
+after pipe error
+6
+1
+2

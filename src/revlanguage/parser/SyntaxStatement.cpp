@@ -1,3 +1,5 @@
+#include <utility>
+#include <memory>
 #include "TypeUtilities.h"
 #include "RevTypeUtilities.h"
 #include <cstddef>
@@ -29,43 +31,38 @@ std::string SyntaxStatement::stmtName[] = { "IF", "IF_ELSE", "FOR", "WHILE", "NE
 /** Construct from statement type */
 SyntaxStatement::SyntaxStatement( statementT type ) : SyntaxElement(),
     statementType( type ),
-    expression( NULL ),
-    statements1( NULL ),
-    statements2( NULL )
+    expression( nullptr )
 {
 }
 
 
 /** Construct from statement type and expression (RETURN expression) */
-SyntaxStatement::SyntaxStatement( statementT type, SyntaxElement* expr ) : SyntaxElement(),
+SyntaxStatement::SyntaxStatement( statementT type, std::unique_ptr<SyntaxElement> expr ) : SyntaxElement(),
     statementType( type ),
-    expression( expr ),
-    statements1( NULL ),
-    statements2( NULL )
+    expression( std::move(expr) )
 {
 }
 
 
 /** Construct from statement type, condition and statement list */
-SyntaxStatement::SyntaxStatement( statementT type, SyntaxElement* cond, std::list<SyntaxElement*>* stmts ) : SyntaxElement(),
+SyntaxStatement::SyntaxStatement( statementT type, std::unique_ptr<SyntaxElement> cond, std::list<std::unique_ptr<SyntaxElement>> stmts ) : SyntaxElement(),
     statementType( type ),
-    expression( cond ),
-    statements1( stmts ),
-    statements2( NULL )
+    expression( std::move(cond) ),
+    statements1( std::move(stmts) )
 {
 }
 
 
 /** Construct from statement type, condition and two statement lists */
 SyntaxStatement::SyntaxStatement(statementT                   type,
-                                 SyntaxElement*               cond,
-                                 std::list<SyntaxElement*>*   stmts1,
-                                 std::list<SyntaxElement*>*   stmts2) :
+                                 std::unique_ptr<SyntaxElement> cond,
+                                 std::list<std::unique_ptr<SyntaxElement>>   stmts1,
+                                 std::list<std::unique_ptr<SyntaxElement>>   stmts2) :
     SyntaxElement(),
     statementType( type ),
-    expression( cond ),
-    statements1( stmts1 ),
-    statements2( stmts2 )
+    expression( std::move(cond) ),
+    statements1( std::move(stmts1) ),
+    statements2( std::move(stmts2) )
 {
 }
 
@@ -73,109 +70,32 @@ SyntaxStatement::SyntaxStatement(statementT                   type,
 /** Deep copy constructor */
 SyntaxStatement::SyntaxStatement(const SyntaxStatement& x) : SyntaxElement( x )
 {
-
-    statementType   = x.statementType;
-    expression      = x.expression->clone();
-
-    statements1 = new std::list<SyntaxElement*>();
-    if ( x.statements1 != NULL )
-    {
-        for ( std::list<SyntaxElement*>::const_iterator it = x.statements1->begin(); it != x.statements1->end(); ++it )
-            statements1->push_back( (*it)->clone() );
-    }
-    
-    statements2 = new std::list<SyntaxElement*>();
-    if ( x.statements2 != NULL )
-    {
-        for ( std::list<SyntaxElement*>::const_iterator it = x.statements2->begin(); it != x.statements2->end(); ++it )
-            statements2->push_back( (*it)->clone() );
-    }
+    statementType = x.statementType;
+    expression.reset(x.expression ? x.expression->clone() : nullptr);
+    for (const auto& statement : x.statements1)
+        statements1.push_back(std::unique_ptr<SyntaxElement>(statement ? statement->clone() : nullptr));
+    for (const auto& statement : x.statements2)
+        statements2.push_back(std::unique_ptr<SyntaxElement>(statement ? statement->clone() : nullptr));
 }
 
 
 /** Destructor deletes expression and statements */
-SyntaxStatement::~SyntaxStatement()
-{
-    
-    delete expression;
-    
-    if (statements1 != NULL)
-    {
-        for ( std::list<SyntaxElement*>::iterator it = statements1->begin(); it != statements1->end(); ++it )
-            delete *it;
-        delete statements1;
-    }
-    
-    if (statements2 != NULL)
-    {
-        for ( std::list<SyntaxElement*>::iterator it = statements2->begin(); it != statements2->end(); ++it )
-            delete *it;
-        delete statements2;
-    }
-}
+SyntaxStatement::~SyntaxStatement() = default;
 
 
 /** Assignment operator */
 SyntaxStatement& SyntaxStatement::operator=( const SyntaxStatement& x )
 {
-    if ( &x != this )
+    if (&x != this)
     {
-        SyntaxElement::operator=( x );
-
-        if ( expression != NULL )
-        {
-            delete expression;
-            expression = NULL;
-        }
-        
-        if ( statements1 != NULL )
-        {
-            for ( std::list<SyntaxElement*>::iterator it = statements1->begin(); it != statements1->end(); ++it )
-            {
-                delete *it;
-            }
-            delete statements1;
-            statements1 = NULL;
-        }
-        
-        if ( statements2 != NULL )
-        {
-            for ( std::list<SyntaxElement*>::iterator it = statements2->begin(); it != statements2->end(); ++it )
-            {
-                delete *it;
-            }
-            delete statements2;
-            statements2 = NULL;
-        }
-
-        statementType   = x.statementType;
-
-        if ( x.expression != NULL )
-        {
-            expression = x.expression->clone();
-        }
-        
-        if ( x.statements1 != NULL )
-        {
-            statements1 = new std::list<SyntaxElement*>();
-            for ( std::list<SyntaxElement*>::const_iterator it = x.statements1->begin(); it != x.statements1->end(); ++it )
-            {
-                statements1->push_back( (*it)->clone() );
-            }
-        }
-
-        if ( x.statements2 != NULL )
-        {
-            statements2 = new std::list<SyntaxElement*>();
-            for ( std::list<SyntaxElement*>::const_iterator it = x.statements2->begin(); it != x.statements2->end(); ++it )
-            {
-                statements2->push_back( (*it)->clone() );
-            }
-            
-        }
+        SyntaxStatement replacement(x);
+        SyntaxElement::operator=(x);
+        statementType = replacement.statementType;
+        expression = std::move(replacement.expression);
+        statements1 = std::move(replacement.statements1);
+        statements2 = std::move(replacement.statements2);
     }
-
-    return ( *this );
+    return *this;
 }
 
 
@@ -201,68 +121,77 @@ RevPtr<RevVariable> SyntaxStatement::evaluateContent(const std::shared_ptr<Envir
     if ( statementType == For )
     {
         // Convert expression to for condition
-        SyntaxForLoop* for_loop = dynamic_cast<SyntaxForLoop*>( expression );
+        SyntaxForLoop* for_loop = dynamic_cast<SyntaxForLoop*>( expression.get() );
         assert ( for_loop != NULL );
 
         // Initialize for loop. We use current environment for the loop variables (as in R)
         Signals::getSignals().clearFlags();
-        for_loop->initializeLoop( env );
-
-        // Now loop over statements inside the for loop
-        while ( for_loop->isFinished() == false )
+        try
         {
-            // Get next loop state. This will update the value of the loop variable
-            for_loop->getNextLoopState();
+            for_loop->initializeLoop( env );
 
-            for ( std::list<SyntaxElement*>::iterator it = statements1->begin(); it != statements1->end(); ++it )
+            // Now loop over statements inside the for loop
+            while ( for_loop->isFinished() == false )
             {
-                // Get a convenient pointer to the syntax element
-                SyntaxElement* theSyntaxElement = *it;
-                
-                // Execute statement
-                result = theSyntaxElement->evaluateContent( env );
+                // Get next loop state. This will update the value of the loop variable
+                for_loop->getNextLoopState();
 
-                // We do not print the result (as in R).
-                // Print result if it is not an assign expression (== NULL)
-                if ( !Signals::getSignals().isSet( Signals::RETURN ) && !theSyntaxElement->isAssignment() &&
-                     result != NULL && result->getRevObject() != RevNullObject::getInstance())
+                for (const auto& statement : statements1)
                 {
-                    std::ostringstream msg;
-                    result->getRevObject().printValue(msg,true);
-                    RBOUT( msg.str() );
+                    // Get a convenient pointer to the syntax element
+                    SyntaxElement* theSyntaxElement = statement.get();
+
+                    // Execute statement
+                    result = theSyntaxElement->evaluateContent( env );
+
+                    // We do not print the result (as in R).
+                    // Print result if it is not an assign expression (== NULL)
+                    if ( !Signals::getSignals().isSet( Signals::RETURN ) && !theSyntaxElement->isAssignment() &&
+                         result != NULL && result->getRevObject() != RevNullObject::getInstance())
+                    {
+                        std::ostringstream msg;
+                        result->getRevObject().printValue(msg,true);
+                        RBOUT( msg.str() );
+                    }
+
+                    // Catch a return signal
+                    // TODO: This appears to inappropriately discard the return value of a return statement
+                    if ( !Signals::getSignals().isSet( Signals::RETURN ) && result != NULL)
+                    {
+                        result = NULL;  // discard result
+                    }
+
+                    // Catch signal
+                    if ( !Signals::getSignals().isGood() )
+                    {
+                        break;
+                    }
+
                 }
 
-                // Catch a return signal
-                // TODO: This appears to inappropriately discard the return value of a return statement
-				if ( !Signals::getSignals().isSet( Signals::RETURN ) && result != NULL)
+                // Catch signals
+                if ( Signals::getSignals().isSet(Signals::BREAK) )
                 {
-                    result = NULL;  // discard result
+                    Signals::getSignals().clearFlags();
+                    break;
                 }
-
-                // Catch signal
-                if ( !Signals::getSignals().isGood() )
+                else if ( Signals::getSignals().isSet(Signals::CONTINUE) )
+                {
+                    Signals::getSignals().clearFlags();  // Just continue with next loop state
+                }
+                else if ( Signals::getSignals().isSet(Signals::RETURN) )
                 {
                     break;
                 }
-                
-            }
-            
-            // Catch signals
-            if ( Signals::getSignals().isSet(Signals::BREAK) )
-            {
-                Signals::getSignals().clearFlags();
-                break;
-            }
-            else if ( Signals::getSignals().isSet(Signals::CONTINUE) )
-            {
-                Signals::getSignals().clearFlags();  // Just continue with next loop state
-            }
-            else if ( Signals::getSignals().isSet(Signals::RETURN) )
-            {
-                break;
             }
         }
-        
+        catch (...)
+        {
+            // A failed initialization or body must not leave this AST's loop state active.
+            for_loop->finalizeLoop();
+            throw;
+        }
+
         // Finalize the loop (resets the forloop state for next execution round)
         for_loop->finalizeLoop();
         
@@ -280,12 +209,12 @@ RevPtr<RevVariable> SyntaxStatement::evaluateContent(const std::shared_ptr<Envir
     else if ( statementType == While )
     {
         // Loop over statements inside the while loop, first checking the expression
-        while ( isTrue( expression, env ) )
+        while ( isTrue( expression.get(), env ) )
         {
 
-            for ( std::list<SyntaxElement*>::iterator it = statements1->begin(); it != statements1->end(); ++it )
+            for (const auto& statement : statements1)
             {
-                SyntaxElement* theSyntaxElement = *it;
+                SyntaxElement* theSyntaxElement = statement.get();
 
                 // Execute statement
 	            result = theSyntaxElement->evaluateContent( env );
@@ -337,15 +266,15 @@ RevPtr<RevVariable> SyntaxStatement::evaluateContent(const std::shared_ptr<Envir
     else if ( statementType == If )
     {
         // Process statements inside the if clause if expression is true
-        if ( isTrue( expression, env ) )
+        if ( isTrue( expression.get(), env ) )
         {
-            for ( std::list<SyntaxElement*>::iterator it = statements1->begin(); it != statements1->end(); ++it )
+            for (const auto& statement : statements1)
             {
                 // Execute statement
-                result = (*it)->evaluateContent(env);
+                result = statement->evaluateContent(env);
                 
                 // Print result if it is not an assign expression (==NULL)
-                if ( !Signals::getSignals().isSet( Signals::RETURN ) && !(*it)->isAssignment() && result != NULL )
+                if ( !Signals::getSignals().isSet( Signals::RETURN ) && !statement->isAssignment() && result != NULL )
                 {
                     std::ostringstream msg;
                     result->getRevObject().printValue(msg, true);
@@ -364,15 +293,15 @@ RevPtr<RevVariable> SyntaxStatement::evaluateContent(const std::shared_ptr<Envir
     {
         // Process statements inside the if clause if expression is true,
         // otherwise process statements in else clause
-        if ( isTrue( expression, env ) )
+        if ( isTrue( expression.get(), env ) )
         {
-            for ( std::list<SyntaxElement*>::iterator it = statements1->begin(); it != statements1->end(); ++it )
+            for (const auto& statement : statements1)
             {
                 // Execute statement
-                result = (*it)->evaluateContent( env );
+                result = statement->evaluateContent( env );
                 
                 // Print result if it is not an assign expression (==NULL)
-                if ( Signals::getSignals().isSet( Signals::RETURN ) == false && !(*it)->isAssignment() && result != NULL )
+                if ( Signals::getSignals().isSet( Signals::RETURN ) == false && !statement->isAssignment() && result != NULL )
                 {
                     std::ostringstream msg;
                     result->getRevObject().printValue(msg, true);
@@ -388,13 +317,13 @@ RevPtr<RevVariable> SyntaxStatement::evaluateContent(const std::shared_ptr<Envir
         }
         else
         {
-            for ( std::list<SyntaxElement*>::iterator it = statements2->begin(); it != statements2->end(); ++it )
+            for (const auto& statement : statements2)
             {
                 // Execute statement
-                result = (*it)->evaluateContent( env );
+                result = statement->evaluateContent( env );
                 
                 // Print result if it is not an assign expression (==NULL)
-                if ( Signals::getSignals().isSet( Signals::RETURN ) == false && !(*it)->isAssignment() && result != NULL )
+                if ( Signals::getSignals().isSet( Signals::RETURN ) == false && !statement->isAssignment() && result != NULL )
                 {
                     std::ostringstream msg;
                     result->getRevObject().printValue(msg, true);
@@ -434,11 +363,9 @@ bool SyntaxStatement::isTrue( SyntaxElement* expr, const std::shared_ptr<Environ
     }
     else
     {
-        RevObject *tempObject = temp->getRevObject().convertTo( RlBoolean::getClassTypeSpec() );
-        RlBoolean* tempBool = cast_to_derived<RlBoolean*>( tempObject );
+        std::unique_ptr<RevObject> tempObject(temp->getRevObject().convertTo( RlBoolean::getClassTypeSpec() ));
+        RlBoolean* tempBool = cast_to_derived<RlBoolean*>( tempObject.get() );
         bool     retValue = tempBool->getValue();
-        
-        delete tempBool;
         
         return   retValue;
     }

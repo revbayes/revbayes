@@ -1,6 +1,9 @@
 #ifndef SyntaxStatement_H
 #define SyntaxStatement_H
 
+#include <memory>
+#include <list>
+
 #include "SyntaxElement.h"
 
 #include <iostream>
@@ -24,14 +27,14 @@ namespace RevLanguage {
         // Constructors and destructor
                                                     SyntaxStatement(statementT type);                                               //!< NEXT, BREAK, RETURN statements
                                                     SyntaxStatement(SyntaxStatement::statementT type,
-                                                                    SyntaxElement*              expr);                              //!< RETURN statement
+                                                                    std::unique_ptr<SyntaxElement> expr);                              //!< RETURN statement
                                                     SyntaxStatement(statementT                  type,
-                                                                    SyntaxElement*              cond,
-                                                                    std::list<SyntaxElement*>*  stmts);                             //!< IF, FOR, WHILE statements
+                                                                    std::unique_ptr<SyntaxElement> cond,
+                                                                    std::list<std::unique_ptr<SyntaxElement>>  stmts);                             //!< IF, FOR, WHILE statements
                                                     SyntaxStatement(statementT                  type,
-                                                                    SyntaxElement*              expr,
-                                                                    std::list<SyntaxElement*>*  stmts1,
-                                                                    std::list<SyntaxElement*>*  stmts2);                            //!< IF_ELSE statements
+                                                                    std::unique_ptr<SyntaxElement> expr,
+                                                                    std::list<std::unique_ptr<SyntaxElement>>  stmts1,
+                                                                    std::list<std::unique_ptr<SyntaxElement>>  stmts2);                            //!< IF_ELSE statements
                                                     SyntaxStatement(const SyntaxStatement& x);                                      //!< Copy constructor
 	    virtual                                    ~SyntaxStatement();                                                              //!< Destroy operands
 
@@ -48,9 +51,9 @@ namespace RevLanguage {
         bool                                        isTrue(SyntaxElement* expression, const std::shared_ptr<Environment>& env) const;  //!< Does expression evaluate to true?
 
         enum statementT                             statementType;                                                                  //!< The type of statement
-        SyntaxElement*                              expression;                                                                     //!< Expression, conditional expr, or for condition
-        std::list<SyntaxElement*>*                  statements1;                                                                    //!< First set of statements
-        std::list<SyntaxElement*>*                  statements2;                                                                    //!< Second set of statements
+        std::unique_ptr<SyntaxElement>               expression;                                                                     //!< Expression, conditional expr, or for condition
+        std::list<std::unique_ptr<SyntaxElement>>                  statements1;                                                                    //!< First set of statements
+        std::list<std::unique_ptr<SyntaxElement>>                  statements2;                                                                    //!< Second set of statements
     
     };
 
