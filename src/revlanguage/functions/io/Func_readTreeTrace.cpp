@@ -99,6 +99,9 @@ RevPtr<RevVariable> Func_readTreeTrace::execute( void )
     bool                nexus    = valueForRevType<RlBoolean>(args[arg_index_nexus].getVariable());
     std::int64_t                nruns    = valueForRevType<Natural>(args[arg_index_nruns].getVariable());
 
+    if (thin < 1)
+        throw RbException("thinning must be at least 1");
+
     std::vector<RevBayesCore::path> vectorOfFileNames;
     
     if ( args[0].getVariable()->getRevObject().isType( ModelVector<RlString>::getClassTypeSpec() ) )
@@ -515,37 +518,26 @@ WorkspaceVector<TraceTree>* Func_readTreeTrace::readTreesNexus(const std::vector
         // get the global instance of the NCL reader and clear warnings from its warnings buffer
         RevBayesCore::NclReader reader = RevBayesCore::NclReader();
 
-        std::vector<RevBayesCore::Tree*>* tmp;
-        if ( clock )
+        auto trees = clock ? reader.readTimeTrees(fn) : reader.readBranchLengthTrees(fn);
+        std::int64_t nsamples = 0;
+        for (auto& slot : trees)
         {
-            tmp = reader.readTimeTrees( fn );
-        }
-        else
-        {
-            tmp = reader.readBranchLengthTrees( fn );
-        }
-        int nsamples = 0;
-        if (tmp)
-        {
-            for (auto& tree: *tmp)
+            auto tree = std::move(slot);
+            if (nsamples >= offset && (nsamples - offset) % thin == 0)
             {
-                if ( (nsamples-offset) % thin == 0)
+                if (unroot_nonclock)
                 {
-                    if (unroot_nonclock)
-                    {
-                        tree->removeRootIfDegree2();
-                        tree->setRooted(false);
-                    }
-                    else
-                    {
-                        tree->setRooted(true);
-                    }
-
-                    tt.addObject(tree);
+                    tree->removeRootIfDegree2();
+                    tree->setRooted(false);
                 }
-                nsamples++;
+                else
+                {
+                    tree->setRooted(true);
+                }
+
+                tt.addObject(*tree);
             }
-            delete tmp;
+            nsamples++;
         }
 
         data.push_back(TraceTree(tt));

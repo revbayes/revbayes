@@ -4,6 +4,7 @@
 #include <exception>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <set>
 #include <utility>
 #include <vector>
@@ -57,6 +58,21 @@ NclReader::NclReader( const NclReader &r ) :
     nexusReader(-1, NxsReader::IGNORE_WARNINGS)
 {
     
+}
+
+
+NclReader::~NclReader()
+{
+    nexusReader.DeleteBlocksFromFactories();
+}
+
+
+void NclReader::clearContent()
+{
+    // NCL forgets the parsed blocks on reset, so release them while it still tracks them.
+    nexusReader.DeleteBlocksFromFactories();
+    nexusReader.ClearContent();
+    earlierFileTables.clear();
 }
 
 
@@ -294,11 +310,11 @@ std::vector<AbstractCharacterData* > NclReader::convertFromNcl(const path& file_
 
 
 /** Converts trees stored by NCL into RevBayes formatted trees */
-std::vector<Tree*>* NclReader::convertTreesFromNcl(void)
+std::vector<std::unique_ptr<Tree>> NclReader::convertTreesFromNcl(void)
 {
         
     const unsigned nTaxaBlocks = nexusReader.GetNumTaxaBlocks();
-    std::vector<Tree*>* rbTreesFromFile = new std::vector<Tree*>();
+    std::vector<std::unique_ptr<Tree>> rbTreesFromFile;
     for (unsigned t = 0; t < nTaxaBlocks; ++t)
     {
         const NxsTaxaBlock *tb = nexusReader.GetTaxaBlock(t);
@@ -317,10 +333,7 @@ std::vector<Tree*>* NclReader::convertTreesFromNcl(void)
                 const NxsFullTreeDescription & ftd = trb->GetFullTreeDescription(j);
                 NxsSimpleTree tree(ftd, -1, -1.0);
 
-                Tree* rbTree = translateNclSimpleTreeToBranchLengthTree(tree,tb,ftd.IsRooted());
-
-
-                rbTreesFromFile->push_back( rbTree );
+                rbTreesFromFile.push_back(translateNclSimpleTreeToBranchLengthTree(tree, tb, ftd.IsRooted()));
             }
         }
     }
@@ -952,8 +965,10 @@ HomologousDiscreteCharacterData<StandardState>* NclReader::createStandardMatrix(
 }
 
 
+// Append translation tables in file order, including the blocks still held by NCL.
 void NclReader::getTranslateTables(std::vector<std::map<int,std::string> >& translateTables)
 {
+    translateTables.insert(translateTables.end(), earlierFileTables.begin(), earlierFileTables.end());
 
     const unsigned nTaxaBlocks = nexusReader.GetNumTaxaBlocks();
     for (unsigned t=0; t<nTaxaBlocks; t++)
@@ -961,7 +976,7 @@ void NclReader::getTranslateTables(std::vector<std::map<int,std::string> >& tran
         const NxsTaxaBlock* tb = nexusReader.GetTaxaBlock(t);
         const unsigned nTreesBlocks = nexusReader.GetNumTreesBlocks(tb);
         if (nTreesBlocks == 0)
-            return;
+            continue;
         
         std::map<int,std::string> newTable;
         for (unsigned i=0; i<tb->GetNTax(); i++)
@@ -1441,7 +1456,7 @@ std::vector<AbstractCharacterData *> NclReader::readMatrices(const path &fn, con
         
         // read the file
         cmv = readMatrices( fn, ff, dt, il );
-        nexusReader.ClearContent();
+        clearContent();
     }
     
     return cmv;
@@ -1486,7 +1501,7 @@ std::vector<AbstractCharacterData *> NclReader::readMatrices(const std::map<path
             for (std::vector<AbstractCharacterData*>::iterator m = v.begin(); m != v.end(); m++)
                 cmv.push_back( (*m) );
         }
-        nexusReader.ClearContent();
+        clearContent();
     }
     
     return cmv;
@@ -1518,7 +1533,7 @@ std::vector<AbstractCharacterData*> NclReader::readMatrices(const std::vector<pa
             for (std::vector<AbstractCharacterData*>::iterator m = v.begin(); m != v.end(); m++)
                 cmv.push_back( (*m) );
         }
-        nexusReader.ClearContent();
+        clearContent();
     }
     
     return cmv;
@@ -1646,130 +1661,105 @@ std::vector<AbstractCharacterData*> NclReader::readMatrices(const path &file_nam
 
 
 /** Read trees */
-std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &fn)
+std::vector<std::unique_ptr<Tree>> NclReader::readBranchLengthTrees(const path &fn)
 {
     
-    nexusReader.ClearContent();
+    clearContent();
     
-    // check that the file/path name has been correctly specified
-    if ( fn.empty() )
-    {
-        std::string errorStr = "";
-        formatError(fn, errorStr);
-        throw RbException()<<"Could not find file or path with name "<<fn;
-    }
-    
-    // are we reading a single file or are we reading the contents of a directory?
-    bool readingDirectory = false;
-    if ( fn.filename().empty() or fn.filename() == "." or fn.filename() == "..")
-    {
-        readingDirectory = true;
-    }
-    if (readingDirectory == true)
-    {
-        RBOUT( "Recursively reading the contents of a directory" );
-    }
-    else
-    {
-        RBOUT( "Attempting to read the contents of file \"" + fn.filename().string() + "\"" );
-    }
-    
-    // set up a vector of strings containing the name or names of the files to be read
+    clearWarnings();
     std::vector<path> vectorOffile_names;
-    if (readingDirectory == true)
+    // A trailing separator requests a recursive directory read.
+    const bool readingDirectory = !fn.has_filename();
+    const auto inputStatus = status(fn);
+    if (readingDirectory)
     {
+        if (!is_directory(inputStatus))
+            throw RbException() << "Expected a tree input directory at " << fn;
+        RBOUT( "Recursively reading the contents of a directory" );
         setStringWithNamesOfFilesInDirectory(fn, vectorOffile_names);
-    }
-    else
-    {
-        vectorOffile_names.push_back( fn );
-    }
-    if (readingDirectory == true)
-    {
         std::stringstream o1;
         o1 << "Found " << vectorOffile_names.size() << " files in directory";
         RBOUT( o1.str() );
+        if (vectorOffile_names.empty())
+            return {};
+    }
+    else
+    {
+        if (!exists(inputStatus))
+            throw RbException() << "Tree input file " << fn << " does not exist";
+        if (is_directory(inputStatus))
+            throw RbException() << "Tree input path " << fn << " is a directory. Append a trailing slash to read it.";
+        RBOUT( "Attempting to read the contents of file \"" + fn.filename().string() + "\"" );
+        vectorOffile_names.push_back( fn );
     }
     
-    // clear warnings from its warnings buffer
-    clearWarnings();
-    
-    // Set up a map with the file name to be read as the key and the file type as the value. Note that we may not
-    // read all of the files in the string called "vectorOffile_names" because some of them may not be in a format
-    // that can be read.
-    std::vector<Tree*> *trees = NULL;
-    for (auto p = vectorOffile_names.begin(); p != vectorOffile_names.end(); p++)
+    std::vector<std::unique_ptr<Tree>> trees;
+    size_t filesWithoutTrees = 0;
+    std::vector<std::map<int, std::string>> completedTables;
+    for (const auto& file : vectorOffile_names)
     {
-        // we should check here the file type first and make sure it is valid
-        
-        // read the files in the map containing the file names with the output being a vector of pointers to
-        // the character matrices that have been read
-        trees = readBranchLengthTrees( *p, "nexus" );
+        auto fileTrees = readBranchLengthTrees(file, "nexus");
+        if (fileTrees.empty())
+            fileTrees = readBranchLengthTrees(file, "newick");
 
-        if ( trees == NULL || trees->size() == 0 )
+        if (fileTrees.empty())
         {
-            delete trees;
-            trees = readBranchLengthTrees( *p, "newick" );
-        }
-
-        if ( trees == NULL || trees->size() == 0 )
-        {
-            delete trees;
-            trees = NULL;
+            // Newick accepted an empty collection. Keep it if the PHYLIP reader rejects the file.
             try
             {
-                trees = readBranchLengthTrees( *p, "phylip" );
+                fileTrees = readBranchLengthTrees(file, "phylip");
             }
-            catch (RbException& e)
+            catch (const RbException&)
             {
-                ;
-            }
-            catch (exception& e)
-            {
-                ;
+                if (!exists(file))
+                    throw;
             }
         }
-        
+        if (fileTrees.empty())
+            ++filesWithoutTrees;
+        for (auto& tree : fileTrees)
+            trees.push_back(std::move(tree));
+
+        // NCL enumerates all retained blocks. Save this file's labels before reading the next.
+        if (file != vectorOffile_names.back())
+        {
+            getTranslateTables(completedTables);
+            clearContent();
+        }
     }
-    
+    earlierFileTables = std::move(completedTables);
+
 // We cannot reset the tip node indices in case the tree topology changed during ancestral state monitoring.
 // Instead see Tree::getTaxonBitSetMap()
-//    if ( trees != NULL )
-//    {
-//        checkTreeTaxonIndices( trees );
-//    }
     
     // print summary of results of file reading to the user
     if (readingDirectory == true)
     {
         std::stringstream o2;
-        std::size_t size = 0;
-        if ( trees == NULL || trees->size() == 0 )
+        if (trees.empty())
         {
             o2 << "Failed to read any tree";
         }
-        else if ( trees->size() == 1 )
+        else if ( trees.size() == 1 )
         {
-            size = trees->size();
             o2 << "Successfully read one tree";
         }
         else
         {
-            size = trees->size();
-            o2 << "Successfully read " << trees->size() << " trees";
+            o2 << "Successfully read " << trees.size() << " trees";
         }
         RBOUT( o2.str() );
         std::set<std::string> myWarnings = getWarnings();
-        if ( vectorOffile_names.size() - size > 0 && myWarnings.size() > 0 )
+        if ( filesWithoutTrees > 0 && myWarnings.size() > 0 )
         {
             std::stringstream o3;
-            if (vectorOffile_names.size() - size == 1)
+            if (filesWithoutTrees == 1)
             {
                 o3 << "Did not read a file for the following ";
             }
             else
             {
-                o3 << "Did not read " << vectorOffile_names.size() - size << " files for the following ";
+                o3 << "Did not read " << filesWithoutTrees << " files for the following ";
             }
             if (myWarnings.size() == 1)
             {
@@ -1788,7 +1778,7 @@ std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &fn)
     }
     else
     {
-        if ( trees != NULL && trees->size() > 0)
+        if (!trees.empty())
         {
             RBOUT( "Successfully read file" );
         }
@@ -1821,24 +1811,23 @@ std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &fn)
 }
 
 /** Read trees */
-std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &fn, std::vector<std::map<int,std::string> >& translationTables)
+std::vector<std::unique_ptr<Tree>> NclReader::readBranchLengthTrees(const path &fn, std::vector<std::map<int,std::string> >& translationTables)
 {
 
-    std::vector<Tree*>* trees = readBranchLengthTrees(fn);
+    auto trees = readBranchLengthTrees(fn);
     getTranslateTables(translationTables);
     return trees;
 }
 
 /** Read trees */
-std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &file_name, const std::string &file_format)
+std::vector<std::unique_ptr<Tree>> NclReader::readBranchLengthTrees(const path &file_name, const std::string &file_format)
 {
     std::string fns = file_name.string();
 
     // check that the file exists
     if ( not exists(file_name) )
     {
-        addWarning("Data file not found");
-        return NULL;
+        throw RbException() << "Tree input file " << file_name << " does not exist";
     }
         
     try
@@ -1852,8 +1841,7 @@ std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &file_name, cons
         else if (file_format == "newick")
         {
             NewickTreeReader ntr;
-            std::vector<Tree*>* trees = ntr.readBranchLengthTrees(fns);
-            return trees;
+            return ntr.readBranchLengthTrees(file_name);
         }
         else if (file_format == "phylip")
         {
@@ -1868,31 +1856,19 @@ std::vector<Tree*>* NclReader::readBranchLengthTrees(const path &file_name, cons
         std::stringstream o;
         o << "Nexus Error: " << err.msg << " (" << err.pos << ", " << err.line << ", " << err.col << ")";
         throw RbException( o.str() );
-        return NULL;
     }
         
-    std::vector<Tree*>* cvm = convertTreesFromNcl();
-    
-    return cvm;
+    return convertTreesFromNcl();
 }
 
 
-std::vector<Tree*>* NclReader::readTimeTrees( const path &treefile_name )
+std::vector<std::unique_ptr<Tree>> NclReader::readTimeTrees( const path &treefile_name )
 {
     
-    std::vector<Tree*>* trees = new std::vector<Tree*>();
-    std::vector<Tree*>* m = readBranchLengthTrees( treefile_name );
-    
-    if (m != NULL)
-    {
-        for (std::vector<Tree*>::iterator it = m->begin(); it != m->end(); it++)
-        {
-            Tree* convertedTree = TreeUtilities::convertTree( *(*it) );
-            delete (*it);
-            trees->push_back( convertedTree );
-        }
-    }
-    
+    auto trees = readBranchLengthTrees(treefile_name);
+    for (auto& tree : trees)
+        tree.reset(TreeUtilities::convertTree(*tree));
+
     return trees;
 }
 
@@ -1918,7 +1894,7 @@ void NclReader::setExcluded( const NxsCharactersBlock* charblock, HomologousChar
 
 
 /** Translate a single NCL tree into a RevBayes tree */
-Tree* NclReader::translateNclSimpleTreeToBranchLengthTree(NxsSimpleTree& nTree, const NxsTaxaBlock *tb, bool rooted) {
+std::unique_ptr<Tree> NclReader::translateNclSimpleTreeToBranchLengthTree(NxsSimpleTree& nTree, const NxsTaxaBlock *tb, bool rooted) {
     
     // get the root from the ncl tree
     const NxsSimpleNode* rn = nTree.GetRootConst();
@@ -1949,7 +1925,7 @@ Tree* NclReader::translateNclSimpleTreeToBranchLengthTree(NxsSimpleTree& nTree, 
     constructBranchLengthTreefromNclRecursively(root, nodes, brlens, reindex, rn, tb);
 
     // create a new simple tree
-    Tree* tau = new Tree();
+    auto tau = std::make_unique<Tree>();
     
     // initialize the topology by setting the root
     tau->setRoot(root, reindex);

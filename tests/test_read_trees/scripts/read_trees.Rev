@@ -1,2 +1,9 @@
 trees_from_file = readTreeTrace("data/trees1.trees")
 trees_from_file.size()
+
+# Size alone misses a shifted trace. Until both formats share a tested sample selector,
+# check that NEXUS skips two trees and then retains the third and fifth.
+thinned = readTreeTrace("data/tree_reader_directory/first.nex", nexus=true, unroot_nonclock=false, offset=2, thinning=2, burnin=0)
+thinned.size()
+thinned.getTree(1).treeLength()
+thinned.getTree(2).treeLength()

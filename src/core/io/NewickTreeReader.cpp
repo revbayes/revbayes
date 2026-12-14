@@ -7,7 +7,7 @@
 #include "RbException.h"
 #include "RbFileManager.h"
 
-namespace RevBayesCore { class Tree; }
+#include "Tree.h"
 
 using namespace RevBayesCore;
 
@@ -27,7 +27,7 @@ NewickTreeReader::NewickTreeReader()
 /**
  *
  */
-std::vector<Tree*>* NewickTreeReader::readBranchLengthTrees(const path& fn)
+std::vector<std::unique_ptr<Tree>> NewickTreeReader::readBranchLengthTrees(const path& fn)
 {
     /* Open file */
     std::ifstream inFile( fn.string() );
@@ -52,5 +52,5 @@ std::vector<Tree*>* NewickTreeReader::readBranchLengthTrees(const path& fn)
         input += line;
     }
     
-    return new std::vector<Tree*>(readNewicks(input));
+    return readNewicks(input);
 }

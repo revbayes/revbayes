@@ -57,10 +57,10 @@ RevPtr<RevVariable> Func_readBranchLengthTrees::execute( void )
     RevBayesCore::NclReader reader = RevBayesCore::NclReader();
     
     auto trees = std::make_unique<ModelVector<BranchLengthTree>>();
-    std::vector<RevBayesCore::Tree*> tmp = *(reader.readBranchLengthTrees( fn.getValue() ));
-    for (std::vector<RevBayesCore::Tree*>::iterator t = tmp.begin(); t != tmp.end(); ++t)
+    auto input = reader.readBranchLengthTrees(fn.getValue());
+    for (auto& tree : input)
     {
-        trees->push_back( BranchLengthTree(*t) );
+        trees->push_back(BranchLengthTree(tree.release()));
     }
     
     return new RevVariable( std::move(trees) );

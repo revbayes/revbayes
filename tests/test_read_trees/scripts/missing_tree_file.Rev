@@ -1,0 +1,3 @@
+# A missing file must raise a Rev error naming the path. Successful reads cannot check this.
+# A shared missing-file test that exercises this entry point could replace this case.
+readBranchLengthTrees("missing_tree_file.tre")

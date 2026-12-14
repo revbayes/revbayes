@@ -1,0 +1,3 @@
+# Positive thinning is required before either reader samples trees. Successful reads cannot
+# check this error path unless the argument type itself comes to reject zero.
+readTreeTrace("data/trees1.trees", thinning=0)

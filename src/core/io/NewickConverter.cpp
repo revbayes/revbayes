@@ -145,15 +145,15 @@ Tree* NewickConverter::convertFromNewick(std::string const &newick)
     if (result.next_pos() != newick.size())
         throw RbException()<<"Junk at end of newick string: '"<<newick.substr(result.next_pos())<<"'";
 
-    auto tree = result.value();
+    auto tree = std::move(result.value());
 
     // post-process the tree
-    postProcessNewick(tree);
+    postProcessNewick(tree.get());
     
-    return tree;
+    return tree.release();
 }
 
-std::vector<Tree*> readNewicks(const std::string& input)
+std::vector<std::unique_ptr<Tree>> readNewicks(const std::string& input)
 {
     auto result = parseTrees(input, 0);
     if (not result)
@@ -163,11 +163,11 @@ std::vector<Tree*> readNewicks(const std::string& input)
     if (result.next_pos() != input.size())
         throw RbException()<<"Junk at end of newick string: '"<<input.substr(result.next_pos())<<"'";
 
-    auto trees = result.value();
+    auto trees = std::move(result.value());
 
     // post-process the trees
-    for(auto tree: trees)
-        postProcessNewick(tree);
+    for (const auto& tree : trees)
+        postProcessNewick(tree.get());
 
     return trees;
 }
@@ -410,16 +410,16 @@ std::vector<std::string> split_comment(const std::string& comment)
 }
 
 
-ParseResult<std::vector<Tree*>> parseTrees(const std::string& input, int start_pos)
+ParseResult<std::vector<std::unique_ptr<Tree>>> parseTrees(const std::string& input, int start_pos)
 {
-    vector<Tree*> trees;
+    std::vector<std::unique_ptr<Tree>> trees;
 
     while(true)
     {
         if (auto check = parseTree(input, start_pos))
         {
             assert(check.value());
-            trees.push_back(check.value());
+            trees.push_back(std::move(check.value()));
             start_pos = check.next_pos();
         }
         else if (check.hard_failure())
@@ -428,11 +428,11 @@ ParseResult<std::vector<Tree*>> parseTrees(const std::string& input, int start_p
             break;
     }
 
-    return ParseSuccess(trees, start_pos);
+    return ParseSuccess(std::move(trees), start_pos);
 }
     
 // Tree -> SPACE<tree> Subtree ";"
-ParseResult<Tree*> parseTree(const std::string& input, int start_pos)
+ParseResult<std::unique_ptr<Tree>> parseTree(const std::string& input, int start_pos)
 {
     vector<string> tree_comments;
 
@@ -446,11 +446,11 @@ ParseResult<Tree*> parseTree(const std::string& input, int start_pos)
         return maybe_whitespace.as_hard_failure();
     
     // 2. Get the Subtree
-    TopologyNode* root = nullptr;
+    std::unique_ptr<TopologyNode> root;
     if (auto check_subtree = parseSubTree(input,start_pos))
     {
         start_pos = check_subtree.next_pos();
-        root = check_subtree.value();
+        root = std::move(check_subtree.value());
     }
     else
         return check_subtree.as_failure();
@@ -459,28 +459,28 @@ ParseResult<Tree*> parseTree(const std::string& input, int start_pos)
     if (auto check_semi = checkChar(input, start_pos, ';'))
         start_pos = check_semi.next_pos();
     else
-        return check_semi.as_failure();;
+        return check_semi.as_failure();
 
     // 4. Each plain whitechars (not newick comments)
     while(auto check = parseWhiteChar(input, start_pos))
         start_pos = check.next_pos();
 
     // 5. Create the tree
-    Tree* tree = new Tree();
-    
-    tree->setRoot( root, true );
+    auto tree = std::make_unique<Tree>();
+    // setRoot adopts the root before traversing or indexing its nodes.
+    tree->setRoot(root.release(), true);
 
     for(auto& comment: tree_comments)
         for(auto& chunk: split_comment(comment))
             tree->addTreeParameter_(chunk);
 
-    return ParseSuccess(tree, start_pos);
+    return ParseSuccess(std::move(tree), start_pos);
 }
 
 // subtree -> SPACE [Descendants] SPACE [Name] SPACE [Branch]
-ParseResult<TopologyNode*> parseSubTree(const std::string& input, int start_pos)
+ParseResult<std::unique_ptr<TopologyNode>> parseSubTree(const std::string& input, int start_pos)
 {
-    auto node = new TopologyNode;
+    auto node = std::make_unique<TopologyNode>();
     vector<string> node_comments;
 
     // Skip whitespace and record node_comments
@@ -497,8 +497,8 @@ ParseResult<TopologyNode*> parseSubTree(const std::string& input, int start_pos)
         start_pos = maybe_children.next_pos();
         for(auto& child: maybe_children.value())
         {
-            node->addChild(child);
-            child->setParent(node);
+            node->addChild(child.get());
+            child.release()->setParent(node.get());
         }
     }
     else if (maybe_children.hard_failure())
@@ -553,7 +553,7 @@ ParseResult<TopologyNode*> parseSubTree(const std::string& input, int start_pos)
         for(auto& chunk: split_comment(comment))
             node->addNodeParameter_(chunk);
     
-    return ParseSuccess(node, start_pos); 
+    return ParseSuccess(std::move(node), start_pos);
 }
 
 ParseResult<double> parseDouble(const std::string& input, int start_pos)
@@ -613,7 +613,7 @@ ParseResult<pair<optional<double>,vector<string>>> parseBranch(const std::string
 }
 
 // Descendants -> "(" > Branch ("," > Branch)* > ")"
-ParseResult<std::vector<TopologyNode*>> parseDescendants(const std::string& input, int start_pos)
+ParseResult<std::vector<std::unique_ptr<TopologyNode>>> parseDescendants(const std::string& input, int start_pos)
 {
     // Read left parenthesis
     if (auto maybe_lparen = checkChar(input, start_pos, '('))
@@ -621,11 +621,11 @@ ParseResult<std::vector<TopologyNode*>> parseDescendants(const std::string& inpu
     else
         return maybe_lparen.as_failure();
 
-    vector<TopologyNode*> subtrees;
+    vector<std::unique_ptr<TopologyNode>> subtrees;
     auto maybe_subtree = parseSubTree(input, start_pos);
     if (not maybe_subtree)
         return maybe_subtree.as_hard_failure();
-    subtrees.push_back(maybe_subtree.value());
+    subtrees.push_back(std::move(maybe_subtree.value()));
     start_pos = maybe_subtree.next_pos();
 
     while(auto maybe_comma = checkChar(input, start_pos, ','))
@@ -634,7 +634,7 @@ ParseResult<std::vector<TopologyNode*>> parseDescendants(const std::string& inpu
         auto maybe_subtree2 = parseSubTree(input, start_pos);
         if (not maybe_subtree2)
             return maybe_subtree2.as_hard_failure();
-        subtrees.push_back(maybe_subtree2.value());
+        subtrees.push_back(std::move(maybe_subtree2.value()));
         start_pos = maybe_subtree2.next_pos();
     }
 
@@ -646,7 +646,7 @@ ParseResult<std::vector<TopologyNode*>> parseDescendants(const std::string& inpu
     else
         return maybe_rparen.as_hard_failure();
 
-    return ParseSuccess(subtrees, start_pos);
+    return ParseSuccess(std::move(subtrees), start_pos);
 }
 
 // this function is matching (not a quote) or (two quotes)

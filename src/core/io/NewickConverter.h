@@ -23,9 +23,11 @@
 
 #include <vector>
 #include <iosfwd>
+#include <memory>
 #include <optional>
 #include <cassert>
 #include <string>
+#include <utility>
 #include <variant>
 
 namespace RevBayesCore {
@@ -40,7 +42,7 @@ namespace RevBayesCore {
     {
         T value;       // holds parsed thing
         int next_pos;  // index in the string where parsing to continue if success = true
-        ParseSuccess(const T& t, int i):value(t), next_pos(i) {}
+        ParseSuccess(T t, int i):value(std::move(t)), next_pos(i) {}
     };
 
     struct ParseFail
@@ -159,18 +161,18 @@ namespace RevBayesCore {
     };
 
     void postProcessNewick(Tree* tree);
-    std::vector<Tree*> readNewicks(const std::string& input);
+    std::vector<std::unique_ptr<Tree>> readNewicks(const std::string& input);
 
-    ParseResult<std::vector<Tree*>> parseTrees(const std::string& input, int start_pos);
-    ParseResult<Tree*> parseTree(const std::string& input, int start_pos);
-    ParseResult<TopologyNode*> parseSubTree(const std::string& input, int start_pos);
+    ParseResult<std::vector<std::unique_ptr<Tree>>> parseTrees(const std::string& input, int start_pos);
+    ParseResult<std::unique_ptr<Tree>> parseTree(const std::string& input, int start_pos);
+    ParseResult<std::unique_ptr<TopologyNode>> parseSubTree(const std::string& input, int start_pos);
     ParseResult<char> checkChar(const std::string& input, int start_pos, char c);
     ParseResult<char> parseChar(const std::string& input, int start_pos);
     ParseResult<char> parseQuotedChar(const std::string& input, int start_pos);
     ParseResult<std::pair<std::optional<double>,std::vector<std::string>>> parseBranch(const std::string& input, int start_pos);
     ParseResult<std::string> parseQuotedName(const std::string& input, int start_pos);
     ParseResult<std::string> parseUnquotedName(const std::string& input, int start_pos);
-    ParseResult<std::vector<TopologyNode*>> parseDescendants(const std::string& input, int start_pos);
+    ParseResult<std::vector<std::unique_ptr<TopologyNode>>> parseDescendants(const std::string& input, int start_pos);
     ParseResult<std::string> parseName(const std::string& input, int start_pos);
     ParseResult<char> parseUnquotedChar(const std::string& input, int start_pos);
 }

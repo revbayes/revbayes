@@ -9,11 +9,13 @@
 #include <cmath>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 #include <cstdlib>
 
 #include "DelimitedDataReader.h"
 #include "NclReader.h"
+#include "RbException.h"
 #include "PhylowoodConverter.h"
 #include "RbFileManager.h"
 #include "Tree.h"
@@ -45,6 +47,16 @@ PhylowoodConverter::~PhylowoodConverter(void)
 
 void PhylowoodConverter::convert(void) {
     
+    // Phylowood uses the first tree in the file.
+    {
+        NclReader reader;
+        auto trees = reader.readTimeTrees(treeFilename);
+        if (trees.empty())
+            throw RbException() << "Phylowood requires at least one tree in " << treeFilename;
+        tree = std::move(trees.front());
+    }
+    num_nodes = tree->getNumberOfNodes();
+
     // get atlas info
     TimeAtlasDataReader* tadr = new TimeAtlasDataReader(geoFilename);
     atlas = new TimeAtlas(tadr);
@@ -59,18 +71,6 @@ void PhylowoodConverter::convert(void) {
     }
 
     numEpochs = atlas->getNumEpochs();
-    
-    // get tree info
-    NclReader reader = NclReader();
-    std::vector<Tree> trees;
-    std::vector<Tree*>* tmp = reader.readTimeTrees( treeFilename );
-    if (tmp->size() > 0)
-    {
-        tree = (*tmp)[0];
-    }
-    delete tmp;
-    
-    num_nodes = tree->getNumberOfNodes();
     
     // get state info
     dat = new DelimitedDataReader(stateFilename);

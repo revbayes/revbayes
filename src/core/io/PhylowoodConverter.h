@@ -9,6 +9,7 @@
 #ifndef __revbayes_proj__PhylowoodConverter__
 #define __revbayes_proj__PhylowoodConverter__
 
+#include <memory>
 #include <string>
 #include "TopologyNode.h"
 #include "RbFileManager.h"
@@ -32,7 +33,7 @@ namespace RevBayesCore {
         void                                        makeBits(void);
         void                                        test(void);
 
-        Tree* tree;
+        std::unique_ptr<Tree> tree;
         TimeAtlas* atlas;
         DelimitedDataReader* dat;
         
