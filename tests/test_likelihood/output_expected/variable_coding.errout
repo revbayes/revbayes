@@ -7,3 +7,9 @@ Binary	retains one variable site	TRUE	TRUE
 No retained sites	TRUE	TRUE
 Invariant component excluded	TRUE
 Invariant component retained	TRUE
+Standard	variable with pInv	TRUE
+Binary	variable with pInv	TRUE
+Excluding 00 with pInv	TRUE
+Standard	variable with pInv	TRUE
+Binary	variable with pInv	TRUE
+Excluding 00 with pInv	TRUE

@@ -30,4 +30,21 @@ c ~ dnPhyloCTMC(tree=tree, Q=M, type="Binary", coding="nosingletons", nSites=0)
 c.clamp(constant)
 write("Invariant component retained", abs(c.lnProbability() + ln(2.0)) < 1e-10)
 
+# Applying pInv to the running sum makes the result depend on rate order.
+# For JC(2) with both branches of length t, P(01 | rate r) = (1 - exp(-4tr / (1-pInv))) / 4.
+t <- 0.11157177565710485
+p01 <- 0.8 * (2 - exp(-4*t*0.5/0.8) - exp(-4*t*1.5/0.8)) / 8
+for (rates in [[0.5, 1.5], [1.5, 0.5]]) {
+    for (type in ["Standard", "Binary"]) {
+        mixed ~ dnPhyloCTMC(tree=tree, Q=Q, type=type, coding="variable", siteRates=rates, pInv=0.2)
+        mixed.clamp(variable)
+        write(type, "variable with pInv", abs(mixed.lnProbability() + ln(2.0)) < 1e-10)
+    }
+
+    # Excluding just 00 retains the invariant 11 sites. By symmetry P(00) = 1/2 - P(01).
+    one ~ dnPhyloCTMC(tree=tree, Q=Q, type="Binary", coding="noabsencesites", siteRates=rates, pInv=0.2)
+    one.clamp(variable)
+    write("Excluding 00 with pInv", abs(one.lnProbability() - ln(p01 / (0.5 + p01))) < 1e-10)
+}
+
 q()

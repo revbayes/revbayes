@@ -115,14 +115,12 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousBinary::sumRootLikelihood( void )
     
     std::vector<double>::const_iterator p_node = getCorrectionLikelihoodsForNode(node_index);
     
-    std::vector<double> perMaskCorrections = std::vector<double>(numCorrectionMasks, 0.0);
-    
-    std::vector<double> mixtureProbs = this->getMixtureProbs();
-    
-    // iterate over each correction mask
+    const auto mixtureProbs = this->getMixtureProbs();
+    const double prob_invariant = getPInv();
+
     for (size_t mask = 0; mask < numCorrectionMasks; mask++)
     {
-        // iterate over all mixture categories
+        double excluded = 0.0;
         for (size_t mixture = 0; mixture < this->num_site_mixtures; ++mixture)
         {
             const std::vector<double> &f = ff[mixture % ff.size()];
@@ -166,57 +164,26 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousBinary::sumRootLikelihood( void )
                 return RbConstants::Double::nan;
             prob = std::min(prob, 1.0);
             
-            perMaskCorrections[mask] += prob * mixtureProbs[mixture];
-            perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] = (1.0 - prob) * mixtureProbs[mixture];
-            
-            // add corrections for invariant sites
-            double prob_invariant = getPInv();
-            if (prob_invariant > 0.0)
-            {
-                perMaskCorrections[mask] *= (1.0 - prob_invariant);
-                perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] *= (1.0 - prob_invariant);
-                
-                if (coding & BinaryAscertainmentBias::NOABSENCESITES)
-                    perMaskCorrections[mask] += prob_invariant * f[0] * mixtureProbs[mixture];
-                
-                if (coding & BinaryAscertainmentBias::NOPRESENCESITES)
-                    perMaskCorrections[mask] += prob_invariant * f[1] * mixtureProbs[mixture];
-            }
-            
+            // An invariant site has the root state. Only the excluded constant
+            // states contribute, and their frequencies can depend on the component.
+            double excluded_invariant = 0.0;
+            if (coding & BinaryAscertainmentBias::NOABSENCESITES)
+                excluded_invariant += f[0];
+            if (coding & BinaryAscertainmentBias::NOPRESENCESITES)
+                excluded_invariant += f[1];
+
+            excluded += mixtureProbs[mixture] * ((1.0 - prob_invariant) * prob + prob_invariant * excluded_invariant);
+            perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] =
+                (1.0 - prob_invariant) * (1.0 - prob) * mixtureProbs[mixture];
         }
-        
-        // add corrections for invariant sites
-//        double prob_invariant = getPInv();
-//        if (prob_invariant > 0.0)
-//        {
-//            double mean = 0.0;
-//            for (size_t i = 0; i < ff.size(); i++)
-//            {
-//                if (coding & BinaryAscertainmentBias::NOABSENCESITES)
-//                    mean += ff[i][0];
-//                
-//                if (coding & BinaryAscertainmentBias::NOPRESENCESITES)
-//                    mean += ff[i][1];
-//            }
-//            
-//            mean /= ff.size();
-//            
-//            perMaskCorrections[mask] += mean * prob_invariant;
-//        }
-        
-        // normalize the log-probability
-//        perMaskCorrections[mask] /= this->num_site_mixtures;
-        
+
         // Only a mask represented in the data needs a positive acceptance probability.
         if (correctionMaskCounts[mask] == 0)
             continue;
-        if (perMaskCorrections[mask] >= 1.0)
+        if (excluded >= 1.0)
             return RbConstants::Double::nan;
 
-        perMaskCorrections[mask] = std::log1p(-perMaskCorrections[mask]);
-        
-        // apply the correction for this correction mask
-        sumPartialProbs -= perMaskCorrections[mask]*correctionMaskCounts[mask];
+        sumPartialProbs -= std::log1p(-excluded) * correctionMaskCounts[mask];
     }
     
     return sumPartialProbs;

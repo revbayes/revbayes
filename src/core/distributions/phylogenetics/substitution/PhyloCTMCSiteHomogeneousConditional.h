@@ -824,14 +824,12 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::sumRootLikel
     
     std::vector<double>::const_iterator p_node = getCorrectionLikelihoodsForNode(node_index);
     
-    std::vector<double> perMaskCorrections = std::vector<double>(numCorrectionMasks, 0.0);
-    
-    std::vector<double> mixtureProbs = this->getMixtureProbs();
-    
-    // iterate over each correction mask
+    const auto mixtureProbs = this->getMixtureProbs();
+    const double prob_invariant = this->getPInv();
+
     for (size_t mask = 0; mask < numCorrectionMasks; mask++)
     {
-        // iterate over all mixture categories
+        double excluded = 0.0;
         for (size_t mixture = 0; mixture < this->num_site_mixtures; ++mixture)
         {
             double prob = 0.0;
@@ -884,47 +882,24 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::sumRootLikel
             assert(std::isnan(prob) || (0.0 <= prob and prob <= 1.00000000001));
             prob = std::min(prob, 1.0);
 
-//            perMaskCorrections[mask] += prob * 0.25;
-//            perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] = (1.0 - prob) * 0.25;
-            perMaskCorrections[mask] += prob * mixtureProbs[mixture];
-            perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] = (1.0 - prob) * mixtureProbs[mixture];
-        
-            // add corrections for invariant sites
-            double prob_invariant = this->getPInv();
-            if (prob_invariant > 0.0)
-            {
-                perMaskCorrections[mask] *= (1.0 - prob_invariant);
-                perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] *= (1.0 - prob_invariant);
-            }
-            
+            excluded += prob * mixtureProbs[mixture];
+            perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] =
+                (1.0 - prob_invariant) * (1.0 - prob) * mixtureProbs[mixture];
         }
 
-        // add corrections for invariant sites
-        double prob_invariant = this->getPInv();
-        if (prob_invariant > 0.0)
-        {
-            if ( coding & AscertainmentBias::VARIABLE)
-            {
-                perMaskCorrections[mask] += prob_invariant;
-            }
-        }
-
-        // normalize the log-probability
-//        perMaskCorrections[mask] /= this->num_site_mixtures;
-        assert(std::isnan(perMaskCorrections[mask]) || (0.0 <= perMaskCorrections[mask] and perMaskCorrections[mask] <= 1.00000000001));
-        perMaskCorrections[mask] = std::min(perMaskCorrections[mask], 1.0);
+        // Both variable and informative coding exclude all invariant sites.
+        // Mix that mass once with the total exclusion probability for evolving sites.
+        excluded = prob_invariant + (1.0 - prob_invariant) * excluded;
+        assert(std::isnan(excluded) || (0.0 <= excluded and excluded <= 1.00000000001));
 
         // The gapless mask can have zero sites. For a used mask, conditioning on
         // an event with zero probability is undefined.
         if (correctionMaskCounts[mask] == 0)
             continue;
-        if (perMaskCorrections[mask] == 1.0)
+        if (excluded >= 1.0)
             return RbConstants::Double::nan;
 
-        perMaskCorrections[mask] = log1p(-perMaskCorrections[mask]);
-
-        // apply the correction for this correction mask
-        sumPartialProbs -= perMaskCorrections[mask]*correctionMaskCounts[mask];
+        sumPartialProbs -= std::log1p(-excluded) * correctionMaskCounts[mask];
     }
 
     return sumPartialProbs;
