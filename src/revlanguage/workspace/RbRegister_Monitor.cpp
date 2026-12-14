@@ -51,6 +51,7 @@
 #include "Mntr_StochasticBranchRate.h"
 #include "Mntr_StochasticBranchStateTimes.h"
 #include "Mntr_StochasticVariable.h"
+#include "Mntr_TKF91StochasticMap.h"
 #include "Mntr_CharacterHistoryNewickFile.h"
 #include "Mntr_CharacterHistoryNhxFile.h"
 #include "Mntr_CharacterHistorySummary.h"
@@ -80,6 +81,7 @@ void RevLanguage::Workspace::initializeMonitorGlobalWorkspace(void)
         addType( new Mntr_StochasticBranchRate()                 );
         addType( new Mntr_StochasticVariable()                   );
         addType( new Mntr_StochasticBranchStateTimes()           );
+        addType( new Mntr_TKF91StochasticMap()                   );
         addType( new Mntr_CharacterHistoryNewickFile()           );
         addType( new Mntr_CharacterHistoryNhxFile()              );
         addType( new Mntr_CharacterHistorySummary()              );

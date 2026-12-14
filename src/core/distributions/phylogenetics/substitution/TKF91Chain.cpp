@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <numeric>
 #include <string>
 
 #include "RandomNumberGenerator.h"
@@ -391,6 +392,288 @@ void TKF91Chain::drawBirths(size_t u, size_t nr, RandomNumberGenerator& rng, std
 }
 
 
+/**
+ * Draw the events of the alignment: the births of the links, silent events
+ * included, in the order of the chain. A sequence of events is drawn with
+ * probability proportional to the product of the weights of its events, so
+ * the sum over the sequences is the probability of the alignment.
+ *
+ * The sum is made as in computeLnProbability, and the probabilities of the
+ * states before and after the silent events that follow each column are
+ * kept. The events are then drawn from the last one to the first.
+ *
+ * @param rng       The random number generator.
+ * @param drawn     On return, the events in the order of the chain.
+ */
+void TKF91Chain::drawEvents(RandomNumberGenerator& rng, std::vector<Event>& drawn)
+{
+
+    drawn.clear();
+
+    if ( num_nodes == 0 )
+    {
+        return;
+    }
+    if ( num_nodes > max_nodes )
+    {
+        throw RbException() << "TKF91: the tree of an alignment has " << num_nodes << " nodes, and at most " << (size_t)max_nodes
+                            << " nodes (" << (max_nodes / 2 + 1) << " taxa with sequences) can be handled.";
+    }
+
+    checkTransitionProbabilities();
+    buildColumns();
+    buildEventTable(0, silent_column, silent_events);
+
+    // level 0 is the start; level c is after column c - 1
+    std::vector< std::vector<Event> > tables(num_columns);
+    std::vector<StateMap> before(num_columns + 1);
+    std::vector<StateMap> after(num_columns + 1);
+
+    before[0][ (num_nodes == 64) ? ~(std::uint64_t)0 : (((std::uint64_t)1 << num_nodes) - 1) ] = 1.0;
+    after[0] = before[0];
+    silentClosure(after[0]);
+
+    for (size_t column=0; column<num_columns; column++)
+    {
+        buildEventTable(column_emit[column], column, tables[column]);
+        applyEvents(tables[column], after[column], before[column + 1]);
+
+        after[column + 1] = before[column + 1];
+        silentClosure(after[column + 1]);
+
+        // rescale as in computeLnProbability; the two maps of a level keep their proportion
+        double biggest = 0.0;
+        for (StateMap::const_iterator it = after[column + 1].begin(); it != after[column + 1].end(); ++it)
+        {
+            biggest = std::max(biggest, std::fabs(it->second));
+        }
+        if ( !(biggest > 0.0) || std::isfinite(biggest) == false )
+        {
+            throw RbException("TKF91: no history can be drawn for an alignment of probability 0.");
+        }
+        const double inv = 1.0 / biggest;
+        for (StateMap::iterator it = after[column + 1].begin(); it != after[column + 1].end(); ++it)
+        {
+            it->second *= inv;
+        }
+        for (StateMap::iterator it = before[column + 1].begin(); it != before[column + 1].end(); ++it)
+        {
+            it->second *= inv;
+        }
+    }
+
+    // The last state. The states are put in order first, so that the draw does
+    // not depend on the order in which the map holds them.
+    std::vector<Step> steps;
+    for (StateMap::const_iterator it = after[num_columns].begin(); it != after[num_columns].end(); ++it)
+    {
+        Step s;
+        s.state  = it->first;
+        s.event  = 0;
+        s.weight = it->second;
+        steps.push_back(s);
+    }
+    std::sort(steps.begin(), steps.end(), [](const Step& a, const Step& b) { return a.state < b.state; });
+
+    double total = 0.0;
+    for (size_t i=0; i<steps.size(); i++)
+    {
+        total += steps[i].weight;
+    }
+    double u = rng.uniform01() * total;
+    std::uint64_t state = steps.back().state;
+    for (size_t i=0; i<steps.size(); i++)
+    {
+        u -= steps[i].weight;
+        if ( u < 0.0 )
+        {
+            state = steps[i].state;
+            break;
+        }
+    }
+
+    for (size_t level = num_columns + 1; level-- > 0; )
+    {
+        // the silent events between the column and this point, the last one first
+        while ( true )
+        {
+            const double silent_total = findPrecedingEvents(silent_events, after[level], state, steps);
+            StateMap::const_iterator it = before[level].find(state);
+            const double direct = ( it == before[level].end() ) ? 0.0 : it->second;
+
+            u = rng.uniform01() * (direct + silent_total);
+            if ( u < direct || steps.empty() )
+            {
+                break;
+            }
+            u -= direct;
+
+            size_t chosen = steps.size() - 1;
+            for (size_t i=0; i<steps.size(); i++)
+            {
+                u -= steps[i].weight;
+                if ( u < 0.0 )
+                {
+                    chosen = i;
+                    break;
+                }
+            }
+            drawn.push_back( silent_events[ steps[chosen].event ] );
+            state = steps[chosen].state;
+        }
+
+        if ( level == 0 )
+        {
+            break;
+        }
+
+        // the event that emitted the column
+        const double column_total = findPrecedingEvents(tables[level - 1], after[level - 1], state, steps);
+        if ( steps.empty() )
+        {
+            throw RbException("TKF91: failed to draw the events of an alignment.");
+        }
+        u = rng.uniform01() * column_total;
+        size_t chosen = steps.size() - 1;
+        for (size_t i=0; i<steps.size(); i++)
+        {
+            u -= steps[i].weight;
+            if ( u < 0.0 )
+            {
+                chosen = i;
+                break;
+            }
+        }
+        drawn.push_back( tables[level - 1][ steps[chosen].event ] );
+        state = steps[chosen].state;
+    }
+
+    std::reverse(drawn.begin(), drawn.end());
+}
+
+
+/**
+ * Draw the rate category of an event that drawEvents has drawn, and the state
+ * of its link at each node at which the link is present.
+ *
+ * The weight of an event is the average of its weights under the rate
+ * categories, so the category is drawn in proportion to those weights. The
+ * states are then drawn from the node at which the link is born down the
+ * tree, each given the state above it: the state at the birth node in
+ * proportion to pi(a) f(a), and the state g at a descendant in proportion to
+ * ( H p(a->g) + N pi(g) ) f(g), where f is the vector made by peel.
+ *
+ * @param e             The event.
+ * @param rng           The random number generator.
+ * @param category      On return, the rate category.
+ * @param node_states   On return, the state at each node, -1 where the link is absent.
+ */
+void TKF91Chain::drawLinkStates(const Event& e, RandomNumberGenerator& rng, size_t& category, std::vector<int>& node_states)
+{
+
+    const size_t n = num_states;
+    const size_t r = (size_t)e.birth_node;
+    const size_t column = ( e.column >= 0 ) ? (size_t)e.column : silent_column;
+
+    node_states.assign(num_nodes, -1);
+
+    // the vectors in the work space are those of this event
+    partial_work.clear();
+    partial_index.resize(num_nodes);
+    for (size_t i=0; i<num_nodes; i++)
+    {
+        partial_index[i].clear();
+    }
+
+    std::vector<double> weights(n);
+
+    category = 0;
+    if ( num_categories > 1 )
+    {
+        std::vector<double> category_weights(num_categories, 0.0);
+        for (size_t k=0; k<num_categories; k++)
+        {
+            // peel can move the work space, so the vector is looked up after the call
+            const size_t position = peel((int)r, e.alive_mask, column, k);
+            const double* const fr = partial_work.data() + position;
+            for (size_t a=0; a<n; a++)
+            {
+                category_weights[k] += frequencies[a] * fr[a];
+            }
+        }
+        double u = rng.uniform01() * std::accumulate(category_weights.begin(), category_weights.end(), 0.0);
+        category = num_categories - 1;
+        for (size_t k=0; k<num_categories; k++)
+        {
+            u -= category_weights[k];
+            if ( u < 0.0 )
+            {
+                category = k;
+                break;
+            }
+        }
+    }
+
+    // the state at the node at which the link is born
+    {
+        const size_t position = peel((int)r, e.alive_mask, column, category);
+        const double* const fr = partial_work.data() + position;
+        double total = 0.0;
+        for (size_t a=0; a<n; a++)
+        {
+            weights[a] = frequencies[a] * fr[a];
+            total += weights[a];
+        }
+        for (size_t a=0; a<n; a++)
+        {
+            weights[a] /= total;
+        }
+        node_states[r] = drawState(weights.data(), rng);
+    }
+
+    // a node comes after its descendants, so go from r down
+    const size_t lo = r + 1 - subtree_size[r];
+    for (size_t i=r; i-- > lo; )
+    {
+        if ( ((e.alive_mask >> i) & 1) == 0 )
+        {
+            continue;
+        }
+        const int a = node_states[ (size_t)tree.parent[i] ];
+
+        const double* const tp = transition_probabilities[i * num_categories + category];
+        const double h  = homologous_probability[i];
+        const double nh = non_homologous_probability[i];
+
+        // f of the node: 1 for the state of a tip whose state is known, a vector otherwise
+        size_t known = n;
+        if ( is_leaf[i] )
+        {
+            known = (size_t)states[(size_t)tree.sequence_row[i] * num_columns + column];
+        }
+        if ( known < n )
+        {
+            node_states[i] = (int)known;
+            continue;
+        }
+
+        const size_t position = peel((int)i, e.alive_mask, column, category);
+        const double* const fi = partial_work.data() + position;
+        double total = 0.0;
+        for (size_t g=0; g<n; g++)
+        {
+            weights[g] = ( h * tp[(size_t)a * n + g] + nh * frequencies[g] ) * fi[g];
+            total += weights[g];
+        }
+        for (size_t g=0; g<n; g++)
+        {
+            weights[g] /= total;
+        }
+        node_states[i] = drawState(weights.data(), rng);
+    }
+}
+
+
 /** Draw a state from the probabilities p (one for each state). */
 int TKF91Chain::drawState(const double* p, RandomNumberGenerator& rng) const
 {
@@ -482,6 +765,54 @@ void TKF91Chain::enumerateAlivePatterns(int r, std::uint64_t emit_mask, std::vec
             out.push_back(r_bit | options[0][i] | options[1][j]);
         }
     }
+}
+
+
+/**
+ * The ways of reaching a state by one of the events of a table: each state
+ * that has a probability in from, with each event that can happen in it and
+ * leads to the state. They are put in the order of the state before and then
+ * of the event, so that a draw among them does not depend on the order in
+ * which the map holds its states.
+ *
+ * @param events    The table of events.
+ * @param from      The probability of each state before the event.
+ * @param state     The state after the event.
+ * @param steps     On return, the ways of reaching the state.
+ * @return          The sum of their weights.
+ */
+double TKF91Chain::findPrecedingEvents(const std::vector<Event>& events, const StateMap& from, std::uint64_t state, std::vector<Step>& steps) const
+{
+
+    steps.clear();
+
+    for (StateMap::const_iterator it = from.begin(); it != from.end(); ++it)
+    {
+        const std::uint64_t s = it->first;
+        for (size_t i=0; i<events.size(); i++)
+        {
+            const Event& e = events[i];
+            if ( ((s >> e.birth_node) & 1) == 0 || ((s & ~e.clear_mask) | e.alive_mask) != state )
+            {
+                continue;
+            }
+            Step step;
+            step.state  = s;
+            step.event  = i;
+            step.weight = it->second * e.weight;
+            steps.push_back(step);
+        }
+    }
+
+    std::sort(steps.begin(), steps.end(), [](const Step& a, const Step& b) { return a.state < b.state || ( a.state == b.state && a.event < b.event ); });
+
+    double total = 0.0;
+    for (size_t i=0; i<steps.size(); i++)
+    {
+        total += steps[i].weight;
+    }
+
+    return total;
 }
 
 

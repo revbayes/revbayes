@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <exception>
 #include <set>
 #include <utility>
@@ -15,6 +16,7 @@
 #include "RbConstants.h"
 #include "RbException.h"
 #include "StochasticNode.h"
+#include "TKF91StochasticMapper.h"
 #include "Taxon.h"
 #include "ThreadPool.h"
 #include "TopologyNode.h"
@@ -108,7 +110,7 @@ double PhyloTKF91::branchLength(const TopologyNode& node) const
  * sequence, and with the descendants of every node in the standard order (see
  * the description of the class).
  */
-void PhyloTKF91::buildTree(void)
+void PhyloTKF91::buildTree(TreePaths* paths)
 {
 
     const Tree& the_tree = tau->getValue();
@@ -146,14 +148,27 @@ void PhyloTKF91::buildTree(void)
     }
 
     std::vector<WordNode> nodes;
+    std::vector< std::vector<PathStep> > node_paths;
+    std::vector<int> word_nodes;
     int below = -1;
     if ( root_tip->isRoot() == false )
     {
-        below = reduceSubtree(root_tip->getParent(), root_tip, branchLength(*root_tip), rows, nodes);
+        below = reduceSubtree(root_tip->getParent(), root_tip, branchLength(*root_tip), rows, nodes, (paths != NULL) ? &node_paths : NULL);
     }
 
     word_tree = TKF91Tree();
-    const int descendant = (below >= 0) ? placeInPostOrder(below, nodes, word_tree) : -1;
+    const int descendant = (below >= 0) ? placeInPostOrder(below, nodes, word_tree, (paths != NULL) ? &word_nodes : NULL) : -1;
+
+    if ( paths != NULL )
+    {
+        paths->root_tip = root_tip->getIndex();
+        paths->steps.clear();
+        for (size_t i=0; i<word_nodes.size(); i++)
+        {
+            paths->steps.push_back( node_paths[ (size_t)word_nodes[i] ] );
+        }
+        paths->steps.push_back( std::vector<PathStep>() );        // the root has no branch above it
+    }
 
     // the root: a tip with one descendant (or none, when it is the only taxon with a sequence)
     const int root = (int)word_tree.size();
@@ -352,6 +367,212 @@ double PhyloTKF91::computeLnProbability(void)
 
 
 /**
+ * Draw a history of the alignment: the insertions, deletions and
+ * substitutions on the branches of the tree that led to the sequences, drawn
+ * from their distribution given the alignment and the current values of the
+ * tree and the parameters (see TKF91StochasticMapper).
+ *
+ * The history is given on the tree as RevBayes holds it. It starts at the
+ * most recent common ancestor of the taxa that have a sequence, with the
+ * links that are present there, and runs down the branches from there. The
+ * mapper works on the tree of the alignment, which is rooted at a tip, so
+ * part of that tree is run through against the direction of the RevBayes
+ * tree. The model is the same in both directions of time: on those branches
+ * an insertion of the mapper is a deletion, a deletion is an insertion, and a
+ * substitution goes the other way.
+ *
+ * The parts of the tree that lead only to taxa without a sequence, and the
+ * part above the common ancestor, have no events.
+ *
+ * @param rows  On return, the links at the start, in their order, and then the events by node and time.
+ */
+void PhyloTKF91::drawStochasticMap(std::vector<MappedEvent>& rows)
+{
+
+    rows.clear();
+
+    // bring the chain to the current state, as computeLnProbability does
+    const bool had_stored_matrices = has_stored_matrices;
+    double ln_probability = 0.0;
+    if ( prepareTree(ln_probability) == false )
+    {
+        return;                                 // no taxon has a sequence
+    }
+    TreePaths paths;
+    buildTree(&paths);
+    prepareChain();
+    if ( had_stored_matrices == false )
+    {
+        // this is not a step of the analysis: keep nothing for a restore
+        stored_matrices.clear();
+        has_stored_matrices = false;
+    }
+
+    std::vector<double> rates;
+    readSubstitutionModel(rates);
+
+    TKF91StochasticMapper mapper;
+    mapper.setIndelRates(read_insertion_rate, read_deletion_rate);
+    mapper.setRateMatrix(matrix_store->getNumberOfStates(), matrix_store->getRates(), matrix_store->getFrequencies(), rates);
+
+    TKF91History history;
+    mapper.drawHistory(chain, *GLOBAL_RNG, history);
+
+    // the character of the value for each column of the chain (see readAlignment)
+    const AbstractHomologousDiscreteCharacterData& data = *this->value;
+    std::vector<int> characters;
+    for (size_t c=0; c<data.getNumberOfCharacters(); c++)
+    {
+        if ( data.isCharacterExcluded(c) == true )
+        {
+            continue;
+        }
+        for (size_t r=0; r<data_rows.size(); r++)
+        {
+            if ( data.getCharacter(data_rows[r], c).isGapState() == false )
+            {
+                characters.push_back((int)c);
+                break;
+            }
+        }
+    }
+    if ( characters.size() != num_columns )
+    {
+        throw RbException("TKF91: the columns of a history do not match the alignment.");
+    }
+
+    const Tree& the_tree = tau->getValue();
+    const size_t num_nodes = word_tree.size();
+    const size_t root = num_nodes - 1;
+
+    // Where the history starts. From the tip at which the tree of the
+    // alignment is rooted, go up the RevBayes tree as far as that tree goes
+    // up: to a point on a branch of the tree of the alignment, or to one of
+    // its nodes.
+    std::vector<TKF91History::Residue> start;
+    size_t start_node = paths.root_tip;
+    if ( num_nodes == 1 )
+    {
+        start = history.sequences[root];
+    }
+    else
+    {
+        size_t at = (size_t)word_tree.left[root];
+        while ( true )
+        {
+            const std::vector<PathStep>& steps = paths.steps[at];
+            size_t num_up = 0;
+            double up_length = 0.0;
+            while ( num_up < steps.size() && steps[num_up].down == false )
+            {
+                up_length += steps[num_up].length;
+                num_up++;
+            }
+            if ( num_up == 0 )
+            {
+                throw RbException("TKF91: failed to find the start of a history on the tree.");
+            }
+            start_node = the_tree.getNode( steps[num_up - 1].node ).getParent().getIndex();
+
+            if ( num_up < steps.size() )
+            {
+                // the branch turns down again: the start is on it
+                history.sequenceAt(at, up_length, start);
+                break;
+            }
+
+            size_t next = num_nodes;
+            for (int pass=0; pass<2; pass++)
+            {
+                const int c = (pass == 0) ? word_tree.left[at] : word_tree.right[at];
+                if ( c >= 0 && paths.steps[(size_t)c].empty() == false && paths.steps[(size_t)c][0].down == false )
+                {
+                    next = (size_t)c;
+                }
+            }
+            if ( next == num_nodes )
+            {
+                start = history.sequences[at];
+                break;
+            }
+            at = next;
+        }
+    }
+
+    for (size_t i=0; i<start.size(); i++)
+    {
+        MappedEvent row;
+        row.kind   = MappedEvent::START;
+        row.node   = start_node;
+        row.time   = -1.0;
+        row.link   = start[i].link;
+        row.after  = ( i > 0 ) ? start[i - 1].link : -1;
+        row.column = ( history.column[(size_t)start[i].link] >= 0 ) ? characters[ (size_t)history.column[(size_t)start[i].link] ] : -1;
+        row.from   = -1;
+        row.to     = start[i].state;
+        rows.push_back(row);
+    }
+    const size_t num_start = rows.size();
+
+    // the events, each on its branch of the RevBayes tree
+    for (size_t v=0; v<root; v++)
+    {
+        const std::vector<PathStep>& steps = paths.steps[v];
+        const std::vector<TKF91History::Event>& events = history.events[v];
+
+        size_t step = 0;
+        double offset = 0.0;
+        for (size_t i=0; i<events.size(); i++)
+        {
+            const TKF91History::Event& e = events[i];
+            while ( step + 1 < steps.size() && e.time >= offset + steps[step].length )
+            {
+                offset += steps[step].length;
+                step++;
+            }
+            const PathStep& s = steps[step];
+            double part = ( s.length > 0.0 ) ? (e.time - offset) / s.length : 0.0;
+            part = std::min( std::max(part, 0.0), 1.0 );
+
+            MappedEvent row;
+            row.node   = s.node;
+            row.link   = e.link;
+            row.column = ( history.column[(size_t)e.link] >= 0 ) ? characters[ (size_t)history.column[(size_t)e.link] ] : -1;
+            row.after  = -1;
+            row.from   = -1;
+            row.to     = -1;
+
+            const double branch_length = the_tree.getNode(s.node).getBranchLength();
+            row.time = ( s.down == true ) ? part * branch_length : (1.0 - part) * branch_length;
+
+            // against the direction of the tree, an insertion is a deletion and a deletion an insertion
+            const bool inserted = ( e.kind == TKF91History::INSERTION ) == s.down;
+            if ( e.kind == TKF91History::SUBSTITUTION )
+            {
+                row.kind = MappedEvent::SUBSTITUTION;
+                row.from = ( s.down == true ) ? e.from : e.to;
+                row.to   = ( s.down == true ) ? e.to : e.from;
+            }
+            else if ( inserted == true )
+            {
+                row.kind  = MappedEvent::INSERTION;
+                row.to    = ( e.kind == TKF91History::INSERTION ) ? e.to : e.from;
+                row.after = e.left;
+            }
+            else
+            {
+                row.kind = MappedEvent::DELETION;
+                row.from = ( e.kind == TKF91History::INSERTION ) ? e.to : e.from;
+            }
+            rows.push_back(row);
+        }
+    }
+
+    std::stable_sort(rows.begin() + (std::ptrdiff_t)num_start, rows.end(), [](const MappedEvent& x, const MappedEvent& y) { return x.node < y.node || ( x.node == y.node && x.time < y.time ); });
+}
+
+
+/**
  * Take the transition probability matrices of the branches of the tree of the
  * alignment from the store, one for each branch and rate category, for
  * loadChain. This is the part of setSubstitutionModel that reads the model and
@@ -440,6 +661,26 @@ std::string PhyloTKF91::getHiddenStateString(void) const
 }
 
 
+/** The symbol of each state of the data type of the alignment, as it is written in a file. */
+std::vector<std::string> PhyloTKF91::getStateLabels(void) const
+{
+
+    std::vector<std::string> labels;
+
+    // the states of the substitution model; a data type can have more
+    DiscreteCharacterState* state = template_row->getCharacter(0).clone();
+    const size_t num_states = std::min( rate_matrix->getValue().getNumberOfStates(), state->getNumberOfStates() );
+    for (size_t i=0; i<num_states; i++)
+    {
+        state->setStateByIndex(i);
+        labels.push_back( state->getStringValue() );
+    }
+    delete state;
+
+    return labels;
+}
+
+
 /**
  * The changes since the last call of keep or restore were accepted. The
  * matrices from before them are no longer needed.
@@ -520,7 +761,7 @@ void PhyloTKF91::StoreUse::take(PhyloTKF91* o, const DagNode* rate_matrix_node)
  *
  * @return The post-order position of the node w.
  */
-int PhyloTKF91::placeInPostOrder(int w, const std::vector<WordNode>& nodes, TKF91Tree& t) const
+int PhyloTKF91::placeInPostOrder(int w, const std::vector<WordNode>& nodes, TKF91Tree& t, std::vector<int>* word_nodes) const
 {
 
     const WordNode& node = nodes[w];
@@ -530,11 +771,15 @@ int PhyloTKF91::placeInPostOrder(int w, const std::vector<WordNode>& nodes, TKF9
     if ( node.left >= 0 )
     {
         const bool left_first = nodes[node.left].first_row < nodes[node.right].first_row;
-        l = placeInPostOrder( left_first ? node.left : node.right, nodes, t );
-        r = placeInPostOrder( left_first ? node.right : node.left, nodes, t );
+        l = placeInPostOrder( left_first ? node.left : node.right, nodes, t, word_nodes );
+        r = placeInPostOrder( left_first ? node.right : node.left, nodes, t, word_nodes );
     }
 
     const int position = (int)t.size();
+    if ( word_nodes != NULL )
+    {
+        word_nodes->push_back(w);
+    }
     t.left.push_back( l );
     t.right.push_back( r );
     t.parent.push_back( -1 );
@@ -1150,8 +1395,14 @@ void PhyloTKF91::setHiddenStateFromString(const std::string& s)
  * @return The index in 'nodes' of the node made for this part of the tree, or
  *         -1 if no taxon in it has a sequence.
  */
-int PhyloTKF91::reduceSubtree(const TopologyNode& node, const TopologyNode* from, double length, const std::map<std::string,int>& rows, std::vector<WordNode>& nodes) const
+int PhyloTKF91::reduceSubtree(const TopologyNode& node, const TopologyNode* from, double length, const std::map<std::string,int>& rows, std::vector<WordNode>& nodes, std::vector< std::vector<PathStep> >* paths) const
 {
+
+    // the branch that leads here: the one above the node, or, coming from below, the one above the node we come from
+    PathStep step;
+    step.down   = !( from->isRoot() == false && &from->getParent() == &node );
+    step.node   = ( step.down == true ) ? node.getIndex() : from->getIndex();
+    step.length = length;
 
     if ( node.isTip() == true )
     {
@@ -1167,6 +1418,10 @@ int PhyloTKF91::reduceSubtree(const TopologyNode& node, const TopologyNode* from
         w.first_row = it->second;
         w.length    = length;
         nodes.push_back(w);
+        if ( paths != NULL )
+        {
+            paths->push_back( std::vector<PathStep>(1, step) );
+        }
         return (int)nodes.size() - 1;
     }
 
@@ -1179,7 +1434,7 @@ int PhyloTKF91::reduceSubtree(const TopologyNode& node, const TopologyNode* from
         {
             continue;
         }
-        const int below = reduceSubtree(*children[i], &node, branchLength(*children[i]), rows, nodes);
+        const int below = reduceSubtree(*children[i], &node, branchLength(*children[i]), rows, nodes, paths);
         if ( below >= 0 )
         {
             found.push_back(below);
@@ -1187,7 +1442,7 @@ int PhyloTKF91::reduceSubtree(const TopologyNode& node, const TopologyNode* from
     }
     if ( node.isRoot() == false && &node.getParent() != from )
     {
-        const int below = reduceSubtree(node.getParent(), &node, branchLength(node), rows, nodes);
+        const int below = reduceSubtree(node.getParent(), &node, branchLength(node), rows, nodes, paths);
         if ( below >= 0 )
         {
             found.push_back(below);
@@ -1202,6 +1457,11 @@ int PhyloTKF91::reduceSubtree(const TopologyNode& node, const TopologyNode* from
     {
         // only one way on from here: the node is not needed, and the two branches are joined
         nodes[ found[0] ].length += length;
+        if ( paths != NULL )
+        {
+            std::vector<PathStep>& joined = (*paths)[ (size_t)found[0] ];
+            joined.insert(joined.begin(), step);
+        }
         return found[0];
     }
     if ( found.size() > 2 )
@@ -1216,6 +1476,10 @@ int PhyloTKF91::reduceSubtree(const TopologyNode& node, const TopologyNode* from
     w.first_row = std::min( nodes[ found[0] ].first_row, nodes[ found[1] ].first_row );
     w.length    = length;
     nodes.push_back(w);
+    if ( paths != NULL )
+    {
+        paths->push_back( std::vector<PathStep>(1, step) );
+    }
     return (int)nodes.size() - 1;
 }
 

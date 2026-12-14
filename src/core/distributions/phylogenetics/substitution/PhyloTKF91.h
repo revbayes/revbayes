@@ -96,13 +96,35 @@ namespace RevBayesCore {
     class PhyloTKF91 : public TypedDistribution< AbstractHomologousDiscreteCharacterData > {
 
     public:
+
+        /**
+         * One line of a history of the alignment, as drawStochasticMap gives
+         * it: a link that is present at the start, or an event on a branch of
+         * the tree.
+         */
+        struct MappedEvent {
+
+            enum Kind { START, INSERTION, DELETION, SUBSTITUTION };
+
+            Kind                                            kind;                                                                           //!< What the line is
+            size_t                                          node;                                                                           //!< Index of the node below the branch of the event; for START, of the node at which the history starts
+            double                                          time;                                                                           //!< Distance of the event from the upper end of the branch, in units of branch length; -1 for START
+            int                                             link;                                                                           //!< The link, numbered from 0 within the history
+            int                                             after;                                                                          //!< For START and INSERTION: the link to its left, -1 if it is the first
+            int                                             column;                                                                         //!< The character of the alignment that holds the link at the tips, -1 if it is at no tip
+            int                                             from;                                                                           //!< The state before a substitution or a deletion, -1 otherwise
+            int                                             to;                                                                             //!< The state after a substitution or an insertion, and of a link at the start, -1 otherwise
+        };
+
                                                             PhyloTKF91(const TypedDagNode<Tree>* t, const TypedDagNode<RateGenerator>* q, const TypedDagNode<double>* l, const TypedDagNode<double>* m, AbstractHomologousDiscreteCharacterData* v, AbstractDiscreteTaxonData* r); //!< Constructor: tree, rate matrix, insertion rate, deletion rate, an alignment of the data type without taxa, and a row of it with one character
         virtual                                            ~PhyloTKF91(void);                                                       //!< Destructor
 
         // public member functions
         PhyloTKF91*                                         clone(void) const;                                                              //!< Create an independent clone
         double                                              computeLnProbability(void);                                                     //!< The log probability of the alignment
+        void                                                drawStochasticMap(std::vector<MappedEvent>& rows);                              //!< Draw a history of the alignment, on the branches of the tree
         std::string                                         getHiddenStateString(void) const;                                               //!< The alignment of the clamped sequences, for a checkpoint
+        std::vector<std::string>                            getStateLabels(void) const;                                                     //!< The symbol of each state
         bool                                                hasHiddenStateWhenClamped(void) const { return true; }                          //!< The alignment of clamped sequences changes during the analysis
         double                                              proposeAlignment(double extension_probability);                                 //!< Change the alignment of a window of columns; returns the log of the Hastings ratio
         void                                                redrawValue(void);                                                              //!< Draw an alignment from the model
@@ -157,6 +179,21 @@ namespace RevBayesCore {
             double                                          ln_probability;                                                                 //!< That probability
         };
 
+        /** One branch of the RevBayes tree, as part of a branch of the tree of the alignment. */
+        struct PathStep {
+
+            size_t                                          node;                                                                           //!< Index of the node below the branch
+            bool                                            down;                                                                           //!< Does the branch of the tree of the alignment run from the upper end of this branch to its lower end?
+            double                                          length;                                                                         //!< Its length times its branch rate
+        };
+
+        /** Where the branches of the tree of the alignment lie on the RevBayes tree. */
+        struct TreePaths {
+
+            std::vector< std::vector<PathStep> >            steps;                                                                          //!< For each node of the tree of the alignment, the branches that make up the branch above it, from its upper end
+            size_t                                          root_tip;                                                                       //!< Index of the tip at which the tree of the alignment is rooted
+        };
+
         /** A node of the tree of the alignment while it is being built. */
         struct WordNode {
 
@@ -170,14 +207,14 @@ namespace RevBayesCore {
         double                                              branchLength(const TopologyNode& node) const;                                   //!< Length of the branch above a node of the RevBayes tree
         void                                                fetchMatrices(void);                                                            //!< Take the matrices of the branches from the store, for loadChain
         void                                                loadChain(void);                                                                //!< Give the chain what prepareTree and fetchMatrices have read; reads no DAG node and does not use the store
-        void                                                buildTree(void);                                                                //!< Make the tree of the alignment from the RevBayes tree
-        int                                                 placeInPostOrder(int w, const std::vector<WordNode>& nodes, TKF91Tree& t) const; //!< Number the nodes of the tree of the alignment in post-order
+        void                                                buildTree(TreePaths* paths = NULL);                                             //!< Make the tree of the alignment from the RevBayes tree
+        int                                                 placeInPostOrder(int w, const std::vector<WordNode>& nodes, TKF91Tree& t, std::vector<int>* word_nodes = NULL) const; //!< Number the nodes of the tree of the alignment in post-order
         void                                                prepareChain(void);                                                             //!< Give the chain the tree, the rates, the matrices and the alignment
         bool                                                prepareTree(double& ln_probability);                                            //!< Read the alignment and make its tree; false if the probability is known without the chain
         const RateMatrix*                                   wantedMatrices(std::vector< std::pair<double,double> >& wanted);                //!< Add the branch lengths and rates of the matrices the chain will need; returns the rate matrix
         bool                                                readAlignment(void);                                                            //!< Read the taxa with a sequence and their states from the value
         const RateMatrix&                                   readSubstitutionModel(std::vector<double>& rates);                              //!< Check the rate matrix, bring the store of matrices up to date, and get the rates of the rate categories
-        int                                                 reduceSubtree(const TopologyNode& node, const TopologyNode* from, double length, const std::map<std::string,int>& rows, std::vector<WordNode>& nodes) const; //!< The part of the tree of the alignment reached through a node of the RevBayes tree
+        int                                                 reduceSubtree(const TopologyNode& node, const TopologyNode* from, double length, const std::map<std::string,int>& rows, std::vector<WordNode>& nodes, std::vector< std::vector<PathStep> >* paths = NULL) const; //!< The part of the tree of the alignment reached through a node of the RevBayes tree
         void                                                setSubstitutionModel(void);                                                     //!< Give the chain the frequencies and the transition probabilities of the branches
         void                                                writeAlignment(const std::vector< std::vector<char> >& kinds, size_t nc);       //!< Give the value a new arrangement of its residues
 

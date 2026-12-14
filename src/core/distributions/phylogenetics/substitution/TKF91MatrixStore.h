@@ -77,6 +77,7 @@ namespace RevBayesCore {
         MatrixPointer                       getMeanTransitionProbabilities(const RateMatrix& rm, double t, const std::vector<double>& rates); //!< The mean over the rate categories of the matrices of a branch of length t
         size_t                              getNumberOfMatrices(void) const;                                    //!< The number of matrices that are in use
         size_t                              getNumberOfStates(void) const { return current.num_states; }        //!< The number of states of the rate matrix
+        const std::vector<double>&          getRates(void) const { return current.rate_matrix; }                //!< The rates of the rate matrix, by rows (the diagonal is left at 0)
         const std::vector<PhyloTKF91*>&     getUsers(void) const { return users; }                              //!< The distributions that use the store, in the order in which they started to
         MatrixPointer                       getTransitionProbabilities(const RateMatrix& rm, double t, double rate); //!< The matrix of a branch of length t for a rate category
         bool                                isTimeReversible(void) const { return current.reversible; }         //!< Does the rate matrix satisfy detailed balance?

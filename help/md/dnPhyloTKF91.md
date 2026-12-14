@@ -91,6 +91,7 @@ that.
 dnPhyloCTMC
 mvTKF91Alignment
 mnAlignment
+mnTKF91StochasticMap
 readCharacterDataDelimited
 setOption
 ## example

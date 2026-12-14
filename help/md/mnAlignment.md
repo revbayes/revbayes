@@ -34,6 +34,7 @@ For example, three samples of a DNA alignment of the taxa A, B and C:
 ## see_also
 dnPhyloTKF91
 mvTKF91Alignment
+mnTKF91StochasticMap
 mnModel
 mnFile
 ## example

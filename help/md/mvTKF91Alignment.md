@@ -41,6 +41,7 @@ The move refuses an alignment that has excluded characters.
 ## see_also
 dnPhyloTKF91
 mnAlignment
+mnTKF91StochasticMap
 ## example
     # A tree with four taxa
     taxa <- v(taxon("A"), taxon("B"), taxon("C"), taxon("D"))

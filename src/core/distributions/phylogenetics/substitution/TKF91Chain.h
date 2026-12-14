@@ -69,6 +69,12 @@ namespace RevBayesCore {
      * setAlignment, in that order, and then computeLnProbability. drawAlignment draws an alignment from the chain;
      * it needs the same calls except setAlignment.
      *
+     * drawEvents draws the events of the alignment, silent events included, in
+     * proportion to their part of the probability of the alignment, and
+     * drawLinkStates the rate category of a drawn event and the state of its link at each
+     * node. TKF91StochasticMapper makes a history of insertions, deletions
+     * and substitutions from them.
+     *
      * Thorne JL, Kishino H, Felsenstein J. 1991. An evolutionary model for maximum
      * likelihood alignment of DNA sequences. Journal of Molecular Evolution 33:114-124.
      *
@@ -90,6 +96,14 @@ namespace RevBayesCore {
             int                             column;                                     //!< Column of the alignment, or -1 for a silent event
         };
 
+        /** One way of reaching a state: the state before, the event, and the probability of the two together. */
+        struct Step {
+
+            std::uint64_t                   state;                                      //!< The state before the event
+            size_t                          event;                                      //!< The position of the event in its table
+            double                          weight;                                     //!< Probability of the state before times that of the event
+        };
+
         typedef std::unordered_map<std::uint64_t,double> StateMap;                                                                  //!< The probability of each state; a state is the set of nodes at which a link may still be born
 
         /** A vector made by peel: where it is, and what it was made for. */
@@ -104,6 +118,12 @@ namespace RevBayesCore {
 
         double                              computeLnProbability(void);                                         //!< The log probability of the alignment
         void                                drawAlignment(RandomNumberGenerator& rng, std::vector<int>& s, size_t& nc) const; //!< Draw an alignment from the chain
+        void                                drawEvents(RandomNumberGenerator& rng, std::vector<Event>& drawn);  //!< Draw the events of the alignment, in the order of the chain
+        void                                drawLinkStates(const Event& e, RandomNumberGenerator& rng, size_t& category, std::vector<int>& node_states); //!< Draw the rate category of an event and the state of its link at each node
+        double                              getHomologousProbability(size_t node) const { return homologous_probability[node]; }         //!< H of the branch above a node
+        double                              getNonHomologousProbability(size_t node) const { return non_homologous_probability[node]; }  //!< N of the branch above a node
+        const double*                       getTransitionProbabilities(size_t node, size_t category) const { return transition_probabilities[node * num_categories + category]; } //!< The matrix of the branch above a node
+        const TKF91Tree&                    getTree(void) const { return tree; }                                //!< The tree
         const std::vector<double>&          getFrequencies(void) const { return frequencies; }                  //!< The stationary frequencies
         size_t                              getNumberOfCategories(void) const { return num_categories; }        //!< The number of rate categories
         size_t                              getNumberOfNodes(void) const { return num_nodes; }                  //!< The number of nodes of the tree
@@ -123,6 +143,7 @@ namespace RevBayesCore {
         void                                checkTransitionProbabilities(void) const;                           //!< Throw unless every branch has a matrix for every rate category
         void                                buildEventTable(std::uint64_t emit_mask, size_t column, std::vector<Event>& out);       //!< The events that emit a column or, for emit_mask 0, the silent events
         void                                drawBirths(size_t u, size_t nr, RandomNumberGenerator& rng, std::vector<int>& columns) const; //!< Draw the links born at a node after a link that is present there
+        double                              findPrecedingEvents(const std::vector<Event>& events, const StateMap& from, std::uint64_t state, std::vector<Step>& steps) const; //!< The ways of reaching a state by one event, and the sum of their weights
         int                                 drawState(const double* p, RandomNumberGenerator& rng) const;                           //!< Draw a state from the probabilities p
         void                                enumerateAlivePatterns(int r, std::uint64_t emit_mask, std::vector<std::uint64_t>& out) const; //!< The sets of nodes at which a link born at r can be present
         double                              patternWeight(int r, std::uint64_t alive_mask, size_t column);                          //!< The weight of the event in which a link is born at r and is present at the nodes of alive_mask
