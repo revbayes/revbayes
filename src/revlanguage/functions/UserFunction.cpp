@@ -50,7 +50,7 @@ RevPtr<RevVariable> UserFunction::execute( void )
 
     if ( retVal->isModelObject() )
     {
-        retVal->makeUserFunctionValue( this->clone() );
+        retVal->makeUserFunctionValue( std::unique_ptr<UserFunction>(this->clone()) );
 
         return new RevVariable( std::move(retVal) );
     }
