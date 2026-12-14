@@ -367,7 +367,7 @@ void TimeVaryingStateDependentSpeciationExtinctionProcess::computeNodeProbabilit
         if ( node.isTip() == true )
         {
             // this is a tip node
-            TreeDiscreteCharacterData* tree = cast_to_derived<TreeDiscreteCharacterData*>( this->value );
+            TreeDiscreteCharacterData* tree = cast_to_derived<TreeDiscreteCharacterData*>( this->value.get() );
             
             std::vector<double> sampling(num_states, rho->getValue());
             std::vector<double> extinction(num_states, 1.0 - rho->getValue());
@@ -704,7 +704,7 @@ void TimeVaryingStateDependentSpeciationExtinctionProcess::fireTreeChangeEvent( 
 
 const RevBayesCore::AbstractHomologousDiscreteCharacterData& TimeVaryingStateDependentSpeciationExtinctionProcess::getCharacterData() const
 {
-    return cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+    return cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
 }
 
 
@@ -833,7 +833,7 @@ void TimeVaryingStateDependentSpeciationExtinctionProcess::recursivelyDrawJointC
     
     if ( node.isTip() == true )
     {
-        const AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+        const AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
         const AbstractDiscreteTaxonData& taxon_data = data.getTaxonData( node.getName() );
         
         const DiscreteCharacterState &char_state = taxon_data.getCharacter(0);
@@ -1295,7 +1295,7 @@ void TimeVaryingStateDependentSpeciationExtinctionProcess::recursivelyDrawStocha
     {
         // the last time slice of the branch will be the observed state
         
-        const AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+        const AbstractHomologousDiscreteCharacterData& data = cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
         const AbstractDiscreteTaxonData& taxon_data = data.getTaxonData( node.getName() );
         
         const DiscreteCharacterState &char_state = taxon_data.getCharacter(0);
@@ -1556,13 +1556,13 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> TimeVaryingStateDependentSpeciatio
             throw RbException("To clamp a character data object all taxa present in the tree must be present in the character data.");
         }
         
-        cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData( v.clone() );
+        cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData( v.clone() );
         
         // simulate character history over the tree conditioned on the new tip data
         size_t num_nodes = value->getNumberOfNodes();
         std::vector<std::string> character_histories(num_nodes);
         drawStochasticCharacterMap(character_histories);
-        cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setTimeInStates(time_in_states);
+        cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setTimeInStates(time_in_states);
         
         return NULL;
     }
@@ -1941,15 +1941,20 @@ void TimeVaryingStateDependentSpeciationExtinctionProcess::setValue(Tree *v, boo
     }
     
     value->getTreeChangeEventHandler().removeListener( this );
-    
-    // delegate to super class
-    //    TypedDistribution<Tree>::setValue(v, f);
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *v );
-    
+
+    // Checkpoint restore writes into the installed tree and then calls setValue() on that same pointer.
+    // setTree() deletes its root before cloning v, and the following delete would free the installed tree.
+    if ( v != value.get() )
+    {
+        cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
+    }
+
     resizeVectors(v->getNumberOfNodes());
-    
-    // clear memory
-    delete v;
+
+    if ( v != value.get() )
+    {
+        delete v;
+    }
     
     value->getTreeChangeEventHandler().addListener( this );
     
@@ -1978,7 +1983,7 @@ void TimeVaryingStateDependentSpeciationExtinctionProcess::setValue(Tree *v, boo
         this_tip_data.addCharacter(state);
         tip_data->addTaxonData(this_tip_data);
     }
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData(tip_data);
     
     // simulate character history over the new tree
     size_t num_nodes = value->getNumberOfNodes();
@@ -1987,7 +1992,7 @@ void TimeVaryingStateDependentSpeciationExtinctionProcess::setValue(Tree *v, boo
         std::vector<std::string> character_histories(num_nodes);
         drawStochasticCharacterMap(character_histories);
     }
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setTimeInStates(time_in_states);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setTimeInStates(time_in_states);
 }
 
 /**
@@ -2477,11 +2482,11 @@ bool TimeVaryingStateDependentSpeciationExtinctionProcess::simulateTree( size_t 
     
     // set the simulated values
     value->getTreeChangeEventHandler().removeListener( this );
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *psi );
+    cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *psi );
     delete phi;
     value->getTreeChangeEventHandler().addListener( this );
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setTimeInStates(time_in_states);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData(tip_data);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setTimeInStates(time_in_states);
     return true;
     
 }

@@ -422,13 +422,12 @@ void StairwayPlotDistribution::redrawValue( void )
     // make sure that we have a memory slot for the value
     if ( value == NULL )
     {
-        value = new RbVector<double>(tmp.size(), 0.0);
+        replaceValue( new RbVector<double>(tmp.size(), 0.0) );
     }
     // make sure the sizes match (might happen if the value was allocated before)
     if ( tmp.size() != value->size() )
     {
-        delete value;
-        value = new RbVector<double>( tmp.size(), 0.0 );
+        replaceValue( new RbVector<double>( tmp.size(), 0.0 ) );
     }
     // now copy to convert the data type
     std::copy(tmp.begin(), tmp.end(), value->begin());

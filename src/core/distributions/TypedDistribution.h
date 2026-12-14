@@ -11,9 +11,13 @@
  * Second, all stochastic nodes hold a distribution pointer. The value of the stochastic node is returned via
  * a call to get value in the distribution.
  *
- * Every distribution owns its value and hence this class is templated. Owning the value
+ * Every distribution holds its value and hence this class is templated. Holding the value
  * has the advantage that calls to update can modify the value instead of creating a new object.
  * This is benefitial in functions generating large objects.
+ *
+ * A distribution that wraps other distributions of the same variable holds the value together
+ * with them (see DistributionValue and useValueOf). Derived classes read the value through the
+ * member 'value' and replace it only through replaceValue() or setValue().
  *
  * @brief Declaration of distributions.
  *
@@ -32,6 +36,7 @@
 #define TypedDistribution_H
 
 #include "Distribution.h"
+#include "DistributionValue.h"
 #include "Function.h"
 #include "RbVector.h"
 
@@ -57,6 +62,7 @@ namespace RevBayesCore {
         variableType&                                               getValue(void);                                                             //!< Get the current value (non-const)
         const variableType&                                         getValue(void) const;                                                       //!< Get the current value
         StochasticNode<variableType>*                               getStochasticNode(void);                                                    //!< Get the stochastic node holding this distribution
+        void                                                        useValueOf(TypedDistribution<variableType> &d);                             //!< Hold the same value as d from now on
         virtual void                                                setStochasticNode(StochasticNode<variableType> *n);                         //!< Set the stochastic node holding this distribution
         
         // virtual methods
@@ -81,17 +87,18 @@ namespace RevBayesCore {
         TypedDistribution&                                          operator=(const TypedDistribution &d);
 
         virtual void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) = 0;        //!< Exchange the parameter
+        void                                                        replaceValue(variableType *v);                                              //!< Free the current value and hold v instead
 
         
         // inheritable attributes
         StochasticNode<variableType>*                               dag_node;                                                                   //!< The stochastic node holding this distribution. This is needed for delegated calls to the DAG, such as getAffected(), ...
-        variableType*                                               value;
+        DistributionValue<variableType>                             value;                                                                      //!< The current value; read like a pointer, replaced only through replaceValue() or setValue()
         
     };
     
     // Global functions using the class
     template <class variableType>
-    std::ostream&                                                   operator<<(std::ostream& o, const TypedDistribution<variableType>& x);                                //!< Overloaded output operator
+    std::ostream&                                                   operator<<(std::ostream& o, const TypedDistribution<variableType>& x);      //!< Overloaded output operator
     
 }
 
@@ -105,27 +112,27 @@ namespace RevBayesCore {
 template <class variableType>
 RevBayesCore::TypedDistribution<variableType>::TypedDistribution(variableType *v) : Distribution(), 
     dag_node( NULL ),
-    value( v ) 
+    value( v )
 {
     
 }
+
 
 template <class variableType>
 RevBayesCore::TypedDistribution<variableType>::TypedDistribution(const TypedDistribution &d) : Distribution(d), 
     dag_node( NULL ),
-    value( Cloner<variableType, IsDerivedFrom<variableType, Cloneable>::Is >::createClone( *d.value ) )
+    value( d.value == NULL ? NULL : Cloner<variableType, IsDerivedFrom<variableType, Cloneable>::Is >::createClone( *d.value ) )
 {
-    
+    // The copy holds its own copy of the value, also when d holds its value together with
+    // other distributions. A wrapper that is copied calls useValueOf() again for its copies.
 }
+
 
 template <class variableType>
 RevBayesCore::TypedDistribution<variableType>::~TypedDistribution( void )
 {
-    
-    delete value;
-    
+    // No-op: the value is freed when the last distribution holding it is destroyed
 }
-
 
 
 template <class variableType>
@@ -136,10 +143,9 @@ RevBayesCore::TypedDistribution<variableType>& RevBayesCore::TypedDistribution<v
     {
         // call base class
         Distribution::operator=( d );
-        
-        // make my own copy of the value (we rely on proper implementation of assignment operators)
-        delete value;
-        value = Cloner<variableType, IsDerivedFrom<variableType, Cloneable>::Is >::createClone( *d.value );
+
+        // free the current value and make my own copy of the value of d
+        replaceValue( d.value == NULL ? NULL : Cloner<variableType, IsDerivedFrom<variableType, Cloneable>::Is >::createClone( *d.value ) );
     }
     
     return *this;
@@ -149,8 +155,10 @@ RevBayesCore::TypedDistribution<variableType>& RevBayesCore::TypedDistribution<v
 template <class variableType>
 const RevBayesCore::RbVector<variableType>& RevBayesCore::TypedDistribution<variableType>::getParameterValues(void) const
 {
+    
     throw RbException("Cannot access mixture values of non-mixture distribution.");
 }
+
 
 template <class variableType>
 variableType& RevBayesCore::TypedDistribution<variableType>::getValue(void)
@@ -158,6 +166,7 @@ variableType& RevBayesCore::TypedDistribution<variableType>::getValue(void)
     
     return *value;
 }
+
 
 template <class variableType>
 const variableType& RevBayesCore::TypedDistribution<variableType>::getValue(void) const
@@ -174,6 +183,7 @@ RevBayesCore::StochasticNode<variableType>* RevBayesCore::TypedDistribution<vari
     return dag_node;
 }
 
+
 template <class variableType>
 void RevBayesCore::TypedDistribution<variableType>::redrawValue(SimulationCondition c)
 {
@@ -184,6 +194,21 @@ void RevBayesCore::TypedDistribution<variableType>::redrawValue(SimulationCondit
     
 }
 
+
+/**
+ * Free the current value and hold v instead.
+ *
+ * Every distribution that holds the value together with this one sees v afterwards.
+ * Nothing happens if v already is the current value.
+ */
+template <class variableType>
+void RevBayesCore::TypedDistribution<variableType>::replaceValue(variableType *v)
+{
+    
+    value.replace( v );
+}
+
+
 template <class variableType>
 void RevBayesCore::TypedDistribution<variableType>::setStochasticNode( StochasticNode<variableType> *n )
 {
@@ -191,18 +216,29 @@ void RevBayesCore::TypedDistribution<variableType>::setStochasticNode( Stochasti
     dag_node = n;
 }
 
+
 template <class variableType>
-void RevBayesCore::TypedDistribution<variableType>::setValue( variableType *v, bool /*force*/ )
+void RevBayesCore::TypedDistribution<variableType>::setValue( variableType *v, bool force )
+{
+    // force is for overrides that push derived state into parameters (e.g. root age)
+    (void)force;
+    replaceValue( v );
+}
+
+
+/**
+ * Hold the same value as d from now on.
+ *
+ * This is for distributions that wrap other distributions of the same variable.
+ * The value this distribution held so far is given up (and freed, unless another
+ * distribution still holds it). Afterwards a replacement of the value by either
+ * distribution is seen by both.
+ */
+template <class variableType>
+void RevBayesCore::TypedDistribution<variableType>::useValueOf( TypedDistribution<variableType> &d )
 {
     
-    // free memory
-    if (value != v)
-    {
-        delete value;
-    }
-    
-    value = v;
-    
+    value.useStorageOf( d.value );
 }
 
 

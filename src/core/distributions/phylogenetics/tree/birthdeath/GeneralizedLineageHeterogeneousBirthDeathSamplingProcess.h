@@ -48,14 +48,14 @@ namespace RevBayesCore {
         GeneralizedLineageHeterogeneousBirthDeathSamplingProcess(const GeneralizedLineageHeterogeneousBirthDeathSamplingProcess& src);
 
         // pure virtual member functions
-        virtual GeneralizedLineageHeterogeneousBirthDeathSamplingProcess* clone(void) const;
+        virtual GeneralizedLineageHeterogeneousBirthDeathSamplingProcess* clone(void) const override;
         virtual                                                           ~GeneralizedLineageHeterogeneousBirthDeathSamplingProcess(void);                                                              //!< Virtual destructor
         
-        double                                                            computeLnProbability(void);
-        void                                                              fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want to know which part.
+        double                                                            computeLnProbability(void) override;
+        void                                                              fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0) override;                                                 //!< The tree has changed and we want to know which part.
         const AbstractHomologousDiscreteCharacterData&                    getCharacterData() const;
-        virtual void                                                      redrawValue(void);
-        virtual void                                                      setValue(Tree *v, bool f=false);                                                                    //!< Set the current value, e.g. attach an observation (clamp)
+        virtual void                                                      redrawValue(void) override;
+        virtual void                                                      setValue(Tree *v, bool f=false) override;                                                           //!< Set the current value, e.g. attach an observation (clamp)
         
         void                                                              drawStochasticCharacterMap(std::vector<std::string>& character_histories, bool use_simmap_default=true);
         void                                                              drawStochasticCharacterMap(std::vector<std::string>& character_histories, std::vector<double>& branch_lambda, std::vector<double>& branch_mu, std::vector<double>& branch_phi, std::vector<double>& branch_delta, std::vector<std::int64_t>& num_events);
@@ -110,15 +110,15 @@ namespace RevBayesCore {
         void                                                              initializeEmptyCharData();
 
         // virtual methods that may be overwritten, but then the derived class should call this methods
-        virtual void                                                      getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter);                                  //!< get affected nodes
-        virtual void                                                      keepSpecialization(const DagNode* affecter);
-        virtual void                                                      restoreSpecialization(const DagNode *restorer);
-        virtual void                                                      touchSpecialization(const DagNode *toucher, bool touchAll);
+        virtual void                                                      getAffected(RbOrderedSet<DagNode *>& affected, const DagNode* affecter) override;                                  //!< get affected nodes
+        virtual void                                                      keepSpecialization(const DagNode* affecter) override;
+        virtual void                                                      restoreSpecialization(const DagNode *restorer) override;
+        virtual void                                                      touchSpecialization(const DagNode *toucher, bool touchAll) override;
 
         // Parameter management functions. You need to override both if you have additional parameters
-        virtual void                                                      swapParameterInternal(const DagNode *oldP, const DagNode *newP);                                    //!< Swap a parameter
-        void                                                              executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const;
-        RevLanguage::RevPtr<RevLanguage::RevVariable>                     executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found);
+        virtual void                                                      swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;                                    //!< Swap a parameter
+        void                                                              executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const override;
+        RevLanguage::RevPtr<RevLanguage::RevVariable>                     executeProcedure(const std::string &name, const std::vector<DagNode *> args, bool &found) override;
         
         // dirty nodes
         void                                                              resizeVectors(size_t num_nodes);

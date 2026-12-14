@@ -18,19 +18,19 @@ namespace RevBayesCore {
         virtual                                            ~AbstractMultispeciesCoalescentGenewise(void);                                                                       //!< Virtual destructor
 
         // public member functions
-        double                                              computeLnProbability(void);
-        void                                                redrawValue(void);
-        virtual void                                        setValue(RbVector<Tree>* v, bool f=false);   
+        double                                              computeLnProbability(void) override;
+        void                                                redrawValue(void) override;
+        virtual void                                        setValue(RbVector<Tree>* v, bool f=false) override;   
 
         std::vector<Tree*>                                  getTrees(void) const;
         size_t                                              getNumberOfGeneTrees(void) const;
 
         // pure virtual member functions
-        virtual AbstractMultispeciesCoalescentGenewise*             clone(void) const = 0;                                                                                  //!< Create an independent clone
+        virtual AbstractMultispeciesCoalescentGenewise*             clone(void) const override = 0;                                                                                  //!< Create an independent clone
 
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
         virtual double                                      computeLnCoalescentProbability(std::vector<size_t> k, const std::vector< std::vector<double> > &t, double a, double b, size_t index, bool f) = 0;
         virtual double                                      drawNe(size_t index);
 

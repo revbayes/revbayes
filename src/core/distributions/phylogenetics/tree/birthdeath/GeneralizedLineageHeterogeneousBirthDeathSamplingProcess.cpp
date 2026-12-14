@@ -401,7 +401,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::recursivelyFlagNo
 
 const RevBayesCore::AbstractHomologousDiscreteCharacterData& GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::getCharacterData() const
 {
-    return cast_to_derived<TreeDiscreteCharacterData*>(this->value)->getCharacterData();
+    return cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->getCharacterData();
 }
 
 void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::redrawValue(void)
@@ -847,11 +847,12 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::setValue(Tree *v,
     // swap the listener
     value->getTreeChangeEventHandler().removeListener( this );
 
-    // set the tree
-    cast_to_derived<TreeDiscreteCharacterData *>(this->value)->setTree( *v );
-
-    // clear memory
-//    delete v; // MRM 1/31/2024: why are we deleting this? we should never be responsible for deleting a pointer from outside
+    // Checkpoint restore writes into the installed tree and then calls setValue() on that same pointer.
+    // setTree() deletes its root before cloning v, so it cannot copy the tree onto itself.
+    if ( v != value.get() )
+    {
+        cast_to_derived<TreeDiscreteCharacterData *>(this->value.get())->setTree( *v );
+    }
 
     // set the taxon data
     for(size_t i = 0; i < num_taxa; ++i)
@@ -1019,7 +1020,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::initializeEmptyCh
     }
 
     // store the new value for the discrete data
-    cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData(tip_data);
+    cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData(tip_data);
 
     // update the kernel
     updateData(true);
@@ -1230,7 +1231,7 @@ void GeneralizedLineageHeterogeneousBirthDeathSamplingProcess::simulateTree(void
 
     // store the new value for the tree
     value->getTreeChangeEventHandler().removeListener( this );
-    value = psi;
+    replaceValue( psi );
     value->getTreeChangeEventHandler().addListener( this );
 
     // update the kernel
@@ -2235,7 +2236,7 @@ RevLanguage::RevPtr<RevLanguage::RevVariable> GeneralizedLineageHeterogeneousBir
         }
 
         // copy the input data
-        cast_to_derived<TreeDiscreteCharacterData*>(this->value)->setCharacterData( v.clone() );
+        cast_to_derived<TreeDiscreteCharacterData*>(this->value.get())->setCharacterData( v.clone() );
 
         // update the kernel
         updateData(true);

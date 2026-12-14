@@ -102,8 +102,7 @@ double PhyloDistanceGamma::computeLogLikelihood( void )
     //DistanceMatrix* mat  = RevBayesCore::TreeUtilities::getDistanceMatrix<treeType> ( tau->getValue() );
 	
 	std::cout << "computeLogLikelihood: " << (*(this->value) )[3][5] <<std::endl;
-	delete this->value;
-	this->value  = RevBayesCore::TreeUtilities::getDistanceMatrix ( tau->getValue() );
+	this->replaceValue( RevBayesCore::TreeUtilities::getDistanceMatrix ( tau->getValue() ) );
 	
 	std::cout << "computeLogLikelihood 2: " << (*(this->value) )[3][5] <<std::endl;
 
@@ -190,10 +189,9 @@ void PhyloDistanceGamma::redrawValue( void )
 {
     
     // delete the old value first
-    delete this->value;
     
     // create a new MatrixReal object
-    this->value = distanceMatrix->getValue().clone();
+    this->replaceValue( distanceMatrix->getValue().clone() );
     //TreePairwiseDistances ( tau );
     
     

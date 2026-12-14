@@ -1,0 +1,2 @@
+Pan_paniscus Alouatta_palliata Lemur_catta Galago_senegalensis 1.0
+Pan_paniscus Alouatta_palliata Lemur_catta Tarsius_syrichta 1.0

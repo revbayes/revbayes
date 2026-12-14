@@ -25,17 +25,17 @@ class DagNode;
 
         // public member functions
         void                                                assignBranchLengths(Tree &psi);                                         //!< Draw lengths for branches with missing values
-        UniformTopologyBranchLengthDistribution*            clone(void) const;                                                      //!< Create an independent clone
-        double                                              computeLnProbability(void);
-        virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);        //!< This node was changed in the tree
+        UniformTopologyBranchLengthDistribution*            clone(void) const override;                                                      //!< Create an independent clone
+        double                                              computeLnProbability(void) override;
+        virtual void                                        fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0) override;        //!< This node was changed in the tree
         const std::vector<Taxon>&                           getTaxa(void) const;
-        void                                                redrawValue(void);
-        virtual void                                        setValue(Tree *v, bool f=false);                                        //!< Set the current value, e.g. attach an observation (clamp)
+        void                                                redrawValue(void) override;
+        virtual void                                        setValue(Tree *v, bool f=false) override;                               //!< Set the current value, e.g. attach an observation (clamp)
         virtual void                                        simulateClade(std::vector<TopologyNode *> &n);
 
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);        //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;        //!< Swap a parameter
         
     private:
         

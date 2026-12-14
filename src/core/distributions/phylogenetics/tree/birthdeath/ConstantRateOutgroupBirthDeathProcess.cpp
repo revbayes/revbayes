@@ -459,8 +459,7 @@ void ConstantRateOutgroupBirthDeathProcess::simulateOutgroupTree( void )
     psi->setRoot(root, true);
     
     // finally store the new value
-    delete value;
-    value = psi;
+    replaceValue( psi );
     
 }
 
@@ -581,7 +580,7 @@ void ConstantRateOutgroupBirthDeathProcess::setValue(Tree *v, bool f )
     
     // we set our value to the same value as the base distribution
     // but first we need to make sure that our base class doesn't delete the value
-    value = v;
+    replaceValue( v );
     
     // and the we can set it for both ourselves and the base distribution
 //    TypedDistribution<Tree>::setValue(v, f);

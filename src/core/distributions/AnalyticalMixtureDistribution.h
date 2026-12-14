@@ -38,6 +38,7 @@ namespace RevBayesCore {
         double                                                  computeLnProbability(void) override;
         void                                                    executeMethod(const std::string &n, const std::vector<const DagNode*> &args, Simplex &rv) const override; //!< Map the member methods to internal function calls
         void                                                    redrawValue(void) override;
+        void                                                    redrawValue(SimulationCondition c) override;
         //        void                                                    setValue(RbAnalytical<mixtureType> *v, bool f=false);
         
         // special handling of state changes
@@ -71,6 +72,7 @@ namespace RevBayesCore {
 #include "RandomNumberFactory.h"
 #include "RandomNumberGenerator.h"
 
+#include <cassert>
 #include <cmath>
 
 template <class mixtureType>
@@ -95,7 +97,13 @@ RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::AnalyticalMixtureDistr
     
     ln_probabilities = std::vector<double>(base_distributions.size(), 0.0);
     dirty = true;
-    
+
+    // the components hold this mixture's value, so a redraw is seen by all of them
+    for (size_t i = 0; i < base_distributions.size(); ++i)
+    {
+        base_distributions[i]->useValueOf( *this );
+    }
+
     this->redrawValue();
 }
 
@@ -119,6 +127,9 @@ RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::AnalyticalMixtureDistr
         {
             this->addParameter( *it );
         }
+
+        // drop the clone's own value and hold the copied mixture value instead
+        base_distributions[i]->useValueOf( *this );
     }
     
 }
@@ -138,7 +149,16 @@ template <class mixtureType>
 double RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::computeLnProbability( void )
 {
     dirty = false;
-    
+
+#ifndef NDEBUG
+    // Every component holds this mixture's value. A mismatch means the sharing was broken.
+    mixtureType* val_ptr = this->value.get();
+    for ( size_t i=0; i<base_distributions.size(); ++i )
+    {
+        assert( val_ptr == &base_distributions[i]->getValue() );
+    }
+#endif
+
     const Simplex &probs = probabilities->getValue();
     for ( size_t i=0; i<base_distributions.size(); ++i )
     {
@@ -148,9 +168,7 @@ double RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::computeLnProbab
         // multiply with the prior probability for this base distribution (i.e., mixture type)
         ln_probabilities[i] = log( probs[i] );
         
-        // now compute the probability for each value under this base distribution
-        const mixtureType &tmp_val = (*this->value);
-        this_base_dist->setValue( Cloner<mixtureType, IsDerivedFrom<mixtureType, Cloneable>::Is >::createClone( tmp_val ) );
+        // the component already holds this mixture's value; now compute its probability
         ln_probabilities[i] = this_base_dist->computeLnProbability();
 
     }
@@ -264,13 +282,26 @@ void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::redrawValue( void
 
     TypedDistribution<mixtureType> *selected_base_dist = base_distributions[index];
     selected_base_dist->redrawValue();
-    if constexpr (std::is_base_of_v<Cloneable, mixtureType>)
+}
+
+
+template <class mixtureType>
+void RevBayesCore::AnalyticalMixtureDistribution<mixtureType>::redrawValue( SimulationCondition c )
+{
+
+    const Simplex &probs = probabilities->getValue();
+
+    RandomNumberGenerator *rng = GLOBAL_RNG;
+    double u = rng->uniform01();
+    size_t index = 0;
+    while ( u > probs[index] )
     {
-	delete this->value;
-	this->value = selected_base_dist->getValue().clone();
+        u -= probs[index];
+        ++index;
     }
-    else
-	(*this->value) = selected_base_dist->getValue();
+
+    TypedDistribution<mixtureType> *selected_base_dist = base_distributions[index];
+    selected_base_dist->redrawValue( c );
 }
 
 

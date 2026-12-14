@@ -380,8 +380,7 @@ void AbstractCoalescent::simulateHeterochronousTree( void )
     psi->setRoot(root, true);
 
     // finally store the new value
-    delete value;
-    value = psi;
+    replaceValue( psi );
     
 }
 
@@ -465,8 +464,7 @@ void AbstractCoalescent::simulateHomochronousTree( void )
     }
     
     // finally store the new value
-    delete value;
-    value = psi;
+    replaceValue( psi );
     
 }
 

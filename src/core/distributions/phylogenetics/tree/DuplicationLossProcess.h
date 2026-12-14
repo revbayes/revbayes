@@ -17,21 +17,21 @@ namespace RevBayesCore {
         virtual                                            ~DuplicationLossProcess(void);                                                                       //!< Virtual destructor
         
         // public member functions
-        double                                              computeLnProbability(void);
-        void                                                redrawValue(void);
+        double                                              computeLnProbability(void) override;
+        void                                                redrawValue(void) override;
         void                                                setDuplicationRate(TypedDagNode<RbVector<double> >* d);
         void                                                setDuplicationRate(TypedDagNode<double>* d);
         void                                                setLossRate(TypedDagNode<RbVector<double> >* l);
         void                                                setLossRate(TypedDagNode<double>* l);
         void                                                setGeneSamplingProbability(TypedDagNode<RbVector<double> >* s);
-        virtual void                                        setValue(Tree *v, bool f=false);                                                                    //!< Set the current value, e.g. attach an observation (clamp)
+        virtual void                                        setValue(Tree *v, bool f=false) override;                                                   //!< Set the current value, e.g. attach an observation (clamp)
         
         // pure virtual member functions
-        virtual DuplicationLossProcess*                     clone(void) const;                                                                                  //!< Create an independent clone
+        virtual DuplicationLossProcess*                     clone(void) const override;                                                                                  //!< Create an independent clone
         
     protected:
         // Parameter management functions
-        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
+        void                                                swapParameterInternal(const DagNode *oldP, const DagNode *newP) override;            //!< Swap a parameter
         
         // helper functions
         void                                                attachTimes(Tree *psi, std::vector<TopologyNode *> &tips, size_t index, const std::vector<double> &times);
