@@ -33,7 +33,7 @@ namespace RevBayesCore {
      *     Event       start, insertion, deletion or substitution
      *     Link        the number of the link (the residue), from 1 within a sample
      *     After       for start and insertion: the link to the left of the link, 0 if it is the first
-     *     Column      the character of the alignment that holds the link at the tips, NA for a link that is at no tip
+     *     Column      the column of the link in the alignment of the history, in which each link at a tip has a column of its own; NA for a link that is at no tip
      *     From        the state before a substitution or a deletion
      *     To          the state after a substitution or an insertion, and of a link at the start
      *

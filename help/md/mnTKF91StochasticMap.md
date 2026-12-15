@@ -38,8 +38,8 @@ separated by `separator`, are
     Link        the number of the link
     After       in a "start" or "insertion" line: the link directly to the
                 left of the link, or 0 if the link is the first one
-    Column      the character of the alignment in which the link is, at the
-                tips that have it; NA for a link that is at no tip
+    Column      the column of the link in the alignment of the history (see
+                below); NA for a link that is at no tip
     From        the state before a substitution or a deletion
     To          the state after a substitution or an insertion, and the state
                 of a link at the start
@@ -50,6 +50,19 @@ has one line, with the event `none`.
 The sequence at any node follows from the lines of a sample: take the links
 of the "start" lines, go down the tree, and on each branch apply the events
 in the order of their times. At a tip this gives the sequence of the taxon.
+
+The columns are those of the alignment that the history gives. Two residues
+are in one column only if they are the same link, that is, if they are
+homologous. This alignment can have more columns than the alignment of the
+same iteration that mnAlignment writes. In that alignment a column can hold
+a link that is deleted on a branch together with a link that is inserted to
+its right on the same branch and is there at the lower end, in its place
+(the term N of Lunter et al. 2003; the probability of the alignment has both
+this case and the case of one link that changes its state). The two links
+are not homologous. In the history each has a column of its own: the column
+of the deleted link, in which the taxa below that branch have a gap, and
+directly to its right the column of the inserted link. The columns are
+numbered from 1 in this order.
 
 A history has events that the alignment does not show: a link that is
 inserted and deleted on the same branch, a link that is present at interior
@@ -89,6 +102,7 @@ mvTKF91Alignment
 mnAlignment
 mnFile
 mnStochasticCharacterMap
+mnCTMCStochasticMap
 ## example
     # A tree with four taxa
     taxa <- v(taxon("A"), taxon("B"), taxon("C"), taxon("D"))

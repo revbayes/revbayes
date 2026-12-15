@@ -441,6 +441,30 @@ void PhyloTKF91::drawStochasticMap(std::vector<MappedEvent>& rows)
         throw RbException("TKF91: the columns of a history do not match the alignment.");
     }
 
+    // The columns of the history. A column of the alignment of the chain is
+    // one event of the chain, and an event can have more than one link: on a
+    // branch a link can be deleted while a link of its family, inserted to
+    // its right, is at the lower end and stands in its place (the factor N of
+    // Lunter et al. 2003). The two are not homologous. In the history every
+    // link that is at a tip has a column of its own: the columns of the
+    // alignment in their order, and the links of one column in the order in
+    // which they come about (links are numbered in that order, see
+    // TKF91StochasticMapper::drawHistory).
+    std::vector< std::pair<int,int> > links_at_tips;
+    for (size_t link=0; link<history.column.size(); link++)
+    {
+        if ( history.column[link] >= 0 )
+        {
+            links_at_tips.push_back( std::make_pair(history.column[link], (int)link) );
+        }
+    }
+    std::sort(links_at_tips.begin(), links_at_tips.end());
+    std::vector<int> link_column(history.column.size(), -1);
+    for (size_t i=0; i<links_at_tips.size(); i++)
+    {
+        link_column[ (size_t)links_at_tips[i].second ] = (int)i;
+    }
+
     const Tree& the_tree = tau->getValue();
     const size_t num_nodes = word_tree.size();
     const size_t root = num_nodes - 1;
@@ -507,7 +531,7 @@ void PhyloTKF91::drawStochasticMap(std::vector<MappedEvent>& rows)
         row.time   = -1.0;
         row.link   = start[i].link;
         row.after  = ( i > 0 ) ? start[i - 1].link : -1;
-        row.column = ( history.column[(size_t)start[i].link] >= 0 ) ? characters[ (size_t)history.column[(size_t)start[i].link] ] : -1;
+        row.column = link_column[(size_t)start[i].link];
         row.from   = -1;
         row.to     = start[i].state;
         rows.push_back(row);
@@ -537,7 +561,7 @@ void PhyloTKF91::drawStochasticMap(std::vector<MappedEvent>& rows)
             MappedEvent row;
             row.node   = s.node;
             row.link   = e.link;
-            row.column = ( history.column[(size_t)e.link] >= 0 ) ? characters[ (size_t)history.column[(size_t)e.link] ] : -1;
+            row.column = link_column[(size_t)e.link];
             row.after  = -1;
             row.from   = -1;
             row.to     = -1;

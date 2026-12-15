@@ -19,14 +19,22 @@ distribution, with mean insertionRate / (deletionRate - insertionRate). If the
 insertion rate is not less than the deletion rate, the log probability is
 negative infinity.
 
-The value of the distribution is an alignment. Two residues in the same column
-descend from the same link, and a gap (`-`) means that the taxon has no residue
-in the column. The gaps are therefore part of the model, and are not treated as
-missing data as they are by `dnPhyloCTMC`. The probability is that of the
-alignment with its columns in the given order, summed over all sequences at the
-interior nodes of the tree, and is computed with the algorithm of Lunter et al.
-(2003). It is the `Likelihood` of the `mnModel` and `mnScreen` monitors when
-the variable is clamped.
+The value of the distribution is an alignment. A gap (`-`) means that the taxon
+has no residue in the column. The gaps are therefore part of the model, and are
+not treated as missing data as they are by `dnPhyloCTMC`. The probability is
+that of the alignment with its columns in the given order, summed over all
+sequences at the interior nodes of the tree, and is computed with the algorithm
+of Lunter et al. (2003). It is the `Likelihood` of the `mnModel` and `mnScreen`
+monitors when the variable is clamped.
+
+A column holds the residues that one link of an ancestor leaves at the taxa.
+Usually they are that link itself, and are homologous. The sum also has the
+case in which the link is deleted on a branch and the first residue inserted
+to its right on that branch survives: that residue is in the column of the
+link at the taxa below the branch, though it does not descend from the link.
+Two residues in one column are therefore not always homologous. The monitor
+`mnTKF91StochasticMap` samples one history of the alignment, and gives every
+link of that history a column of its own.
 
 The sequences are the observations, and their alignment is not: an alignment
 is one of many ways in which the sequences can have arisen. A variable that is

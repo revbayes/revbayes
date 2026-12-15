@@ -41,7 +41,7 @@ namespace RevBayesCore {
             int                             state;                                      //!< Its state at the node
         };
 
-        std::vector<int>                    column;                                     //!< For each link: its column of the alignment if it is present at a tip, -1 otherwise
+        std::vector<int>                    column;                                     //!< For each link: the column of the alignment of the chain that holds it if it is present at a tip, -1 otherwise (two links have the same column where one takes the place of the other)
         std::vector<int>                    parent;                                     //!< For each node: its ancestor, as in the tree of the alignment
         std::vector<double>                 branch_length;                              //!< For each node: the length of the branch above it
         std::vector< std::vector<Event> >   events;                                     //!< For each node: the events on the branch above it

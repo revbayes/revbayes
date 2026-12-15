@@ -111,7 +111,7 @@ namespace RevBayesCore {
             double                                          time;                                                                           //!< Distance of the event from the upper end of the branch, in units of branch length; -1 for START
             int                                             link;                                                                           //!< The link, numbered from 0 within the history
             int                                             after;                                                                          //!< For START and INSERTION: the link to its left, -1 if it is the first
-            int                                             column;                                                                         //!< The character of the alignment that holds the link at the tips, -1 if it is at no tip
+            int                                             column;                                                                         //!< The column of the link, from 0, in the alignment of the history, in which each link at a tip has its own column; -1 if it is at no tip
             int                                             from;                                                                           //!< The state before a substitution or a deletion, -1 otherwise
             int                                             to;                                                                             //!< The state after a substitution or an insertion, and of a link at the start, -1 otherwise
         };
