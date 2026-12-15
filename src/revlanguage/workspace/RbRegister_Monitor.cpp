@@ -38,6 +38,7 @@
 /* Monitor types (in folder "monitors) */
 #include "Mntr_Alignment.h"
 #include "Mntr_AncestralState.h"
+#include "Mntr_CTMCStochasticMap.h"
 #include "Mntr_File.h"
 #include "Mntr_HomeologPhase.h"
 #include "Mntr_JointConditionalAncestralState.h"
@@ -68,6 +69,7 @@ void RevLanguage::Workspace::initializeMonitorGlobalWorkspace(void)
 
         addType( new Mntr_Alignment()                            );
 		addType( new Mntr_AncestralState()                       );
+        addType( new Mntr_CTMCStochasticMap()                    );
 		addType( new Mntr_HomeologPhase()                        );
         addType( new Mntr_JointConditionalAncestralState()       );
         addType( new Mntr_StochasticCharacterMapping()           );

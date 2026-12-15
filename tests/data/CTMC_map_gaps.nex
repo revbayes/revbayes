@@ -1,0 +1,13 @@
+#NEXUS
+
+Begin data;
+Dimensions ntax=5 nchar=8;
+Format datatype=Protein missing=? gap=-;
+Matrix
+t1   MKVLAGGW
+t2   MKVLA-GW
+t3   MKILS--W
+t4   MRIL?GAB
+t5   MRILSGA-
+;
+End;

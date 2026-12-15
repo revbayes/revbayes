@@ -1,0 +1,44 @@
+################################################################################
+#
+# RevBayes Test Script: Histories of all sites of an alignment of amino acids
+#                       that has gaps (mnCTMCStochasticMap)
+#
+# A gap is treated as missing data: the taxon can have any state. In each
+# history the taxon gets one state, drawn from the transition probabilities
+# from the state of its ancestor. The same holds for a character of unknown
+# state (?), and for an ambiguity code (B: D or N) among the states of the code.
+# The tree has no root.
+#
+################################################################################
+
+seed(12345)
+
+data = readDiscreteCharacterData("data/CTMC_map_gaps.nex")
+taxa <- data.taxa()
+
+moves    = VectorMoves()
+monitors = VectorMonitors()
+
+# the tree
+psi ~ dnUniformTopologyBranchLength( taxa, branchLengthDistribution=dnExponential(5.0) )
+moves.append( mvNNI(psi, weight=3) )
+moves.append( mvBranchLengthScale(psi, weight=5) )
+
+# the substitution model
+Q <- fnJC(20)
+
+# the alignment
+seq ~ dnPhyloCTMC(tree=psi, Q=Q, type="Protein")
+seq.clamp(data)
+monitors.append( mnCTMCStochasticMap(seq, filename="output/map_gaps.tsv", printgen=1) )
+
+mymodel = model(psi)
+
+# the trees of the histories
+monitors.append( mnFile(psi, filename="output/map_gaps.trees", printgen=1) )
+
+mymcmc = mcmc(mymodel, monitors, moves)
+mymcmc.run(generations=5)
+
+clear()
+q()

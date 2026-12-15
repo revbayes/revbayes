@@ -1,0 +1,44 @@
+################################################################################
+#
+# RevBayes Test Script: Histories of all sites of an alignment under a
+#                       substitution model (mnCTMCStochasticMap), on a tree
+#                       without a root
+#
+# The root of the tree as RevBayes holds it has three children. The monitor
+# writes the substitutions on the branches to all three. The characters have
+# three states, with two characters that are one of two states, a gap and two
+# characters of unknown state.
+#
+################################################################################
+
+seed(12345)
+
+data = readDiscreteCharacterData("data/CTMC_map_morphology.nex")
+taxa <- data.taxa()
+
+moves    = VectorMoves()
+monitors = VectorMonitors()
+
+# the tree
+psi ~ dnUniformTopologyBranchLength( taxa, branchLengthDistribution=dnExponential(5.0) )
+moves.append( mvNNI(psi, weight=3) )
+moves.append( mvBranchLengthScale(psi, weight=5) )
+
+# the substitution model
+Q <- fnJC(3)
+
+# the characters
+morph ~ dnPhyloCTMC(tree=psi, Q=Q, type="Standard")
+morph.clamp(data)
+monitors.append( mnCTMCStochasticMap(morph, filename="output/map_unrooted.tsv", printgen=1) )
+
+mymodel = model(psi)
+
+# the trees of the histories
+monitors.append( mnFile(psi, filename="output/map_unrooted.trees", printgen=1) )
+
+mymcmc = mcmc(mymodel, monitors, moves)
+mymcmc.run(generations=5)
+
+clear()
+q()
