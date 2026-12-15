@@ -179,6 +179,13 @@ double CollapseExpandFossilBranchProposal::collapseBranch(TopologyNode &n)
         max_age = parent.getParent().getAge();
     }
     
+    bool parent_is_fixed_root = parent.isRoot() and origin != NULL and parent.getAge() == origin->getValue();
+    if ( parent_is_fixed_root )
+    {
+        failed = true;
+        return RbConstants::Double::neginf;
+    }
+
     // test that the max age is larger than the min age
     if ( max_age <= min_age or n.getAge() <= sibling->getAge() or sibling->isSampledAncestorTip() )
     {
@@ -243,6 +250,13 @@ double CollapseExpandFossilBranchProposal::expandBranch(TopologyNode &n)
         max_age = parent.getParent().getAge();
     }
     
+    bool parent_is_fixed_root = parent.isRoot() and origin != NULL and parent.getAge() == origin->getValue();
+    if ( parent_is_fixed_root )
+    {
+        failed = true;
+        return RbConstants::Double::neginf;
+    }
+
     // test that the max age is larger than the min age
     if ( max_age <= min_age )
     {
