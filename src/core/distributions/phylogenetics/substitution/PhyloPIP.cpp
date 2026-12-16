@@ -745,6 +745,19 @@ void PhyloPIP::upwardPass(size_t k, int num_residues)
             const double* const tp = held_matrices[ (size_t)c * num_cats + k ]->probabilities.data();
             const double* const lc = &partials[ (size_t)c * n ];
             const double sc = survival[c];
+            if ( t.left[c] < 0 && t.right[c] < 0 && tip_state[c] >= 0 && (size_t)tip_state[c] < n )
+            {
+                // The descendant is a tip with one state: its partials are 1 for that state and 0
+                // for the others, so the sum over its states is one transition probability.
+                // (The value is that of the sum below; most branches of a small tree end so.)
+                const size_t seen = (size_t)tip_state[c];
+                for (size_t a=0; a<n; a++)
+                {
+                    li[a] *= sc * ( 0.0 + tp[a * n + seen] * lc[seen] );
+                }
+                ln_scales[i] += ln_scales[c];
+                continue;
+            }
             for (size_t a=0; a<n; a++)
             {
                 const double* const row = tp + a * n;       // from state a
