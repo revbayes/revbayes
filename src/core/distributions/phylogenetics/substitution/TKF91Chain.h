@@ -141,12 +141,12 @@ namespace RevBayesCore {
         void                                applyEvents(const std::vector<Event>& events, const StateMap& in, StateMap& out) const; //!< Move the probability of every state along every event that can happen in it
         void                                buildColumns(void);                                                                     //!< Turn the alignment into one bitmask per column
         void                                checkTransitionProbabilities(void) const;                           //!< Throw unless every branch has a matrix for every rate category
-        void                                buildEventTable(std::uint64_t emit_mask, size_t column, std::vector<Event>& out);       //!< The events that emit a column or, for emit_mask 0, the silent events
+        double                              buildEventTable(std::uint64_t emit_mask, size_t column, std::vector<Event>& out);       //!< The events that emit a column; returns the log of the factor that was taken out of their weights
         void                                drawBirths(size_t u, size_t nr, RandomNumberGenerator& rng, std::vector<int>& columns) const; //!< Draw the links born at a node after a link that is present there
         double                              findPrecedingEvents(const std::vector<Event>& events, const StateMap& from, std::uint64_t state, std::vector<Step>& steps) const; //!< The ways of reaching a state by one event, and the sum of their weights
         int                                 drawState(const double* p, RandomNumberGenerator& rng) const;                           //!< Draw a state from the probabilities p
         void                                enumerateAlivePatterns(int r, std::uint64_t emit_mask, std::vector<std::uint64_t>& out) const; //!< The sets of nodes at which a link born at r can be present
-        double                              patternWeight(int r, std::uint64_t alive_mask, size_t column);                          //!< The weight of the event in which a link is born at r and is present at the nodes of alive_mask
+        double                              patternWeight(int r, std::uint64_t alive_mask, size_t column, double& ln_scale);        //!< The weight of the event of a link born at r, without the factor exp(ln_scale)
         size_t                              peel(int node, std::uint64_t alive_mask, size_t column, size_t category);               //!< The probability of what lies below a node, given the state of the link at the node; returns its position in the work space
         void                                silentClosure(StateMap& a);                                                             //!< Add to every state the probability of reaching it by any number of silent events
 
@@ -184,6 +184,9 @@ namespace RevBayesCore {
 
         // work space, kept between calls
         std::vector<double>                 partial_work;                                                                           //!< The vectors made by peel for the column at hand
+        std::vector<double>                 scale_work;                                                                             //!< Work space of buildEventTable: the log of the factor of each event
+        std::vector<double>                 partial_ln_scale;                                                                       //!< For each vector of partial_work: the log of the factor that was taken out of it, so that it does not underflow
+        static constexpr double             small_partial = 1.0E-100;                                                               //!< A vector whose largest entry is below this is rescaled
         std::vector< std::vector<Partial> > partial_index;                                                                          //!< For each node, the vectors that are in partial_work
         std::vector<std::uint64_t>          pattern_work;                                                                           //!< The sets of nodes found by enumerateAlivePatterns
         std::vector<Event>                  column_events;                                                                          //!< The events of the column at hand

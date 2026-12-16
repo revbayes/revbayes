@@ -102,14 +102,24 @@ void TKF91Chain::buildColumns(void)
 /**
  * The events that emit a column (the tips of emit_mask have a residue in it)
  * or, for emit_mask 0, the silent events.
+ *
+ * With many tips, or with states that are very improbable, the weight of an
+ * event can be smaller than the smallest number of the machine. The vectors
+ * of peel are therefore rescaled, and the weights of the events of a column
+ * are given without a common factor.
+ *
+ * @return  The log of that factor (0 unless a vector was rescaled; always 0
+ *          for the silent events).
  */
-void TKF91Chain::buildEventTable(std::uint64_t emit_mask, size_t column, std::vector<Event>& out)
+double TKF91Chain::buildEventTable(std::uint64_t emit_mask, size_t column, std::vector<Event>& out)
 {
 
     out.clear();
+    scale_work.clear();
 
     // the vectors in the work space are those of one column
     partial_work.clear();
+    partial_ln_scale.clear();
     partial_index.resize(num_nodes);
     for (size_t i=0; i<num_nodes; i++)
     {
@@ -128,11 +138,13 @@ void TKF91Chain::buildEventTable(std::uint64_t emit_mask, size_t column, std::ve
         for (size_t i=0; i<pattern_work.size(); i++)
         {
             const std::uint64_t alive = pattern_work[i];
-            const double w = patternWeight((int)r, alive, column);
+            double ln_scale = 0.0;
+            const double w = patternWeight((int)r, alive, column, ln_scale);
             if ( w == 0.0 )
             {
                 continue;
             }
+            scale_work.push_back(ln_scale);
             Event e;
             e.birth_node = (int)r;
             e.alive_mask = alive;
@@ -142,6 +154,50 @@ void TKF91Chain::buildEventTable(std::uint64_t emit_mask, size_t column, std::ve
             out.push_back(e);
         }
     }
+
+    // put the weights on one scale: that of the event with the largest factor
+    bool rescaled = false;
+    double top = 0.0;
+    for (size_t i=0; i<scale_work.size(); i++)
+    {
+        if ( scale_work[i] != 0.0 )
+        {
+            rescaled = true;
+        }
+        if ( i == 0 || scale_work[i] > top )
+        {
+            top = scale_work[i];
+        }
+    }
+    if ( rescaled == false )
+    {
+        return 0.0;
+    }
+
+    // A silent event is used any number of times between two columns, so its
+    // weight has to be the weight itself. (It has no tips below it, and its
+    // weight is a product of probabilities of extinction: no factor is
+    // expected here.)
+    if ( column == silent_column )
+    {
+        top = 0.0;
+    }
+
+    size_t kept = 0;
+    for (size_t i=0; i<out.size(); i++)
+    {
+        if ( scale_work[i] != top )
+        {
+            out[i].weight *= std::exp(scale_work[i] - top);
+        }
+        if ( out[i].weight != 0.0 )
+        {
+            out[kept++] = out[i];
+        }
+    }
+    out.resize(kept);
+
+    return top;
 }
 
 
@@ -180,7 +236,7 @@ double TKF91Chain::computeLnProbability(void)
 
     for (size_t column=0; column<num_columns; column++)
     {
-        buildEventTable(column_emit[column], column, column_events);
+        ln_scale += buildEventTable(column_emit[column], column, column_events);
 
         applyEvents(column_events, alpha_current, alpha_next);
         if ( alpha_next.empty() )
@@ -435,6 +491,8 @@ void TKF91Chain::drawEvents(RandomNumberGenerator& rng, std::vector<Event>& draw
 
     for (size_t column=0; column<num_columns; column++)
     {
+        // (the factor that was taken out of the weights of a column is the same for
+        // all its events, and the draws need the weights in proportion only)
         buildEventTable(column_emit[column], column, tables[column]);
         applyEvents(tables[column], after[column], before[column + 1]);
 
@@ -579,6 +637,7 @@ void TKF91Chain::drawLinkStates(const Event& e, RandomNumberGenerator& rng, size
 
     // the vectors in the work space are those of this event
     partial_work.clear();
+    partial_ln_scale.clear();
     partial_index.resize(num_nodes);
     for (size_t i=0; i<num_nodes; i++)
     {
@@ -591,6 +650,7 @@ void TKF91Chain::drawLinkStates(const Event& e, RandomNumberGenerator& rng, size
     if ( num_categories > 1 )
     {
         std::vector<double> category_weights(num_categories, 0.0);
+        std::vector<double> category_scales(num_categories, 0.0);
         for (size_t k=0; k<num_categories; k++)
         {
             // peel can move the work space, so the vector is looked up after the call
@@ -599,6 +659,15 @@ void TKF91Chain::drawLinkStates(const Event& e, RandomNumberGenerator& rng, size
             for (size_t a=0; a<n; a++)
             {
                 category_weights[k] += frequencies[a] * fr[a];
+            }
+            category_scales[k] = partial_ln_scale[position / n];
+        }
+        const double top = *std::max_element(category_scales.begin(), category_scales.end());
+        for (size_t k=0; k<num_categories; k++)
+        {
+            if ( category_scales[k] != top )
+            {
+                category_weights[k] *= std::exp(category_scales[k] - top);
             }
         }
         double u = rng.uniform01() * std::accumulate(category_weights.begin(), category_weights.end(), 0.0);
@@ -820,14 +889,38 @@ double TKF91Chain::findPrecedingEvents(const std::vector<Event>& events, const S
  * The weight of the event in which a link is born at r and is present at the
  * nodes of alive_mask. With more than one rate category it is the average of
  * the weights of the categories.
+ *
+ * @param ln_scale  On return, the log of the factor that the weight is given
+ *                  without (0 unless a vector of peel was rescaled).
  */
-double TKF91Chain::patternWeight(int r, std::uint64_t alive_mask, size_t column)
+double TKF91Chain::patternWeight(int r, std::uint64_t alive_mask, size_t column, double& ln_scale)
 {
 
     // A link that is present at one node only crosses no branch, so its weight
     // is the same for every category.
     const bool one_node = ((alive_mask & (alive_mask - 1)) == 0);
     const size_t num_peels = (one_node == true) ? 1 : num_categories;
+
+    // the vectors of the categories can have different factors; the weight is
+    // given on the scale of the largest
+    ln_scale = 0.0;
+    bool same_scale = true;
+    for (size_t k=0; k<num_peels; k++)
+    {
+        const double s = partial_ln_scale[ peel(r, alive_mask, column, k) / num_states ];
+        if ( k == 0 )
+        {
+            ln_scale = s;
+        }
+        else if ( s != ln_scale )
+        {
+            same_scale = false;
+            if ( s > ln_scale )
+            {
+                ln_scale = s;
+            }
+        }
+    }
 
     double total = 0.0;
     for (size_t k=0; k<num_peels; k++)
@@ -836,9 +929,20 @@ double TKF91Chain::patternWeight(int r, std::uint64_t alive_mask, size_t column)
 
         // the state of the new link is drawn from the stationary frequencies
         const double* const fr = partial_work.data() + position;
-        for (size_t a=0; a<num_states; a++)
+        if ( same_scale == true )
         {
-            total += frequencies[a] * fr[a];
+            for (size_t a=0; a<num_states; a++)
+            {
+                total += frequencies[a] * fr[a];
+            }
+        }
+        else
+        {
+            const double factor = std::exp( partial_ln_scale[position / num_states] - ln_scale );
+            for (size_t a=0; a<num_states; a++)
+            {
+                total += factor * ( frequencies[a] * fr[a] );
+            }
         }
     }
     if ( num_peels > 1 )
@@ -908,6 +1012,8 @@ size_t TKF91Chain::peel(int node, std::uint64_t alive_mask, size_t column, size_
 
     const size_t position = partial_work.size();
     partial_work.resize(position + n);
+    partial_ln_scale.resize(position / n + 1, 0.0);
+    partial_ln_scale[position / n] = 0.0;
     double* const fi = partial_work.data() + position;
 
     Partial p;
@@ -1014,6 +1120,36 @@ size_t TKF91Chain::peel(int node, std::uint64_t alive_mask, size_t column, size_
             }
         }
     }
+
+    // The vector has the factors of the vectors below it. If its entries have
+    // become very small, a factor is taken out of it too, so that the product
+    // over many nodes does not underflow.
+    double ln_scale = 0.0;
+    for (int pass=0; pass<2; pass++)
+    {
+        if ( descendant_position[pass] != no_vector )
+        {
+            ln_scale += partial_ln_scale[ descendant_position[pass] / n ];
+        }
+    }
+    double biggest = 0.0;
+    for (size_t a=0; a<n; a++)
+    {
+        if ( fi[a] > biggest )
+        {
+            biggest = fi[a];
+        }
+    }
+    if ( biggest > 0.0 && biggest < small_partial )
+    {
+        const double inv = 1.0 / biggest;
+        for (size_t a=0; a<n; a++)
+        {
+            fi[a] *= inv;
+        }
+        ln_scale += std::log(biggest);
+    }
+    partial_ln_scale[position / n] = ln_scale;
 
     return position;
 }
