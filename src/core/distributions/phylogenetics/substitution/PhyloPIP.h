@@ -1,6 +1,8 @@
 #ifndef PhyloPIP_H
 #define PhyloPIP_H
 
+#include <string>
+#include <map>
 #include <cstddef>
 #include <vector>
 
@@ -101,6 +103,30 @@ namespace RevBayesCore {
         std::vector<double>                                 term_ln_scale;                                                                  //!< The log of the factor taken out of it
         std::vector<int>                                    term_node;                                                                      //!< The node of the term
         std::vector<int>                                    term_category;                                                                  //!< Its rate category
+
+        /**
+         * The probabilities of the columns that were computed for one state of
+         * everything a column probability depends on other than the column: the
+         * tree of the alignment and its taxa, the transition probability
+         * matrices, the factors of the branches and the stationary frequencies.
+         * A move on the alignment changes a few columns; the others are found here.
+         */
+        struct ColumnCache {
+            bool                                            is_set = false;             //!< Does it hold anything?
+            std::vector<int>                                left;                       //!< The tree of the alignment
+            std::vector<int>                                right;
+            std::vector<int>                                sequence_row;
+            std::vector<std::string>                        taxon_names;                //!< The taxa of the rows
+            std::vector<TKF91MatrixStore::MatrixPointer>    matrices;                   //!< The matrices; held here, so that a matrix at the same place is the same matrix
+            std::vector<double>                             survival;                   //!< The factors of the branches
+            std::vector<double>                             iota_beta;
+            std::vector<double>                             no_residue_below;
+            std::vector<double>                             frequencies;                //!< The stationary frequencies
+            std::map< std::vector<int>, double >            ln_probability;             //!< By the states of the rows of a column: ln p(c)
+        };
+        static constexpr size_t                             most_cached_columns = 4096;                                                     //!< The cache of a state is emptied when it has more columns
+        ColumnCache                                         column_cache[2];                                                                //!< For the state as it is, and for the one before (a rejected move goes back to it)
+        size_t                                              cache_in_use = 0;                                                               //!< Which of the two was used last
 
     };
 

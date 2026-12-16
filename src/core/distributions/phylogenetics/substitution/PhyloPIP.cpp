@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <vector>
 
 #include "DistributionPoisson.h"
@@ -419,15 +420,88 @@ double PhyloPIP::computeLoaded(void)
 
     // the number of columns: Poisson with mean nu (1 - p0)
     double ln_probability = -nu * (1.0 - empty_column) + (double)num_columns * std::log(nu) - std::lgamma((double)num_columns + 1.0);
+
+    // The probability of a column depends on the column and on the tree, the
+    // matrices, the factors of the branches and the frequencies. The columns
+    // computed for one state of the latter are kept, so that after a move on
+    // the alignment only the columns that are new are computed. Two states are
+    // kept: a move on the tree or on a parameter computes every column for the
+    // proposed state, and if it is rejected the state before it is the state
+    // again. (The matrices are held by the cache, so a matrix at the same
+    // place in memory is the same matrix.)
+    const std::vector<double>& frequencies = matrix_store->getFrequencies();
+    size_t which = 2;
+    for (size_t j=0; j<2; j++)
+    {
+        const ColumnCache& cc = column_cache[j];
+        if ( cc.is_set == true && cc.matrices == held_matrices && cc.survival == survival && cc.iota_beta == iota_beta &&
+             cc.no_residue_below == no_residue_below && cc.frequencies == frequencies && cc.left == word_tree.left &&
+             cc.right == word_tree.right && cc.sequence_row == word_tree.sequence_row && cc.taxon_names == taxon_names )
+        {
+            which = j;
+            break;
+        }
+    }
+    if ( which == 2 )
+    {
+        which = 1 - cache_in_use;
+        ColumnCache& cc = column_cache[which];
+        cc.is_set           = true;
+        cc.left             = word_tree.left;
+        cc.right            = word_tree.right;
+        cc.sequence_row     = word_tree.sequence_row;
+        cc.taxon_names      = taxon_names;
+        cc.matrices         = held_matrices;
+        cc.survival         = survival;
+        cc.iota_beta        = iota_beta;
+        cc.no_residue_below = no_residue_below;
+        cc.frequencies      = frequencies;
+        cc.ln_probability.clear();
+    }
+    cache_in_use = which;
+    std::map< std::vector<int>, double >& known = column_cache[which].ln_probability;
+    if ( known.size() > most_cached_columns )
+    {
+        known.clear();
+    }
+
+    const size_t num_rows   = taxon_names.size();
+    const int    num_states = (int)matrix_store->getNumberOfStates();
+    std::vector<int> key(num_rows);
     for (size_t column=0; column<num_columns; column++)
     {
+        // (a set of states is numbered anew each time the alignment is read, so a column with one is not kept)
+        bool can_keep = true;
+        for (size_t r=0; r<num_rows; r++)
+        {
+            key[r] = states[r * num_columns + column];
+            if ( key[r] >= num_states )
+            {
+                can_keep = false;
+            }
+        }
+        if ( can_keep == true )
+        {
+            std::map< std::vector<int>, double >::const_iterator it = known.find(key);
+            if ( it != known.end() )
+            {
+                ln_probability += it->second;
+                continue;
+            }
+        }
+
         double ln_scale = 0.0;
         const double p = columnProbability(column, ln_scale);
         if ( !(p > 0.0) || std::isfinite(p) == false )
         {
             return RbConstants::Double::neginf;
         }
-        ln_probability += std::log(p) + ln_scale;
+        const double ln_p = std::log(p) + ln_scale;
+        ln_probability += ln_p;
+        if ( can_keep == true )
+        {
+            known.insert( std::make_pair(key, ln_p) );
+        }
     }
 
     return ln_probability;
