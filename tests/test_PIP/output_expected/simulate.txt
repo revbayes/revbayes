@@ -1,0 +1,6 @@
+Alignments drawn from the Poisson Indel Process
+DNA: 16 characters, lnProbability -87.0086
+AA: 19 characters, lnProbability -151.388
+Standard: 13 characters, lnProbability -57.1704
+NaturalNumbers: 16 characters, lnProbability -124.468
+DNA, drawn again: 22 characters, lnProbability -112.29

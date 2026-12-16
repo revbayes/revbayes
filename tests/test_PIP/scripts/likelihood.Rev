@@ -1,0 +1,81 @@
+################################################################################
+#
+# RevBayes Test Script: The probability of an alignment under the Poisson Indel
+#                       Process (dnPhyloPIP)
+#
+# The alignments have four taxa, or fewer when a taxon does not have the
+# sequence. The reference values were computed with a separate program, from
+# the definition of the process: a sum over the states and the deletions of
+# the residue of a column at every node, and an integral over the time of its
+# insertion.
+#
+################################################################################
+
+out = "output/likelihood.txt"
+write("The probability of an alignment under the Poisson Indel Process\n", filename=out)
+
+lambda <- 0.6
+mu     <- 1.1
+
+# the same tree without and with a root: the root plays no part
+psi_u <- readTrees(text="(A:0.3,B:0.15,(C:0.25,D:0.4):0.2);")[1]
+psi_r <- readTrees(text="((A:0.3,B:0.15):0.12,(C:0.25,D:0.4):0.08);")[1]
+
+Q_jc  <- fnJC(4)
+Q_gtr <- fnGTR( simplex(1, 2, 3, 4, 5, 6), simplex(1, 2, 3, 4) )
+site_rates <- fnDiscretizeGamma(0.5, 0.5, 4)
+
+# four taxa; three taxa (B has no row, or a row of missing characters); two taxa
+files   = [ "TKF91_4state_1", "TKF91_4state_2", "TKF91_4state_2_missing", "TKF91_4state_3" ]
+ref_jc  = [ -19.636053184077596, -15.42899777256308, -15.42899777256308, -13.085648375461524 ]
+ref_gtr = [ -21.132377675208488, -15.502652129922177, -15.502652129922177, -14.88834314881613 ]
+
+for (i in 1:files.size()) {
+    data[i] = readDiscreteCharacterData("data/" + files[i] + ".nex")
+
+    # Jukes-Cantor, equal rates
+    a[i] ~ dnPhyloPIP(tree=psi_u, Q=Q_jc, insertionRate=lambda, deletionRate=mu, type="Standard")
+    a[i].clamp(data[i])
+    b[i] ~ dnPhyloPIP(tree=psi_r, Q=Q_jc, insertionRate=lambda, deletionRate=mu, type="Standard")
+    b[i].clamp(data[i])
+
+    # GTR with gamma-distributed rates
+    c[i] ~ dnPhyloPIP(tree=psi_u, Q=Q_gtr, insertionRate=lambda, deletionRate=mu, siteRates=site_rates, type="Standard")
+    c[i].clamp(data[i])
+    d[i] ~ dnPhyloPIP(tree=psi_r, Q=Q_gtr, insertionRate=lambda, deletionRate=mu, siteRates=site_rates, type="Standard")
+    d[i].clamp(data[i])
+
+    write(files[i] + ": JC " + a[i].lnProbability() + ", GTR+G " + c[i].lnProbability() + "\n", filename=out, append=TRUE)
+    write("   agrees with the reference:", abs(a[i].lnProbability() - ref_jc[i]) < 1E-9, abs(c[i].lnProbability() - ref_gtr[i]) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+    write("   the rooted tree gives the same:", abs(a[i].lnProbability() - b[i].lnProbability()) < 1E-9, abs(c[i].lnProbability() - d[i].lnProbability()) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+}
+
+# a branch rate multiplies the branch lengths: the tree with half the lengths and a rate of 2
+psi_half <- readTrees(text="(A:0.15,B:0.075,(C:0.125,D:0.2):0.1);")[1]
+s ~ dnPhyloPIP(tree=psi_half, Q=Q_jc, insertionRate=lambda, deletionRate=mu, branchRates=2.0, type="Standard")
+s.clamp(data[1])
+write("One branch rate: " + s.lnProbability() + ", agrees with the reference:", abs(s.lnProbability() - ref_jc[1]) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+
+# ambiguity codes: "?" in a taxon that has the sequence is a residue of unknown state, as "N" is
+amb_q = readDiscreteCharacterData("data/TKF91_ambiguous.nex")
+amb_n = readDiscreteCharacterData("data/TKF91_ambiguous_N.nex")
+x ~ dnPhyloPIP(tree=psi_u, Q=Q_gtr, insertionRate=lambda, deletionRate=mu, type="DNA")
+x.clamp(amb_q)
+y ~ dnPhyloPIP(tree=psi_u, Q=Q_gtr, insertionRate=lambda, deletionRate=mu, type="DNA")
+y.clamp(amb_n)
+write("Ambiguity codes: " + x.lnProbability() + ", agrees with the reference:", abs(x.lnProbability() - (-26.39284746052456)) < 1E-9, ", the same with N for ?:", abs(x.lnProbability() - y.lnProbability()) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+
+# the insertion rate need not be less than the deletion rate
+z ~ dnPhyloPIP(tree=psi_u, Q=Q_jc, insertionRate=mu, deletionRate=lambda, type="Standard")
+z.clamp(data[1])
+write("Insertion rate above the deletion rate: " + z.lnProbability() + ", agrees with the reference:", abs(z.lnProbability() - (-17.981284646417176)) < 1E-9, "\n", filename=out, append=TRUE, separator=" ")
+
+# there is no limit on the number of taxa: a word of 128 taxa and 140 columns
+psi_128 <- readTrees("data/PIP_128taxa.nwk")[1]
+word = readCharacterDataDelimited("data/PIP_128taxa_word.tsv", type="NaturalNumbers", stateLabels=4, header=FALSE)
+big ~ dnPhyloPIP(tree=psi_128, Q=Q_jc, insertionRate=0.6, deletionRate=1.0, type="NaturalNumbers")
+big.clamp(word)
+write("128 taxa: " + big.lnProbability() + ", agrees with the reference:", abs(big.lnProbability() - (-2112.5325489174)) < 1E-8, "\n", filename=out, append=TRUE, separator=" ")
+
+clear()
+q()

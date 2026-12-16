@@ -96,6 +96,7 @@ have at most 33 taxa with a sequence. The tree itself can have more taxa than
 that.
 ## authors
 ## see_also
+dnPhyloPIP
 dnPhyloCTMC
 mvTKF91Alignment
 mnAlignment

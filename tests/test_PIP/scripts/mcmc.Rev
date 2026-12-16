@@ -1,0 +1,56 @@
+################################################################################
+#
+# RevBayes Test Script: MCMC under the Poisson Indel Process (dnPhyloPIP), with the
+#                       alignment move (mvTKF91Alignment), the alignment
+#                       monitor (mnAlignment), and a restart from a checkpoint
+#
+# The second alignment has a taxon without the sequence (D), an ambiguity code
+# and a residue of unknown state.
+#
+################################################################################
+
+seed(12345)
+
+taxa <- v(taxon("A"), taxon("B"), taxon("C"), taxon("D"), taxon("E"))
+
+moves    = VectorMoves()
+monitors = VectorMonitors()
+
+# the tree
+psi ~ dnUniformTopologyBranchLength(taxa, branchLengthDistribution=dnExponential(10.0))
+moves.append( mvNNI(psi, weight=2) )
+moves.append( mvBranchLengthScale(psi, weight=2) )
+
+# the rates of insertion and deletion; the insertion rate is a rate for the whole sequence
+insertion_rate ~ dnExponential(0.5)
+deletion_rate ~ dnExponential(1.0)
+moves.append( mvScale(insertion_rate, weight=1) )
+moves.append( mvScale(deletion_rate, weight=1) )
+
+# the substitution model
+Q <- fnJC(4)
+
+# the alignments
+for (i in 1:2) {
+    data[i] = readDiscreteCharacterData("data/TKF91_dna_" + i + ".nex")
+    seq[i] ~ dnPhyloPIP(tree=psi, Q=Q, insertionRate=insertion_rate, deletionRate=deletion_rate, type="DNA")
+    seq[i].clamp(data[i])
+    moves.append( mvTKF91Alignment(seq[i], weight=2) )
+    monitors.append( mnAlignment(seq[i], filename="output/mcmc_" + i + ".aln", printgen=1) )
+}
+
+mymodel = model(psi)
+
+monitors.append( mnModel(filename="output/mcmc.log", printgen=1) )
+monitors.append( mnFile(psi, filename="output/mcmc.trees", printgen=1) )
+
+mymcmc = mcmc(mymodel, monitors, moves)
+mymcmc.run(generations=30, checkpointFile="output/mcmc.state", checkpointInterval=20)
+
+# Start again from the checkpoint of iteration 20. The alignments of that
+# iteration are in the checkpoint file, and the analysis goes on from them.
+mymcmc.initializeFromCheckpoint("output/mcmc.state")
+mymcmc.run(generations=10)
+
+clear()
+q()

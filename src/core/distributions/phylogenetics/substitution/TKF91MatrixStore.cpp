@@ -29,7 +29,7 @@ TKF91MatrixStore::TKF91MatrixStore(void) :
 /**
  * A distribution starts to use the store.
  */
-void TKF91MatrixStore::addUser(PhyloTKF91* d)
+void TKF91MatrixStore::addUser(AbstractPhyloIndelProcess* d)
 {
 
     if ( std::find(users.begin(), users.end(), d) == users.end() )
@@ -338,10 +338,10 @@ bool TKF91MatrixStore::matches(const MatrixSet& s) const
 /**
  * A distribution no longer uses the store.
  */
-void TKF91MatrixStore::removeUser(PhyloTKF91* d)
+void TKF91MatrixStore::removeUser(AbstractPhyloIndelProcess* d)
 {
 
-    std::vector<PhyloTKF91*>::iterator it = std::find(users.begin(), users.end(), d);
+    std::vector<AbstractPhyloIndelProcess*>::iterator it = std::find(users.begin(), users.end(), d);
     if ( it != users.end() )
     {
         users.erase( it );

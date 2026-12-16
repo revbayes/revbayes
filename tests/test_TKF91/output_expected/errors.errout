@@ -3,7 +3,7 @@
 Error:	TKF91: the alignment has a taxon that is not in the tree.
    Error:	TKF91: the data type of the alignment has 4 states, but the substitution model has 20.
    Error:	TKF91 needs a time-reversible rate matrix.
-   Error:	The alignment move works on a variable with a TKF91 distribution (dnPhyloTKF91) only.
+   Error:	The alignment move works on a variable with the distribution dnPhyloTKF91 or dnPhyloPIP only.
    
    Running MCMC simulation
    This simulation runs 1 independent replicate.

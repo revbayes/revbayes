@@ -545,16 +545,22 @@ void RevBayesCore::DiscreteTaxonData<charType>::removeCharacters(const std::set<
 //        ++alreadyRemoved;
 //    }
 
+    // The flags of the characters that stay are kept with them. (Without
+    // this the flags of removed characters stayed in is_resolved, which then
+    // grew with every character added afterwards.)
     std::vector<charType> included;
+    RbBitSet included_resolved;
     for (size_t i = 0; i < sequence.size(); ++i)
     {
         if ( idx.find(i) == idx.end() )
         {
             included.push_back( sequence[i] );
+            included_resolved.push_back( ( i < is_resolved.size() ) ? is_resolved[i] : true );
         }
     }
 
     sequence = included;
+    is_resolved = included_resolved;
 
 }
 

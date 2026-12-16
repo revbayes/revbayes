@@ -113,7 +113,7 @@ const MemberRules& Move_TKF91Alignment::getParameterRules(void) const
 
     if ( !rules_set )
     {
-        member_rules.push_back( std::make_shared<const ArgumentRule>( "x"        , AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The alignment: a variable with a TKF91 distribution, clamped to an alignment of the sequences.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
+        member_rules.push_back( std::make_shared<const ArgumentRule>( "x"        , AbstractHomologousDiscreteCharacterData::getClassTypeSpec(), "The alignment: a variable with the distribution dnPhyloTKF91 or dnPhyloPIP, clamped to an alignment of the sequences.", ArgumentRule::BY_REFERENCE, ArgumentRule::STOCHASTIC ) );
         member_rules.push_back( std::make_shared<const ArgumentRule>( "extension", Probability::getClassTypeSpec(), "The probability of adding one more column to the window of columns that is aligned again.", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<Probability>(0.5) ) );
         member_rules.push_back( std::make_shared<const ArgumentRule>( "tune"     , RlBoolean::getClassTypeSpec(), "Should we tune the extension probability during burnin?", ArgumentRule::BY_VALUE, ArgumentRule::ANY, std::make_unique<RlBoolean>(true) ) );
 

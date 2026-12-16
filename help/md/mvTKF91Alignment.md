@@ -1,13 +1,14 @@
 ## name
 mvTKF91Alignment
 ## title
-Move that proposes a new alignment of the sequences of a TKF91 variable
+Move that proposes a new alignment of the sequences of a variable with the TKF91 model or the Poisson Indel Process
 ## description
-Changes the alignment of a variable with a `dnPhyloTKF91` distribution, and
-leaves its sequences as they are.
+Changes the alignment of a variable with a `dnPhyloTKF91` or `dnPhyloPIP`
+distribution, and leaves its sequences as they are.
 ## details
-Under the TKF91 model the sequences are the observations and their alignment
-is a random variable. A variable with a `dnPhyloTKF91` distribution is clamped
+Under the TKF91 model and the Poisson Indel Process the sequences are the
+observations and their alignment is a random variable. A variable with a
+`dnPhyloTKF91` or `dnPhyloPIP` distribution is clamped
 to one alignment of the sequences, and stays at that alignment unless a move
 changes it. With `mvTKF91Alignment` an MCMC analysis samples the alignments of
 the sequences along with the other parameters of the model. Each alignment
@@ -36,10 +37,16 @@ are accepted less often. With `tune=TRUE` the value is adjusted during burnin
 so that the fraction of accepted proposals approaches `tuneTarget`. With a
 value of exactly 1 the window is always the whole alignment.
 
+The move is the same for the two models. Under the Poisson Indel Process the
+residues of different sequences that are in different columns have no order,
+and the alignments that differ only in the order of such columns are sampled
+with the same probability.
+
 The move refuses an alignment that has excluded characters.
 ## authors
 ## see_also
 dnPhyloTKF91
+dnPhyloPIP
 mnAlignment
 mnTKF91StochasticMap
 ## example

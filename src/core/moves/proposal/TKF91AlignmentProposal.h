@@ -20,7 +20,7 @@ namespace RevBayesCore {
      * clamped to an alignment of the sequences, and this proposal changes the
      * alignment and leaves the sequences as they are. It takes a window of
      * adjacent columns, takes the gaps out, and aligns the residues of the
-     * window again along the tree (see TKF91Realigner and PhyloTKF91).
+     * window again along the tree (see TKF91Realigner and AbstractPhyloIndelProcess).
      *
      * The tuning parameter is the probability of adding one more column to the
      * window: the window has one column, and each further column is added with

@@ -11,7 +11,7 @@
 namespace RevBayesCore {
 
     class DagNode;
-    class PhyloTKF91;
+    class AbstractPhyloIndelProcess;
     class RateMatrix;
 
     /**
@@ -22,7 +22,7 @@ namespace RevBayesCore {
      * often many alignments: for words of a set of languages, one for each
      * meaning. All of them use the same rate matrix and the same tree, so they
      * need the same transition probability matrices, and with many states a
-     * matrix is expensive to compute. The distributions (PhyloTKF91) whose rate
+     * matrix is expensive to compute. The distributions (AbstractPhyloIndelProcess) whose rate
      * matrix is the same DAG node therefore share one store (see getStore), and
      * a matrix is computed once for all of them.
      *
@@ -48,7 +48,7 @@ namespace RevBayesCore {
      * The store knows the distributions that use it (addUser, removeUser), so
      * that a distribution can find the others whose alignments are computed
      * from the same matrices and compute them together (see
-     * PhyloTKF91::computeLnProbability). When RevBayes runs with more than one
+     * AbstractPhyloIndelProcess::computeLnProbability). When RevBayes runs with more than one
      * thread (see ThreadPool), computeTogether makes the matrices that several
      * of them need at the same time.
      *
@@ -71,18 +71,18 @@ namespace RevBayesCore {
 
                                             TKF91MatrixStore(void);                                             //!< Constructor
 
-        void                                addUser(PhyloTKF91* d);                                             //!< A distribution starts to use the store
+        void                                addUser(AbstractPhyloIndelProcess* d);                                             //!< A distribution starts to use the store
         void                                computeTogether(const RateMatrix& rm, const std::vector< std::pair<double,double> >& wanted, std::vector<MatrixPointer>& made); //!< Make the matrices of these branch lengths and rates that the store does not have, on the threads of the thread pool
         const std::vector<double>&          getFrequencies(void) const { return current.frequencies; }          //!< The stationary frequencies of the rate matrix
         MatrixPointer                       getMeanTransitionProbabilities(const RateMatrix& rm, double t, const std::vector<double>& rates); //!< The mean over the rate categories of the matrices of a branch of length t
         size_t                              getNumberOfMatrices(void) const;                                    //!< The number of matrices that are in use
         size_t                              getNumberOfStates(void) const { return current.num_states; }        //!< The number of states of the rate matrix
         const std::vector<double>&          getRates(void) const { return current.rate_matrix; }                //!< The rates of the rate matrix, by rows (the diagonal is left at 0)
-        const std::vector<PhyloTKF91*>&     getUsers(void) const { return users; }                              //!< The distributions that use the store, in the order in which they started to
+        const std::vector<AbstractPhyloIndelProcess*>&     getUsers(void) const { return users; }                              //!< The distributions that use the store, in the order in which they started to
         MatrixPointer                       getTransitionProbabilities(const RateMatrix& rm, double t, double rate); //!< The matrix of a branch of length t for a rate category
         bool                                isTimeReversible(void) const { return current.reversible; }         //!< Does the rate matrix satisfy detailed balance?
         void                                rateMatrixMayHaveChanged(void) { may_have_changed = true; }         //!< Compare the rate matrix with the copy at the next call of synchronize
-        void                                removeUser(PhyloTKF91* d);                                          //!< A distribution no longer uses the store
+        void                                removeUser(AbstractPhyloIndelProcess* d);                                          //!< A distribution no longer uses the store
         void                                synchronize(const RateMatrix& rm);                                  //!< Make the store agree with the rate matrix; call before asking for matrices
 
         static std::shared_ptr<TKF91MatrixStore> getStore(const DagNode* rate_matrix_node);                     //!< The store of the distributions with this rate matrix node
@@ -129,7 +129,7 @@ namespace RevBayesCore {
         bool                                may_have_changed;                           //!< Compare the rate matrix with the copy at the next call of synchronize
         std::vector<double>                 read_rate_matrix;                           //!< The rates of the rate matrix as just read
         std::vector<double>                 read_frequencies;                           //!< The stationary frequencies as just read
-        std::vector<PhyloTKF91*>            users;                                      //!< The distributions that use the store
+        std::vector<AbstractPhyloIndelProcess*>            users;                                      //!< The distributions that use the store
     };
 
 }

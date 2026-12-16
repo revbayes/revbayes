@@ -11,7 +11,7 @@
 namespace RevBayesCore {
 
     class DagNode;
-    class PhyloTKF91;
+    class AbstractPhyloIndelProcess;
 
     /**
      * @brief Monitor that writes histories of an alignment under the TKF91 model to a file.
@@ -56,7 +56,7 @@ namespace RevBayesCore {
 
     private:
 
-        PhyloTKF91&                             getDistribution(void) const;                            //!< The distribution of the variable
+        AbstractPhyloIndelProcess&                             getDistribution(void) const;                            //!< The distribution of the variable
 
         TypedDagNode<AbstractHomologousDiscreteCharacterData>*  alignment;                              //!< The variable whose history is written
     };

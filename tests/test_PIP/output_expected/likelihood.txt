@@ -1,0 +1,17 @@
+The probability of an alignment under the Poisson Indel Process
+TKF91_4state_1: JC -19.6361, GTR+G -21.1324
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE TRUE 
+TKF91_4state_2: JC -15.429, GTR+G -15.5027
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE TRUE 
+TKF91_4state_2_missing: JC -15.429, GTR+G -15.5027
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE TRUE 
+TKF91_4state_3: JC -13.0856, GTR+G -14.8883
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE TRUE 
+One branch rate: -19.6361, agrees with the reference: TRUE 
+Ambiguity codes: -26.3928, agrees with the reference: TRUE , the same with N for ?: TRUE 
+Insertion rate above the deletion rate: -17.9813, agrees with the reference: TRUE 
+128 taxa: -2112.53, agrees with the reference: TRUE 

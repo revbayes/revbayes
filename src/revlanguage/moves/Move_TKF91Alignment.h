@@ -9,7 +9,8 @@
 namespace RevLanguage {
 
     /**
-     * @brief Rev wrapper of the alignment move for a variable with a TKF91 distribution.
+     * @brief Rev wrapper of the alignment move for a variable with the TKF91 distribution or the
+     *        Poisson Indel Process.
      *
      * The move takes a window of adjacent columns of the alignment, takes the
      * gaps out, and aligns the residues of the window again along the tree.

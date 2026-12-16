@@ -4,7 +4,7 @@
 
 #include "AbstractHomologousDiscreteCharacterData.h"
 #include "DagNodeTypeUtilities.h"
-#include "PhyloTKF91.h"
+#include "AbstractPhyloIndelProcess.h"
 #include "RbException.h"
 #include "StochasticNode.h"
 
@@ -23,9 +23,9 @@ TKF91AlignmentProposal::TKF91AlignmentProposal(StochasticNode<AbstractHomologous
     extension_probability( e )
 {
 
-    if ( dynamic_cast<PhyloTKF91*>( &variable->getDistribution() ) == NULL )
+    if ( dynamic_cast<AbstractPhyloIndelProcess*>( &variable->getDistribution() ) == NULL )
     {
-        throw RbException("The alignment move works on a variable with a TKF91 distribution (dnPhyloTKF91) only.");
+        throw RbException("The alignment move works on a variable with the distribution dnPhyloTKF91 or dnPhyloPIP only.");
     }
     if ( !(extension_probability > 0.0) || extension_probability > 1.0 )
     {
@@ -64,7 +64,7 @@ TKF91AlignmentProposal* TKF91AlignmentProposal::clone(void) const
 double TKF91AlignmentProposal::doProposal(void)
 {
 
-    PhyloTKF91& dist = dynamic_cast<PhyloTKF91&>( variable->getDistribution() );
+    AbstractPhyloIndelProcess& dist = dynamic_cast<AbstractPhyloIndelProcess&>( variable->getDistribution() );
 
     return dist.proposeAlignment(extension_probability);
 }
@@ -174,7 +174,7 @@ void TKF91AlignmentProposal::tune(double rate)
 void TKF91AlignmentProposal::undoProposal(void)
 {
 
-    PhyloTKF91& dist = dynamic_cast<PhyloTKF91&>( variable->getDistribution() );
+    AbstractPhyloIndelProcess& dist = dynamic_cast<AbstractPhyloIndelProcess&>( variable->getDistribution() );
 
     dist.undoAlignmentProposal();
 }

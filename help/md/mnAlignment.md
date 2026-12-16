@@ -7,7 +7,8 @@ Saves the alignment that is the value of a character data variable to a file,
 once every `printgen` iterations.
 ## details
 An alignment is sampled when a move changes it during the analysis, as
-`mvTKF91Alignment` does for a variable with a `dnPhyloTKF91` distribution.
+`mvTKF91Alignment` does for a variable with a `dnPhyloTKF91` or `dnPhyloPIP`
+distribution.
 `mnModel` does not write alignments, so this monitor is needed to keep them.
 
 The file has one line for each sample, with its columns separated by
@@ -33,6 +34,7 @@ For example, three samples of a DNA alignment of the taxa A, B and C:
 ## authors
 ## see_also
 dnPhyloTKF91
+dnPhyloPIP
 mvTKF91Alignment
 mnTKF91StochasticMap
 mnModel

@@ -6,7 +6,7 @@
 
 #include "DagNodeTypeUtilities.h"
 #include "Monitor.h"
-#include "PhyloTKF91.h"
+#include "AbstractPhyloIndelProcess.h"
 #include "RbException.h"
 #include "RbSettings.h"
 #include "StochasticNode.h"
@@ -45,14 +45,14 @@ TKF91StochasticMapMonitor* TKF91StochasticMapMonitor::clone(void) const
 
 
 /** The distribution of the variable, which must be the TKF91 model. */
-PhyloTKF91& TKF91StochasticMapMonitor::getDistribution(void) const
+AbstractPhyloIndelProcess& TKF91StochasticMapMonitor::getDistribution(void) const
 {
 
     StochasticNode<AbstractHomologousDiscreteCharacterData>* node = dynamic_cast< StochasticNode<AbstractHomologousDiscreteCharacterData>* >( alignment );
-    PhyloTKF91* distribution = ( node != NULL ) ? dynamic_cast<PhyloTKF91*>( &node->getDistribution() ) : NULL;
+    AbstractPhyloIndelProcess* distribution = ( node != NULL ) ? dynamic_cast<AbstractPhyloIndelProcess*>( &node->getDistribution() ) : NULL;
     if ( distribution == NULL )
     {
-        throw RbException("The monitor of TKF91 histories needs a variable with the distribution dnPhyloTKF91.");
+        throw RbException("The monitor of histories of an alignment needs a variable with the distribution dnPhyloTKF91 or dnPhyloPIP.");
     }
 
     return *distribution;
@@ -75,9 +75,9 @@ void TKF91StochasticMapMonitor::monitor(std::uint64_t gen)
 
     auto& separator = to<SeparatorFormat>(format)->separator;
 
-    PhyloTKF91& distribution = getDistribution();
+    AbstractPhyloIndelProcess& distribution = getDistribution();
 
-    std::vector<PhyloTKF91::MappedEvent> rows;
+    std::vector<AbstractPhyloIndelProcess::MappedEvent> rows;
     distribution.drawStochasticMap(rows);
     const std::vector<std::string> labels = distribution.getStateLabels();
 
@@ -91,8 +91,8 @@ void TKF91StochasticMapMonitor::monitor(std::uint64_t gen)
 
     for (size_t i=0; i<rows.size(); i++)
     {
-        const PhyloTKF91::MappedEvent& row = rows[i];
-        const bool placed = ( row.kind == PhyloTKF91::MappedEvent::START || row.kind == PhyloTKF91::MappedEvent::INSERTION );
+        const AbstractPhyloIndelProcess::MappedEvent& row = rows[i];
+        const bool placed = ( row.kind == AbstractPhyloIndelProcess::MappedEvent::START || row.kind == AbstractPhyloIndelProcess::MappedEvent::INSERTION );
 
         out_stream << gen << separator << (row.node + 1) << separator;
         if ( row.time < 0.0 )
@@ -104,7 +104,7 @@ void TKF91StochasticMapMonitor::monitor(std::uint64_t gen)
             out_stream << row.time;
         }
         out_stream << separator << names[row.kind] << separator << (row.link + 1) << separator;
-        if ( placed == true )
+        if ( placed == true && row.after >= -1 )
         {
             out_stream << (row.after + 1);
         }

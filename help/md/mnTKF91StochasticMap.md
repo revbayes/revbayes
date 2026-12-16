@@ -1,9 +1,10 @@
 ## name
 mnTKF91StochasticMap
 ## title
-Monitor that writes histories of insertions, deletions and substitutions under the TKF91 model to a file
+Monitor that writes histories of insertions, deletions and substitutions under the TKF91 model or the Poisson Indel Process to a file
 ## description
-Draws a history of an alignment that has a `dnPhyloTKF91` distribution, once
+Draws a history of an alignment that has a `dnPhyloTKF91` or `dnPhyloPIP`
+distribution, once
 every `printgen` iterations, and writes it to a file: the residues at the
 common ancestor, and the insertions, deletions and substitutions on the
 branches of the tree.
@@ -12,7 +13,7 @@ A history says how the sequences of the alignment came about. It starts with
 a sequence at the most recent common ancestor of the taxa that have a
 sequence, and has the events on each branch below that node, with their
 times. Many histories give the same alignment. At each sample the monitor
-draws one of them, with the probability it has under the TKF91 model given
+draws one of them, with the probability it has under the model given
 the alignment and the values of the tree and the other parameters at that
 iteration (stochastic mapping). Over the samples of an analysis the histories
 are draws from the posterior distribution of histories, so the mean of a
@@ -37,7 +38,9 @@ separated by `separator`, are
     Event       start, insertion, deletion or substitution
     Link        the number of the link
     After       in a "start" or "insertion" line: the link directly to the
-                left of the link, or 0 if the link is the first one
+                left of the link, or 0 if the link is the first one; NA
+                under the Poisson Indel Process, in which the residues
+                of a sequence have no order
     Column      the column of the link in the alignment of the history (see
                 below); NA for a link that is at no tip
     From        the state before a substitution or a deletion
@@ -69,8 +72,13 @@ inserted and deleted on the same branch, a link that is present at interior
 nodes only, and substitutions that are followed by others. Their numbers are
 those the model expects given the alignment.
 
+Under the Poisson Indel Process (`dnPhyloPIP`) every column of the alignment
+is one link, so the columns of a history are those of the alignment, numbered
+from 1 without the columns in which no taxon has a residue. The "start" lines
+are in the order of the numbers of the links.
+
 The direction of time on a branch is that of the tree as RevBayes holds it,
-from its root to its tips. The TKF91 model is the same in both directions of
+from its root to its tips. Both models are the same in both directions of
 time, so for a tree without a root (for example from
 `dnUniformTopologyBranchLength`) the node at which the history starts is a
 matter of how the tree is held and not of the data, and an insertion on a
@@ -98,6 +106,7 @@ changes to T on the branch to node 2:
 ## authors
 ## see_also
 dnPhyloTKF91
+dnPhyloPIP
 mvTKF91Alignment
 mnAlignment
 mnFile
@@ -135,3 +144,5 @@ mnCTMCStochasticMap
   doi: 10.1089/106652703322756122
 - citation: Nielsen R (2002). Mapping mutations on phylogenies. Systematic Biology, 51(5):729--739.
   doi: 10.1080/10635150290102393
+- citation: Bouchard-Côté A, Jordan MI (2013). Evolutionary inference via the Poisson Indel Process. Proceedings of the National Academy of Sciences, 110(4):1160--1166.
+  doi: 10.1073/pnas.1220450110
