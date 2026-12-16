@@ -804,11 +804,33 @@ bool AbstractPhyloIndelProcess::prepareTree(double& ln_probability)
  * the columns without a residue are left out.
  *
  * @return False if no taxon has a sequence.
+ *
+ * The alignment is read once and kept: a move on the tree or on a parameter
+ * asks for the probability of every alignment, and none of them has changed.
+ * It is read again after the value was set (setValue, redrawValue) or
+ * rearranged (writeAlignment), and when the value is another object or has
+ * another number of taxa, of characters or of characters that are not
+ * excluded than when it was read (a character can be excluded through the
+ * variable, without a call of this class).
  */
 bool AbstractPhyloIndelProcess::readAlignment(void)
 {
 
     const AbstractHomologousDiscreteCharacterData& data = *this->value;
+
+    const size_t states_now = rate_matrix->getValue().getNumberOfStates();
+    if ( alignment_is_read == true && read_value == this->value && read_num_taxa == data.getNumberOfTaxa()
+         && read_num_characters == data.getNumberOfCharacters() && read_num_included == data.getNumberOfIncludedCharacters()
+         && read_num_states == states_now )
+    {
+        return alignment_has_taxa;
+    }
+    alignment_is_read   = false;
+    read_value          = this->value;
+    read_num_taxa       = data.getNumberOfTaxa();
+    read_num_characters = data.getNumberOfCharacters();
+    read_num_included   = data.getNumberOfIncludedCharacters();
+    read_num_states     = states_now;
 
     std::vector<size_t> columns;
     for (size_t c=0; c<data.getNumberOfCharacters(); c++)
@@ -864,6 +886,8 @@ bool AbstractPhyloIndelProcess::readAlignment(void)
     num_columns = 0;
     if ( present.empty() )
     {
+        alignment_is_read  = true;
+        alignment_has_taxa = false;
         return false;
     }
 
@@ -944,7 +968,22 @@ bool AbstractPhyloIndelProcess::readAlignment(void)
         column++;
     }
 
+    alignment_is_read  = true;
+    alignment_has_taxa = true;
+
     return true;
+}
+
+
+/**
+ * Set the alignment (when the variable is clamped or given a value). The
+ * alignment that was read is no longer that of the value.
+ */
+void AbstractPhyloIndelProcess::setValue(AbstractHomologousDiscreteCharacterData* v, bool f)
+{
+
+    alignment_is_read = false;
+    TypedDistribution<AbstractHomologousDiscreteCharacterData>::setValue(v, f);
 }
 
 
@@ -1106,6 +1145,7 @@ void AbstractPhyloIndelProcess::redrawValue(void)
 {
 
     has_stored_alignment = false;
+    alignment_is_read    = false;               // (see readAlignment)
 
     const DiscreteCharacterState& template_character = template_row->getCharacter(0);
     const size_t num_states = rate_matrix->getValue().getNumberOfStates();
@@ -1194,6 +1234,7 @@ void AbstractPhyloIndelProcess::redrawValue(void)
 
     delete this->value;
     this->value = new_value;
+    alignment_is_read = false;
 }
 
 
@@ -1659,6 +1700,7 @@ void AbstractPhyloIndelProcess::writeAlignment(const std::vector< std::vector<ch
 {
 
     AbstractHomologousDiscreteCharacterData& data = *this->value;
+    alignment_is_read = false;                  // (see readAlignment)
 
     const size_t old_nc = data.getNumberOfCharacters();
     if ( old_nc == 0 )

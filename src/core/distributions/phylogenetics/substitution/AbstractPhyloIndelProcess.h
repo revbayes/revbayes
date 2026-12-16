@@ -107,7 +107,8 @@ namespace RevBayesCore {
         std::vector<std::string>                            getStateLabels(void) const;                                                     //!< The symbol of each state
         bool                                                hasHiddenStateWhenClamped(void) const { return true; }                          //!< The alignment of clamped sequences changes during the analysis
         double                                              proposeAlignment(double extension_probability);                                 //!< Change the alignment of a window of columns; returns the log of the Hastings ratio
-        void                                                redrawValue(void);                                                              //!< Draw an alignment from the model
+        void                                                redrawValue(void);
+        void                                                setValue(AbstractHomologousDiscreteCharacterData* v, bool f=false);            //!< Set the alignment (clamp)                                                              //!< Draw an alignment from the model
         void                                                setHiddenStateFromString(const std::string& s);                                 //!< Put back the alignment that a checkpoint holds
         void                                                setClockRate(const TypedDagNode<double>* r);                                    //!< Set one rate for all branches
         void                                                setClockRate(const TypedDagNode< RbVector<double> >* r);                        //!< Set a rate for each branch
@@ -222,7 +223,14 @@ namespace RevBayesCore {
         size_t                                              num_columns;                                                            //!< The number of columns that have a residue
         std::vector<int>                                    states;                                                                         //!< By row: -1 for a gap, a state, or the number of states plus the index of a set of states
         std::vector< std::vector<size_t> >                  state_sets;                                                                     //!< The sets of states of the residues whose state is not known exactly
-        std::vector<size_t>                                 data_rows;                                                                      //!< The row of the value for each row the chain reads
+        std::vector<size_t>                                 data_rows;
+        bool                                                alignment_is_read = false;                                                      //!< Whether the five members above are those of the value as it is now (see readAlignment)
+        bool                                                alignment_has_taxa = false;                                                     //!< What readAlignment returned
+        const AbstractHomologousDiscreteCharacterData*      read_value = NULL;                                                              //!< The value that was read
+        size_t                                              read_num_taxa = 0;                                                              //!< Its number of taxa then
+        size_t                                              read_num_characters = 0;                                                        //!< Its number of characters then
+        size_t                                              read_num_included = 0;                                                          //!< Its number of characters that are not excluded then
+        size_t                                              read_num_states = 0;                                                            //!< The number of states of the rate matrix then                                                                      //!< The row of the value for each row the chain reads
 
         TKF91Tree                                           word_tree;                                                              //!< The tree of the taxa with a sequence, rooted at a tip
 
