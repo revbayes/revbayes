@@ -12,6 +12,8 @@
 #
 ################################################################################
 
+seed(12345)
+
 out = "output/words.txt"
 write("Words as input for the TKF91 model\n", filename=out)
 

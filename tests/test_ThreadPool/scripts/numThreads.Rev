@@ -4,6 +4,8 @@
 #
 ################################################################################
 
+seed(12345)
+
 out = "output/numThreads.txt"
 
 # one thread unless the user asks for more

@@ -11,6 +11,8 @@
 #
 ################################################################################
 
+seed(12345)
+
 out = "output/likelihood.txt"
 write("The probability of an alignment under the Poisson Indel Process\n", filename=out)
 
