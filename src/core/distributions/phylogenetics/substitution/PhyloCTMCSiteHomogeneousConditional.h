@@ -55,12 +55,12 @@ namespace RevBayesCore {
         size_t                                              N;
 
         size_t                                              numCorrectionMasks;
-        size_t                                              activeCorrectionOffset;
-        size_t                                              correctionNodeOffset;
-        size_t                                              correctionMixtureOffset;
-        size_t                                              correctionMaskOffset;
-        size_t                                              correctionOffset;
-        size_t                                              numCorrectionPatterns;
+        size_t                                              activeCorrectionOffset = 0;
+        size_t                                              correctionNodeOffset = 0;
+        size_t                                              correctionMixtureOffset = 0;
+        size_t                                              correctionMaskOffset = 0;
+        size_t                                              correctionOffset = 0;
+        size_t                                              numCorrectionPatterns = 0;
 
         std::vector<double>                                 correctionLikelihoods;
 
