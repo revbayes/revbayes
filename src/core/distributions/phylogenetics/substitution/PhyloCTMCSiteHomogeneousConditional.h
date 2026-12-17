@@ -1192,16 +1192,6 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::redrawValue( v
     this->markAllPartialLikelihoodsDirty();
     this->pmatrices.mark_all_dirty();
 
-    // flip the active likelihood pointers
-    for (size_t index = 0; index < this->changed_nodes.size(); ++index)
-    {
-        if ( this->changed_nodes[index] == false )
-        {
-            this->activeLikelihood[index] = (this->activeLikelihood[index] == 0 ? 1 : 0);
-            this->changed_nodes[index] = true;
-        }
-    }
-
     updateCorrections(root, root_index);
 }
 

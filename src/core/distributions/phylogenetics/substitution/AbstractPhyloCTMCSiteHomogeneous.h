@@ -55,18 +55,9 @@ namespace RevBayesCore {
      * for each internal node.
      * This gives us a speed improvement during MCMC proposal in the order of a factor 2.
      *
-     * The transition probability matrices are stored in a c-style array called pmatrices. The dimensions are
-     * pmatrices[active][node_index][siteMixtureIndex], however, since this is a one-dimensional c-style array,
-     * you have to access the pmatrices via
-     * pmatrices[active * num_nodes * num_site_mixtures +
-     *                    node_index * num_site_mixtures +
-     *                    site_mixture_index]
-     * Since this is a bit complex, we have some offset variables for convenience:
-     * activePmatrixOffset         =  num_nodes * num_site_mixtures;
-     * nodeOffset                  =  num_site_mixtures;
-     * This gives the more convenient access via
-     * pmatrices[active * activePmatrixOffset + node_index * nodeOffset + site_mixture_index]
-     *
+     * IndexedCache keeps the transition matrices and partial likelihoods for each node.
+     * A proposal can replace a node's cached result while retaining the previous one for
+     * restoration on rejection. Access a matrix with pmatrices[node_index][siteMixtureIndex].
      */
 
     template <typename T>
@@ -323,8 +314,6 @@ namespace RevBayesCore {
         // the transition probability matrices
         mutable IndexedCache<std::vector<TransitionProbabilityMatrix>>      pmatrices;
 
-        // the likelihood states
-        std::vector<size_t>                                                 activeLikelihood;
     private:        
         mutable IndexedCache<PartialLikelihoods>                            partialLikelihoods;
         std::vector<double>                                                 marginalLikelihoods;
@@ -345,10 +334,8 @@ namespace RevBayesCore {
 
         // flags for likelihood recomputation
         bool                                                                touched = false;
-        std::vector<bool>                                                   changed_nodes;
 
         // offsets for nodes
-        size_t                                                              activeLikelihoodOffset = -1;
         size_t                                                              nodeOffset = -1;
         size_t                                                              mixtureOffset = -1;
         size_t                                                              siteOffset = -1;
@@ -447,14 +434,12 @@ num_site_mixtures( nMix ),
 tau( t ),
 pmatrices( num_nodes ),
 partialLikelihoods( num_nodes ),
-activeLikelihood( std::vector<size_t>(num_nodes, 0) ),
 site_invariant( num_sites, false ),
 invariant_site_index( num_sites ),
 num_patterns( num_sites ),
 compressed( c ),
 site_pattern( std::vector<size_t>(num_sites, 0) ),
 taxon_name_2_tip_index_map(),
-changed_nodes( std::vector<bool>(num_nodes, false) ),
 using_ambiguous_characters( amb ),
 using_weighted_characters( wd ),
 using_observation_error( false ),
@@ -505,7 +490,6 @@ num_matrices( n.num_matrices ),
 tau( n.tau ),
 pmatrices( n.pmatrices ),
 partialLikelihoods( n.partialLikelihoods.size() ),
-activeLikelihood( n.activeLikelihood ),
 marginalLikelihoods( n.marginalLikelihoods ),
 ambiguous_char_matrix( n.ambiguous_char_matrix ),
 char_matrix( n.char_matrix ),
@@ -518,7 +502,6 @@ compressed( n.compressed ),
 site_pattern( n.site_pattern ),
 taxon_name_2_tip_index_map( n.taxon_name_2_tip_index_map ),
 touched( false ),
-changed_nodes( n.changed_nodes ),
 using_ambiguous_characters( n.using_ambiguous_characters ),
 treatUnknownAsGap( n.treatUnknownAsGap ),
 treatAmbiguousAsGaps( n.treatAmbiguousAsGaps ),
@@ -551,7 +534,6 @@ sampled_site_matrix_component( n.sampled_site_matrix_component )
     site_rates_probs                        = n.site_rates_probs;
     p_inv                                   = n.p_inv;
 
-    activeLikelihoodOffset      =  n.activeLikelihoodOffset;
     nodeOffset                  =  n.nodeOffset;
     mixtureOffset               =  n.mixtureOffset;
     siteOffset                  =  n.siteOffset;
@@ -2403,11 +2385,6 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::keepSpecializatio
     // reset all flags
     partialLikelihoods.keep();
     pmatrices.keep();
-
-    for (std::vector<bool>::iterator it = this->changed_nodes.begin(); it != this->changed_nodes.end(); ++it)
-    {
-        (*it) = false;
-    }
 }
 
 
@@ -2428,14 +2405,6 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyFlagNo
         {
             recursivelyFlagNodeDirty( n.getParent() );
         }
-
-        // if we previously haven't touched this node, then we need to change the active likelihood pointer
-        if ( changed_nodes[index] == false )
-        {
-            activeLikelihood[index] = (activeLikelihood[index] == 0 ? 1 : 0);
-            changed_nodes[index] = true;
-        }
-
     }
     else
     {
@@ -2618,17 +2587,6 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::redrawValue( void
     compress();
 
     markAllPartialLikelihoodsDirty();
-
-    // flip the active likelihood pointers
-    for (size_t index = 0; index < changed_nodes.size(); ++index)
-    {
-        if ( changed_nodes[index] == false )
-        {
-            activeLikelihood[index] = (activeLikelihood[index] == 0 ? 1 : 0);
-            changed_nodes[index] = true;
-        }
-    }
-    
     pmatrices.mark_all_dirty();
 }
 
@@ -2664,7 +2622,6 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::resizeLikelihoodV
     assert(siteOffset == num_chars);
     mixtureOffset               =  pattern_block_size*siteOffset;
     nodeOffset                  =  num_site_mixtures*mixtureOffset;
-    activeLikelihoodOffset      =  num_nodes*nodeOffset;
 
     // only do this if we are in MCMC mode. This will safe memory
     if ( in_mcmc_mode == true )
@@ -2673,20 +2630,8 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::resizeLikelihoodV
         allocatePartialLikelihoods();
     }
 
-    if ( useMarginalLikelihoods == true )
-    {
-        // we resize the partial likelihood vectors to the new dimensions
-        marginalLikelihoods.clear();
-
-        marginalLikelihoods.resize(activeLikelihoodOffset);
-
-        // reinitialize likelihood vectors
-        for (size_t i = 0; i < activeLikelihoodOffset; i++)
-        {
-            marginalLikelihoods[i] = 0.0;
-        }
-
-    }
+    if (useMarginalLikelihoods)
+        marginalLikelihoods.assign(num_nodes * nodeOffset, 0.0);
 
     pmatrices.resize(num_nodes);
 }
@@ -2703,18 +2648,6 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::restoreSpecializa
     storedLnProb = {};
     partialLikelihoods.restore();
     pmatrices.restore();
-
-    // restore the active likelihoods vector
-    for (size_t index = 0; index < changed_nodes.size(); ++index)
-    {
-        // we have to restore, that means if we have changed the active likelihood vector
-        // then we need to revert this change
-        if ( changed_nodes[index] == true )
-            activeLikelihood[index] = (activeLikelihood[index] == 0 ? 1 : 0);
-
-        // set all flags to false
-        changed_nodes[index] = false;
-    }
 }
 
 template<class charType>
@@ -4215,19 +4148,8 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::touchSpecializati
 
     if ( touch_all == true )
     {
-
         markAllPartialLikelihoodsDirty();
         pmatrices.mark_all_dirty();
-
-        // flip the active likelihood pointers
-        for (size_t index = 0; index < changed_nodes.size(); ++index)
-        {
-            if ( changed_nodes[index] == false )
-            {
-                activeLikelihood[index] = (activeLikelihood[index] == 0 ? 1 : 0);
-                changed_nodes[index] = true;
-            }
-        }
     }
 }
 

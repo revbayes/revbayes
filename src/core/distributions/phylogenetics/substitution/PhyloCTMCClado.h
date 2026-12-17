@@ -1641,17 +1641,6 @@ void RevBayesCore::PhyloCTMCClado<charType>::redrawValue( void )
     this->compress();
     
     this->markAllPartialLikelihoodsDirty();
-    
-    // flip the active likelihood pointers
-    for (size_t index = 0; index < this->changed_nodes.size(); ++index)
-    {
-        if ( this->changed_nodes[index] == false )
-        {
-            this->activeLikelihood[index] = (this->activeLikelihood[index] == 0 ? 1 : 0);
-            this->changed_nodes[index] = true;
-        }
-    }
-    
 }
 
 #endif /* defined(__revbayes_proj__PhyloCTMCClado__) */
