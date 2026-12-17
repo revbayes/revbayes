@@ -48,8 +48,6 @@ namespace RevBayesCore {
 
     protected:
 
-        virtual void                                        resizeLikelihoodVectors(void);
-
         void                                                computeRootLikelihood(size_t root, size_t l, size_t r);
         void                                                computeRootLikelihood(size_t root, size_t l, size_t r, size_t m);
         void                                                computeInternalNodeLikelihood(const TopologyNode &n, size_t nIdx, size_t l, size_t r);
@@ -62,8 +60,9 @@ namespace RevBayesCore {
         
         virtual void                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
 
-        // the likelihoods
-        std::vector<double>                                 cladoMarginalLikelihoods;
+        // Earlier versions reserved K*K marginal likelihoods per node, rate and pattern in
+        // cladoMarginalLikelihoods. See the unfinished reconstruction of daughter states
+        // in computeMarginalNodeLikelihood().
 
     private:
         virtual void                                            simulateClado(const TopologyNode& node, std::vector< DiscreteTaxonData< charType > > &t, const std::vector<size_t> &perSiteRates);
@@ -169,8 +168,6 @@ RevBayesCore::PhyloCTMCClado<charType>::PhyloCTMCClado(const TypedDagNode<Tree> 
 template<class charType>
 RevBayesCore::PhyloCTMCClado<charType>::PhyloCTMCClado(const PhyloCTMCClado &n) :
     AbstractPhyloCTMCSiteHomogeneous<charType>( n ),
-
-    cladoMarginalLikelihoods( n.cladoMarginalLikelihoods ),
 
     useObservedCladogenesis(n.useObservedCladogenesis),
     useSampledCladogenesis(n.useSampledCladogenesis),
@@ -390,10 +387,6 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeInternalNodeLikelihood(const
 template<class charType>
 void RevBayesCore::PhyloCTMCClado<charType>::computeMarginalNodeLikelihood( size_t node_index, size_t parentnode_index )
 {
-    // get cladogenic transition probs
-    const TopologyNode& node = this->tau->getValue().getNode(node_index);
-    std::map<std::vector<unsigned>, double> eventMapProbs = ( branchHeterogeneousCladogenesis ? heterogeneousCladogenesisMatrices->getValue()[node_index].getEventMap(node.getAge()) : homogeneousCladogenesisMatrix->getValue().getEventMap(node.getAge()) );
-    
     // compute the transition probability matrix
     this->updateTransitionProbabilityMatrix( node_index );
     
@@ -437,12 +430,11 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeMarginalNodeLikelihood( size
                 }
             }
 
-            // iterate over all (X_L, X_R) states, after cladogenesis
-            std::map< std::vector<unsigned>, double >::iterator it;
-            for (it = eventMapProbs.begin(); it != eventMapProbs.end(); it++)
-            {
-                ;
-            }
+            // The marginal posterior reconstruction of cladogenetic events is unfinished.
+            // For each pair of daughter states (X_L, X_R), sum over the state before the
+            // split, weighting each event by its probability, both daughter likelihoods
+            // and the contribution from outside the two subtrees. The original loop over
+            // the event map here was empty.
 
         } // end-for over all sites (=patterns)
 
@@ -924,31 +916,6 @@ void RevBayesCore::PhyloCTMCClado<charType>::recursivelyDrawJointConditionalAnce
         
     }
     
-}
-
-
-template<class charType>
-void RevBayesCore::PhyloCTMCClado<charType>::resizeLikelihoodVectors( void )
-{
-    // call base resize
-    RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::resizeLikelihoodVectors();
-
-    size_t n = this->num_nodes*this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
-    
-    if ( this->useMarginalLikelihoods == true )
-    {
-        // we resize the partial likelihood vectors to the new dimensions
-        cladoMarginalLikelihoods.clear();
-        
-        cladoMarginalLikelihoods.resize(n);
-        
-        // reinitialize likelihood vectors
-        for (size_t i = 0; i < n; i++)
-        {
-            cladoMarginalLikelihoods[i] = 0.0;
-        }
-        
-    }
 }
 
 
