@@ -18,6 +18,14 @@ namespace RevBayesCore {
                     };
     };
 
+    // Some matrices contain only sites satisfying an ascertainment criterion. For example,
+    // variable coding omits constant sites. Let A be the event that a site passes the
+    // criterion. For a fully observed pattern x satisfying it, P(x | A) = P(x) / P(A).
+    //
+    // Ordinary pruning computes the likelihoods of the observed patterns. Additional pruning
+    // sums the probabilities of patterns that fail the criterion, giving 1 - P(A). Which
+    // patterns fail depends on which tips are observed. Sites with the same gap mask share
+    // the same ascertainment probability.
     template<class charType>
     class PhyloCTMCSiteHomogeneousConditional : public PhyloCTMCSiteHomogeneous<charType> {
 
@@ -60,10 +68,22 @@ namespace RevBayesCore {
         size_t                                              correctionMixtureOffset = 0;
         size_t                                              correctionMaskOffset = 0;
         size_t                                              correctionOffset = 0;
+
+        // Number of correction pattern classes per gap mask and ancestral state a.
+        // Variable coding needs just one class, the constant pattern with state a at
+        // every observed tip. Informative coding also considers autapomorphic states.
+        //
+        // The bits of the class index c specify a set of autapomorphic states, in state
+        // index order skipping a. Each occurs once in the subtree. We sum over all their
+        // placements among observed tips, with state a at all remaining observed tips.
+        // For example, a = A and the set {B,C} include every permutation of AAABC on
+        // five tips. The "ancestral state" a need not be the actual state at the root.
         size_t                                              numCorrectionPatterns = 0;
 
         std::vector<double>                                 correctionLikelihoods;
 
+        // One row per gap mask. A true entry means that we treat the tip as a gap,
+        // including missing or ambiguous observations when the corresponding options apply.
         std::vector<std::vector<bool> >                     correctionMaskMatrix;
         std::vector<size_t>                                 correctionMaskCounts;
         std::vector<size_t>                                 maskObservationCounts;
@@ -497,7 +517,8 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeTipCorr
 
                 std::vector<double>::iterator                 u = p_node   + offset;
 
-                // iterate over constant/autapomorphic states
+                // A single observed tip can account for at most one autapomorphic state.
+                // Entries for larger sets of states must therefore remain zero.
                 for (size_t i = 0; i < this->num_chars; i++)
                 {
                     if (i > 0 && numCorrectionPatterns == 1)
@@ -508,8 +529,8 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeTipCorr
 
                     std::vector<double>::iterator         uc = u  + c*this->num_chars;
 
-                    // if we have a gap, then fill with ones for constant patterns
-                    // or zero for other patterns
+                    // A gap imposes no constraint on the tip state and accounts for no
+                    // autapomorphic states. Only the empty set has likelihood one.
                     if (gap)
                     {
                         std::fill(uc, uc + this->num_chars, i == 0);
@@ -579,7 +600,8 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeInterna
 
                     std::fill(uc, uc + this->num_chars, 0.0);
 
-                    // iterate over partitions of c
+                    // Each autapomorphic state belongs to exactly one subtree. Assign any
+                    // subset of c to the left subtree and partition the rest between the others.
                     for (size_t p1 = 0; p1 <= c; p1++)
                     {
                         if ( (p1 | c) == c)
@@ -652,7 +674,9 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeInterna
 
                     std::fill(uc, uc + this->num_chars, 0.0);
 
-                    // iterate over partitions of c
+                    // Each autapomorphic state must occur in exactly one subtree. Assign a
+                    // subset of c to the left and its complement to the right. This counts
+                    // every possible placement once.
                     for (size_t p1 = 0; p1 <= c; p1++)
                     {
                         if ( (p1 | c) == c)
@@ -856,7 +880,8 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::sumRootLikel
                     }
                     else if (coding == AscertainmentBias::INFORMATIVE)
                     {
-                        // get number of autapomorphic states
+                        // If all observed states are distinct, any of them could serve as a.
+                        // Choose just one representative to avoid counting the pattern repeatedly.
                         size_t popcount = std::bitset<sizeof(size_t)*CHAR_BIT>(c).count();
 
                        /* if the number of observations is <= the number of autapomorphies then

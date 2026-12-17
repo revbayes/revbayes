@@ -137,7 +137,9 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousBinary::sumRootLikelihood( void )
                 // iterate over combinations of autapomorphic states
                 for (size_t c = 0; c < numCorrectionPatterns; c++)
                 {
-                    // constant site pattern likelihoods
+                    // With one observation a singleton is also constant. With two, a
+                    // single presence is also a single absence. Count each excluded
+                    // pattern only once when the corresponding conditions overlap.
                     std::vector<double>::const_iterator         uc = u  + c*this->num_chars;
                     
                     if ( ((coding & BinaryAscertainmentBias::NOABSENCESITES)      && a == 0 && c == 0) ||
