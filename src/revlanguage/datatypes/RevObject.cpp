@@ -15,6 +15,7 @@
 #include "RbException.h"
 #include "RbHelpType.h"
 #include "RevObject.h"
+#include "UserFunction.h"
 #include "RlUtils.h"
 #include "TypeSpec.h"
 #include "ArgumentRule.h"
@@ -601,7 +602,7 @@ RevObject* RevObject::makeIndirectReference(void)
 /**
  * Convert the object to a deterministic object with a user-defined Rev function inside it.
  */
-void RevObject::makeUserFunctionValue( UserFunction* fxn )
+void RevObject::makeUserFunctionValue( std::unique_ptr<UserFunction> fxn )
 {
     std::ostringstream msg;
     msg << "The type '" << getClassType() << "' not supported in user-defined function nodes (yet)";

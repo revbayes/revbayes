@@ -5,6 +5,9 @@
 #include "RevPtr.h"
 #include "RlFunction.h"
 
+#include <memory>
+#include <utility>
+
 namespace RevLanguage {
     
     /**
@@ -22,7 +25,7 @@ namespace RevLanguage {
     class DeterministicNode : public RevBayesCore::DeterministicNode<valueType>, public RevMemberObject {
     
     public:
-                                            DeterministicNode(const std::string& n, RevBayesCore::TypedFunction<valueType>* fxn, Function* rlFxn);
+                                            DeterministicNode(const std::string& n, RevBayesCore::TypedFunction<valueType>* fxn, std::unique_ptr<Function> rlFxn);
                                             DeterministicNode(const DeterministicNode<valueType> &n);
         virtual                            ~DeterministicNode(void);
         
@@ -38,7 +41,7 @@ namespace RevLanguage {
 
     private:
 
-        Function*                           rlFunction;                                                                                     //!< Rev function
+        std::unique_ptr<Function>           rlFunction;                                                                                     //!< Rev function
         MethodTable                         methods;
 
     };
@@ -47,9 +50,9 @@ namespace RevLanguage {
 
 
 template<class valueType>
-RevLanguage::DeterministicNode<valueType>::DeterministicNode( const std::string& n, RevBayesCore::TypedFunction<valueType>* fxn, RevLanguage::Function* rlFxn ) :
+RevLanguage::DeterministicNode<valueType>::DeterministicNode( const std::string& n, RevBayesCore::TypedFunction<valueType>* fxn, std::unique_ptr<RevLanguage::Function> rlFxn ) :
     RevBayesCore::DeterministicNode<valueType>( n, fxn ),
-    rlFunction( rlFxn ),
+    rlFunction( std::move(rlFxn) ),
     methods()
 {
 
@@ -58,23 +61,14 @@ RevLanguage::DeterministicNode<valueType>::DeterministicNode( const std::string&
 
 template<class valueType>
 RevLanguage::DeterministicNode<valueType>::DeterministicNode( const RevLanguage::DeterministicNode<valueType> &n ) : RevBayesCore::DeterministicNode<valueType>( n ),
-    rlFunction( NULL ),
+    rlFunction( n.rlFunction ? n.rlFunction->clone() : nullptr ),
     methods( n.methods )
 {
-
-    if (n.rlFunction != NULL )
-    {
-        rlFunction = n.rlFunction->clone();
-    }
 }
 
 
 template<class valueType>
-RevLanguage::DeterministicNode<valueType>::~DeterministicNode( void )
-{
-
-    delete rlFunction;
-}
+RevLanguage::DeterministicNode<valueType>::~DeterministicNode( void ) = default;
 
 
 template<class valueType>
@@ -83,10 +77,10 @@ RevLanguage::DeterministicNode<valueType>& RevLanguage::DeterministicNode<valueT
     
     if ( this != &dn )
     {
-        delete rlFunction;
-        
+        std::unique_ptr<Function> replacement(dn.rlFunction ? dn.rlFunction->clone() : nullptr);
+
         methods     = dn.methods;
-        rlFunction  = dn.rlFunction->clone();
+        rlFunction  = std::move(replacement);
     }
     
     return *this;

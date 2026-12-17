@@ -1,3 +1,4 @@
+#include <utility>
 #include <memory>
 /**
  * @file
@@ -86,9 +87,10 @@ template <typename valueType>
 RevLanguage::RevPtr<RevLanguage::RevVariable> RevLanguage::TypedFunction<valueType>::execute(void)
 {
     
-    RevBayesCore::TypedFunction<typename valueType::valueType>* d = createFunction();
+    std::unique_ptr<RevBayesCore::TypedFunction<typename valueType::valueType>> d(createFunction());
+    std::unique_ptr<Function> invocation(this->clone());
     RevBayesCore::DeterministicNode<typename valueType::valueType>* rv;
-    rv = new DeterministicNode<typename valueType::valueType>("", d, this->clone());
+    rv = new DeterministicNode<typename valueType::valueType>("", d.release(), std::move(invocation));
     
     return new RevVariable( std::make_unique<valueType>(rv) );
 }
