@@ -54,8 +54,16 @@ namespace RevBayesCore {
 
         virtual void                                        resizeLikelihoodVectors(void);
 
+        // Both pruning calculations depend on the same tree and substitution process.
+        // Separate caches allow correction-only traversals during simulation.
+        bool                                                markPartialLikelihoodsDirtyForNode(int node) const override;
+        void                                                markAllPartialLikelihoodsDirty() const override;
+        void                                                touchSpecialization(const DagNode*, bool) override;
+        void                                                keepSpecialization(const DagNode*) override;
+        void                                                restoreSpecialization(const DagNode*) override;
+
         vector<double>::const_iterator                      getCorrectionLikelihoodsForNode(int node_index) const;
-        vector<double>::iterator                            getMutableCorrectionLikelihoodsForNode(int node_index);
+        vector<double>::iterator                            initCorrectionLikelihoodsForNode(int node_index);
 
         bool                                                warned;
 
@@ -63,8 +71,6 @@ namespace RevBayesCore {
         size_t                                              N;
 
         size_t                                              numCorrectionMasks;
-        size_t                                              activeCorrectionOffset = 0;
-        size_t                                              correctionNodeOffset = 0;
         size_t                                              correctionMixtureOffset = 0;
         size_t                                              correctionMaskOffset = 0;
         size_t                                              correctionOffset = 0;
@@ -80,7 +86,10 @@ namespace RevBayesCore {
         // five tips. The "ancestral state" a need not be the actual state at the root.
         size_t                                              numCorrectionPatterns = 0;
 
-        std::vector<double>                                 correctionLikelihoods;
+        // Each node stores [mixture][gap mask][ancestral state a][correction pattern c][state].
+        // Below the root the last index is the state at the parent end of the incoming branch.
+        // At the root it is the root state and the likelihood includes its root frequency.
+        mutable IndexedCache<std::vector<double>>           correctionLikelihoods;
 
         // One row per gap mask. A true entry means that we treat the tip as a gap,
         // including missing or ambiguous observations when the corresponding options apply.
@@ -105,7 +114,8 @@ namespace RevBayesCore {
 
 template<class charType>
 RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::PhyloCTMCSiteHomogeneousConditional(const TypedDagNode<Tree> *t, size_t nChars, bool c, size_t nSites, bool amb, AscertainmentBias::Coding ty, bool internal, bool gapmatch) :
-    PhyloCTMCSiteHomogeneous<charType>(  t, nChars, c, nSites, amb, internal, gapmatch ), warned(false), coding(ty), N(nSites), numCorrectionMasks(0)
+    PhyloCTMCSiteHomogeneous<charType>(  t, nChars, c, nSites, amb, internal, gapmatch ), warned(false), coding(ty), N(nSites), numCorrectionMasks(0),
+    correctionLikelihoods(ty == AscertainmentBias::ALL ? 0 : this->num_nodes)
 {
     if (coding != AscertainmentBias::ALL)
     {
@@ -125,10 +135,6 @@ RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::PhyloCTMCSiteHomoge
         correctionOffset        = this->num_chars*numCorrectionPatterns;
         correctionMaskOffset    = correctionOffset*this->num_chars;
         correctionMixtureOffset = numCorrectionMasks*correctionMaskOffset;
-        correctionNodeOffset    = this->num_site_mixtures*correctionMixtureOffset;
-        activeCorrectionOffset  = this->num_nodes*correctionNodeOffset;
-
-        correctionLikelihoods = std::vector<double>(activeCorrectionOffset*2, 0.0);
 
         perMaskMixtureCorrections = std::vector<double>(this->num_site_mixtures*numCorrectionMasks, 0.0);
     }
@@ -155,13 +161,11 @@ RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::PhyloCTMCSiteHomoge
     coding(n.coding),
     N(n.N),
     numCorrectionMasks(n.numCorrectionMasks),
-    activeCorrectionOffset(n.activeCorrectionOffset),
-    correctionNodeOffset(n.correctionNodeOffset),
     correctionMixtureOffset(n.correctionMixtureOffset),
     correctionMaskOffset(n.correctionMaskOffset),
     correctionOffset(n.correctionOffset),
     numCorrectionPatterns(n.numCorrectionPatterns),
-    correctionLikelihoods(n.correctionLikelihoods),
+    correctionLikelihoods(n.correctionLikelihoods.size()),
     correctionMaskMatrix(n.correctionMaskMatrix),
     correctionMaskCounts(n.correctionMaskCounts),
     maskObservationCounts(n.maskObservationCounts),
@@ -333,16 +337,68 @@ std::vector<size_t> RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>:
 }
 
 
+// Continue up the tree if either pruning calculation had a valid result at this node.
 template<class charType>
-inline vector<double>::iterator RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::getMutableCorrectionLikelihoodsForNode( int node_index )
+bool RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::markPartialLikelihoodsDirtyForNode(int node) const
 {
-    return correctionLikelihoods.begin() + this->activeLikelihood[node_index]*this->activeCorrectionOffset + node_index*correctionNodeOffset;
+    bool changed = PhyloCTMCSiteHomogeneous<charType>::markPartialLikelihoodsDirtyForNode(node);
+    if (coding == AscertainmentBias::ALL || correctionLikelihoods.is_dirty(node))
+        return changed;
+
+    correctionLikelihoods.mark_dirty(node);
+    return true;
+}
+
+// Invalidate both sets of likelihoods for a change affecting the whole tree.
+template<class charType>
+void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::markAllPartialLikelihoodsDirty() const
+{
+    PhyloCTMCSiteHomogeneous<charType>::markAllPartialLikelihoodsDirty();
+    correctionLikelihoods.mark_all_dirty();
+}
+
+// Save the pre-proposal state unless an earlier tree event already saved it.
+template<class charType>
+void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::touchSpecialization(const DagNode* node, bool touchAll)
+{
+    PhyloCTMCSiteHomogeneous<charType>::touchSpecialization(node, touchAll);
+    if (coding != AscertainmentBias::ALL)
+        correctionLikelihoods.touch();
+}
+
+// Accept both sets of likelihoods.
+template<class charType>
+void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::keepSpecialization(const DagNode* node)
+{
+    PhyloCTMCSiteHomogeneous<charType>::keepSpecialization(node);
+    if (coding != AscertainmentBias::ALL)
+        correctionLikelihoods.keep();
+}
+
+// Restore both sets of likelihoods after rejecting a proposal.
+template<class charType>
+void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::restoreSpecialization(const DagNode* node)
+{
+    PhyloCTMCSiteHomogeneous<charType>::restoreSpecialization(node);
+    if (coding != AscertainmentBias::ALL)
+        correctionLikelihoods.restore();
+}
+
+// Allocate space for the current mixtures and gap masks when this slot is first used.
+template<class charType>
+inline vector<double>::iterator
+RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::initCorrectionLikelihoodsForNode(int node_index)
+{
+    auto& entries = correctionLikelihoods.init_for_writing(node_index);
+    entries.resize(this->num_site_mixtures * correctionMixtureOffset);
+    return entries.begin();
 }
 
 template<class charType>
-inline vector<double>::const_iterator RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::getCorrectionLikelihoodsForNode( int node_index ) const
+inline vector<double>::const_iterator
+RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::getCorrectionLikelihoodsForNode(int node_index) const
 {
-    return correctionLikelihoods.begin() + this->activeLikelihood[node_index]*this->activeCorrectionOffset + node_index*correctionNodeOffset;
+    return correctionLikelihoods[node_index].begin();
 }
 
 template<class charType>
@@ -444,7 +500,7 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeRootLik
 
     PhyloCTMCSiteHomogeneous<charType>::computeRootLikelihood(root, left, right);
 
-    if (coding != AscertainmentBias::ALL)
+    if (coding != AscertainmentBias::ALL && correctionLikelihoods.is_dirty(root))
     {
         computeRootCorrection(root, left, right);
     }
@@ -457,7 +513,7 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeRootLik
 
     PhyloCTMCSiteHomogeneous<charType>::computeRootLikelihood(root, left, right, middle);
 
-    if (coding != AscertainmentBias::ALL)
+    if (coding != AscertainmentBias::ALL && correctionLikelihoods.is_dirty(root))
     {
         computeRootCorrection(root, left, right, middle);
     }
@@ -470,7 +526,7 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeInterna
 
     PhyloCTMCSiteHomogeneous<charType>::computeInternalNodeLikelihood(node, node_index, left, right);
 
-    if (coding != AscertainmentBias::ALL)
+    if (coding != AscertainmentBias::ALL && correctionLikelihoods.is_dirty(node_index))
     {
         computeInternalNodeCorrection(node, node_index, left, right);
     }
@@ -483,7 +539,7 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeTipLike
 
     PhyloCTMCSiteHomogeneous<charType>::computeTipLikelihood(node, node_index);
 
-    if (coding != AscertainmentBias::ALL)
+    if (coding != AscertainmentBias::ALL && correctionLikelihoods.is_dirty(node_index))
     {
         computeTipCorrection(node, node_index);
     }
@@ -495,8 +551,13 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeTipCorr
     // ensure we actually have a matrix to use
     this->updateTransitionProbabilityMatrix(node_index);
 
-    std::vector<double>::iterator p_node = getMutableCorrectionLikelihoodsForNode(node_index);
+    std::vector<double>::iterator p_node = initCorrectionLikelihoodsForNode(node_index);
     
+    // For informative coding the tip loop leaves entries for multiple autapomorphies
+    // unwritten. A reused slot may still contain values from a different layout.
+    if (numCorrectionPatterns > 1)
+        std::fill_n(p_node, this->num_site_mixtures * correctionMixtureOffset, 0.0);
+
     size_t data_tip_index = this->taxon_name_2_tip_index_map[ node.getName() ];
     
     // iterate over all mixture categories
@@ -572,7 +633,7 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeInterna
     std::vector<double>::const_iterator   p_left   = getCorrectionLikelihoodsForNode(left);
     std::vector<double>::const_iterator   p_right  = getCorrectionLikelihoodsForNode(right);
     std::vector<double>::const_iterator   p_middle = getCorrectionLikelihoodsForNode(middle);
-    std::vector<double>::iterator         p_node   = getMutableCorrectionLikelihoodsForNode(node_index);
+    std::vector<double>::iterator         p_node   = initCorrectionLikelihoodsForNode(node_index);
     
     // iterate over all mixture categories
     for (size_t mixture = 0; mixture < this->num_site_mixtures; ++mixture)
@@ -647,7 +708,7 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeInterna
     // get the pointers to the partial likelihoods for this node and the two descendant subtrees
     std::vector<double>::const_iterator   p_left  = getCorrectionLikelihoodsForNode(left);
     std::vector<double>::const_iterator   p_right = getCorrectionLikelihoodsForNode(right);
-    std::vector<double>::iterator         p_node  = getMutableCorrectionLikelihoodsForNode(node_index);
+    std::vector<double>::iterator         p_node  = initCorrectionLikelihoodsForNode(node_index);
     
     // iterate over all mixture categories
     for (size_t mixture = 0; mixture < this->num_site_mixtures; ++mixture)
@@ -707,7 +768,7 @@ template<class charType>
 void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeRootCorrection( size_t root, size_t left, size_t right, size_t middle)
 {
     // get the pointers to the partial likelihoods for this node and the two descendant subtrees
-    std::vector<double>::iterator         p_node   = getMutableCorrectionLikelihoodsForNode(root);
+    std::vector<double>::iterator         p_node   = initCorrectionLikelihoodsForNode(root);
     std::vector<double>::const_iterator   p_left   = getCorrectionLikelihoodsForNode(left);
     std::vector<double>::const_iterator   p_right  = getCorrectionLikelihoodsForNode(right);
     std::vector<double>::const_iterator   p_middle = getCorrectionLikelihoodsForNode(middle);
@@ -778,7 +839,7 @@ template<class charType>
 void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeRootCorrection( size_t root, size_t left, size_t right)
 {
     // get the pointers to the partial likelihoods for this node and the two descendant subtrees
-    std::vector<double>::iterator         p_node  = getMutableCorrectionLikelihoodsForNode(root);
+    std::vector<double>::iterator         p_node  = initCorrectionLikelihoodsForNode(root);
     std::vector<double>::const_iterator   p_left  = getCorrectionLikelihoodsForNode(left);
     std::vector<double>::const_iterator   p_right = getCorrectionLikelihoodsForNode(right);
 
@@ -939,10 +1000,8 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::resizeLikeliho
     if (coding != AscertainmentBias::ALL)
     {
         correctionMixtureOffset = numCorrectionMasks*correctionMaskOffset;
-        correctionNodeOffset    = this->num_site_mixtures*correctionMixtureOffset;
-        activeCorrectionOffset  = this->num_nodes*correctionNodeOffset;
-
-        correctionLikelihoods = std::vector<double>(activeCorrectionOffset*2, 0.0);
+        // Even if the dimensions are unchanged, the masks can refer to different tips.
+        correctionLikelihoods.resize(this->num_nodes);
 
         perMaskMixtureCorrections = std::vector<double>(this->num_site_mixtures*numCorrectionMasks, 0.0);
     }
@@ -952,61 +1011,56 @@ template<class charType>
 void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::updateCorrections( const TopologyNode& node, size_t nodeIndex )
 {
 
-    // only necessary if the node is actually dirty
-    //if ( dirtyNodes[nodeIndex] )
-    //{
-    //    dirtyNodes[nodeIndex] = false;
+    if (!correctionLikelihoods.is_dirty(nodeIndex))
+        return;
 
-        // start by filling the likelihood vector for the children of the root
-        if ( node.isTip() )
-        {
-            // this->updateTransitionProbabilities(nodeIndex );
-            computeTipCorrection( node, nodeIndex );
-        }
-        else if ( node.getNumberOfChildren() == 2 ) // rooted trees have two children for the root
-        {
-            const TopologyNode &left = node.getChild(0);
-            size_t leftIndex = left.getIndex();
-            updateCorrections( left, leftIndex );
-            const TopologyNode &right = node.getChild(1);
-            size_t rightIndex = right.getIndex();
-            updateCorrections( right, rightIndex );
+    // start by filling the likelihood vector for the children of the root
+    if ( node.isTip() )
+    {
+        computeTipCorrection( node, nodeIndex );
+    }
+    else if ( node.getNumberOfChildren() == 2 ) // rooted trees have two children for the root
+    {
+        const TopologyNode &left = node.getChild(0);
+        size_t leftIndex = left.getIndex();
+        updateCorrections( left, leftIndex );
+        const TopologyNode &right = node.getChild(1);
+        size_t rightIndex = right.getIndex();
+        updateCorrections( right, rightIndex );
 
-            if (node.isRoot())
-                computeRootCorrection( nodeIndex, leftIndex, rightIndex );
-            else
-            {
-                // this->updateTransitionProbabilities( nodeIndex );
-                computeInternalNodeCorrection( node, nodeIndex, leftIndex, rightIndex );
-            }
-
-        }
-        else if ( node.getNumberOfChildren() == 3 ) // unrooted trees have three children for the root
-        {
-            const TopologyNode &left = node.getChild(0);
-            size_t leftIndex = left.getIndex();
-            updateCorrections( left, leftIndex );
-            const TopologyNode &right = node.getChild(1);
-            size_t rightIndex = right.getIndex();
-            updateCorrections( right, rightIndex );
-            const TopologyNode &middle = node.getChild(2);
-            size_t middleIndex = middle.getIndex();
-            updateCorrections( middle, middleIndex );
-
-            if (node.isRoot())
-                computeRootCorrection( nodeIndex, leftIndex, rightIndex, middleIndex );
-            else
-            {
-                // this->updateTransitionProbabilities( nodeIndex );
-                computeInternalNodeCorrection( node, nodeIndex, leftIndex, rightIndex, middleIndex );
-            }
-
-        }
+        if (node.isRoot())
+            computeRootCorrection( nodeIndex, leftIndex, rightIndex );
         else
         {
-            throw RbException("Node has an unexpected number of children. Only 2 or 3 are allowed.");
+            computeInternalNodeCorrection( node, nodeIndex, leftIndex, rightIndex );
         }
-    //}
+
+    }
+    else if ( node.getNumberOfChildren() == 3 ) // unrooted trees have three children for the root
+    {
+        const TopologyNode &left = node.getChild(0);
+        size_t leftIndex = left.getIndex();
+        updateCorrections( left, leftIndex );
+        const TopologyNode &right = node.getChild(1);
+        size_t rightIndex = right.getIndex();
+        updateCorrections( right, rightIndex );
+        const TopologyNode &middle = node.getChild(2);
+        size_t middleIndex = middle.getIndex();
+        updateCorrections( middle, middleIndex );
+
+        if (node.isRoot())
+            computeRootCorrection( nodeIndex, leftIndex, rightIndex, middleIndex );
+        else
+        {
+            computeInternalNodeCorrection( node, nodeIndex, leftIndex, rightIndex, middleIndex );
+        }
+
+    }
+    else
+    {
+        throw RbException("Node has an unexpected number of children. Only 2 or 3 are allowed.");
+    }
+
 }
 
 template<class charType>

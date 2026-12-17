@@ -271,8 +271,9 @@ namespace RevBayesCore {
 
 
         // functions for accessing mutable caches
-        void                                                                markPartialLikelihoodsDirtyForNode(int node) const;
-        void                                                                markAllPartialLikelihoodsDirty() const;
+        // Return true if any cached likelihood for this node was newly invalidated.
+        virtual bool                                                        markPartialLikelihoodsDirtyForNode(int node) const;
+        virtual void                                                        markAllPartialLikelihoodsDirty() const;
         bool                                                                partialLikelihoodsDirtyForNode(int node) const;
         const PartialLikelihoods&                                           getPartialLikelihoodsForNode(int node) const;
         PartialLikelihoods&                                                 createEmptyPartialLikelihoodsForNode(int node, const PartialLikelihoods::Dims& d) const;
@@ -728,9 +729,14 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::deallocatePartial
 }
 
 template<class charType>
-void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::markPartialLikelihoodsDirtyForNode(int node_index) const
+bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::markPartialLikelihoodsDirtyForNode(int node_index) const
 {
+    // Outside MCMC the ordinary partials may have been released after the last evaluation.
+    if (partialLikelihoods.size() == 0 || partialLikelihoods.is_dirty(node_index))
+        return false;
+
     partialLikelihoods.mark_dirty(node_index);
+    return true;
 }
 
 template<class charType>
@@ -2413,17 +2419,15 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyFlagNo
     // we need to flag this node and all ancestral nodes for recomputation
     size_t index = n.getIndex();
 
-    // if this node is already dirty, then  all the ancestral nodes must have been flagged as dirty
-    if ( not partialLikelihoodsDirtyForNode(index) )
+    // Stop only if all caches were already dirty. Redrawing can leave valid correction
+    // likelihoods even when the ordinary partials still need to be computed.
+    if ( markPartialLikelihoodsDirtyForNode(index) )
     {
         // the root doesn't have an ancestor
         if ( n.isRoot() == false )
         {
             recursivelyFlagNodeDirty( n.getParent() );
         }
-
-        // set the flag
-        markPartialLikelihoodsDirtyForNode(index);
 
         // if we previously haven't touched this node, then we need to change the active likelihood pointer
         if ( changed_nodes[index] == false )
@@ -2441,7 +2445,7 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyFlagNo
 	while(not n2->isRoot())
 	{
 	    n2 = &n2->getParent();
-	    assert(partialLikelihoodsDirtyForNode(n2->getIndex()));
+	    assert(partialLikelihoods.size() == 0 || partialLikelihoodsDirtyForNode(n2->getIndex()));
 	}
 #endif
     }
