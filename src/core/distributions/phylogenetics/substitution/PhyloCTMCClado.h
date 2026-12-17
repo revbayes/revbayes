@@ -1,6 +1,8 @@
 #ifndef PhyloCTMCClado_H
 #define PhyloCTMCClado_H
 
+#include <algorithm>
+
 #include "DagNodeTypeUtilities.h"
 #include "AbstractCladogenicStateFunction.h"
 #include "CharacterHistory.h"
@@ -35,7 +37,6 @@ namespace RevBayesCore {
 
         // public member functions
         PhyloCTMCClado*                                     clone(void) const;                                                                          //!< Create an independent clone
-        virtual double                                      computeLnProbability(void);
         virtual std::vector<charType>						drawAncestralStatesForNode(const TopologyNode &n);
         virtual void                                        drawJointConditionalAncestralStates(std::vector<std::vector<charType> >& startStates, std::vector<std::vector<charType> >& endStates);
         virtual void                                        recursivelyDrawJointConditionalAncestralStates(const TopologyNode &node, std::vector<std::vector<charType> >& startStates, std::vector<std::vector<charType> >& endStates, const std::vector<size_t>& sampledSiteRates);
@@ -62,15 +63,7 @@ namespace RevBayesCore {
         virtual void                                        swapParameterInternal(const DagNode *oldP, const DagNode *newP);            //!< Swap a parameter
 
         // the likelihoods
-        std::vector<double>                                 cladoPartialLikelihoods;
         std::vector<double>                                 cladoMarginalLikelihoods;
-
-        // offsets for nodes
-        size_t                                              cladoActiveLikelihoodOffset;
-        size_t                                              cladoNodeOffset;
-        size_t                                              cladoMixtureOffset;
-        size_t                                              cladoSiteOffset;
-
 
     private:
         virtual void                                            simulateClado(const TopologyNode& node, std::vector< DiscreteTaxonData< charType > > &t, const std::vector<size_t> &perSiteRates);
@@ -156,13 +149,7 @@ RevBayesCore::PhyloCTMCClado<charType>::PhyloCTMCClado(const TypedDagNode<Tree> 
      */
     heterogeneousCladogenesisMatrices        = NULL;
     cladogenesisTimes                        = NULL;
- 
-    
-    cladoActiveLikelihoodOffset      =  this->num_nodes*this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
-    cladoNodeOffset                  =                  this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
-    cladoMixtureOffset               =                                       this->num_patterns*this->num_chars*this->num_chars;
-    cladoSiteOffset                  =                                                          this->num_chars*this->num_chars;
-   
+
     // check if the tree is a stochastic node before getting its distribution
     if ( this->tau->isStochastic() )
     {
@@ -183,7 +170,6 @@ template<class charType>
 RevBayesCore::PhyloCTMCClado<charType>::PhyloCTMCClado(const PhyloCTMCClado &n) :
     AbstractPhyloCTMCSiteHomogeneous<charType>( n ),
 
-    cladoPartialLikelihoods( n.cladoPartialLikelihoods ),
     cladoMarginalLikelihoods( n.cladoMarginalLikelihoods ),
 
     useObservedCladogenesis(n.useObservedCladogenesis),
@@ -196,11 +182,6 @@ RevBayesCore::PhyloCTMCClado<charType>::PhyloCTMCClado(const PhyloCTMCClado &n) 
     homogeneousCladogenesisMatrix       = n.homogeneousCladogenesisMatrix;
     heterogeneousCladogenesisMatrices   = n.heterogeneousCladogenesisMatrices;
     cladogenesisTimes                   = n.cladogenesisTimes;
-    
-    cladoActiveLikelihoodOffset      =  this->num_nodes*this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
-    cladoNodeOffset                  =                  this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
-    cladoMixtureOffset               =                                       this->num_patterns*this->num_chars*this->num_chars;
-    cladoSiteOffset                  =                                                          this->num_chars*this->num_chars;
 }
 
 
@@ -216,30 +197,6 @@ RevBayesCore::PhyloCTMCClado<charType>* RevBayesCore::PhyloCTMCClado<charType>::
 
     return new PhyloCTMCClado<charType>( *this );
 }
-
-template<class charType>
-double RevBayesCore::PhyloCTMCClado<charType>::computeLnProbability( void )
-{
-
-    
-    // if we are not in MCMC mode, then we need to (temporarily) allocate memory
-    if ( this->in_mcmc_mode == false )
-    {
-        cladoPartialLikelihoods.resize(2*this->num_nodes*this->num_site_rates*this->num_sites*this->num_chars*this->num_chars);
-    }
-    
-    double lnL = RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::computeLnProbability();
-    
-    // if we are not in MCMC mode, then we need to (temporarily) free memory
-    if ( this->in_mcmc_mode == false )
-    {
-        // free the partial likelihoods
-        cladoPartialLikelihoods.clear();
-    }
-    
-    return lnL;
-}
-
 
 template<class charType>
 void RevBayesCore::PhyloCTMCClado<charType>::computeRootLikelihood( size_t root, size_t left, size_t right)
@@ -354,7 +311,9 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeInternalNodeLikelihood(const
     assert(pl_node.dims() == pl_left.dims());
     assert(pl_node.dims() == pl_right.dims());
 
-    double*         p_clado_node  = this->cladoPartialLikelihoods.data() + this->activeLikelihood[node_index]*this->cladoActiveLikelihoodOffset + node_index*this->cladoNodeOffset;
+    // Sum over cladogenetic events for each state at the younger end of the branch.
+    // Once we apply the transition matrix, we can reuse this vector for the next pattern.
+    std::vector<double> youngerLikelihoods(this->num_chars);
 
     // iterate over all mixture categories
     for (size_t mixture = 0; mixture < this->num_site_rates; ++mixture)
@@ -365,7 +324,6 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeInternalNodeLikelihood(const
         // get the pointers to the likelihood for this mixture category
         size_t offset = mixture*this->mixtureOffset;
         double*          p_site_mixture          = pl_node.likelihoods.data() + offset;
-        double*          p_clado_site_mixture    = p_clado_node + mixture * this->cladoMixtureOffset;
         const double*    p_site_mixture_left     = pl_left.likelihoods.data()  + offset;
         const double*    p_site_mixture_right    = pl_right.likelihoods.data() + offset;
 
@@ -373,13 +331,11 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeInternalNodeLikelihood(const
         for (size_t site = 0; site < this->num_patterns ; ++site)
         {
             const size_t site_offset       = site * this->siteOffset;
-            const size_t clado_site_offset = site * this->cladoSiteOffset;
     
             // first compute clado probs at younger end of branch
             std::map<std::vector<unsigned>, double>::iterator it;
             
-            for (size_t i = 0; i < this->num_chars; i++)
-                p_clado_site_mixture[clado_site_offset + i] = 0.0;
+            std::fill(youngerLikelihoods.begin(), youngerLikelihoods.end(), 0.0);
             
             // cladogenetic probs for bifurcations
             if (!has_sampled_ancestor_child)
@@ -396,7 +352,7 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeInternalNodeLikelihood(const
                     const double pr = p_site_mixture_right[site_offset + c3];
                     const double pcl = it->second;
                     
-                    p_clado_site_mixture[clado_site_offset + c1] += pl * pr * pcl;
+                    youngerLikelihoods[c1] += pl * pr * pcl;
                 }
             }
             
@@ -408,7 +364,7 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeInternalNodeLikelihood(const
                     const double pl = p_site_mixture_left[site_offset + c1];
                     const double pr = p_site_mixture_right[site_offset + c1];
                     
-                    p_clado_site_mixture[clado_site_offset + c1] += pl * pr;
+                    youngerLikelihoods[c1] += pl * pr;
                 }
             }
             
@@ -417,7 +373,7 @@ void RevBayesCore::PhyloCTMCClado<charType>::computeInternalNodeLikelihood(const
                 double sum_ana = 0.0;
                 
                 for (size_t c1 = 0; c1 < this->num_chars; ++c1) {
-                    sum_ana += tp_begin[c0 * this->num_chars + c1] * p_clado_site_mixture[clado_site_offset + c1];
+                    sum_ana += tp_begin[c0 * this->num_chars + c1] * youngerLikelihoods[c1];
                 }
                 
                 // store the likelihood for this starting state
@@ -979,23 +935,6 @@ void RevBayesCore::PhyloCTMCClado<charType>::resizeLikelihoodVectors( void )
 
     size_t n = this->num_nodes*this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
     
-    // only do this if we are in MCMC mode. This will safe memory
-    if ( this->in_mcmc_mode == true )
-    {
-        
-        // we resize the partial likelihood vectors to the new dimensions
-        cladoPartialLikelihoods.clear();
-        
-        cladoPartialLikelihoods.resize(2*n);
-        
-        // reinitialize likelihood vectors
-        for (size_t i = 0; i < 2*n; i++)
-        {
-            cladoPartialLikelihoods[i] = 0.0;
-        }
-        
-    }
-    
     if ( this->useMarginalLikelihoods == true )
     {
         // we resize the partial likelihood vectors to the new dimensions
@@ -1010,13 +949,6 @@ void RevBayesCore::PhyloCTMCClado<charType>::resizeLikelihoodVectors( void )
         }
         
     }
-	
-    // set the offsets for easier iteration through the likelihood vector
-    cladoActiveLikelihoodOffset      =  this->num_nodes*this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
-    cladoNodeOffset                  =                  this->num_site_rates*this->num_patterns*this->num_chars*this->num_chars;
-    cladoMixtureOffset               =                                       this->num_patterns*this->num_chars*this->num_chars;
-    cladoSiteOffset                  =                                                          this->num_chars*this->num_chars;
-
 }
 
 
