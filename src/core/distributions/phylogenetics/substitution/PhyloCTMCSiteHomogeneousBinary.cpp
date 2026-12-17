@@ -175,8 +175,6 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousBinary::sumRootLikelihood( void )
                 excluded_invariant += f[1];
 
             excluded += mixtureProbs[mixture] * ((1.0 - prob_invariant) * prob + prob_invariant * excluded_invariant);
-            perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] =
-                (1.0 - prob_invariant) * (1.0 - prob) * mixtureProbs[mixture];
         }
 
         // Only a mask represented in the data needs a positive acceptance probability.

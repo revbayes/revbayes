@@ -96,7 +96,6 @@ namespace RevBayesCore {
         std::vector<std::vector<bool> >                     correctionMaskMatrix;
         std::vector<size_t>                                 correctionMaskCounts;
         std::vector<size_t>                                 maskObservationCounts;
-        std::vector<double>                                 perMaskMixtureCorrections;
 
         virtual double                                      sumRootLikelihood( void );
         virtual bool                                        isSitePatternCompatible( std::map<size_t, size_t> );
@@ -135,8 +134,6 @@ RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::PhyloCTMCSiteHomoge
         correctionOffset        = this->num_chars*numCorrectionPatterns;
         correctionMaskOffset    = correctionOffset*this->num_chars;
         correctionMixtureOffset = numCorrectionMasks*correctionMaskOffset;
-
-        perMaskMixtureCorrections = std::vector<double>(this->num_site_mixtures*numCorrectionMasks, 0.0);
     }
 }
 
@@ -168,8 +165,7 @@ RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::PhyloCTMCSiteHomoge
     correctionLikelihoods(n.correctionLikelihoods.size()),
     correctionMaskMatrix(n.correctionMaskMatrix),
     correctionMaskCounts(n.correctionMaskCounts),
-    maskObservationCounts(n.maskObservationCounts),
-    perMaskMixtureCorrections(n.perMaskMixtureCorrections)
+    maskObservationCounts(n.maskObservationCounts)
 {
 
 }
@@ -969,8 +965,6 @@ double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::sumRootLikel
             prob = std::min(prob, 1.0);
 
             excluded += prob * mixtureProbs[mixture];
-            perMaskMixtureCorrections[mask*this->num_site_mixtures + mixture] =
-                (1.0 - prob_invariant) * (1.0 - prob) * mixtureProbs[mixture];
         }
 
         // Both variable and informative coding exclude all invariant sites.
@@ -1002,8 +996,6 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::resizeLikeliho
         correctionMixtureOffset = numCorrectionMasks*correctionMaskOffset;
         // Even if the dimensions are unchanged, the masks can refer to different tips.
         correctionLikelihoods.resize(this->num_nodes);
-
-        perMaskMixtureCorrections = std::vector<double>(this->num_site_mixtures*numCorrectionMasks, 0.0);
     }
 }
 
