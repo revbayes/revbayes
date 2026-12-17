@@ -20,8 +20,8 @@ namespace RevBayesCore {
      *
      * The pool has a fixed number of threads. One of them is the thread that
      * hands in the jobs (the caller); the others are worker threads that the
-     * pool starts. A pool of one thread has no worker threads: the caller runs
-     * every job itself, in the order in which the jobs were handed in.
+     * pool starts. A pool of one thread has no worker threads. In that case, 
+     * the caller runs every job itself, in the order in which the jobs were handed in.
      *
      * Most code should use the pool of the program, ThreadPool::global(). Its
      * number of threads is the option "numThreads" (see RbSettings), which is 1
@@ -44,25 +44,30 @@ namespace RevBayesCore {
      * the first exception is thrown again in the caller, by parallelFor or by
      * Batch::wait.
      *
-     * What a job may do. The jobs of a batch run at the same time, so:
+     * The jobs of a batch run at the same time, so:
+     * 
      * - A job may write only to memory that no other job reads or writes
      *   (for example element i of a vector that has its final size).
+     *   
      * - A job must not draw random numbers from GLOBAL_RNG.
-     * - A job must not ask a DAG node for its value, touch, keep or restore a
+     * 
+     * - A job must not ask a DAG node for its value, touch, keep, or restore a
      *   DAG node, or change the model in any other way. Get the values the
      *   jobs need before the jobs start.
+     *   
      * - A job must not write to the screen or to a file that another job
      *   writes to, and must not call MPI.
+     *   
      * - A job may use the pool itself (a loop inside a loop). The thread that
      *   waits for a batch runs the jobs of that batch, so this cannot block.
      *
-     * The results must not depend on the number of threads: write the jobs so
+     * The results must not depend on the number of threads. Write the jobs so
      * that the same numbers are computed whichever thread runs a job, and
-     * combine the results in a fixed order after the jobs are done (add the
+     * combine the results in a fixed order after the jobs are done (i.e., add the
      * elements of result[] in a loop; do not add to a shared sum in the jobs).
      *
      * Memory that a job needs for its own work can be kept for each thread:
-     * getThreadIndex() is a number below getNumThreads() that no two threads
+     * getThreadIndex() is a number less than getNumThreads() that no two threads
      * running jobs of the same pool share.
      */
     class ThreadPool {
@@ -76,7 +81,7 @@ namespace RevBayesCore {
         typedef std::function<void(void)>               Job;
 
         /**
-         * @brief A group of jobs that are waited for together.
+         * @brief A group of jobs that are waited for together (as a batch).
          *
          * Jobs of different batches do not wait for each other.
          */
