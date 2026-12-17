@@ -16,9 +16,7 @@
 using namespace RevBayesCore;
 
 
-/**
- * Constructor. The arguments are those of AbstractPhyloIndelProcess.
- */
+/** Constructor. The arguments are those of AbstractPhyloIndelProcess. */
 PhyloPIP::PhyloPIP(const TypedDagNode<Tree>* t, const TypedDagNode<RateGenerator>* q, const TypedDagNode<double>* l, const TypedDagNode<double>* m, AbstractHomologousDiscreteCharacterData* v, AbstractDiscreteTaxonData* r) :
     AbstractPhyloIndelProcess( t, q, l, m, v, r ),
     nu( 0.0 ),
@@ -35,9 +33,7 @@ PhyloPIP::~PhyloPIP(void)
 }
 
 
-/**
- * Create an independent clone of the distribution.
- */
+/** Create an independent clone of the distribution. */
 PhyloPIP* PhyloPIP::clone(void) const
 {
 
@@ -54,31 +50,8 @@ PhyloPIP* PhyloPIP::clone(void) const
  * process is the same in both directions of time, so the result is a history
  * of the process that starts at the root of the RevBayes tree).
  *
- * Given the alignment the characters are independent.
- *
- * A column: the rate category and the node above which the character was
- * inserted (or the root) are drawn in proportion to the terms of the
- * probability of the column (see upwardPass), and the state at that node in
- * proportion to pi_a L(a). The time of the insertion before the node has a
- * density proportional to exp(-mu w), and the substitutions between the
- * insertion and the node are drawn back from the node. Below a node, on a
- * branch that has a residue of the column below it, the character is not
- * deleted; its state at the lower end is drawn in proportion to P(a, g) L(g),
- * and the substitutions given the two states. On a branch with no residue
- * below it the character reaches the lower end with probability
- * exp(-mu b) none / (1 - exp(-mu b) + exp(-mu b) none), with none the
- * probability that a character at the lower end leaves no residue at a tip;
- * otherwise it is deleted at a time with density proportional to exp(-mu d).
- *
- * The characters that are at no tip, on the branch above each node: those
- * that are deleted on the branch on which they are inserted are Poisson with
- * mean lambda b (1 - beta); the time d between insertion and deletion has a
- * density proportional to (b - d) exp(-mu d), and the insertion is uniform
- * on what is left. Those that reach the node and leave no residue below it
- * are Poisson with mean lambda b beta none; they are drawn as a column
- * without residues.
- *
- * The characters of a sequence have no order under this model.
+ * Given the alignment the characters are independent. The characters of a sequence
+ * have no order under this model.
  */
 void PhyloPIP::drawStochasticMap(std::vector<MappedEvent>& rows)
 {
@@ -141,7 +114,7 @@ void PhyloPIP::drawStochasticMap(std::vector<MappedEvent>& rows)
         const double dead = 1.0 - survival[node];
         if ( dead <= 0.0 )
         {
-            return rng.uniform01() * b;         // a branch too short for a deletion to be told from none
+            return rng.uniform01() * b;
         }
         const double w = -std::log1p(-rng.uniform01() * dead) / mu;
         return ( w < b ) ? w : b;
@@ -406,13 +379,7 @@ double PhyloPIP::columnProbability(size_t column, double& ln_scale)
 }
 
 
-/**
- * The log probability of the alignment, from what prepareTree and
- * fetchMatrices have read: the tree of the alignment, the two rates, the
- * states and the transition probability matrices. A job of the thread pool
- * can call this function: it reads no DAG node, it does not call the store,
- * and it changes only memory of this distribution.
- */
+/** The log probability of the alignment. */
 double PhyloPIP::computeLoaded(void)
 {
 
@@ -421,14 +388,6 @@ double PhyloPIP::computeLoaded(void)
     // the number of columns: Poisson with mean nu (1 - p0)
     double ln_probability = -nu * (1.0 - empty_column) + (double)num_columns * std::log(nu) - std::lgamma((double)num_columns + 1.0);
 
-    // The probability of a column depends on the column and on the tree, the
-    // matrices, the factors of the branches and the frequencies. The columns
-    // computed for one state of the latter are kept, so that after a move on
-    // the alignment only the columns that are new are computed. Two states are
-    // kept: a move on the tree or on a parameter computes every column for the
-    // proposed state, and if it is rejected the state before it is the state
-    // again. (The matrices are held by the cache, so a matrix at the same
-    // place in memory is the same matrix.)
     const std::vector<double>& frequencies = matrix_store->getFrequencies();
     size_t which = 2;
     for (size_t j=0; j<2; j++)
@@ -470,7 +429,7 @@ double PhyloPIP::computeLoaded(void)
     std::vector<int> key(num_rows);
     for (size_t column=0; column<num_columns; column++)
     {
-        // (a set of states is numbered anew each time the alignment is read, so a column with one is not kept)
+        // a set of states is numbered anew each time the alignment is read, so a column with one is not kept
         bool can_keep = true;
         for (size_t r=0; r<num_rows; r++)
         {
@@ -512,25 +471,6 @@ double PhyloPIP::computeLoaded(void)
  * Draw the states of an alignment from the model, for the tree of the
  * alignment that buildTree has made and the current values of the parameters
  * (see redrawValue).
- *
- * Each column is the history of one inserted character. The characters that
- * are present at the root are Poisson with mean lambda / mu, and those that
- * are inserted on the branch above a node are Poisson with mean lambda times
- * the length b of the branch. A character inserted on a branch is still there
- * at the lower end with probability (1 - exp(-mu b)) / (mu b), the average
- * over the time of its insertion, so the number that reaches the lower end is
- * Poisson with mean lambda (1 - exp(-mu b)) / mu; the others leave no
- * residue and are not drawn. The state of a character at the node it reaches
- * first is drawn from the stationary frequencies (the substitution process
- * is at stationarity from the insertion on). Below that node, on each
- * branch, the character is deleted with probability 1 - exp(-mu b) and
- * otherwise changes state by the transition probabilities of the branch for
- * the rate category of the column. A character that reaches no tip makes no
- * column.
- *
- * The model gives the columns no order. They are put in a random order, each
- * order with the same probability, which is the distribution that
- * computeLoaded gives to a column-ordered alignment.
  *
  * @param new_states        On return, by row (in the order of taxon_names): a state, or -1 for a gap.
  * @param new_num_columns   On return, the number of columns.

@@ -56,8 +56,7 @@ namespace RevBayesCore {
      * of one of the categories, with equal probabilities.
      *
      * The transition probability matrices are not computed by each distribution
-     * for itself: the distributions with the same rate matrix node share them
-     * (see TKF91MatrixStore), whatever their model.
+     * for itself.
      *
      * A data set usually has many alignments, and a change of the tree, of the
      * rate matrix or of the insertion or deletion rate changes the probability

@@ -378,8 +378,7 @@ double TKF91Realigner::score(size_t x, size_t y) const
 /**
  * Set the number of states and the stationary frequencies of the
  * substitution model. The tree must have been set. The transition
- * probabilities of the branches are to be given afterwards (see
- * setTransitionProbabilities).
+ * probabilities of the branches are set later (see setTransitionProbabilities).
  */
 void TKF91Realigner::setSubstitutionModel(size_t ns, const std::vector<double>& f)
 {
@@ -411,9 +410,7 @@ void TKF91Realigner::setTransitionProbabilities(size_t node, const double* p)
 }
 
 
-/**
- * Set the tree: in post-order and rooted at a tip (see TKF91Tree).
- */
+/** Set the tree: in post-order and rooted at a tip (see TKF91Tree). */
 void TKF91Realigner::setTree(const TKF91Tree& t)
 {
 
@@ -425,11 +422,6 @@ void TKF91Realigner::setTree(const TKF91Tree& t)
 /**
  * The path through the table for two profiles, from its last entry back to
  * its first.
- *
- * With a random number generator the path is drawn, and the profile it gives
- * is put in merged. Without one, the path is the one that gives the profile
- * in merged, which must hold the rows of the left profile followed by those
- * of the right profile, without a column of gaps only.
  *
  * @return The log of the probability of the path.
  */

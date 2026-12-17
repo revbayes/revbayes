@@ -57,10 +57,7 @@ void TKF91Chain::applyEvents(const std::vector<Event>& events, const StateMap& i
 }
 
 
-/**
- * Turn the alignment into one bitmask per column: the tips (the root included)
- * that have a residue in the column, by their post-order positions.
- */
+/** Turn the alignment into one bitmask per column. */
 void TKF91Chain::buildColumns(void)
 {
 
@@ -102,11 +99,6 @@ void TKF91Chain::buildColumns(void)
 /**
  * The events that emit a column (the tips of emit_mask have a residue in it)
  * or, for emit_mask 0, the silent events.
- *
- * With many tips, or with states that are very improbable, the weight of an
- * event can be smaller than the smallest number of the machine. The vectors
- * of peel are therefore rescaled, and the weights of the events of a column
- * are given without a common factor.
  *
  * @return  The log of that factor (0 unless a vector was rescaled; always 0
  *          for the silent events).
@@ -201,11 +193,7 @@ double TKF91Chain::buildEventTable(std::uint64_t emit_mask, size_t column, std::
 }
 
 
-/**
- * The log probability of the alignment: the sum over the paths of the chain
- * that emit the columns in their order, with any number of silent events
- * before, between and after them.
- */
+/** The log probability of the alignment */
 double TKF91Chain::computeLnProbability(void)
 {
 
@@ -838,11 +826,7 @@ void TKF91Chain::enumerateAlivePatterns(int r, std::uint64_t emit_mask, std::vec
 
 
 /**
- * The ways of reaching a state by one of the events of a table: each state
- * that has a probability in from, with each event that can happen in it and
- * leads to the state. They are put in the order of the state before and then
- * of the event, so that a draw among them does not depend on the order in
- * which the map holds its states.
+ * The ways of reaching a state by one of the events of a table.
  *
  * @param events    The table of events.
  * @param from      The probability of each state before the event.

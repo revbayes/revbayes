@@ -51,8 +51,6 @@ const TypeSpec& Dist_phyloTKF91::getClassTypeSpec(void)
 
 /**
  * Get the Rev name for the distribution.
- * This name is used for the constructor and the distribution functions,
- * such as the density and random value function
  *
  * \return Rev name of constructor function.
  */
@@ -83,9 +81,7 @@ const MemberRules& Dist_phyloTKF91::getParameterRules(void) const
 }
 
 
-/**
- * Get the type spec of the instance.
- */
+/** Get the type spec of the instance. */
 const TypeSpec& Dist_phyloTKF91::getTypeSpec(void) const
 {
 
@@ -95,9 +91,7 @@ const TypeSpec& Dist_phyloTKF91::getTypeSpec(void) const
 }
 
 
-/**
- * Make the core distribution: the TKF91 model.
- */
+/** Make the core distribution: the TKF91 model. */
 RevBayesCore::AbstractPhyloIndelProcess* Dist_phyloTKF91::makeDistribution(RevBayesCore::TypedDagNode<RevBayesCore::Tree>* tau, RevBayesCore::TypedDagNode<RevBayesCore::RateGenerator>* rm,
                                                                            RevBayesCore::TypedDagNode<double>* lambda, RevBayesCore::TypedDagNode<double>* mu,
                                                                            RevBayesCore::AbstractHomologousDiscreteCharacterData* empty, RevBayesCore::AbstractDiscreteTaxonData* row) const

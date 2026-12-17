@@ -478,9 +478,7 @@ void AbstractPhyloIndelProcess::keepSpecialization(const DagNode* affecter)
 }
 
 
-/**
- * Leave the store of matrices.
- */
+/** Leave the store of matrices. */
 void AbstractPhyloIndelProcess::StoreUse::release(void)
 {
 
@@ -493,9 +491,7 @@ void AbstractPhyloIndelProcess::StoreUse::release(void)
 }
 
 
-/**
- * Become a user of the store of a rate matrix node.
- */
+/** Become a user of the store of a rate matrix node. */
 void AbstractPhyloIndelProcess::StoreUse::take(AbstractPhyloIndelProcess* o, const DagNode* rate_matrix_node)
 {
 
@@ -1475,9 +1471,7 @@ int AbstractPhyloIndelProcess::reduceSubtree(const TopologyNode& node, const Top
 }
 
 
-/**
- * Set one rate for all branches. An alignment that is not clamped is drawn again.
- */
+/** Set one rate for all branches. An alignment that is not clamped is drawn again. */
 void AbstractPhyloIndelProcess::setClockRate(const TypedDagNode<double>* r)
 {
 
@@ -1507,9 +1501,7 @@ void AbstractPhyloIndelProcess::setClockRate(const TypedDagNode<double>* r)
 }
 
 
-/**
- * Set a rate for each branch. An alignment that is not clamped is drawn again.
- */
+/** Set a rate for each branch. An alignment that is not clamped is drawn again. */
 void AbstractPhyloIndelProcess::setClockRate(const TypedDagNode< RbVector<double> >* r)
 {
 
@@ -1567,9 +1559,7 @@ void AbstractPhyloIndelProcess::setSiteRates(const TypedDagNode< RbVector<double
 }
 
 
-/**
- * Replace a parameter of the distribution with another node.
- */
+/** Replace a parameter of the distribution with another node. */
 void AbstractPhyloIndelProcess::swapParameterInternal(const DagNode* old_p, const DagNode* new_p)
 {
 
@@ -1672,9 +1662,7 @@ const RateMatrix* AbstractPhyloIndelProcess::wantedMatrices(std::vector< std::pa
 }
 
 
-/**
- * Put back the alignment as it was before the last call of proposeAlignment.
- */
+/** Put back the alignment as it was before the last call of proposeAlignment. */
 void AbstractPhyloIndelProcess::undoAlignmentProposal(void)
 {
 

@@ -11,24 +11,16 @@ namespace RevBayesCore {
     class RandomNumberGenerator;
 
     /**
-     * @brief Proposal of a new alignment for a window of a TKF91 alignment.
+     * @brief Proposal of a new alignment for a random window of a TKF91 alignment.
      *
      * The proposal of Lunter et al. (2005) for a multiple alignment on a tree:
      *
-     *  1. A window of adjacent columns is chosen. Its length starts at one
-     *     column and is extended by one column with a given probability, as
-     *     long as there are columns left; its position is uniform.
+     *  1. A window of adjacent columns is randomlychosen. Its length starts at one
+     *     column and is extended by one column with a given probability.
      *  2. The gaps are taken out of the window, which leaves each sequence
      *     with its residues of the window.
-     *  3. The sequences are aligned again along the tree, from the tips to
-     *     the root. At each node the alignments (profiles) of its two
-     *     descendants are aligned with a Needleman-Wunsch table, and the
-     *     path through the table is drawn at random: at each step the three
-     *     moves (a column of the left profile, a column of the right
-     *     profile, or one of each in the same column) have probabilities
-     *     proportional to basis^score. The tree is rooted at a tip, so the
-     *     last step aligns the sequence of the root tip with the profile of
-     *     its one descendant.
+     *  3. The sequences in the window are aligned using the current MCMC
+     *     tree as the guide tree.
      *  4. The new columns take the place of the window.
      *
      * A state of the Markov chain is a column-ordered alignment, and each
@@ -40,8 +32,7 @@ namespace RevBayesCore {
      *   P(old paths) / P(new paths) * extension^(new length - old length).
      *
      * The last factor is the ratio of the probabilities of choosing the
-     * window; the number of positions and the factor for stopping are the
-     * same in both directions.
+     * window.
      *
      * The scores come from the substitution model: the score of a residue x
      * in the left profile against a residue y in the right one is the log of
@@ -54,9 +45,6 @@ namespace RevBayesCore {
      * is simply left out of the average, and with rate variation among sites
      * the transition probabilities averaged over the rate categories are
      * used.
-     *
-     * Of the scores of the pairs of states only those are computed that the
-     * residues of the window ask for, each when it is first needed.
      *
      * This class knows nothing about DAG nodes. To use it, call setTree,
      * setSubstitutionModel (and setTransitionProbabilities for every branch),

@@ -16,7 +16,7 @@ namespace RevBayesCore {
      * The Poisson Indel Process (Bouchard-Cote and Jordan 2013) describes the
      * insertion, deletion and substitution of the residues of a sequence.
      * Insertions arrive on the tree as a Poisson process with rate lambda for
-     * each unit of branch length, whatever the length of the sequence, and at
+     * each unit of branch length, regardless of the length of the sequence, and at
      * the root with weight 1/mu, so that the sequence there has its stationary
      * (Poisson) length, with mean lambda/mu. An inserted residue has a state
      * from the stationary frequencies of the substitution model, changes
@@ -46,16 +46,8 @@ namespace RevBayesCore {
      * there at v ((1 - exp(-mu b)) / (mu b); 1 at the root), and L_v(s) the
      * probability of the column at and below v when the residue has state s at
      * v. L is computed in one pass up the tree, so the work for an alignment
-     * is proportional to its number of columns times the number of nodes, and
-     * there is no limit on the number of taxa.
-     *
-     * The value, the taxa without the sequence, ambiguous states, the branch
-     * rates, the site rates, the shared store of matrices, the threads and the
-     * checkpoint are those of AbstractPhyloIndelProcess, from which this class takes them.
-     * The tree of an alignment is made in the same way, rooted at a tip. The
-     * substitution model is time reversible, so the probability does not
-     * depend on that tip, nor on the root of the RevBayes tree. The site rates
-     * multiply the rate of substitution only, so p0 is as without them.
+     * is proportional to its number of columns times the number of nodes, which
+     * is nice, especially when you compare it to its sister model, the TKF91.
      *
      * Bouchard-Cote A, Jordan MI. 2013. Evolutionary inference via the Poisson
      * Indel Process. Proceedings of the National Academy of Sciences 110:1160-1166.
@@ -104,13 +96,6 @@ namespace RevBayesCore {
         std::vector<int>                                    term_node;                                                                      //!< The node of the term
         std::vector<int>                                    term_category;                                                                  //!< Its rate category
 
-        /**
-         * The probabilities of the columns that were computed for one state of
-         * everything a column probability depends on other than the column: the
-         * tree of the alignment and its taxa, the transition probability
-         * matrices, the factors of the branches and the stationary frequencies.
-         * A move on the alignment changes a few columns; the others are found here.
-         */
         struct ColumnCache {
             bool                                            is_set = false;             //!< Does it hold anything?
             std::vector<int>                                left;                       //!< The tree of the alignment

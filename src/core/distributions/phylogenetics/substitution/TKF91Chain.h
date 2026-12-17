@@ -18,6 +18,25 @@ namespace RevBayesCore {
      * alignment and one descendant, held as the left one. Every other tip has no
      * descendants and every interior node has two. With n tips the tree has
      * 2n-2 nodes.
+     *
+     * Why copy the tree in the first place? We would need to process the RevBayes
+     * tree in three ways:
+     *
+     * 1. The algorithm we use roots the tree on a tip, so the RB tree would have
+     *    to be rerooted.
+     * 2. A sequence that is missing, or contains all missing data, is pruned from
+     *    the tree, so the likelihood is only computed for the remaining taxa. This
+     *    was a choice made early on. Strictly speaking, a sequence can disappear
+     *    and reappear under the TKF91 model, so one does not need to prune away a
+     *    taxon with no sequence. However, the idea is that it may be that the biologist
+     *    simply didn't sample that taxon or, for linguistic data, the cognate is missing
+     *    for some other reason. This decision can be reversed.
+     * 3. We need a consistent postorder numbering of the nodes, and converting the
+     *    tree to this format was an easy way to do this. The indices of the RB tree
+     *    do not have a numbering consistent with the way this algorithm is designed.
+     *
+     * We could use the RB way of representing trees, but we would end up making a copy
+     * of that tree anyway.
      */
     struct TKF91Tree {
 
@@ -68,12 +87,6 @@ namespace RevBayesCore {
      * setTransitionProbabilities for every branch and rate category) and
      * setAlignment, in that order, and then computeLnProbability. drawAlignment draws an alignment from the chain;
      * it needs the same calls except setAlignment.
-     *
-     * drawEvents draws the events of the alignment, silent events included, in
-     * proportion to their part of the probability of the alignment, and
-     * drawLinkStates the rate category of a drawn event and the state of its link at each
-     * node. TKF91StochasticMapper makes a history of insertions, deletions
-     * and substitutions from them.
      *
      * Thorne JL, Kishino H, Felsenstein J. 1991. An evolutionary model for maximum
      * likelihood alignment of DNA sequences. Journal of Molecular Evolution 33:114-124.
