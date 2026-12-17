@@ -1,6 +1,7 @@
 #ifndef PhyloCTMCSiteHomogeneousConditional_H
 #define PhyloCTMCSiteHomogeneousConditional_H
 
+#include <algorithm>
 #include <bitset>
 #include <cmath>
 #include "PhyloCTMCSiteHomogeneous.h"
@@ -97,7 +98,10 @@ namespace RevBayesCore {
         std::vector<size_t>                                 correctionMaskCounts;
         std::vector<size_t>                                 maskObservationCounts;
 
-        virtual double                                      sumRootLikelihood( void );
+        virtual double getExclusionProbability(size_t mask, size_t mixture) const;
+        virtual double getInvariantExclusionProbability(const std::vector<double>& rootFreqs) const;
+
+        double                                              sumRootLikelihood() override;
         virtual bool                                        isSitePatternCompatible( std::map<size_t, size_t> );
         virtual bool                                        isSitePatternCompatible( std::map<RbBitSet, size_t> );
         std::vector<size_t>                                 getIncludedSiteIndices( void );
@@ -890,99 +894,124 @@ void RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::computeRootCor
     }
 }
 
+// Probability that a site drawn from this mixture component fails the ascertainment
+// criterion, before mixing in the additional invariant sites specified by pInv.
+// The mixture component itself may have a zero rate.
 template<class charType>
-double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::sumRootLikelihood( void )
+double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::getExclusionProbability(
+    size_t mask, size_t mixture) const
 {
-    double sumPartialProbs = PhyloCTMCSiteHomogeneous<charType>::sumRootLikelihood();
-    if (coding == AscertainmentBias::ALL)
-        return sumPartialProbs;
+    const auto rootIndex = this->tau->getValue().getRoot().getIndex();
+    const auto rootLikelihoods = getCorrectionLikelihoodsForNode(rootIndex);
+    double prob = 0.0;
 
-    // get the root node
-    const TopologyNode &root = this->tau->getValue().getRoot();
-
-    // get the index of the root node
-    size_t node_index = root.getIndex();
-    
-    std::vector<double>::const_iterator p_node = getCorrectionLikelihoodsForNode(node_index);
-    
-    const auto mixtureProbs = this->getMixtureProbs();
-    const double prob_invariant = this->getPInv();
-
-    for (size_t mask = 0; mask < numCorrectionMasks; mask++)
+    // iterate over ancestral (non-autapomorphic) states
+    for (size_t a = 0; a < this->num_chars; a++)
     {
-        double excluded = 0.0;
-        for (size_t mixture = 0; mixture < this->num_site_mixtures; ++mixture)
+        size_t offset = mixture*correctionMixtureOffset + mask*correctionMaskOffset + a*correctionOffset;
+
+        const auto u = rootLikelihoods + offset;
+
+        // iterate over combinations of autapomorphic states
+        for (size_t c = 0; c < numCorrectionPatterns; c++)
         {
-            double prob = 0.0;
-            
-            // iterate over ancestral (non-autapomorphic) states
-            for (size_t a = 0; a < this->num_chars; a++)
+            const auto uc = u + c*this->num_chars;
+
+            bool excluded = (coding == AscertainmentBias::VARIABLE && c == 0);
+            if (coding == AscertainmentBias::INFORMATIVE)
             {
-                size_t offset = mixture*correctionMixtureOffset + mask*correctionMaskOffset + a*correctionOffset;
-
-                std::vector<double>::const_iterator             u = p_node   + offset;
-
-                // iterate over combinations of autapomorphic states
-                for (size_t c = 0; c < numCorrectionPatterns; c++)
-                {
-                    std::vector<double>::const_iterator         uc = u  + c*this->num_chars;
-
-                    if (c == 0 && coding == AscertainmentBias::VARIABLE)
-                    {
-                        // iterate over initial states
-                        for (size_t ci = 0; ci < this->num_chars; ci++)
-                        {
-                            prob += uc[ci];
-                        }
-                    }
-                    else if (coding == AscertainmentBias::INFORMATIVE)
-                    {
-                        // If all observed states are distinct, any of them could serve as a.
-                        // Choose just one representative to avoid counting the pattern repeatedly.
-                        size_t popcount = std::bitset<sizeof(size_t)*CHAR_BIT>(c).count();
-
-                       /* if the number of observations is <= the number of autapomorphies then
-                        * 1. don't count patterns with zero prob (num obs < num auto)
-                        * 2. don't double-count patterns (num obs == num auto)
-                        *
-                        * if num obs == num auto + 1
-                        * then count the all-autapomorphies pattern only once, when a is its
-                        * smallest state (bits of c below a are the states below a)
-                        */
-                        if ( (maskObservationCounts[mask] == popcount + 1 && (c & ((size_t(1) << a) - 1)) == 0) ||
-                             maskObservationCounts[mask] > popcount + 1)
-                        {
-                            // iterate over initial states
-                            for (size_t ci = 0; ci < this->num_chars; ci++)
-                            {
-                                prob += uc[ci];
-                            }
-                        }
-                    }
-                }
+                // Count patterns with at least two observations of a. If every state is
+                // distinct, any observed state could serve as a, so count the pattern
+                // only when a is the smallest observed state. Bits below a in c represent
+                // states below a. This also skips cases where a is absent.
+                const size_t numAutapomorphies = std::bitset<sizeof(size_t)*CHAR_BIT>(c).count();
+                const size_t observations = maskObservationCounts[mask];
+                excluded = observations > numAutapomorphies + 1 ||
+                           (observations == numAutapomorphies + 1 && (c & ((size_t(1) << a) - 1)) == 0);
             }
-            assert(std::isnan(prob) || (0.0 <= prob and prob <= 1.00000000001));
-            prob = std::min(prob, 1.0);
 
-            excluded += prob * mixtureProbs[mixture];
+            // Sum over the actual root states.
+            if (excluded)
+            {
+                for (size_t ci = 0; ci < this->num_chars; ++ci)
+                    prob += uc[ci];
+            }
         }
-
-        // Both variable and informative coding exclude all invariant sites.
-        // Mix that mass once with the total exclusion probability for evolving sites.
-        excluded = prob_invariant + (1.0 - prob_invariant) * excluded;
-        assert(std::isnan(excluded) || (0.0 <= excluded and excluded <= 1.00000000001));
-
-        // The gapless mask can have zero sites. For a used mask, conditioning on
-        // an event with zero probability is undefined.
-        if (correctionMaskCounts[mask] == 0)
-            continue;
-        if (excluded >= 1.0)
-            return RbConstants::Double::nan;
-
-        sumPartialProbs -= std::log1p(-excluded) * correctionMaskCounts[mask];
     }
 
-    return sumPartialProbs;
+    assert(std::isnan(prob) || (0.0 <= prob && prob <= 1.00000000001));
+    return std::min(prob, 1.0);
+}
+
+// Without observation error every site assigned to the pInv class is constant,
+// so both variable and informative coding exclude it regardless of the root state.
+template<class charType>
+double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::getInvariantExclusionProbability(
+    const std::vector<double>&) const
+{
+    return 1.0;
+}
+
+// Condition the ordinary likelihood on each site passing the ascertainment criterion.
+template<class charType>
+double RevBayesCore::PhyloCTMCSiteHomogeneousConditional<charType>::sumRootLikelihood()
+{
+    double logLikelihood = PhyloCTMCSiteHomogeneous<charType>::sumRootLikelihood();
+    if (coding == AscertainmentBias::ALL)
+        return logLikelihood;
+
+    const auto mixtureProbs = this->getMixtureProbs();
+    const double pInv = this->getPInv();
+    std::vector<std::vector<double>> rootFrequencies;
+    if (pInv != 0.0)
+        this->getRootFrequencies(rootFrequencies);
+
+    for (size_t mask = 0; mask < numCorrectionMasks; ++mask)
+    {
+        // The gapless mask is present for simulation even when no observed site uses it.
+        if (correctionMaskCounts[mask] == 0)
+            continue;
+
+        // For component m, let E[m] and I[m] be the probabilities of exclusion under the
+        // substitution process and the additional invariant-site class, respectively.
+        // I[m] can depend on the component's root frequencies.
+        //
+        // P(excluded) = sum_m w[m] ((1 - pInv) E[m]       + pInv I[m])
+        // P(accepted) = sum_m w[m] ((1 - pInv) (1 - E[m]) + pInv (1 - I[m]))
+        //
+        // Accumulate both probabilities directly. If acceptance is rare, the weighted
+        // exclusion probability can round to one even when some sites can be retained.
+        double excluded = 0.0;
+        double accepted = 0.0;
+        for (size_t mixture = 0; mixture < this->num_site_mixtures; ++mixture)
+        {
+            const double weight = mixtureProbs[mixture];
+            const double e = getExclusionProbability(mask, mixture);
+            double componentExcluded = (1.0 - pInv) * e;
+            double componentAccepted = (1.0 - pInv) * (1.0 - e);
+
+            if (pInv != 0.0)
+            {
+                const auto& rootFreqs = rootFrequencies[mixture % rootFrequencies.size()];
+                const double i = getInvariantExclusionProbability(rootFreqs);
+                componentExcluded += pInv * i;
+                componentAccepted += pInv * (1.0 - i);
+            }
+            excluded += weight * componentExcluded;
+            accepted += weight * componentAccepted;
+        }
+
+        // A component can exclude all patterns, but conditioning on a zero-probability
+        // event for the entire mixture is undefined.
+        if (accepted <= 0.0)
+            return RbConstants::Double::nan;
+
+        // When exclusion is rare, log1p retains precision even if accepted rounds to one.
+        // Otherwise use accepted directly to avoid cancellation when it is small.
+        const double logAcceptance = excluded < 0.5 ? std::log1p(-excluded) : std::log(accepted);
+        logLikelihood -= correctionMaskCounts[mask] * logAcceptance;
+    }
+    return logLikelihood;
 }
 
 template<class charType>

@@ -43,7 +43,9 @@ template <class valueType> class TypedDagNode;
 
         protected:
 
-            double                                              sumRootLikelihood( void );
+            double getExclusionProbability(size_t mask, size_t mixture) const override;
+            double getInvariantExclusionProbability(const std::vector<double>& rootFreqs) const override;
+
             bool                                                isSitePatternCompatible(std::map<size_t, size_t>);
             bool                                                isSitePatternCompatible(std::map<RbBitSet, size_t>);
         };
