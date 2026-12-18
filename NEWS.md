@@ -1,7 +1,18 @@
 # RevBayes 1.5.0 (unreleased)
 
+## Backwards-incompatible changes
+  * Treat a gap at a tip as missing data when drawing ancestral states, as the likelihood already does (#1187).
+
+## New models/analyses
+  * Insertion and deletion under the TKF91 model (`dnPhyloTKF91`) and the Poisson Indel Process (`dnPhyloPIP`), with the alignment sampled by `mvTKF91Alignment` (#1187).
+
+## Features
+  * Add `mnAlignment`, `mnTKF91StochasticMap` and `mnCTMCStochasticMap` (#1187).
+  * Add a thread pool and the option `numThreads`, used to compute the likelihoods of several alignments at once (#1187).
+
 ## Bug fixes
   * Show the authors listed in help pages, which were never displayed.
+  * `removeCharacters` now removes the matching `is_resolved` flags (#1187).
 
 ## Infrastructure
   * Embed the help pages in `rb` and parse them at runtime, replacing `md2help.pl` and the generated `RbHelpDatabase.cpp`.
