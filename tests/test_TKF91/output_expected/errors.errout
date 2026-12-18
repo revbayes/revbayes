@@ -1,0 +1,12 @@
+   Successfully read one character matrix from file 'data/TKF91_ambiguous.nex'
+   Successfully read one character matrix from file 'data/TKF91_dna_1.nex'
+Error:	TKF91: the alignment has a taxon that is not in the tree.
+   Error:	TKF91: the data type of the alignment has 4 states, but the substitution model has 20.
+   Error:	TKF91 needs a time-reversible rate matrix.
+   Error:	The alignment move works on a variable with the distribution dnPhyloTKF91 or dnPhyloPIP only.
+   
+   Running MCMC simulation
+   This simulation runs 1 independent replicate.
+   The simulator uses 1 different moves in a random move schedule with 1 moves per iteration
+   
+   Error:	TKF91: the alignment cannot be changed while it has excluded characters.

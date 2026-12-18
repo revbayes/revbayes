@@ -1,0 +1,12 @@
+#NEXUS
+begin data;
+ dimensions ntax=5 nchar=10;
+ format datatype=DNA gap=- missing=?;
+ matrix
+  A  ACGTAAACAT
+  B  ACGTAAC?RT
+  C  ACGTACCCAT
+  D  ACGTCCGCA-
+  E  ACGTCCTCGT
+ ;
+end;

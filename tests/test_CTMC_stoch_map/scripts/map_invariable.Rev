@@ -1,0 +1,57 @@
+################################################################################
+#
+# RevBayes Test Script: Histories of all sites of an alignment under a
+#                       substitution model with a proportion of invariable
+#                       sites (mnCTMCStochasticMap)
+#
+# The model has four rate categories and a proportion of invariable sites
+# (pInv). A site at which every taxon can have the same state is drawn to be
+# one of the invariable sites or not: the first four sites, and the last
+# three, which have a character of unknown state, an ambiguity code and a gap.
+# A site that is drawn to be invariable has no substitutions. The tree has no
+# root.
+#
+################################################################################
+
+seed(12345)
+
+data = readDiscreteCharacterData("data/CTMC_map_invariable.nex")
+taxa <- data.taxa()
+
+moves    = VectorMoves()
+monitors = VectorMonitors()
+
+# the tree
+psi ~ dnUniformTopologyBranchLength( taxa, branchLengthDistribution=dnExponential(5.0) )
+moves.append( mvNNI(psi, weight=3) )
+moves.append( mvBranchLengthScale(psi, weight=5) )
+
+# the substitution model
+pi ~ dnDirichlet( v(1,1,1,1) )
+moves.append( mvBetaSimplex(pi, weight=1) )
+kappa ~ dnExponential(1.0)
+moves.append( mvScale(kappa, weight=1) )
+Q := fnHKY(kappa, pi)
+
+# the rates of the sites
+alpha ~ dnExponential(1.0)
+moves.append( mvScale(alpha, weight=1) )
+site_rates := fnDiscretizeGamma(alpha, alpha, 4)
+p_inv ~ dnBeta(1,1)
+moves.append( mvBetaProbability(p_inv, weight=1) )
+
+# the alignment
+seq ~ dnPhyloCTMC(tree=psi, Q=Q, siteRates=site_rates, pInv=p_inv, type="DNA")
+seq.clamp(data)
+monitors.append( mnCTMCStochasticMap(seq, filename="output/map_invariable.tsv", printgen=1) )
+
+mymodel = model(psi)
+
+# the trees of the histories
+monitors.append( mnFile(psi, filename="output/map_invariable.trees", printgen=1) )
+
+mymcmc = mcmc(mymodel, monitors, moves)
+mymcmc.run(generations=5)
+
+clear()
+q()

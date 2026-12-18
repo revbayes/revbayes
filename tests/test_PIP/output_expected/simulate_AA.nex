@@ -1,0 +1,14 @@
+#NEXUS
+
+Begin data;
+Dimensions ntax=5 nchar=19;
+Format datatype=Protein missing=? gap=-;
+Matrix
+A   ---HC--W------SP-ME
+B   I-PHCT-W-A-AQ-SPC-E
+C   ---E-T-W-A--Q-SFC-Y
+D   IR-VCHKWS---Q-SPC-E
+E   IR-VCHKWE-S-QLSPC-E
+;
+End;
+

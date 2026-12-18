@@ -36,7 +36,9 @@
 /// Monitors ///
 
 /* Monitor types (in folder "monitors) */
+#include "Mntr_Alignment.h"
 #include "Mntr_AncestralState.h"
+#include "Mntr_CTMCStochasticMap.h"
 #include "Mntr_File.h"
 #include "Mntr_HomeologPhase.h"
 #include "Mntr_JointConditionalAncestralState.h"
@@ -50,6 +52,7 @@
 #include "Mntr_StochasticBranchRate.h"
 #include "Mntr_StochasticBranchStateTimes.h"
 #include "Mntr_StochasticVariable.h"
+#include "Mntr_TKF91StochasticMap.h"
 #include "Mntr_CharacterHistoryNewickFile.h"
 #include "Mntr_CharacterHistoryNhxFile.h"
 #include "Mntr_CharacterHistorySummary.h"
@@ -64,7 +67,9 @@ void RevLanguage::Workspace::initializeMonitorGlobalWorkspace(void)
         /* Add monitors (in folder "datatypes/inference/monitors") (alphabetic order) */
         ////////////////////////////////////////////////////////////////////////////////
 
+        addType( new Mntr_Alignment()                            );
 		addType( new Mntr_AncestralState()                       );
+        addType( new Mntr_CTMCStochasticMap()                    );
 		addType( new Mntr_HomeologPhase()                        );
         addType( new Mntr_JointConditionalAncestralState()       );
         addType( new Mntr_StochasticCharacterMapping()           );
@@ -78,6 +83,7 @@ void RevLanguage::Workspace::initializeMonitorGlobalWorkspace(void)
         addType( new Mntr_StochasticBranchRate()                 );
         addType( new Mntr_StochasticVariable()                   );
         addType( new Mntr_StochasticBranchStateTimes()           );
+        addType( new Mntr_TKF91StochasticMap()                   );
         addType( new Mntr_CharacterHistoryNewickFile()           );
         addType( new Mntr_CharacterHistoryNhxFile()              );
         addType( new Mntr_CharacterHistorySummary()              );

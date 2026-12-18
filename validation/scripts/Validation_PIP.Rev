@@ -1,0 +1,120 @@
+################################################################################
+#
+# RevBayes Validation Test: Poisson Indel Process of insertion, deletion and
+#                           substitution
+#
+# Model: Sequences evolve under the Poisson Indel Process (Bouchard-Cote and
+#        Jordan 2013) with Jukes-Cantor substitution. The tree is drawn
+#        from a uniform topology distribution, with exponential branch
+#        lengths. The data are several independent alignments. The
+#        alignments are not held fixed: the MCMC changes them with
+#        mvTKF91Alignment, so the test is of the sequences, summed over their
+#        alignments.
+#
+################################################################################
+
+## Global settings
+
+NUM_VALIDATION_REPLICATES = 1000
+NUM_MCMC_ITERATIONS       = 10000
+NUM_TAXA                  = 5
+NUM_ALIGNMENTS            = 5
+
+
+# create the monitor and moves vectors
+moves     = VectorMoves()
+monitors  = VectorMonitors()
+
+########
+# Taxa #
+########
+
+for (i in 1:NUM_TAXA) {
+    taxa[i] = taxon("T" + i)
+}
+
+n_branches <- NUM_TAXA * 2 - 3
+
+
+
+######################
+# Substitution Model #
+######################
+
+#### specify the Jukes-Cantor substitution model applied uniformly to all columns ###
+Q <- fnJC(4)
+
+
+
+##############
+# Tree model #
+##############
+
+# We assume a uniform prior on the topology.
+topology ~ dnUniformTopology(taxa)
+moves.append( mvNNI(topology, weight=n_branches/2.0) )
+moves.append( mvSPR(topology, weight=n_branches/10.0) )
+
+# Branch length prior
+for (i in 1:n_branches) {
+    bl[i] ~ dnExponential(4.0)
+    moves.append( mvScale(bl[i]) )
+}
+
+psi := treeAssembly(topology, bl)
+
+
+
+####################################
+# Insertion and deletion (PIP) model #
+####################################
+
+# The insertion rate is a rate for the whole sequence, and need not be
+# smaller than the deletion rate. The expected length of a sequence is
+# insertion_rate / deletion_rate.
+insertion_rate ~ dnGamma(2.0, 1.0)
+deletion_rate ~ dnGamma(4.0, 4.0)
+moves.append( mvScale(insertion_rate, weight=2) )
+moves.append( mvScale(deletion_rate, weight=2) )
+
+
+##################
+# PhyloPIP Model #
+##################
+
+for (i in 1:NUM_ALIGNMENTS) {
+
+    # the model of one alignment
+    seq[i] ~ dnPhyloPIP(tree=psi, Q=Q, insertionRate=insertion_rate, deletionRate=deletion_rate, type="DNA")
+
+    # the validation analysis draws new data for every clamped variable,
+    # so we clamp the variable to the alignment it was given at first
+    seq[i].clamp( seq[i] )
+
+    # the alignment of the sequences is not known
+    moves.append( mvTKF91Alignment(seq[i], weight=2) )
+}
+
+
+
+#############
+# THE Model #
+#############
+
+# We define our model.
+# We can use any node of our model as a handle, here we chose to use the rate matrix.
+mymodel = model(Q)
+
+
+
+mymcmc = mcmc(mymodel, monitors, moves)
+
+validation = validationAnalysis( mymcmc, NUM_VALIDATION_REPLICATES, directory="output_PIP" )
+validation.burnin(generations=0.1*NUM_MCMC_ITERATIONS,tuningInterval=100)
+validation.run(generations=NUM_MCMC_ITERATIONS)
+validation.summarize(coverageProbability=0.9)
+validation.summarize(coverageProbability=0.5)
+
+
+# you may want to quit RevBayes now
+q()

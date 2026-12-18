@@ -1,0 +1,16 @@
+The probability of an alignment under the TKF91 model
+TKF91_4state_1: JC -20.6879, GTR+G -21.917
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE 
+TKF91_4state_2: JC -17.2523, GTR+G -17.3427
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE 
+TKF91_4state_2_missing: JC -17.2523, GTR+G -17.3427
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE 
+TKF91_4state_3: JC -11.8214, GTR+G -13.4462
+   agrees with the reference: TRUE TRUE 
+   the rooted tree gives the same: TRUE 
+One branch rate: -20.6879, agrees with the reference: TRUE 
+Ambiguity codes: -25.5643, the same with N for ?: TRUE 
+Insertion rate above the deletion rate: -inf

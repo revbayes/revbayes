@@ -1,0 +1,61 @@
+################################################################################
+#
+# RevBayes Test Script: Histories of alignments under the Poisson Indel Process
+#                       (dnPhyloPIP, mnTKF91StochasticMap)
+#
+# At each iteration the monitor draws a history of each alignment: the characters
+# at the common ancestor of the taxa that have the sequence, and the
+# insertions, deletions and substitutions on the branches below it. The tree
+# is a time tree with a rate for each branch, and the substitution model has
+# three rate categories. The second alignment has a taxon without the sequence
+# (D), an ambiguity code and a residue of unknown state.
+#
+################################################################################
+
+seed(12345)
+
+taxa <- v(taxon("A"), taxon("B"), taxon("C"), taxon("D"), taxon("E"))
+
+moves    = VectorMoves()
+monitors = VectorMonitors()
+
+# the tree and the rates of its branches
+psi ~ dnBDP(lambda=2.0, mu=0.0, rootAge=1.0, taxa=taxa)
+moves.append( mvNarrow(psi, weight=2) )
+moves.append( mvNodeTimeSlideUniform(psi, weight=2) )
+for (i in 1:8) {
+    branch_rates[i] ~ dnExponential(2.0)
+    moves.append( mvScale(branch_rates[i], weight=0.25) )
+}
+
+# the rates of insertion and deletion; the insertion rate is a rate for the whole sequence
+insertion_rate ~ dnExponential(0.5)
+deletion_rate ~ dnExponential(1.0)
+moves.append( mvScale(insertion_rate, weight=1) )
+moves.append( mvScale(deletion_rate, weight=1) )
+
+# the substitution model
+pi ~ dnDirichlet( v(1, 1, 1, 1) )
+moves.append( mvBetaSimplex(pi, weight=1) )
+Q := fnF81(pi)
+site_rates := fnDiscretizeGamma(0.5, 0.5, 3)
+
+# the alignments
+for (i in 1:2) {
+    data[i] = readDiscreteCharacterData("data/TKF91_dna_" + i + ".nex")
+    seq[i] ~ dnPhyloPIP(tree=psi, Q=Q, insertionRate=insertion_rate, deletionRate=deletion_rate, siteRates=site_rates, branchRates=branch_rates, type="DNA")
+    seq[i].clamp(data[i])
+    moves.append( mvTKF91Alignment(seq[i], weight=2) )
+    monitors.append( mnTKF91StochasticMap(seq[i], filename="output/map_" + i + ".tsv", printgen=1) )
+}
+
+mymodel = model(psi)
+
+# the trees of the histories; a node of a history is the "index" of a node here
+monitors.append( mnFile(psi, filename="output/map.trees", printgen=1) )
+
+mymcmc = mcmc(mymodel, monitors, moves)
+mymcmc.run(generations=10)
+
+clear()
+q()

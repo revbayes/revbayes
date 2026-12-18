@@ -202,6 +202,18 @@ namespace RevBayesCore {
         }
     };
 
+    /**
+     * @brief A substitution of a stochastic map of all sites (see AbstractPhyloCTMCSiteHomogeneous::drawStochasticMap).
+     */
+    struct CTMCMappedSubstitution
+    {
+        size_t  node;       //!< The index of the node below the branch
+        size_t  site;       //!< The site, counted over the included characters from 0
+        double  time;       //!< The distance from the upper end of the branch, in the units of the branch lengths
+        size_t  from;       //!< The index of the state before the substitution
+        size_t  to;         //!< The index of the state after it
+    };
+
     template<class charType>
     class AbstractPhyloCTMCSiteHomogeneous : public TypedDistribution< AbstractHomologousDiscreteCharacterData >, public MemberObject< RbVector<double> >, public MemberObject < MatrixReal >, public TreeChangeEventListener {
 
@@ -223,6 +235,7 @@ namespace RevBayesCore {
         virtual void                                                        drawJointConditionalAncestralStates(std::vector<std::vector<charType> >& startStates, std::vector<std::vector<charType> >& endStates); //!< Simulate ancestral states for each node and each site
         virtual void                                                        drawSiteMixtureAllocations(); //!< For site mixture models (rates and/or matrices), sample the allocation of each site among the mixture categories
         virtual void                                                        drawStochasticCharacterMap(std::vector<std::string>& character_histories, size_t site, bool use_simmap_default=true); //!< Simulate the history of evolution along each branch for each site
+        virtual void                                                        drawStochasticMap(std::vector<size_t>& root_states, std::vector<CTMCMappedSubstitution>& substitutions); //!< Simulate the history of evolution of all sites, on every branch
         void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, RbVector<double> &rv) const;     //!< Map the member methods to internal function calls
         void                                                                executeMethod(const std::string &n, const std::vector<const DagNode*> &args, MatrixReal &rv) const;     //!< Map the member methods to internal function calls
         void                                                                fireTreeChangeEvent(const TopologyNode &n, const unsigned& m=0);                                                 //!< The tree has changed and we want to know which part.
@@ -254,10 +267,14 @@ namespace RevBayesCore {
         bool                                                                hasSiteRateMixture();
         bool                                                                hasSiteMatrixMixture();
         void                                                                getSampledMixtureComponents(size_t &site_index, size_t &rate_component, size_t &matrix_component );
+        std::vector<std::string>                                            getStateLabels(void) const;                                                                 //!< The labels of the states, by state index
 
     protected:
 
         // helper method for this and derived classes
+        bool                                                                drawStochasticMapOfBranch(const TopologyNode &node, size_t site, std::vector<std::vector<charType> >& start_states, std::vector<std::vector<charType> >& end_states, std::vector<size_t>& transition_states, std::vector<double>& transition_times, double rate_scale = 1.0); //!< Simulate the history of a site on a branch, given the states at its ends
+        bool                                                                drawInvariableSite(size_t site, const std::vector<double>& root_frequencies, size_t& state) const; //!< Draw whether a site is one of the invariable sites, and its state if it is
+        std::vector<double>                                                 getMeanRootFrequencies(void) const;                                                         //!< The root frequencies, averaged over the rate matrices of a mixture
         void                                                                recursivelyFlagNodeDirty(const TopologyNode& n);
         void                                                                flagNodeDirtyPmatrix(size_t node_idx);
         virtual void                                                        resizeLikelihoodVectors(void);
@@ -428,6 +445,7 @@ namespace RevBayesCore {
 #include "RateMatrix_JC.h"
 #include "StochasticNode.h"
 
+#include <algorithm>
 #include <cmath>
 
 #ifdef RB_MPI
@@ -1620,8 +1638,24 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::getSampledMixture
 
 }
 
+/**
+ * Simulate the history of one site on the branch above a node, given the
+ * states of the site at the two ends of the branch. The mixture components
+ * of the site must have been set (getSampledMixtureComponents).
+ *
+ * @param node                  The node below the branch.
+ * @param site                  The site.
+ * @param start_states          The states at the upper ends of the branches, for each node and site.
+ * @param end_states            The states at the lower ends.
+ * @param transition_states     On return, the states the site is in, from the upper end down.
+ * @param transition_times      On return, the time the site spends in each of them.
+ * @param rate_scale            A factor for the rate of the site: 1 / (1 - pInv) to simulate with the rates
+ *                              the likelihood uses when there is a proportion of invariable sites.
+ *
+ * @return                      False if the simulation did not succeed.
+ */
 template<class charType>
-bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyDrawStochasticCharacterMap(const TopologyNode &node, std::vector<std::string>& character_histories, std::vector<std::vector<charType> >& start_states, std::vector<std::vector<charType> >& end_states, size_t site, bool use_simmap_default)
+bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::drawStochasticMapOfBranch(const TopologyNode &node, size_t site, std::vector<std::vector<charType> >& start_states, std::vector<std::vector<charType> >& end_states, std::vector<size_t>& transition_states, std::vector<double>& transition_times, double rate_scale)
 {
 
     bool success = false;
@@ -1636,13 +1670,12 @@ bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyDrawSt
 
 
     // set up vectors to hold the character transition events
-    std::vector<size_t> transition_states;
-    std::vector<double> transition_times;
+    transition_states.clear();
+    transition_times.clear();
     transition_states.push_back(start_state);
 
     // get the rate matrix for this branch (or site if using a mixture of matrices over sites)
-    RateMatrix_JC jc(this->num_chars); // BAD!!
-    const RateGenerator *rate_matrix = &jc;
+    const RateGenerator *rate_matrix = NULL;
     if ( this->branch_heterogeneous_substitution_matrices == true )
     {
         if (this->heterogeneous_rate_matrices != NULL)
@@ -1664,6 +1697,14 @@ bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyDrawSt
         {
         	rate_matrix = &this->heterogeneous_rate_matrices->getValue()[this->sampled_site_matrix_component];
         }
+    }
+
+    // without a rate matrix the model is the Jukes-Cantor model; the matrix is made only then
+    std::unique_ptr<RateMatrix_JC> jc;
+    if ( rate_matrix == NULL )
+    {
+        jc.reset( new RateMatrix_JC(this->num_chars) );
+        rate_matrix = jc.get();
     }
 
     // get the clock rate for the branch
@@ -1702,8 +1743,288 @@ bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyDrawSt
             clock_rate *= this->site_rates->getValue()[this->sampled_site_rate_component];
         }
 
+        // (the likelihood divides the rate by the proportion of sites that are not invariable)
+        clock_rate *= rate_scale;
+
         success = const_cast<RateGenerator*>(rate_matrix)->simulateStochasticMapping(start_age, end_age, clock_rate, transition_states, transition_times);
     }
+
+    return success;
+}
+
+
+/**
+ * The root frequencies as the likelihood uses them for the invariable sites:
+ * those of the rate matrix, or their mean over the rate matrices of a mixture
+ * over sites (see computeRootLikelihoods).
+ */
+template<class charType>
+std::vector<double> RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::getMeanRootFrequencies(void) const
+{
+
+    if ( this->branch_heterogeneous_substitution_matrices == true )
+    {
+        return this->getRootFrequencies(0);
+    }
+
+    std::vector<std::vector<double> > ff;
+    getRootFrequencies(ff);
+
+    std::vector<double> matrix_probs(num_matrices, 1.0/num_matrices);
+    if ( site_matrix_probs != NULL )
+    {
+        matrix_probs = site_matrix_probs->getValue();
+    }
+
+    std::vector<double> f(ff[0].size(), 0.0);
+    for (size_t matrix = 0; matrix < ff.size(); ++matrix)
+    {
+        const std::vector<double> &fm = ff[matrix];
+        for (size_t i = 0; i < fm.size(); ++i)
+        {
+            f[i] += fm[i] * matrix_probs[matrix];
+        }
+    }
+
+    return f;
+}
+
+
+/**
+ * Draw whether a site is one of the invariable sites, given the data at the
+ * site. The likelihood of a site that can be invariable (every taxon can have
+ * the same state) is pInv * (the frequencies of those states) +
+ * (1 - pInv) * (the likelihood over the rate categories); the site is
+ * invariable with the share the first term has of the sum, and its state is
+ * then drawn with the frequencies of the states that every taxon can have.
+ *
+ * @param site                  The site.
+ * @param root_frequencies      The root frequencies (getMeanRootFrequencies).
+ * @param state                 On return, the index of the state of the site if it is invariable.
+ *
+ * @return                      True if the site is drawn to be invariable.
+ */
+template<class charType>
+bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::drawInvariableSite(size_t site, const std::vector<double>& root_frequencies, size_t& state) const
+{
+
+    const double prob_invariant = getPInv();
+    if ( prob_invariant <= 0.0 )
+    {
+        return false;
+    }
+
+    // if the matrix is compressed use the pattern for this site
+    size_t pattern = site - pattern_block_start;
+    if ( compressed == true )
+    {
+        pattern = site_pattern[site - pattern_block_start];
+    }
+    if ( this->site_invariant[pattern] == false )
+    {
+        return false;
+    }
+
+    // the likelihood of the site if it is not invariable, over the mixture categories
+    const size_t node_index = tau->getValue().getRoot().getIndex();
+    const double* p_site = getPartialLikelihoodsForNode(node_index).likelihoods.data() + pattern * this->siteOffset;
+    auto& scale_node = getPartialLikelihoodsForNode(node_index).scale;
+    const std::vector<double> mixture_probs = getMixtureProbs();
+
+    double variable = 0.0;
+    for (size_t mixture = 0; mixture < this->num_site_mixtures; ++mixture)
+    {
+        const double* p_site_mixture = p_site + mixture * this->mixtureOffset;
+        for (size_t i = 0; i < this->num_chars; ++i)
+        {
+            variable += p_site_mixture[i] * mixture_probs[mixture];
+        }
+    }
+    if ( RbSettings::userSettings().getUseScaling() == true )
+    {
+        variable /= exp(scale_node[pattern] * log_scale_factor);
+    }
+
+    // and if it is
+    const std::vector<size_t>& states = this->invariant_site_index[pattern];
+    double ftotal = 0.0;
+    for (size_t c = 0; c < states.size(); ++c)
+    {
+        ftotal += root_frequencies[states[c]];
+    }
+
+    const double invariable = prob_invariant * ftotal;
+    const double total = invariable + ( 1.0 - prob_invariant ) * variable;
+    if ( !( total > 0.0 ) || states.empty() == true )
+    {
+        return false;
+    }
+
+    RandomNumberGenerator* rng = GLOBAL_RNG;
+    if ( rng->uniform01() * total >= invariable )
+    {
+        return false;
+    }
+
+    // the state, among those every taxon can have
+    double u = rng->uniform01() * ftotal;
+    state = states.back();
+    for (size_t c = 0; c < states.size(); ++c)
+    {
+        u -= root_frequencies[states[c]];
+        if ( u < 0.0 )
+        {
+            state = states[c];
+            break;
+        }
+    }
+
+    return true;
+}
+
+
+/**
+ * Simulate the history of evolution of all sites: one draw of the states at
+ * the nodes (drawJointConditionalAncestralStates), and then, for each site,
+ * a history on every branch given the states at its two ends. All branches
+ * are visited, so a root with three children (an unrooted tree) is covered.
+ * With a proportion of invariable sites (pInv), each site that can be
+ * invariable is first drawn to be so or not, with the probability this has
+ * given the data at the site (drawInvariableSite).
+ *
+ * @param root_states       On return, the index of the state of each site at the root.
+ * @param substitutions     On return, the substitutions, by site and then by node.
+ */
+template<class charType>
+void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::drawStochasticMap(std::vector<size_t>& root_states, std::vector<CTMCMappedSubstitution>& substitutions)
+{
+
+    const size_t max_draws = 10;
+
+    for (size_t n_draws = 0; n_draws < max_draws; ++n_draws)
+    {
+        if (n_draws != 0)
+        {
+            std::cout << "Warning: numerical instability in P(t)=exp(Qt) caused stochastic mapping to fail (attempt: " << n_draws << "/" << max_draws << ")\n";
+        }
+
+        root_states.clear();
+        substitutions.clear();
+
+        // first draw joint ancestral states
+        std::vector<std::vector<charType> > start_states(this->num_nodes, std::vector<charType>(this->num_sites, template_state));
+        std::vector<std::vector<charType> > end_states(this->num_nodes, std::vector<charType>(this->num_sites, template_state));
+        this->drawJointConditionalAncestralStates( start_states, end_states );
+
+        const Tree& tree = this->tau->getValue();
+        const size_t root_index = tree.getRoot().getIndex();
+        const std::vector<TopologyNode*>& nodes = tree.getNodes();
+
+        std::vector<size_t> transition_states;
+        std::vector<double> transition_times;
+
+        // With a proportion of invariable sites the likelihood is that of a mixture: a site is
+        // invariable with probability pInv, and otherwise it has the rates divided by 1 - pInv.
+        // The states at the nodes were drawn for a site that is not invariable.
+        const double prob_invariant = getPInv();
+        const double rate_scale = ( prob_invariant > 0.0 && prob_invariant < 1.0 ) ? 1.0 / ( 1.0 - prob_invariant ) : 1.0;
+        std::vector<double> root_frequencies;
+        if ( prob_invariant > 0.0 )
+        {
+            root_frequencies = getMeanRootFrequencies();
+        }
+
+        bool success = true;
+        for (size_t site = 0; site < this->num_sites && success == true; ++site)
+        {
+            // a site that is drawn to be invariable has one state everywhere and no substitutions
+            size_t invariable_state = 0;
+            if ( prob_invariant > 0.0 && drawInvariableSite(site, root_frequencies, invariable_state) == true )
+            {
+                root_states.push_back( invariable_state );
+                continue;
+            }
+
+            root_states.push_back( end_states[root_index][site].getStateIndex() );
+
+            // get the sampled site-matrix and site-rate indexes
+            size_t site_index = site;
+            getSampledMixtureComponents(site_index, sampled_site_rate_component, sampled_site_matrix_component);
+
+            for (size_t i = 0; i < nodes.size() && success == true; ++i)
+            {
+                const TopologyNode& node = *nodes[i];
+                if ( node.isRoot() == true )
+                {
+                    continue;
+                }
+
+                // given the states at its ends, the history on a branch does not depend on the others
+                bool branch_success = false;
+                for (size_t attempt = 0; attempt < max_draws && branch_success == false; ++attempt)
+                {
+                    branch_success = drawStochasticMapOfBranch(node, site, start_states, end_states, transition_states, transition_times, rate_scale);
+                }
+                if ( branch_success == false )
+                {
+                    success = false;
+                    break;
+                }
+
+                // the times are the times spent in each state
+                double time = 0.0;
+                for (size_t j = 1; j < transition_states.size(); ++j)
+                {
+                    time += transition_times[j - 1];
+                    CTMCMappedSubstitution substitution = { node.getIndex(), site, time, transition_states[j - 1], transition_states[j] };
+                    substitutions.push_back( substitution );
+                }
+            }
+        }
+
+        if ( success == true )
+        {
+            return;
+        }
+    }
+
+    throw RbException("Stochastic mapping failed due to numerical instability.");
+}
+
+
+/**
+ * The labels of the states, by state index, as they are written in a file of
+ * characters. A model can have more states than the data type has labels
+ * for; then only the labels of the data type are returned.
+ */
+template<class charType>
+std::vector<std::string> RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::getStateLabels(void) const
+{
+
+    std::vector<std::string> labels;
+
+    charType state = charType( template_state );
+    const size_t num_labels = std::min( this->num_chars, state.getNumberOfStates() );
+    for (size_t i = 0; i < num_labels; ++i)
+    {
+        state.setStateByIndex(i);
+        labels.push_back( state.getStringValue() );
+    }
+
+    return labels;
+}
+
+
+template<class charType>
+bool RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::recursivelyDrawStochasticCharacterMap(const TopologyNode &node, std::vector<std::string>& character_histories, std::vector<std::vector<charType> >& start_states, std::vector<std::vector<charType> >& end_states, size_t site, bool use_simmap_default)
+{
+
+    size_t node_index = node.getIndex();
+
+    // simulate the history of the site on the branch
+    std::vector<size_t> transition_states;
+    std::vector<double> transition_times;
+    bool success = drawStochasticMapOfBranch(node, site, start_states, end_states, transition_states, transition_times);
 
     // make SIMMAP string
     std::string simmap_string = "{";
@@ -2155,8 +2476,9 @@ void RevBayesCore::AbstractPhyloCTMCSiteHomogeneous<charType>::tipDrawJointCondi
             double sum = 0.0;
 
             // get the ambiguous character's bitset for the tip taxon
+            // (a gap is treated as missing, as in the likelihood: every state is possible)
             RbBitSet bs = RbBitSet(this->num_chars);
-            if ( c.isMissingState() )
+            if ( c.isMissingState() || c.isGapState() )
                 bs.set(); // set to all 1s.
             else
                 bs = c.getState();

@@ -1,0 +1,53 @@
+################################################################################
+#
+# RevBayes Test Script: Alignments drawn from the TKF91 model (dnPhyloTKF91)
+#                       for the different data types
+#
+################################################################################
+
+seed(12345)
+
+out = "output/simulate.txt"
+write("Alignments drawn from the TKF91 model\n", filename=out)
+
+psi <- readTrees(text="((A:0.2,B:0.1):0.1,C:0.3,(D:0.15,E:0.25):0.1);")[1]
+
+lambda <- 0.9
+mu     <- 1.0
+
+# DNA
+x_dna ~ dnPhyloTKF91(tree=psi, Q=fnJC(4), insertionRate=lambda, deletionRate=mu, type="DNA")
+writeNexus("output/simulate_DNA.nex", x_dna)
+write("DNA: " + x_dna.nchar() + " characters, lnProbability " + x_dna.lnProbability() + "\n", filename=out, append=TRUE)
+
+# amino acids
+x_aa ~ dnPhyloTKF91(tree=psi, Q=fnJC(20), insertionRate=lambda, deletionRate=mu, type="AA")
+writeNexus("output/simulate_AA.nex", x_aa)
+write("AA: " + x_aa.nchar() + " characters, lnProbability " + x_aa.lnProbability() + "\n", filename=out, append=TRUE)
+
+# two states, with a rate for each branch and gamma-distributed rates for the columns
+branch_rates <- [ 0.5, 1.0, 1.5, 2.0, 0.5, 1.0, 1.5 ]
+site_rates   <- fnDiscretizeGamma(0.5, 0.5, 4)
+x_std ~ dnPhyloTKF91(tree=psi, Q=fnJC(2), insertionRate=lambda, deletionRate=mu, branchRates=branch_rates, siteRates=site_rates, type="Standard")
+writeNexus("output/simulate_Standard.nex", x_std)
+write("Standard: " + x_std.nchar() + " characters, lnProbability " + x_std.lnProbability() + "\n", filename=out, append=TRUE)
+
+# thirty states as natural numbers, written with the alignment monitor
+x_nat ~ dnPhyloTKF91(tree=psi, Q=fnJC(30), insertionRate=lambda, deletionRate=mu, type="NaturalNumbers")
+write("NaturalNumbers: " + x_nat.nchar() + " characters, lnProbability " + x_nat.lnProbability() + "\n", filename=out, append=TRUE)
+
+# a new alignment is drawn when the variable is redrawn
+x_dna.redraw()
+write("DNA, drawn again: " + x_dna.nchar() + " characters, lnProbability " + x_dna.lnProbability() + "\n", filename=out, append=TRUE)
+
+# a drawn alignment can be clamped, and its alignment sampled
+x_nat.clamp(x_nat)
+moves    = VectorMoves()
+monitors = VectorMonitors()
+moves.append( mvTKF91Alignment(x_nat, extension=0.8, tune=FALSE, weight=1) )
+monitors.append( mnAlignment(x_nat, filename="output/simulate_NaturalNumbers.aln", printgen=5) )
+mymcmc = mcmc(model(x_nat), monitors, moves)
+mymcmc.run(generations=20)
+
+clear()
+q()

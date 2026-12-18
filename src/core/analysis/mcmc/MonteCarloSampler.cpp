@@ -109,7 +109,16 @@ void MonteCarloSampler::baseCheckpoint( void )
             
         for (auto& node: n)
         {
-            if ( !node->isClamped() )
+            // A clamped variable is written only if its distribution has hidden state that
+            // changes during the analysis (for example, the alignment of clamped sequences).
+            bool write_node = !node->isClamped();
+            if ( write_node == false && node->isStochastic() )
+            {
+                const Distribution& d = node->getDistribution();
+                write_node = d.hasHiddenStateWhenClamped() && !d.getHiddenStateString().empty();
+            }
+
+            if ( write_node == true )
             {
                 if ( node->isStochastic() && !node->isHidden() )
                 {
